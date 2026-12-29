@@ -1,18 +1,18 @@
 #!/usr/bin/env sh
-# 1-Tap Universal Pairing Script for Skydive 3.0 Jarvis MCP -> AntiGem (Phone & PC)
+# 1-Tap Universal Pairing Script for Orbit-Drive MCP -> AntiGem (Phone & PC)
 # Run inside AntiGem's built-in Linux terminal (ai.antigem / ai.antidev) or on PC (with adb forward tcp:8789 tcp:8789).
 set -e
 
-SKYDIVE_URL="${SKYDIVE_URL:-http://127.0.0.1:8789/mcp}"
+SKYDIVE_URL="${ORBITDRIVE_URL:-${SKYDIVE_URL:-http://127.0.0.1:8789/mcp}}"
 SKYDIVE_HEALTH_URL="${SKYDIVE_URL%/mcp}/health"
-SKYDIVE_TOKEN="${1:-${SKYDIVE_TOKEN:-}}"
+SKYDIVE_TOKEN="${1:-${ORBITDRIVE_TOKEN:-${SKYDIVE_TOKEN:-}}}"
 
 if [ -z "$SKYDIVE_TOKEN" ]; then
-  echo "Usage: ./pair_antigem_all_agents.sh <sk_bearer_token_from_skydive_app>"
+  echo "Usage: ./pair_antigem_all_agents.sh <bearer_token_from_orbit_drive_app>"
   exit 1
 fi
 
-echo "🔗 Pairing Skydive 3.0 Jarvis ($SKYDIVE_URL) across all AntiGem agents..."
+echo "🔗 Pairing Orbit-Drive ($SKYDIVE_URL) across all AntiGem agents..."
 
 # 1. Antigravity (agy)
 mkdir -p "$HOME/.gemini/config"
@@ -57,6 +57,6 @@ cat > "$HOME/.dsh/skydive-mcp-snippet.yml" <<EOF
 EOF
 echo "  [OK] DeepSeek Harness snippet written to ~/.dsh/skydive-mcp-snippet.yml"
 
-echo "✅ Done! Checking Skydive health endpoint..."
-curl -sS -H "Authorization: Bearer $SKYDIVE_TOKEN" "$SKYDIVE_HEALTH_URL" || echo "Note: Open Skydive on your phone (or run 'adb forward tcp:8789 tcp:8789' on PC) to reach $SKYDIVE_HEALTH_URL."
+echo "✅ Done! Checking Orbit-Drive health endpoint..."
+curl -sS -H "Authorization: Bearer $SKYDIVE_TOKEN" "$SKYDIVE_HEALTH_URL" || echo "Note: Open Orbit-Drive on your phone (or run 'adb forward tcp:8789 tcp:8789' on PC) to reach $SKYDIVE_HEALTH_URL."
 echo ""

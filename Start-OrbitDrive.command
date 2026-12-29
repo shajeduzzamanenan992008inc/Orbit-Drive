@@ -6,9 +6,12 @@ if ! adb get-state >/dev/null 2>&1; then
   echo "Connect one authorized Android phone over USB or Wireless Debugging first."
   exit 1
 fi
-if [[ -z "${SKYDIVE_MCP_TOKEN:-}" && ! -s "${SKYDIVE_TOKEN_FILE:-$HOME/.skydive_token}" ]]; then
-  read -rs 'SKYDIVE_MCP_TOKEN?Paste your DeepDive MCP token locally (hidden): '
+ORBITDRIVE_MCP_TOKEN="${ORBITDRIVE_MCP_TOKEN:-${SKYDIVE_MCP_TOKEN:-}}"
+ORBITDRIVE_TOKEN_FILE="${ORBITDRIVE_TOKEN_FILE:-${SKYDIVE_TOKEN_FILE:-$HOME/.orbitdrive_token}}"
+if [[ -z "$ORBITDRIVE_MCP_TOKEN" && ! -s "$ORBITDRIVE_TOKEN_FILE" && ! -s "$HOME/.skydive_token" ]]; then
+  read -rs 'ORBITDRIVE_MCP_TOKEN?Paste your Orbit-Drive MCP token locally (hidden): '
   echo
-  export SKYDIVE_MCP_TOKEN
+  export ORBITDRIVE_MCP_TOKEN
+  export SKYDIVE_MCP_TOKEN="$ORBITDRIVE_MCP_TOKEN"
 fi
 exec python3 antigem_live_listener.py "$@"

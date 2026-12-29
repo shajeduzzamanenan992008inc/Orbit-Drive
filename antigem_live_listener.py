@@ -9,13 +9,13 @@ What's New in v6.0:
       3. Optional local offline LLM fallback to Ollama (`OLLAMA_MODEL` at `http://127.0.0.1:11434`)
   - Safe Confirmation Bridge Fix:
       Forwards `call_contact`, `whatsapp_message`, `send_sms`, and `delete_file` with forced
-      `confirmed=False` so Skydive's native 1-tap Confirmation Bottom Sheet pops up cleanly on
+      `confirmed=False` so Orbit-Drive's native 1-tap Confirmation Bottom Sheet pops up cleanly on
       the phone (fixes v5.0's `SENSITIVE_TOOLS` deadlock while preserving strict user approval).
   - Instant <25ms Reflexes for Orbit-Drive v2.0:
       Flashlight/Torch, Countdown Timers, Alarms, Offline Bilingual Screen OCR (`extract_screen_text`),
       Live Notification Reader (`get_notifications`), Multi-Step Macros (`run_macro`: Cinema Mode,
       Focus Mode, Night Wind-Down, Clean Desk), Multi-Touch Pinch Zoom, Lock Screen, and Resume.
-  - Optional Wireless ADB auto-connect (`--connect <ip:port>` or `SKYDIVE_ADB_TARGET`).
+  - Optional Wireless ADB auto-connect (`--connect <ip:port>` or `ORBITDRIVE_ADB_TARGET` / `SKYDIVE_ADB_TARGET`).
 """
 
 from __future__ import annotations
@@ -295,14 +295,14 @@ def resolve_token() -> str:
         if ftok:
             return ftok
     files = subprocess.check_output(
-        ["adb", "shell", "run-as", "ai.skydive.agent", "ls", "shared_prefs"],
+        ["adb", "shell", "run-as", "ai.orbitdrive", "ls", "shared_prefs"],
         text=True,
         stderr=subprocess.DEVNULL,
         timeout=6,
     ).split()
     for fn in files:
         content = subprocess.check_output(
-            ["adb", "shell", "run-as", "ai.skydive.agent", "cat", f"shared_prefs/{fn}"],
+            ["adb", "shell", "run-as", "ai.orbitdrive", "cat", f"shared_prefs/{fn}"],
             text=True,
             stderr=subprocess.DEVNULL,
             timeout=6,
@@ -748,7 +748,7 @@ AVAILABLE TOOLS:
 RULES:
 1. For ANY YouTube video, creator, channel, or "open YouTube and play <X>" request, ALWAYS call youtube_search {query, auto_play:true}.
 2. When the user wants to read non-selectable text from images, Reels, PDFs, or games on screen, call extract_screen_text.
-3. For calls, WhatsApp messages, SMS, or deleting files, call call_contact / whatsapp_message / send_sms / delete_file — Skydive automatically opens a 1-tap confirmation card on screen so the user stays in control."""
+3. For calls, WhatsApp messages, SMS, or deleting files, call call_contact / whatsapp_message / send_sms / delete_file — Orbit-Drive automatically opens a 1-tap confirmation card on screen so the user stays in control."""
 
     def __init__(self):
         self._proc: subprocess.Popen[str] | None = None
@@ -1311,7 +1311,7 @@ def public_search(query: str) -> dict:
             "https://en.wikipedia.org/w/api.php?action=opensearch&limit=2&format=json&search=" + encoded]
     def fetch(url):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "DeepDiveJarvis/1.0 (public topic search)"})
+            req = urllib.request.Request(url, headers={"User-Agent": "OrbitDrive/1.0 (public topic search)"})
             with urllib.request.urlopen(req, timeout=5) as response:
                 data = response.read(1000000)
             if "wikipedia.org" in url:
@@ -1445,7 +1445,7 @@ def build_transparent_flow_prompt(
 
 
 def parse_visual_media_task(text: str) -> dict | None:
-    """Parse a [VISUAL_MEDIA_TASK] JSON payload emitted by DeepDive Android for Google Flow via AntiGem MCP."""
+    """Parse a [VISUAL_MEDIA_TASK] JSON payload emitted by Orbit-Drive Android for Google Flow via AntiGem MCP."""
     marker = "[VISUAL_MEDIA_TASK]"
     s = (text or "").strip()
     if not s.startswith(marker):
@@ -1764,7 +1764,7 @@ def flow_illustration(topic: str) -> str:
 
 
 def deliver_visual(url, token, msg):
-    client = SkydiveKeepAliveClient(url, token)
+    client = OrbitDriveKeepAliveClient(url, token)
     try:
         client.initialize()
         client.generation = msg.get("generation")
@@ -1800,7 +1800,7 @@ def main() -> None:
             token = resolve_token()
             port = resolve_port()
         except Exception as e:
-            print(f"[AntiGem] Waiting for desktop pairing ({type(e).__name__}). DeepDive can run on the phone independently.", flush=True)
+            print(f"[AntiGem] Waiting for desktop pairing ({type(e).__name__}). Orbit-Drive can run on the phone independently.", flush=True)
             ensure_adb_forward(args.connect, port)
             time.sleep(2.5)
     url = os.environ.get("ORBITDRIVE_MCP_URL", "").strip() or f"http://127.0.0.1:{port}/mcp"
@@ -1914,7 +1914,7 @@ def main() -> None:
             disconnected = threading.Event()
             failures += 1
             if failures >= 4:
-                print("[Jarvis] Desktop link stopped. DeepDive can still run on the phone. Restart this optional listener to reconnect.", flush=True)
+                print("[Orbit-Drive] Desktop link stopped. Orbit-Drive can still run on the phone. Restart this optional listener to reconnect.", flush=True)
                 shutdown()
                 return
             print(f"[AntiGem] Reconnecting ({type(e).__name__})", flush=True)

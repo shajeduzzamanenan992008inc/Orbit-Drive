@@ -10,14 +10,14 @@
 }
 -keep,includedescriptorclasses class kotlinx.serialization.internal.** { *; }
 
--keep,includedescriptorclasses class ai.skydive.agent.**$$serializer { *; }
--keepclassmembers class ai.skydive.agent.** {
+-keep,includedescriptorclasses class ai.orbitdrive.agent.**$$serializer { *; }
+-keepclassmembers class ai.orbitdrive.agent.** {
     *** Companion;
 }
 -keepclassmembers @kotlinx.serialization.Serializable class ** {
     static ** Companion;
 }
--keepclasseswithmembers class ai.skydive.agent.** {
+-keepclasseswithmembers class ai.orbitdrive.agent.** {
     kotlinx.serialization.KSerializer serializer(...);
 }
 
@@ -25,7 +25,7 @@
 -keepclassmembers class * {
     @android.webkit.JavascriptInterface <methods>;
 }
--keep class ai.skydive.agent.holo.JarvisHoloOverlayManager$HoloJsBridge { *; }
+-keep class ai.orbitdrive.agent.holo.OrbitDriveHoloOverlayManager$HoloJsBridge { *; }
 
 # Keep all JNI native method bindings across dynamic and bundled native libraries
 -keepclasseswithmembernames,includedescriptorclasses class * {

@@ -3,7 +3,7 @@ package ai.orbitdrive.agent
 import android.app.Application
 import android.content.ComponentCallbacks2
 import android.content.Context
-import ai.orbitdrive.agent.PhoneAgentBackend
+import ai.orbitdrive.agent.agent.PhoneAgentBackend
 import ai.orbitdrive.agent.brain.OnDeviceLiteRtBrain
 import ai.orbitdrive.agent.voice.VoiceAssistantEngine
 

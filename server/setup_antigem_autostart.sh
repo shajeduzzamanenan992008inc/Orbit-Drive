@@ -7,7 +7,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 LISTENER="$(cd "$SCRIPT_DIR/.." && pwd)/antigem_live_listener.py"
-PLIST="$HOME/Library/LaunchAgents/ai.skydive.antigem-listener.plist"
+PLIST="$HOME/Library/LaunchAgents/ai.orbitdrive.antigem-listener.plist"
 PYTHON_BIN="$(command -v python3)"
 
 if [[ ! -f "$LISTENER" ]]; then
@@ -22,7 +22,7 @@ cat > "$PLIST" <<EOF
 <plist version="1.0">
 <dict>
   <key>Label</key>
-  <string>ai.skydive.antigem-listener</string>
+  <string>ai.orbitdrive.antigem-listener</string>
   <key>ProgramArguments</key>
   <array>
     <string>${PYTHON_BIN}</string>
@@ -48,5 +48,5 @@ EOF
 
 launchctl unload "$PLIST" 2>/dev/null || true
 launchctl load "$PLIST"
-echo "Installed & started ai.skydive.antigem-listener!"
+echo "Installed & started ai.orbitdrive.antigem-listener!"
 echo "Logs: /tmp/antigem_listener.log"

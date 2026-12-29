@@ -1,4 +1,17 @@
-# Skydive Android Agent — Changelog
+# Orbit-Drive — Changelog
+
+## v4.6.3 — Repository Structure, Migration & Documentation Standardization
+
+- Consolidated standalone Python and shell test files from root and `tools/` into `test/` and `test/tools/` (with `test/README.md`); Android Gradle tests remain in `app/src/test/` and `app/src/androidTest/`.
+- Aligned Android Gradle `namespace` to `ai.orbitdrive.agent`, removed product flavors and custom `archivesName` for consistent `app/build/outputs/apk/debug/app-debug.apk` output, added `debugConfig` signing using `debug.keystore`, and placed `NativeRuntimeLoader.kt` in `app/src/main/java/ai/orbitdrive/agent/brain/`.
+- Fixed broken resource and ProGuard references: `@drawable/orbitdrive_notif` → `@drawable/ic_orbitdrive_notif`, `R.drawable.ic_skydive_notif` → `R.drawable.ic_orbitdrive_notif`, `@xml/skydive_accessibility_config` → `@xml/orbitdrive_accessibility_config`, and `ai.skydive.agent` / `JarvisHoloOverlayManager` → `ai.orbitdrive.agent` / `OrbitDriveHoloOverlayManager` in `app/proguard-rules.pro`.
+- Fixed runtime/script bugs: `SkydiveKeepAliveClient` → `OrbitDriveKeepAliveClient` in `antigem_live_listener.py` and `test/test_orbitdrive_listener.py`, `ai.skydive.agent` → `ai.orbitdrive` in `adb run-as` calls, and `Start-OrbitDrive.bat` target `Start-Jarvis.ps1` → `Start-OrbitDrive.ps1`.
+- Updated launcher/pairing/autostart scripts (`Start-OrbitDrive.command`, `Start-OrbitDrive.ps1`, `pair_antigem_all_agents.sh`, `server/setup_antigem_autostart.sh`, `test/test_orbitdrive_mcp.sh`) to Orbit-Drive branding with legacy `SKYDIVE_*` env-var fallbacks.
+- Added `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `docs/architecture.md`, and `test/README.md`.
+
+---
+
+> Historical entries below are preserved as originally recorded (when the project was previously named Skydive / DeepDive / Jarvis Edition).
 
 ## v3.0.0 — Jarvis Edition: Streaming Hybrid Brain, 3-Pass Visual Ink, Cross-Script EN/HI Grounding & Play-Store-Safe 64-Bit Build
 

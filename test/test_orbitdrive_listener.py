@@ -1,5 +1,10 @@
 import unittest
 from unittest.mock import Mock
+import sys
+from pathlib import Path
+_ROOT = str(Path(__file__).resolve().parent.parent)
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
 import antigem_live_listener as j
 
 
@@ -59,7 +64,7 @@ class VisualTest(unittest.TestCase):
     def test_separate_visual_reply(self):
         from unittest.mock import patch
         msg = {"id":"vis-2", "generation":"turn-3", "text":"en|gravity"}
-        with patch.object(j,"SkydiveKeepAliveClient") as client, patch.object(j,"visual_example",return_value="An example"):
+        with patch.object(j,"OrbitDriveKeepAliveClient") as client, patch.object(j,"visual_example",return_value="An example"):
             j.deliver_visual("http://127.0.0.1:8789/mcp","dummy",msg)
             client.return_value.call_tool.assert_called_once_with("send_reply",
                 {"visual_request_id":"vis-2","text":"An example","speak":False})
@@ -95,7 +100,7 @@ class TrendTest(unittest.TestCase):
     def test_trend_request_is_not_a_chat_command(self):
         from unittest.mock import patch
         msg={"id":"r","generation":"g","source":"trend_search","text":"Reddit trends"}
-        with patch.object(j,"SkydiveKeepAliveClient") as client, patch("jarvis_trends.search",return_value="[]"):
+        with patch.object(j,"OrbitDriveKeepAliveClient") as client, patch("jarvis_trends.search",return_value="[]"):
             j.deliver_visual("http://127.0.0.1:8789/mcp","dummy",msg)
             client.return_value.call_tool.assert_called_once_with("send_reply",
                 {"visual_request_id":"r","text":"[]","speak":False})

@@ -1069,7 +1069,7 @@ class OverlayService : Service() {
 
     private fun buildNotification(): Notification =
         NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_skydive_notif)
+            .setSmallIcon(R.drawable.ic_orbitdrive_notif)
             .setContentTitle("OrbitDrive Floating HUD")
             .setContentText("Quick OCR, Torch, Ad-Skip & 1-tap Stop button ready.")
             .setOngoing(true)

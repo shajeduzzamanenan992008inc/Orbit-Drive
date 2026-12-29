@@ -1,6 +1,11 @@
 import unittest
 from contextlib import ExitStack
 from unittest.mock import Mock, patch
+import sys
+from pathlib import Path
+_ROOT = str(Path(__file__).resolve().parent.parent)
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
 import antigem_live_listener as listener
 
 class Shutdown(unittest.TestCase):

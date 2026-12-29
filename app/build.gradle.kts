@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "ai.orbitdrive"
+    namespace = "ai.orbitdrive.agent"
     compileSdk = 36
 
     defaultConfig {
@@ -15,7 +15,10 @@ android {
         targetSdk = 36
         versionCode = 70
         versionName = "4.6.3"
-        base.archivesName.set("orbitdrive")
+
+        // Google Play compliant defaults (bundled native runtime, no autonomous screen control)
+        buildConfigField("boolean", "ALLOW_DYNAMIC_SO_DOWNLOAD", "false")
+        buildConfigField("boolean", "ENABLE_SCREEN_CONTROL", "false")
 
         // Universal 64-bit + 32-bit Android support (arm64-v8a, armeabi-v7a, x86_64, x86)
         ndk {
@@ -42,28 +45,11 @@ android {
                 enableV4Signing = true
             }
         }
-    }
-
-    flavorDimensions += "distribution"
-    productFlavors {
-        create("playStore") {
-            dimension = "distribution"
-            // Google Play policy: bundle 16 KB-aligned liblitertlm_jni.so in the AAB (no runtime .so download).
-            // Play 2026-2027 compliance: zero autonomous Accessibility/SMS/NotificationListener permissions.
-            buildConfigField("boolean", "ALLOW_DYNAMIC_SO_DOWNLOAD", "false")
-            buildConfigField("boolean", "ENABLE_SCREEN_CONTROL", "false")
-        }
-        create("sideload") {
-            dimension = "distribution"
-            // Lean direct-download APK: downloads liblitertlm_jni.so on demand from Google Maven.
-            buildConfigField("boolean", "ALLOW_DYNAMIC_SO_DOWNLOAD", "true")
-            buildConfigField("boolean", "ENABLE_SCREEN_CONTROL", "true")
-        }
-        create("voiceLite") {
-            dimension = "distribution"
-            // WhatsApp/Telegram-friendly voice & companion APK (zero Play Protect EFP triggers).
-            buildConfigField("boolean", "ALLOW_DYNAMIC_SO_DOWNLOAD", "true")
-            buildConfigField("boolean", "ENABLE_SCREEN_CONTROL", "false")
+        create("debugConfig") {
+            storeFile = file("${rootDir}/debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
         }
     }
 
@@ -71,10 +57,10 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            signingConfig = if (!System.getenv("SKYDIVE_KEYSTORE_PATH").isNullOrBlank()) {
+            signingConfig = if (!System.getenv("ORBITDRIVE_KEYSTORE_PATH").isNullOrBlank()) {
                 signingConfigs.getByName("release")
             } else {
-                signingConfigs.getByName("debug")
+                signingConfigs.getByName("debugConfig")
             }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -83,6 +69,7 @@ android {
         }
         debug {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("debugConfig")
         }
     }
 
@@ -114,14 +101,6 @@ android {
         }
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
-        }
-    }
-}
-
-androidComponents {
-    onVariants { variant ->
-        if (variant.flavorName == "sideload" || variant.flavorName == "voiceLite") {
-            variant.packaging.jniLibs.excludes.add("**/liblitertlm_jni.so")
         }
     }
 }

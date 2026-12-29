@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # =============================================================================
-# Skydive v2.0 MCP End-to-End Verification Script (curl + HTTP/1.1 Keep-Alive)
+# Orbit-Drive MCP End-to-End Verification Script (curl + HTTP/1.1 Keep-Alive)
 # =============================================================================
 set -u
 
-TOKEN="${1:-${SKYDIVE_TOKEN:-}}"
+TOKEN="${1:-${ORBITDRIVE_TOKEN:-${SKYDIVE_TOKEN:-}}}"
 MCP_URL="${MCP_URL:-http://127.0.0.1:8789/mcp}"
 BASE_URL="${MCP_URL%/mcp}"
 

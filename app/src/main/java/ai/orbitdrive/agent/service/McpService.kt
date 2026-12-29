@@ -1259,7 +1259,7 @@ class McpService : Service() {
             PendingIntent.FLAG_IMMUTABLE
         )
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_skydive_notif)
+            .setSmallIcon(R.drawable.ic_orbitdrive_notif)
             .setContentTitle("OrbitDrive is ready")
             .setContentText(if (live) "Live call in progress" else "Private MCP on 127.0.0.1:$port")
             .setOngoing(true)

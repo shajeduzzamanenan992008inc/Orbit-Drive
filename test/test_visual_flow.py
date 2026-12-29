@@ -1,6 +1,11 @@
 import unittest
 from unittest.mock import patch, Mock
 from pathlib import Path
+import sys
+from pathlib import Path
+_ROOT = str(Path(__file__).resolve().parent.parent)
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
 import antigem_live_listener as bridge
 
 class FlowTest(unittest.TestCase):

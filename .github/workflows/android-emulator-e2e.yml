@@ -116,14 +116,25 @@ jobs:
           script: |
             set -euo pipefail
             mkdir -p avd-evidence
+            collect_diagnostics() {
+              adb logcat -d > avd-evidence/logcat.txt 2>/dev/null || true
+              adb exec-out screencap -p > avd-evidence/02-post-probe.png 2>/dev/null || true
+            }
+            trap collect_diagnostics EXIT
 
             adb wait-for-device
+            BOOTED=0
             for _ in $(seq 1 60); do
               if [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ]; then
+                BOOTED=1
                 break
               fi
               sleep 2
             done
+            if [ "$BOOTED" -ne 1 ]; then
+              echo "::error title=Emulator boot timeout::sys.boot_completed did not reach 1 within 120 seconds."
+              exit 1
+            fi
             adb shell getprop ro.build.version.release | tee avd-evidence/android-release.txt
             adb shell getprop ro.build.version.sdk | tee avd-evidence/android-sdk.txt
 
@@ -136,7 +147,7 @@ jobs:
             adb logcat -c
             adb shell am start -W -n ai.orbitdrive/ai.orbitdrive.agent.MainActivity | tee avd-evidence/launch.txt
             sleep 4
-            adb exec-out screencap -p > avd-evidence/01-launch.png
+            adb exec-out screencap -p > avd-evidence/01-launch.png || true
             adb shell uiautomator dump /sdcard/window_dump.xml >/dev/null 2>&1 || true
             adb pull /sdcard/window_dump.xml avd-evidence/01-launch-ui.xml >/dev/null 2>&1 || true
 
@@ -158,7 +169,7 @@ jobs:
               fi
             done
 
-            adb exec-out screencap -p > avd-evidence/02-post-probe.png
+            adb exec-out screencap -p > avd-evidence/02-post-probe.png || true
 
             # Fail if any uncaught crash occurred in ai.orbitdrive.
             adb logcat -d > avd-evidence/logcat.txt
@@ -167,6 +178,7 @@ jobs:
               grep -A 25 -E "FATAL EXCEPTION|AndroidRuntime:.*ai\.orbitdrive" avd-evidence/logcat.txt | head -n 40
               exit 1
             fi
+            trap - EXIT
             echo "CRASH_FREE=true" | tee avd-evidence/crash-check.txt
 
       - name: Publish AVD E2E Summary

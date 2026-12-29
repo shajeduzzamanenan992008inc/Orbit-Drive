@@ -591,13 +591,18 @@ class McpServer(
                     return RpcOutcome(jsonRpcError(effectiveId, -32600, "Request id already in use"), incomingSessionId)
                 }
                 val callResult = try {
-                    // Never allow remote MCP callers to spoof local human confirmation on ANY tool.
-                    val sanitizedArgs = JsonObject(
-                        args - "confirmed" - "user_confirmed" - "approval_token"
+                    // Never allow remote MCP callers to spoof local human confirmation on ANY tool
+                    // (including nested objects/arrays such as run_batch steps).
+                    val sanitizedArgs = stripApprovalKeys(args) as JsonObject
+                    val boundaryFields = setOf(
+                        "text", "label", "app", "app_name", "query", "url", "path", "source",
+                        "destination", "setting", "setting_key", "contact_or_number", "query_or_number",
+                        "number", "recipient", "message", "reply_text", "sender", "alias",
+                        "contact_name", "phone_number", "spoken_number", "name", "title", "target",
+                        "content", "package", "package_name", "uri", "content_uri",
+                        "input_path_or_uri", "path_or_uri"
                     )
-                    val boundaryFields = listOf("text", "label", "app", "app_name", "query", "url", "path", "source", "destination", "setting", "setting_key")
-                    val combinedBoundaryInput = boundaryFields
-                        .mapNotNull { sanitizedArgs[it]?.jsonPrimitive?.contentOrNull }
+                    val combinedBoundaryInput = collectBoundaryStrings(sanitizedArgs, boundaryFields)
                         .joinToString(" ")
                     val boundaryHit = ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine
                         .checkUserCustomBoundary(combinedBoundaryInput)
@@ -799,6 +804,46 @@ class McpServer(
 
         val providedBytes = providedToken.toByteArray(StandardCharsets.UTF_8)
         return MessageDigest.isEqual(expectedTokenBytes, providedBytes)
+    }
+
+    private fun stripApprovalKeys(element: JsonElement): JsonElement = when (element) {
+        is JsonObject -> JsonObject(
+            element.entries
+                .filter { (key, _) ->
+                    key != "confirmed" &&
+                        key != "user_confirmed" &&
+                        key != "approval_token" &&
+                        key != "auto_send"
+                }
+                .associate { (key, value) -> key to stripApprovalKeys(value) }
+        )
+        is JsonArray -> JsonArray(element.map { stripApprovalKeys(it) })
+        else -> element
+    }
+
+    private fun collectBoundaryStrings(
+        element: JsonElement,
+        boundaryFields: Set<String>,
+        out: MutableList<String> = mutableListOf()
+    ): List<String> {
+        when (element) {
+            is JsonObject -> {
+                for ((key, value) in element.entries) {
+                    if (key in boundaryFields && value is JsonPrimitive && value.isString) {
+                        out.add(value.content)
+                    } else if (value is JsonObject || value is JsonArray) {
+                        collectBoundaryStrings(value, boundaryFields, out)
+                    }
+                }
+            }
+            is JsonArray -> {
+                for (item in element) {
+                    collectBoundaryStrings(item, boundaryFields, out)
+                }
+            }
+            else -> Unit
+        }
+        return out
     }
 
     private fun isAllowedLocalOrigin(origin: String?): Boolean {

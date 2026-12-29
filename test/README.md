@@ -23,8 +23,11 @@
 2. Run Orbit-Drive's active test suites explicitly:
 
 ```bash
-# Python bridge suite (genuine Orbit-Drive tests)
-python3 -m pytest test/test_orbitdrive_listener.py test/test_shutdown.py test/test_visual_flow.py test/test_voice_isolation.py -v
+# Python bridge suite (clean isolated environment, Python 3.11+)
+python3 -m venv .venv-test
+.venv-test/bin/python -m pip install --upgrade pip
+.venv-test/bin/python -m pip install -r requirements-dev.txt
+.venv-test/bin/python -m pytest test/test_orbitdrive_listener.py test/test_shutdown.py test/test_visual_flow.py test/test_voice_isolation.py -v
 
 # Live MCP endpoint check (requires running phone bridge + bearer token)
 ORBITDRIVE_TOKEN="<your-token>" bash test/test_orbitdrive_mcp.sh
@@ -37,3 +40,4 @@ ORBITDRIVE_TOKEN="<your-token>" bash test/test_orbitdrive_mcp.sh
 ```
 
 3. Running unfiltered `python3 -m pytest test/ -v` intentionally includes `test/legacy_desktop/` and surfaces the 7 collection errors from deleted desktop modules (`core.*`, `actions.*`, `pyautogui`, `requests`, `stdin` + deliberate `NameError` demos).
+4. Without `Pillow` (pinned in `requirements-dev.txt`), `test_visual_flow.py::FlowTest::test_private_output_only` fails honestly with `ModuleNotFoundError: No module named 'PIL'` (never skipped or mocked). `test_no_render_no_success` validates inputs before invoking Pillow and runs cleanly even without `Pillow`.

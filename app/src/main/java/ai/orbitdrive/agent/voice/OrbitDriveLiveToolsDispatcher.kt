@@ -1267,7 +1267,7 @@ class OrbitDriveLiveToolsDispatcher(
                         ok = false
                         return errorObj("Blocked by your custom rule boundary ('$hit').")
                     }
-                    if (digits.isBlank()) buildJsonObject { put("ok", false); put("detail", "Please repeat the number.") }
+                    if (digits.isBlank() || digits.length > 32) buildJsonObject { put("ok", false); put("detail", "Please repeat the number.") }
                     else if (digits.count { it.isDigit() } >= 7 && args["place_call"]?.jsonPrimitive?.booleanOrNull == true)
                         callBackend("call_contact", buildJsonObject { put("query_or_number", digits); put("confirmed", false) })
                     else {

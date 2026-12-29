@@ -114,6 +114,7 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/orbitdrive-py"
           "$RUNNER_TEMP/orbitdrive-py/bin/python" -m pip install --upgrade pip
           "$RUNNER_TEMP/orbitdrive-py/bin/python" -m pip install -r requirements-dev.txt
+          "$RUNNER_TEMP/orbitdrive-py/bin/python" -c "import sys, PIL, pytest; print('Python', sys.version.split()[0], 'Pillow', PIL.__version__, 'pytest', pytest.__version__)"
           "$RUNNER_TEMP/orbitdrive-py/bin/python" -m pytest \
             test/test_orbitdrive_listener.py \
             test/test_shutdown.py \

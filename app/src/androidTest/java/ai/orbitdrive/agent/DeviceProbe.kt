@@ -21,7 +21,7 @@ import ai.orbitdrive.agent.service.McpState
 import kotlin.math.PI
 import kotlin.math.sin
 
-/** Run one explicit module with am instrument -w -e module 1 ai.orbitdrive.agent.test/ai.orbitdrive.agent.DeviceProbe. */
+/** Run one explicit module with am instrument -w -e module 1 ai.orbitdrive.test/ai.orbitdrive.agent.DeviceProbe. */
 class DeviceProbe : Instrumentation() {
     private var module = ""
 

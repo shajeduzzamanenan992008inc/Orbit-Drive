@@ -189,6 +189,9 @@ object SystemSettingsHub {
     fun openUrl(context: Context, rawUrl: String): SettingActionResult {
         val trimmed = rawUrl.trim()
         if (trimmed.isEmpty()) return SettingActionResult(false, "Please provide a URL to open.")
+        if (trimmed.any { it.isISOControl() || it.isWhitespace() }) {
+            return SettingActionResult(false, "Blocked malformed URL containing whitespace or control characters.")
+        }
         val lower = trimmed.lowercase(Locale.US)
         val hasScheme = Regex("^[a-z][a-z0-9+.-]*:").containsMatchIn(lower)
         val normalized = if (hasScheme) trimmed else "https://$trimmed"
@@ -196,6 +199,12 @@ object SystemSettingsHub {
         val scheme = parsed?.scheme?.lowercase(Locale.US).orEmpty()
         if (scheme != "http" && scheme != "https") {
             return SettingActionResult(false, "Blocked unsafe URL scheme '$scheme:'. Only http:// and https:// links are allowed.")
+        }
+        if (parsed?.host.isNullOrBlank()) {
+            return SettingActionResult(false, "Blocked malformed URL with missing host.")
+        }
+        if (!parsed?.userInfo.isNullOrEmpty()) {
+            return SettingActionResult(false, "Blocked URL containing embedded credentials.")
         }
         val intent = Intent(Intent.ACTION_VIEW, parsed).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

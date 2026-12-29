@@ -1724,11 +1724,32 @@ def visual_example(topic: str) -> str:
     return result.stdout.strip()
 
 
-def flow_illustration(topic: str) -> str:
-    """Return only this request's local Flow output. Never read a model-selected path."""
+def _encode_illustration_jpeg(image_path: Path) -> str:
+    """Decode, validate, resize, and JPEG-encode a local illustration file using Pillow."""
     import base64
     import io
-    from PIL import Image
+    try:
+        from PIL import Image
+    except ModuleNotFoundError as exc:
+        raise RuntimeError(
+            "Pillow (PIL) is required for visual illustration processing. "
+            "Install Python dev dependencies with: python3 -m pip install -r requirements-dev.txt"
+        ) from exc
+    with Image.open(image_path) as source:
+        if source.format not in {"JPEG", "PNG", "WEBP"} or source.width * source.height > 20000000:
+            return ""
+        source.thumbnail((1280, 1280))
+        rgb = source.convert("RGB")
+        for quality in (89, 78, 65, 50):
+            data = io.BytesIO()
+            rgb.save(data, "JPEG", quality=quality, optimize=True)
+            if data.tell() <= 345000:
+                return "data:image/jpeg;base64," + base64.b64encode(data.getvalue()).decode("ascii")
+    return ""
+
+
+def flow_illustration(topic: str) -> str:
+    """Return only this request's local Flow output. Never read a model-selected path."""
     language, _, subject = topic.partition("|")
     if language not in {"en", "hi", "ne"} or not 2 <= len(subject) <= 105 or not subject.isprintable():
         return ""
@@ -1750,16 +1771,9 @@ def flow_illustration(topic: str) -> str:
             return ""
         if image.is_symlink() or not image.is_file() or image.stat().st_size > 20000000:
             return ""
-        with Image.open(image) as source:
-            if source.format not in {"JPEG", "PNG", "WEBP"} or source.width * source.height > 20000000:
-                return ""
-            source.thumbnail((1280, 1280))
-            rgb = source.convert("RGB")
-            for quality in (89, 78, 65, 50):
-                data = io.BytesIO()
-                rgb.save(data, "JPEG", quality=quality, optimize=True)
-                if data.tell() <= 345000:
-                    return "data:image/jpeg;base64," + base64.b64encode(data.getvalue()).decode("ascii") + "\n" + caption
+        data_url = _encode_illustration_jpeg(image)
+        if data_url:
+            return data_url + "\n" + caption
     return ""
 
 

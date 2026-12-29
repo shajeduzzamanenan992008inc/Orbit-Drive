@@ -118,6 +118,16 @@ object OrbitDriveCommandRouter {
             emitReply(trimmed, reply ?: "Phone control is paused. Say ‘resume’ to allow actions.", source, true, callbacks)
             return
         }
+        if (!SmartLocalBrain.isImmediateStopPhrase(trimmed) &&
+            !ai.orbitdrive.agent.automation.PlaybackControl.stopPhrase(trimmed) &&
+            !SmartLocalBrain.isResumePhrase(trimmed)) {
+            ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.checkUserCustomBoundary(trimmed)?.let { hit ->
+                callbacks.onBargeIn()
+                ActivityJournal.record(context, "cu_blocked", "custom boundary '$hit' blocked command")
+                emitReply(trimmed, "Blocked by your custom rule boundary ('$hit').", source, true, callbacks)
+                return
+            }
+        }
         if (source == "voice" && finalTranscript) {
             val decision = ai.orbitdrive.agent.voice.VoiceApproval.capture(trimmed)
             if (decision != null || ai.orbitdrive.agent.automation.WhatsAppGroup.parse(trimmed) != null || ai.orbitdrive.agent.voice.VoiceOrder.message(trimmed) != null ||

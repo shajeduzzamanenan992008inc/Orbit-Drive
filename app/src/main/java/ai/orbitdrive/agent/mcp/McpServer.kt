@@ -321,7 +321,7 @@ class McpServer(
                         statusText = "Unauthorized",
                         body = """{"error":"Invalid or missing Authorization Bearer token"}""",
                         keepAlive = false,
-                        extraHeaders = mapOf("WWW-Authenticate" to "Bearer realm=\"skydive-phone\""),
+                        extraHeaders = mapOf("WWW-Authenticate" to "Bearer realm=\"orbitdrive-phone\""),
                         latencyMs = elapsedMs(startedNs)
                     )
                     break
@@ -591,16 +591,27 @@ class McpServer(
                     return RpcOutcome(jsonRpcError(effectiveId, -32600, "Request id already in use"), incomingSessionId)
                 }
                 val callResult = try {
-                    val stripRemoteApproval = toolName in setOf(
-                        "send_sms", "whatsapp_message", "call_contact",
-                        "publish_content", "make_payment", "change_security_setting",
-                        "share_sensitive_data", "delete_file",
-                        "tap", "tap_text", "tap_normalized", "long_press", "type_text"
+                    // Never allow remote MCP callers to spoof local human confirmation on ANY tool.
+                    val sanitizedArgs = JsonObject(
+                        args - "confirmed" - "user_confirmed" - "approval_token"
                     )
-                    if (stripRemoteApproval) {
-                        backend.call(toolName, JsonObject(args - "confirmed" - "user_confirmed" - "approval_token"))
+                    val boundaryFields = listOf("text", "label", "app", "app_name", "query", "url", "path", "source", "destination", "setting", "setting_key")
+                    val combinedBoundaryInput = boundaryFields
+                        .mapNotNull { sanitizedArgs[it]?.jsonPrimitive?.contentOrNull }
+                        .joinToString(" ")
+                    val boundaryHit = ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine
+                        .checkUserCustomBoundary(combinedBoundaryInput)
+                    if (boundaryHit != null) {
+                        McpToolCallResult(
+                            payload = buildJsonObject {
+                                put("ok", false)
+                                put("code", "user_custom_boundary")
+                                put("error", "Blocked by your custom rule boundary ('$boundaryHit').")
+                            },
+                            isError = true
+                        )
                     } else {
-                        backend.call(toolName, args)
+                        backend.call(toolName, sanitizedArgs)
                     }
                 } catch (e: ToolError) {
                     McpToolCallResult(

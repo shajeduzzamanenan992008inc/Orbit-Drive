@@ -131,10 +131,35 @@ class ExplicitVaultStore(private val appContext: Context) :
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        db.execSQL("DROP TABLE IF EXISTS user_meta")
-        db.execSQL("DROP TABLE IF EXISTS explicit_notes")
-        db.execSQL("DROP TABLE IF EXISTS explicit_reminders")
-        onCreate(db)
+        // Non-destructive upgrade: preserve all existing user meta, pinned notes, and reminders.
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS user_meta (
+                id INTEGER PRIMARY KEY CHECK (id = 1),
+                user_name TEXT,
+                vibe TEXT NOT NULL DEFAULT 'ADAPTIVE'
+            )
+            """.trimIndent()
+        )
+        db.execSQL("INSERT OR IGNORE INTO user_meta (id, vibe) VALUES (1, 'ADAPTIVE')")
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS explicit_notes (
+                note_key TEXT PRIMARY KEY,
+                content TEXT NOT NULL,
+                updated_at INTEGER NOT NULL
+            )
+            """.trimIndent()
+        )
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS explicit_reminders (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                task TEXT NOT NULL,
+                due_date_iso TEXT NOT NULL
+            )
+            """.trimIndent()
+        )
     }
 
     private fun purgeLegacyBloatedDatabasesOnce() {

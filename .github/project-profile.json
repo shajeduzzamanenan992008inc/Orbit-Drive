@@ -1,23 +1,59 @@
 {
   "schemaVersion": 1,
   "project": {
-    "name": "Omega Nexus Prime",
-    "description": "AI voice assistant and website builder platform",
-    "type": "auto",
-    "criticality": "normal",
-    "languages": ["python", "javascript", "typescript"],
-    "platforms": ["windows", "linux", "android"],
-    "deploymentTargets": ["play_store", "github_pages"]
+    "name": "Orbit-Drive",
+    "description": "Android-native autonomous AI Computer Use platform with unified execution pipeline, bilingual voice/text steering, on-device vision grounding, and Play-safe default builds",
+    "type": "android",
+    "criticality": "high",
+    "languages": ["kotlin", "python", "shell"],
+    "platforms": ["android", "linux", "windows", "macos"],
+    "deploymentTargets": ["play_store", "github_releases"]
   },
   "governance": {
-    "dataClassification": ["unclassified"],
+    "dataClassification": ["user_device_local", "screen_content_ephemeral"],
     "securityBaseline": "strict",
     "accessibilityRequired": true,
     "changeApprovalRequiredForProduction": true
   },
   "ci": {
     "enabled": true,
-    "noChecksPolicy": "warn",
-    "checks": []
+    "noChecksPolicy": "fail",
+    "checks": [
+      {
+        "id": "config-and-policy",
+        "name": "GitHub config, workflow policy & secret-hygiene check",
+        "command": "ruby .github/scripts/validate_github_config.rb"
+      },
+      {
+        "id": "python-bridge-tests",
+        "name": "Python listener, shutdown, voice isolation & visual flow tests",
+        "command": "python3 -m unittest discover -s test -p 'test_*.py'"
+      },
+      {
+        "id": "android-unit-tests",
+        "name": "Android JVM & Robolectric unit tests",
+        "command": "./gradlew :app:testDebugUnitTest --no-daemon --console=plain"
+      },
+      {
+        "id": "android-lint",
+        "name": "Android Lint (debug)",
+        "command": "./gradlew :app:lintDebug --no-daemon --console=plain"
+      },
+      {
+        "id": "play-safe-build-and-manifest",
+        "name": "Default Play-safe debug APK, BuildConfig & merged manifest verification",
+        "command": "./gradlew :app:assembleDebug --no-daemon --console=plain"
+      },
+      {
+        "id": "opt-in-android-test-compile",
+        "name": "Opt-in screen-control instrumentation compile check",
+        "command": "./gradlew :app:compileDebugAndroidTestKotlin -Porbitdrive.enableScreenControl=true --no-daemon --console=plain"
+      },
+      {
+        "id": "release-r8-check",
+        "name": "Release Java compile & R8 shrinking verification",
+        "command": "./gradlew :app:compileReleaseJavaWithJavac :app:minifyReleaseWithR8 --no-daemon --console=plain"
+      }
+    ]
   }
 }

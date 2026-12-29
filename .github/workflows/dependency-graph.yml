@@ -1,9 +1,7 @@
 name: Dependency Graph
 
-# GitHub's static Gradle analysis walks the POMs of the Android/Kotlin plugins and
-# reports vulnerabilities for build-tool artifacts that Gradle never puts on this
-# project's classpath. Submitting the real resolved graph keeps Dependabot alerts in
-# sync with what the build actually resolves instead of third-party POM metadata.
+# Submits the real resolved Gradle dependency graph so Dependabot alerts stay in sync
+# with artifacts actually on Orbit-Drive's classpath.
 
 on:
   push:
@@ -16,7 +14,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: tarms-depgraph-${{ github.ref }}
+  group: orbitdrive-depgraph-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

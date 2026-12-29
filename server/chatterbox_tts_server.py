@@ -14,8 +14,8 @@ Quick start on Mac (Apple Silicon MPS) / Linux / Windows:
 
 Then connect phone over USB:
     adb reverse tcp:8880 tcp:8880
-and choose "Local Neural Voice (Chatterbox)" in Skydive Settings (URL: http://127.0.0.1:8880).
-(Or point Skydive to http://<your-mac-ip>:8880 on the same Wi-Fi network.)
+and choose "Local Neural Voice (Chatterbox)" in Orbit-Drive Settings (URL: http://127.0.0.1:8880).
+(Or point Orbit-Drive to http://<your-mac-ip>:8880 on the same Wi-Fi network.)
 """
 
 import argparse
@@ -120,8 +120,25 @@ class Handler(BaseHTTPRequestHandler):
             self.send_response(404)
             self.end_headers()
             return
-        length = int(self.headers.get("Content-Length", "0"))
-        raw = self.rfile.read(min(length, 65536))
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+        except ValueError:
+            err = json.dumps({"error": "Invalid Content-Length header"}).encode()
+            self.send_response(400)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(err)))
+            self.end_headers()
+            self.wfile.write(err)
+            return
+        if length <= 0 or length > 65536:
+            err = json.dumps({"error": "Content-Length must be between 1 and 65536 bytes"}).encode()
+            self.send_response(400)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(err)))
+            self.end_headers()
+            self.wfile.write(err)
+            return
+        raw = self.rfile.read(length)
         try:
             req = json.loads(raw.decode("utf-8"))
             text = str(req.get("input", "")).strip()
@@ -150,7 +167,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Skydive zero-API-key Chatterbox TTS server")
+    parser = argparse.ArgumentParser(description="Orbit-Drive zero-API-key Chatterbox TTS server")
     parser.add_argument("--mode", choices=["nano", "turbo", "multilingual"], default="nano")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8880)

@@ -2305,6 +2305,8 @@ class OrbitDriveLiveAudioEngine(
 
     fun release() {
         stopSession()
+        runCatching { mediaProjectionRef?.stop() }
+        mediaProjectionRef = null
         loudAudio.release()
         runCatching { engineScope.cancel() }
     }

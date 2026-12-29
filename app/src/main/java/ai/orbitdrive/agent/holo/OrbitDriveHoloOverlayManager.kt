@@ -111,12 +111,24 @@ class OrbitDriveHoloOverlayManager(
                 mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
                 allowFileAccess = false
                 allowContentAccess = false
+                javaScriptCanOpenWindowsAutomatically = false
                 builtInZoomControls = false
                 displayZoomControls = false
                 cacheMode = WebSettings.LOAD_NO_CACHE
             }
             addJavascriptInterface(HoloJsBridge(), "AndroidHoloBridge")
             webViewClient = object : WebViewClient() {
+                override fun shouldInterceptRequest(
+                    view: WebView?,
+                    request: android.webkit.WebResourceRequest?
+                ): android.webkit.WebResourceResponse? {
+                    val uri = request?.url ?: return null
+                    val scheme = uri.scheme?.lowercase(Locale.US).orEmpty()
+                    if (scheme == "data") return null
+                    if (scheme == "https" && uri.host == "jarvis.local") return null
+                    return android.webkit.WebResourceResponse("text/plain", "UTF-8", java.io.ByteArrayInputStream(byteArrayOf()))
+                }
+
                 override fun shouldOverrideUrlLoading(
                     view: WebView?,
                     request: android.webkit.WebResourceRequest?
@@ -201,6 +213,10 @@ class OrbitDriveHoloOverlayManager(
         val padV = (7 * density).toInt()
         val pill = TextView(appCtx).apply {
             text = "UNLOCK HUD"
+            contentDescription = "Unlock HUD overlay controls"
+            gravity = Gravity.CENTER
+            minWidth = (48 * density).toInt()
+            minHeight = (48 * density).toInt()
             textSize = 11f
             setTextColor(Color.parseColor("#00F0FF"))
             setPadding(padH, padV, padH, padV)
@@ -236,20 +252,24 @@ class OrbitDriveHoloOverlayManager(
         unlockPill = null
     }
 
+    private fun hideOverlayImmediate() {
+        panels.remove(this@OrbitDriveHoloOverlayManager)
+        removeUnlockPill()
+        webView?.let { wv ->
+            wv.removeJavascriptInterface("AndroidHoloBridge")
+            wv.stopLoading()
+            runCatching { windowManager.removeView(wv) }
+            runCatching { wv.destroy() }
+        }
+        webView = null
+        layoutParams = null
+        pageReady = false
+        pendingJsCalls.clear()
+    }
+
     fun hideOverlay() {
         mainScope.launch(Dispatchers.Main.immediate) {
-            panels.remove(this@OrbitDriveHoloOverlayManager)
-            removeUnlockPill()
-            webView?.let { wv ->
-                wv.removeJavascriptInterface("AndroidHoloBridge")
-                wv.stopLoading()
-                runCatching { windowManager.removeView(wv) }
-                runCatching { wv.destroy() }
-            }
-            webView = null
-            layoutParams = null
-            pageReady = false
-            pendingJsCalls.clear()
+            hideOverlayImmediate()
         }
     }
 
@@ -261,7 +281,7 @@ class OrbitDriveHoloOverlayManager(
 
     fun destroy() {
         mainScope.launch(Dispatchers.Main.immediate) {
-            hideOverlay()
+            hideOverlayImmediate()
             mainScope.cancel()
         }
     }
@@ -292,11 +312,17 @@ class OrbitDriveHoloOverlayManager(
 
         @JavascriptInterface
         fun saveStandaloneHtml(fullHtml: String, title: String) {
+            if (fullHtml.length > 2 * 1024 * 1024) {
+                mainScope.launch {
+                    Toast.makeText(appCtx, "Export failed: HTML report exceeds 2 MB limit.", Toast.LENGTH_SHORT).show()
+                }
+                return
+            }
             mainScope.launch {
                 runCatching {
                     val cleanName = title.replace(Regex("[^a-zA-Z0-9]+"), "_")
                         .trim('_').lowercase(Locale.US).ifBlank { "report" }
-                    val fileName = "jarvis_holo_${cleanName}_${System.currentTimeMillis()}.html"
+                    val fileName = "orbitdrive_holo_${cleanName}_${System.currentTimeMillis()}.html"
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                         val cv = ContentValues().apply {
                             put(MediaStore.Downloads.DISPLAY_NAME, fileName)

@@ -297,25 +297,31 @@ class ScreenVisionStreamer(
             return null
         }
         val bytes = if (mediaProjection != null) {
-            grabMediaProjectionFrame()
-        } else {
-            val svc = OrbitDriveAccessibilityService.instance ?: return null
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
-            val shot = runCatching {
-                svc.captureScreenJpeg(
-                    maxWidth = currentWidth,
-                    quality = jpegQuality,
-                    reuseIfFreshMs = if (force) 0L else 450L
-                )?.first
-            }.getOrNull()
-            if (shot != null && shot.isFile && shot.length() > 256L) {
-                runCatching { shot.readBytes() }.getOrNull()
+            grabMediaProjectionFrame() ?: if (enableAccessibilityFallback) {
+                captureAccessibilityFrame(force)
             } else null
+        } else {
+            captureAccessibilityFrame(force)
         }
         if (bytes != null && bytes.isNotEmpty()) {
             emitIfChanged(bytes, force = force)
         }
         return bytes
+    }
+
+    private fun captureAccessibilityFrame(force: Boolean): ByteArray? {
+        val svc = OrbitDriveAccessibilityService.instance ?: return null
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
+        val shot = runCatching {
+            svc.captureScreenJpeg(
+                maxWidth = currentWidth,
+                quality = jpegQuality,
+                reuseIfFreshMs = if (force) 0L else 450L
+            )?.first
+        }.getOrNull()
+        return if (shot != null && shot.isFile && shot.length() > 256L) {
+            runCatching { shot.readBytes() }.getOrNull()
+        } else null
     }
 
     private fun grabMediaProjectionFrame(): ByteArray? = synchronized(configLock) {

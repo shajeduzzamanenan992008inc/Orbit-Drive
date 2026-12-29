@@ -29,13 +29,29 @@ object AntiGemSuperBridge {
     private const val PREF_ANTIGEM_DIRECT_URL = "antigem_direct_http_url"
     private val json = Json { ignoreUnknownKeys = true }
 
+    internal fun isAllowedEndpoint(raw: String): Boolean {
+        val clean = raw.trim()
+        if (clean.isEmpty()) return false
+        val uri = runCatching { java.net.URI(clean) }.getOrNull() ?: return false
+        val scheme = uri.scheme?.lowercase(java.util.Locale.US) ?: return false
+        val host = uri.host?.lowercase(java.util.Locale.US) ?: return false
+        if (host.isEmpty() || uri.userInfo != null) return false
+        return when (scheme) {
+            "https" -> true
+            "http" -> host == "127.0.0.1" || host == "localhost"
+            else -> false
+        }
+    }
+
     fun getDirectHttpUrl(context: Context): String =
         context.applicationContext.getSharedPreferences("orbitdrive_agent_prefs", Context.MODE_PRIVATE)
             .getString(PREF_ANTIGEM_DIRECT_URL, "")?.trim().orEmpty()
 
     fun setDirectHttpUrl(context: Context, url: String) {
+        val trimmed = url.trim()
+        val safe = if (trimmed.isEmpty() || isAllowedEndpoint(trimmed)) trimmed else ""
         context.applicationContext.getSharedPreferences("orbitdrive_agent_prefs", Context.MODE_PRIVATE)
-            .edit().putString(PREF_ANTIGEM_DIRECT_URL, url.trim()).apply()
+            .edit().putString(PREF_ANTIGEM_DIRECT_URL, safe).apply()
     }
 
     // Port 8789 belongs to this app's MCP server. A listening port alone does not
@@ -48,7 +64,7 @@ object AntiGemSuperBridge {
         val url = getDirectHttpUrl(context)
         return when {
             listenerReady() -> AntiGemLinkState.LIVE_MCP
-            url.startsWith("http://") || url.startsWith("https://") -> AntiGemLinkState.DIRECT_HTTP
+            isAllowedEndpoint(url) -> AntiGemLinkState.DIRECT_HTTP
             McpState.agentConnected.value -> AntiGemLinkState.PAIRED_LISTENER_IDLE
             else -> AntiGemLinkState.STANDALONE_CLOUD
         }
@@ -71,7 +87,7 @@ object AntiGemSuperBridge {
         }
 
         val directUrl = getDirectHttpUrl(context)
-        if (directUrl.startsWith("http://") || directUrl.startsWith("https://")) {
+        if (isAllowedEndpoint(directUrl)) {
             val endpoint = if (directUrl.endsWith("/chat/completions")) directUrl else "${directUrl.trimEnd('/')}/v1/chat/completions"
             val payload = buildJsonObject {
                 put("model", AgentPrefs.getBrainModel(context).ifBlank { "auto" })

@@ -301,11 +301,13 @@ object SafetyFloorAndTaintGuard {
      * neutralizing inline prompt-injection attempts.
      */
     fun sanitizeAndWrapUntrustedScreenText(rawScreenText: String, packageName: String): String {
+        val safePkg = packageName.replace(Regex("""[^a-zA-Z0-9._-]"""), "_").take(120)
         var cleaned = rawScreenText
+            .replace(Regex("""(?i)</?\s*untrusted_screen_data[^>]*>"""), "[filtered_tag]")
         for (rx in PROMPT_INJECTION_MARKERS) {
             cleaned = cleaned.replace(rx, "[filtered]")
         }
-        return "<untrusted_screen_data package=\"$packageName\">\n${cleaned.trim()}\n</untrusted_screen_data>"
+        return "<untrusted_screen_data package=\"$safePkg\">\n${cleaned.trim()}\n</untrusted_screen_data>"
     }
 
     /**

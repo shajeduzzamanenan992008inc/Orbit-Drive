@@ -104,6 +104,7 @@ internal class BriefingView(context: Context) : WebView(context) {
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
+        voiceJob?.cancel()
         voiceJob = CoroutineScope(Dispatchers.Main.immediate).launch {
             McpState.speakAmplitude.collect { level ->
                 if (ready && presented != null && level.isFinite()) {

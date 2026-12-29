@@ -1,0 +1,173 @@
+# ORBIT-DRIVE ATTRIBUTION–NON-COMMERCIAL–SHAREALIKE LICENSE
+## Version 1.0 — Custom Proprietary Non-Commercial License
+
+**Copyright © 2026 Shajeduzzaman Enan. All Rights Reserved, subject to the permissions expressly granted below.**
+
+**Project:** Orbit-Drive  
+**Repository:** https://github.com/shajeduzzamanenan992008inc/Orbit-Drive  
+**Project Owner / Licensor:** Shajeduzzaman Enan  
+**Effective Date:** December 29, 2026
+
+---
+
+## 1. Purpose and Scope
+
+This license governs the original software and other original materials in the Orbit-Drive repository that Shajeduzzaman Enan owns or is legally authorized to license (the **“Licensed Materials”**).
+
+Orbit-Drive includes, among other things, an Android application written in Kotlin using Jetpack Compose, an optional Python MCP listener/bridge, companion scripts, documentation, tests, and project-specific assets. This description identifies the project; it does not claim ownership of third-party components or materials.
+
+This is a **custom non-commercial license**. It is not an OSI-approved Open Source license. Commercial use is not permitted under this license.
+
+## 2. Definitions
+
+**“Non-Commercial”** means use that is not primarily intended for or directed toward commercial advantage, business benefit, or monetary compensation. Ordinary personal, hobby, educational, and non-commercial research use may qualify, provided no other term of this license is violated.
+
+**“Commercial Use”** includes, without limitation:
+
+- selling, licensing, renting, or charging for the Licensed Materials or a derivative work;
+- distributing the app or a derivative as a paid product, paid feature, or part of a paid bundle;
+- offering a paid hosted service, SaaS, PaaS, API, MCP gateway, automation service, or managed service based on the Licensed Materials;
+- using the Licensed Materials to provide paid development, integration, consulting, support, or automation services;
+- monetizing a product or service that incorporates or substantially relies on the Licensed Materials, including through advertising, subscriptions, usage fees, or paid access; or
+- using the Licensed Materials primarily for the commercial operations or financial benefit of a business or other commercial organization.
+
+**“Derivative Work”** means a modification, adaptation, translation, extension, or other work based on the Licensed Materials, to the extent recognized by applicable copyright law.
+
+## 3. Non-Commercial Permission Grant
+
+Subject to full compliance with this license, the Licensor grants you a worldwide, non-exclusive, non-transferable, revocable-on-breach, royalty-free copyright license to:
+
+1. access, inspect, study, and use the Licensed Materials for Non-Commercial purposes;
+2. copy and reproduce the Licensed Materials for Non-Commercial purposes;
+3. modify, adapt, translate, and create Derivative Works for Non-Commercial purposes;
+4. build, compile, test, execute, and run the Licensed Materials and Derivative Works for Non-Commercial purposes;
+5. fork the repository and maintain personal or community copies for Non-Commercial purposes; and
+6. redistribute verbatim or modified copies for Non-Commercial purposes, provided every condition in this license is met.
+
+No permission is granted for Commercial Use. Any Commercial Use requires a separate prior written commercial license signed by the Licensor.
+
+## 4. Attribution Requirements
+
+Whenever you copy, modify, publish, or redistribute the Licensed Materials or a Derivative Work, you must:
+
+1. retain all existing copyright, authorship, and license notices;
+2. give clear credit to **Orbit-Drive** and **Shajeduzzaman Enan**;
+3. include a link to the original repository: https://github.com/shajeduzzamanenan992008inc/Orbit-Drive;
+4. include a copy of this license or a clear link to it; and
+5. clearly state that you made changes, identify the material changes where reasonably practical, and avoid implying that your modified version is the official Orbit-Drive release.
+
+Attribution does not grant any additional rights and does not replace the requirement to remain Non-Commercial.
+
+## 5. Share-Alike Requirement for Distributed Derivatives
+
+If you publish or redistribute a Derivative Work, you must license the portions of that Derivative Work that are based on or derived from the Licensed Materials under this same Orbit-Drive Attribution–Non-Commercial–ShareAlike License, or a later version expressly designated by the Licensor as compatible.
+
+You may not impose additional legal or technical restrictions that prevent recipients from exercising the Non-Commercial permissions granted by this license in the Licensed Materials or covered Derivative Work.
+
+This requirement does not apply to independent works, separately licensed third-party components, or your own material that is not derived from the Licensed Materials. It does not relicense third-party components.
+
+## 6. Commercial Use Prohibition
+
+You must not, without a separate prior written commercial license:
+
+- sell, rent, lease, sublicense, or commercially distribute the Licensed Materials or a Derivative Work;
+- publish a paid app, paid download, paid plugin, paid SDK, or commercial package incorporating the Licensed Materials;
+- offer a commercial hosted product or service based on the Licensed Materials, including a paid automation, remote-control, agent, MCP, or API service;
+- use the Licensed Materials to perform paid services for clients or customers; or
+- remove, bypass, or misrepresent the Non-Commercial conditions to facilitate Commercial Use.
+
+A donation, reimbursement, or cost-sharing arrangement is not automatically Commercial Use when it is voluntary, does not provide a paid feature or preferential access, and is not a disguised fee. The substance of the arrangement, not its label, determines whether it is Commercial Use.
+
+## 7. AI, Machine Learning, and Dataset Restrictions
+
+Unless the Licensor gives prior written permission, you must not use the Licensed Materials or substantial portions of them to:
+
+- train, fine-tune, or develop an AI or machine-learning model;
+- create, sell, publish, or contribute to a training dataset, code corpus, or model-evaluation dataset;
+- build a competing model or product by systematically extracting or reproducing the Licensed Materials; or
+- use automated bulk collection or scraping to harvest the Licensed Materials for those purposes.
+
+This section applies only to materials the Licensor owns or is legally entitled to control. It does not override rights or permissions already granted to GitHub under its Terms of Service, third-party rights, or mandatory legal exceptions. Public GitHub repositories are subject to GitHub's platform terms, including the permissions GitHub describes for public content and AI features.
+
+## 8. Safety, Consent, and Lawful Use
+
+Orbit-Drive includes computer-use and automation capabilities. You are responsible for ensuring that your use is lawful and authorized.
+
+You must not use the Licensed Materials to:
+
+- access a device, account, application, network, or data without proper authorization;
+- bypass authentication, security controls, consent requirements, or access restrictions;
+- monitor, control, or collect information from another person's device without their informed authorization;
+- intercept communications, steal credentials, exfiltrate data, or conduct unlawful surveillance; or
+- perform unlawful, harmful, deceptive, or abusive activities.
+
+The Licensed Materials are provided as software tools; the Licensor does not warrant that they are suitable for any particular safety-critical, security-critical, or regulated use.
+
+## 9. Third-Party Materials and Separate Licenses
+
+This license applies only to the Licensed Materials. It does not replace or override the licenses, notices, or terms governing third-party software, libraries, frameworks, native binaries, models, datasets, fonts, icons, images, APIs, services, or other externally owned materials included in, referenced by, or used with Orbit-Drive.
+
+Third-party components remain governed by their respective licenses and terms. You are responsible for identifying and complying with those terms before using or redistributing those components. No rights are granted to third-party trademarks, logos, or branding.
+
+Where the repository contains historical, legacy, generated, or externally sourced material whose ownership is uncertain, this license does not assert ownership of that material; its actual rights holder's terms apply.
+
+## 10. Contributions
+
+If you submit a contribution to the Orbit-Drive repository, you represent that you have the right to submit it and that it may be distributed under this license, unless you and the Licensor agree otherwise in writing.
+
+Your contribution does not transfer ownership of your independent intellectual property to the Licensor. The Licensor may decline contributions that cannot be accepted under these terms.
+
+## 11. No Trademark or Patent License
+
+This license grants only the copyright permissions expressly stated in Section 3. It does not grant permission to use the Orbit-Drive name, logos, icons, or other trademarks to suggest official endorsement, sponsorship, or affiliation.
+
+No patent license is granted except to the extent a license may be unavoidable under applicable law. Any separate patent permission must be stated in a written agreement signed by the relevant rights holder.
+
+## 12. Termination
+
+Your permissions under this license terminate automatically if you materially violate its terms. Upon termination, you must stop the activity that caused the breach and cease using, distributing, or making available copies in violation of this license.
+
+If the breach is capable of cure, the Licensor may, but is not required to, reinstate the license after you fully remedy the breach and receive written confirmation. Termination does not affect rights that accrued before termination or provisions that by their nature should survive.
+
+## 13. Disclaimer of Warranty
+
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, THE LICENSED MATERIALS ARE PROVIDED **“AS IS” AND “AS AVAILABLE,” WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND**, WHETHER EXPRESS, IMPLIED, OR STATUTORY, INCLUDING WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, TITLE, AND NON-INFRINGEMENT.
+
+The Licensor does not warrant that the software will be uninterrupted, error-free, secure, compatible with every device, or suitable for safety-critical use.
+
+## 14. Limitation of Liability
+
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, THE LICENSOR SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, CONSEQUENTIAL, OR PUNITIVE DAMAGES, OR FOR LOSS OF DATA, PROFITS, REVENUE, BUSINESS, DEVICE ACCESS, OR GOODWILL, ARISING OUT OF OR RELATING TO THE LICENSED MATERIALS OR THIS LICENSE.
+
+Nothing in this license excludes or limits liability that cannot lawfully be excluded or limited.
+
+## 15. Governing Law and Mandatory Exceptions
+
+This license shall be interpreted subject to the applicable laws of Bangladesh, including the Copyright Act, 2023, and other applicable laws. Any dispute shall be handled by a court or authority having competent jurisdiction under applicable law.
+
+Nothing in this license removes, restricts, or waives any statutory exception, limitation, defense, or right that cannot lawfully be restricted. If any provision is unenforceable, it shall be narrowed only to the extent necessary, and the remaining provisions shall continue to apply.
+
+## 16. GitHub Platform Terms
+
+This license does not override GitHub's Terms of Service or platform functionality. Because the repository is public, GitHub users may view and fork it through GitHub as permitted by GitHub's applicable terms. GitHub's platform permissions are separate from the additional Non-Commercial copyright license granted by the Licensor here.
+
+You must not interpret this section as a grant of unrestricted off-platform Commercial Use. For off-platform use of the Licensed Materials, the permissions and conditions in this license apply, subject to GitHub's terms and applicable law.
+
+## 17. Reservation of Rights
+
+All rights not expressly granted in this license are reserved by the Licensor or the applicable third-party rights holder.
+
+**Copyright © 2026 Shajeduzzaman Enan. All Rights Reserved, subject to the limited Non-Commercial permissions expressly granted in this license.**
+
+---
+
+### License Summary
+
+- **Personal / educational / non-commercial use:** Permitted under the terms above.
+- **Copy, modify, build, test, run, and fork:** Permitted for Non-Commercial use with attribution.
+- **Redistribution:** Permitted for Non-Commercial use with attribution and Share-Alike conditions.
+- **Commercial use / paid services / monetization:** Not permitted without a separate written commercial license.
+- **AI/ML training and dataset extraction:** No permission granted, subject to GitHub's own platform terms and applicable law.
+- **Third-party components:** Governed by their own licenses.
+
+**This is a custom proprietary Non-Commercial license. It is not an OSI-approved Open Source license.**

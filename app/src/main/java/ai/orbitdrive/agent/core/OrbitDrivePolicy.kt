@@ -72,7 +72,7 @@ object OrbitDrivePolicy {
         return if (svc.performGlobal("home").ok) "Returning home." else "I couldn't return home."
     }
 
-    private val financial = Regex("""bank|बैंक|बैंकिंग|wallet|paypal|paytm|phonepe|googlepay|gpay|tez\.app|esewa|khalti|fonepay|connectips|authenticator|password|bitwarden|1password|keepass|vault|private space|securefolder|upiapp|mobilemoney|google pay|com\.google\.android\.apps\.nbu\.paisa""")
+    private val financial = Regex("""bank|banking|ব্যাংক|बैंक|बैंकिंग|wallet|paypal|paytm|phonepe|googlepay|gpay|tez\.app|esewa|khalti|fonepay|connectips|bkash|nagad|rocket|upay|binance|coinbase|metamask|robinhood|authenticator|password|bitwarden|1password|keepass|vault|private space|securefolder|upiapp|mobilemoney|google pay|com\.google\.android\.apps\.nbu\.paisa""")
     fun protected(context: Context, pkg: String, label: String = ""): Boolean {
         if (pkg == context.packageName) return false
         if (context.getSharedPreferences("private_apps", 0).getBoolean(pkg, false)) return true
@@ -109,6 +109,8 @@ object OrbitDrivePolicy {
         val notifyListener = state.activeListenerCount.value > 0
         state.setRunning(false)
         ai.orbitdrive.agent.brain.ContinuousTaskController.cancel("exit")
+        ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.onSessionTerminated("Orbit-Drive entered sleep mode.")
+        ai.orbitdrive.agent.computeruse.OverlayAnnotationBridge.clear()
         ai.orbitdrive.agent.brain.OrbitDriveCommandRouter.stopPreview()
         ai.orbitdrive.agent.brain.OrbitDriveCommandRouter.voiceRevision.incrementAndGet()
         val shutdown = Runnable {

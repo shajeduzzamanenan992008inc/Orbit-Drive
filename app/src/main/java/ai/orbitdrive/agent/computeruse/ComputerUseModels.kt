@@ -276,7 +276,11 @@ data class MultiAppStep(
     val targetApp: String,
     val actionHint: ComputerActionRequest,
     val dependsOnStepIndex: Int? = null,
-    val verificationGoal: String = ""
+    val verificationGoal: String = "",
+    val condition: String = "",
+    val riskCategory: String = "standard",
+    val fallbackHint: String = "",
+    val requiresConfirmation: Boolean = false
 )
 
 data class MultiAppPlan(
@@ -334,6 +338,14 @@ data class ComputerUseTaskState(
     val activeMultiAppPlan: MultiAppPlan? = null,
     val executionProfile: ExecutionProfile = ExecutionProfile.BALANCED,
     val overlaySettings: OverlayVisualSettings = OverlayVisualSettings(),
+    val customInstructions: String = "",
+    val blockedKeywords: List<String> = emptyList(),
+    val completedStepIndices: Set<Int> = emptySet(),
+    val invalidatedStepIndices: Set<Int> = emptySet(),
+    val screenStreamState: String = "IDLE",
+    val screenStreamFrames: Long = 0L,
+    val screenStreamResolution: String = "",
+    val screenStreamRotation: Int = 0,
     val metrics: ComputerUseLatencyMetrics = ComputerUseLatencyMetrics(),
     val startedAtMs: Long = 0L,
     val updatedAtMs: Long = 0L

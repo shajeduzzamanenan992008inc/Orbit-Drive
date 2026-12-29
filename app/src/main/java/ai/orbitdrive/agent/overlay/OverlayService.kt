@@ -998,14 +998,14 @@ class OverlayService : Service() {
                 userConfirmed = true,
                 acknowledgeUnresolved = true
             )
+            ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.resume(userConfirmed = true)
             McpState.setMode(AgentMode.ACT)
             AgentPrefs.setMode(applicationContext, AgentMode.ACT)
             jarvisRobotView?.triggerGreetingWave("Ready!")
             McpState.appendLog("Resumed via floating button")
             showFloatingToast("Resumed Act mode")
         } else {
-            OrbitDriveAccessibilityService.bumpEpoch("floating_stop_pill", isUserTakeover = true)
-            ai.orbitdrive.agent.control.ExecutionControlGate.pauseByUserTakeover(reason = "floating_pill")
+            ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.triggerUserTakeover("Paused via floating stop pill.")
             McpState.setHighlight(null)
             McpState.setMode(AgentMode.PAUSE)
             AgentPrefs.setMode(applicationContext, AgentMode.PAUSE)
@@ -1238,6 +1238,8 @@ class OverlayService : Service() {
                 pass1GlowPaint.color = glowColor
                 pass3CoreStrokePaint.color = resolvedColor
                 ripplePaint.color = resolvedColor
+                spotlightFillPaint.color = Color.argb(28, Color.red(resolvedColor), Color.green(resolvedColor), Color.blue(resolvedColor))
+                dropHaloPaint.color = Color.argb(204, Color.red(resolvedColor), Color.green(resolvedColor), Color.blue(resolvedColor))
                 chipBorderPaint.color = Color.argb(175, Color.red(resolvedColor), Color.green(resolvedColor), Color.blue(resolvedColor))
                 chipTextPaint.textSize = TypedValue.applyDimension(
                     TypedValue.COMPLEX_UNIT_SP,
@@ -1270,11 +1272,14 @@ class OverlayService : Service() {
                     startPulseIfNeeded()
                 }
                 if (next.autoExpireMs > 0L) {
+                    val expectedTarget = next
                     val run = Runnable {
-                        target = null
-                        stopAnimations()
-                        McpState.setHighlight(null)
-                        postInvalidate()
+                        if (target === expectedTarget) {
+                            target = null
+                            stopAnimations()
+                            McpState.setHighlight(null)
+                            postInvalidate()
+                        }
                     }
                     expireRunnable = run
                     val maxExpire = if (next.kind == "teach") 30_000L else 12_000L
@@ -1418,13 +1423,30 @@ class OverlayService : Service() {
                 canvas.drawCircle(cx, cy, ringR, ripplePaint)
                 canvas.drawCircle(cx, cy, baseR * 0.35f, dropBuddyPaint)
                 drawCornerBrackets(canvas, rect, dp(10f))
-            } else if (h.kind == "circle") {
+            } else if (h.kind == "circle" || h.kind == "ring") {
                 val cx = rect.centerX()
                 val cy = rect.centerY()
                 val rad = maxOf(rect.width(), rect.height()) * 0.54f + dp(pulsePhase * 4f)
                 canvas.drawCircle(cx, cy, rad, pass1GlowPaint)
                 canvas.drawCircle(cx, cy, rad, pass2DarkHaloPaint)
                 canvas.drawCircle(cx, cy, rad, pass3CoreStrokePaint)
+            } else if (h.kind == "corners") {
+                // Tactical minimal corners style without heavy tinted fill or halo.
+                drawCornerBrackets(canvas, rect, dp(14f))
+            } else if (h.kind == "progress") {
+                canvas.drawRoundRect(rect, dp(8f), dp(8f), pass2DarkHaloPaint)
+                canvas.drawRoundRect(rect, dp(8f), dp(8f), pass3CoreStrokePaint)
+                val barW = rect.width() * (0.28f + 0.72f * pulsePhase.coerceIn(0f, 1f))
+                canvas.drawLine(rect.left, rect.top - dp(4f), rect.left + barW, rect.top - dp(4f), pass3CoreStrokePaint)
+            } else if (h.kind == "arrow") {
+                val tx = rect.centerX()
+                val ty = rect.centerY()
+                val ox = (tx - dp(38f)).coerceAtLeast(dp(12f))
+                val oy = (ty - dp(38f)).coerceAtLeast(dp(12f))
+                canvas.drawLine(ox, oy, tx, ty, pass2DarkHaloPaint)
+                canvas.drawLine(ox, oy, tx, ty, pass3CoreStrokePaint)
+                canvas.drawCircle(tx, ty, dp(4.5f), dropBuddyPaint)
+                drawCornerBrackets(canvas, rect, dp(10f))
             } else {
                 val haloExpand = dp(2f + pulsePhase * 6f)
                 haloRect.set(
@@ -1485,12 +1507,28 @@ class OverlayService : Service() {
                 val padH = dp(10f)
                 val chipW = textW + padH * 2f
                 val chipH = dp(26f)
+                val topInset = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    runCatching {
+                        rootWindowInsets?.getInsetsIgnoringVisibility(
+                            android.view.WindowInsets.Type.statusBars() or android.view.WindowInsets.Type.displayCutout()
+                        )?.top ?: 0
+                    }.getOrDefault(0).toFloat()
+                } else 0f
+                val bottomInset = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    runCatching {
+                        rootWindowInsets?.getInsetsIgnoringVisibility(
+                            android.view.WindowInsets.Type.navigationBars() or android.view.WindowInsets.Type.displayCutout()
+                        )?.bottom ?: 0
+                    }.getOrDefault(0).toFloat()
+                } else 0f
+                val safeTop = maxOf(dp(36f), topInset + dp(8f))
+                val safeBottom = maxOf(dp(10f), bottomInset + dp(8f))
                 val chipLeft = h.leftPx.coerceIn(dp(10f), maxOf(dp(10f), width - chipW - dp(10f)))
                 val aboveTop = h.topPx - chipH - dp(8f)
-                val chipTop = if (aboveTop >= dp(36f)) {
+                val chipTop = if (aboveTop >= safeTop) {
                     aboveTop
                 } else {
-                    (h.bottomPx + dp(8f)).coerceAtMost(maxOf(dp(10f), height - chipH - dp(10f)))
+                    (h.bottomPx + dp(8f)).coerceIn(safeTop, maxOf(safeTop, height - chipH - safeBottom))
                 }
                 if (chipLeft.isFinite() && chipTop.isFinite()) {
                     chipRect.set(chipLeft, chipTop, chipLeft + chipW, chipTop + chipH)

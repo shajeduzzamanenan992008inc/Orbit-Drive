@@ -21,21 +21,21 @@ sealed class ParsedComputerIntent {
 object BanglaEnglishIntentParser {
 
     private val STOP_WORDS = listOf(
-        "কাজ বন্ধ করো", "এই কাজটা বন্ধ করো", "বন্ধ করো", "থামো", "থামুন", "বাতিল",
+        "কাজ বন্ধ করো", "এই কাজটা বন্ধ করো", "বন্ধ করো", "stop করো", "cancel করো", "থামো", "থামুন", "বাতিল",
         "stop task", "cancel task", "stop orbit-drive", "stop orbitdrive", "emergency stop", "stop"
     )
     private val STOP_SCROLL_WORDS = listOf(
-        "stop scrolling", "don't scroll", "do not scroll", "স্ক্রল বন্ধ করো", "স্ক্রল থামাও"
+        "stop scrolling", "don't scroll", "do not scroll", "স্ক্রল বন্ধ করো", "স্ক্রল থামাও", "scroll বন্ধ করো"
     )
     private val DONT_CLICK_WORDS = listOf(
         "don't click that", "do not click that", "don't tap that", "do not tap that",
-        "ওই বাটনে ক্লিক কোরো না", "ক্লিক কোরো না", "ট্যাপ কোরো না", "চাপ দিও না"
+        "ওই বাটনে ক্লিক কোরো না", "ক্লিক কোরো না", "ট্যাপ কোরো না", "চাপ দিও না", "click কোরো না", "tap কোরো না"
     )
     private val RESUME_WORDS = listOf(
-        "আবার শুরু করো", "চালিয়ে যাও", "চালু করো", "resume", "continue", "resume orbit-drive"
+        "আবার শুরু করো", "চালিয়ে যাও", "চালু করো", "resume করো", "continue করো", "resume", "continue", "resume orbit-drive"
     )
     private val PAUSE_WORDS = listOf(
-        "অপেক্ষা করো", "একটু দাঁড়াও", "দাঁড়াও", "পজ করো",
+        "অপেক্ষা করো", "একটু দাঁড়াও", "দাঁড়াও", "পজ করো", "pause করো",
         "pause task", "pause orbit-drive", "pause", "hold on", "wait a second", "wait"
     )
     private val BACK_WORDS = listOf(
@@ -51,14 +51,14 @@ object BanglaEnglishIntentParser {
     private val ORDINAL_EN = Regex("""(?i)^(?:use|tap|click|open|select|pick)\s+(?:the\s+)?(first|second|third|fourth|fifth|1st|2nd|3rd|4th|5th)\s+(?:one|result|item|link|option)?[.?!]*$""")
     private val ORDINAL_BN = Regex("""^(প্রথম|দ্বিতীয়|তৃতীয়|চতুর্থ|পঞ্চম)\s*(?:টা|টি|ফলাফল|অপশন)?\s*(?:খোলো|ব্যবহার করো|চাপ দাও|সিলেক্ট করো)?[।?!.]*$""")
 
-    private val BANGLA_OPEN_SUFFIX = Regex("""^(.+?)\s*(?:খোলো|ওপেন করো|-এ যাও|এ যাও|খুলুন)[।?!.]*$""")
+    private val BANGLA_OPEN_SUFFIX = Regex("""^(.+?)\s*(?:খোলো|ওপেন করো|open করো|open koro|-এ যাও|এ যাও|খুলুন)[।?!.]*$""", RegexOption.IGNORE_CASE)
     private val EN_OPEN_PREFIX = Regex("""(?i)^(?:open|launch|go to|switch to)\s+(.+?)[.?!]*$""")
     private val EN_REDIRECT = Regex("""(?i)^(?:actually,?\s*)?(?:open|use|switch to|try)\s+(.+?)\s+instead[.?!]*$""")
     private val EN_REDIRECT_SHORT = Regex("""(?i)^actually,?\s*(?:open|use|switch to|try)\s+(.+?)[.?!]*$""")
     private val BN_REDIRECT = Regex("""^(?:না,?\s*|এটা বাদ দাও,?\s*)?(.+?)\s*(?:ব্যবহার করো|দিয়ে করো|খোলো তার বদলে|খোলো)[।?!.]*$""")
-    private val BN_SEARCH = Regex("""^(.+?)(?:-এ|\s+এ)\s+(?:একটা\s+|একটি\s+)?(.+?)\s+(?:খুঁজে দাও|সার্চ করো|খোঁজো)[।?!.]*$""")
+    private val BN_SEARCH = Regex("""^(.+?)(?:-এ|\s+এ)\s+(?:একটা\s+|একটি\s+)?(.+?)\s+(?:খুঁজে দাও|সার্চ করো|search করো|খোঁজো)[।?!.]*$""", RegexOption.IGNORE_CASE)
     private val EN_TAP = Regex("""(?i)^(?:tap|click|press)\s+(?:the\s+)?(.+?)(?:\s+button)?[.?!]*$""")
-    private val BN_TAP = Regex("""^(?:এই\s+)?(.+?)\s*(?:বাটনে|টাতে|এ)?\s*চাপ দাও[।?!.]*$""")
+    private val BN_TAP = Regex("""^(?:এই\s+)?(.+?)\s*(?:বাটনে|টাতে|এ)?\s*(?:চাপ দাও|tap করো|click করো)[।?!.]*$""", RegexOption.IGNORE_CASE)
     private val COPY_WORDS = listOf("copy করো", "কপি করো", "copy this", "copy text")
 
     fun isHighConfidenceActionablePartial(raw: String): Boolean {

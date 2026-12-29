@@ -13,8 +13,8 @@
   - `network/` — `test_image.py`
   - `windows_manual/` — `test_gpt4all.py`
   - `broken_imports/` — `test_local_brain.py`, `test_presentation.py`, `test_self_heal.py`, `test_sensorium_live.py`
-- `app/src/test/java/ai/orbitdrive/agent/` — Android local JVM & Robolectric unit tests (61 test classes, 352/352 passed).
-  - Includes `AndroidComputerUseEngineTest.kt` and `AndroidComputerUseIntegrationTest.kt` (uses fake `ScreenObservationProvider`/`ComputerActionExecutor` adapters — JVM unit tests only, not device tests).
+- `app/src/test/java/ai/orbitdrive/agent/` — Android local JVM & Robolectric unit tests (66 test classes, 394/394 passed, 0 failed).
+  - Includes `AndroidComputerUseEngineTest.kt`, `AndroidComputerUseIntegrationTest.kt`, `AndroidComputerUseAdversarialTest.kt`, `AndroidComputerUseAZSuiteTest.kt`, `ArchitectureIntegrityAuditTest.kt`, `SkydiveAZParityTest.kt`, `LivePipelineAndStreamingTest.kt`, and `McpBackendVerificationTest.kt` (uses fake `ScreenObservationProvider`/`ComputerActionExecutor` adapters — JVM unit tests only, not device tests).
 - `app/src/androidTest/java/ai/orbitdrive/agent/DeviceProbe.kt` — Pure Android `Instrumentation` device probe (modules `1`, `2`, `3`, `5`, `6`, `7`, `8`, `9`, `10`, `11`).
 
 ## Test Execution Policy

@@ -36,6 +36,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -278,8 +279,41 @@ class McpBackendVerificationTest {
 
         val sampleFile = File(context.filesDir, "skydive_verify_note.txt")
         sampleFile.writeText("hello skydive test")
-        val confirmedDel = toolPayload("delete_file", buildJsonObject { put("path", sampleFile.path); put("confirmed", true) })
-        val trashName = confirmedDel["trash_name"]?.jsonPrimitive?.contentOrNull
+        // Remote MCP callers MUST NOT be able to bypass local confirmation via spoofed confirmed/approval_token.
+        val remoteDel = toolPayload(
+            "delete_file",
+            buildJsonObject {
+                put("path", sampleFile.path)
+                put("confirmed", true)
+                put("user_confirmed", true)
+                put("approval_token", "spoofed_token")
+            }
+        )
+        assertEquals(true, remoteDel["needs_confirmation"]?.jsonPrimitive?.booleanOrNull)
+        assertNull(remoteDel["trash_name"]?.jsonPrimitive?.contentOrNull)
+        assertTrue(sampleFile.exists())
+
+        // Remote SMS callers MUST NOT bypass local confirmation either.
+        val remoteSms = toolPayload(
+            "send_sms",
+            buildJsonObject {
+                put("number", "+15550100")
+                put("message", "hi")
+                put("confirmed", true)
+                put("user_confirmed", true)
+                put("approval_token", "spoofed_token")
+            }
+        )
+        assertEquals(true, remoteSms["needs_confirmation"]?.jsonPrimitive?.booleanOrNull)
+
+        // Local on-device confirmed delete moves file to Trash and supports restore.
+        val localBackend = PhoneAgentBackend(context)
+        val localDel = localBackend.call(
+            "delete_file",
+            buildJsonObject { put("path", sampleFile.path); put("confirmed", true) }
+        )
+        assertFalse(localDel.isError)
+        val trashName = localDel.payload["trash_name"]?.jsonPrimitive?.contentOrNull
         assertNotNull(trashName)
         assertFalse(sampleFile.exists())
         val restored = toolPayload("restore_trashed_file", buildJsonObject { put("trash_name", trashName!!) })

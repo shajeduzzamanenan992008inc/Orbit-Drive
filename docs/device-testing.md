@@ -69,3 +69,15 @@ adb logcat -d -s OnDeviceLiteRtBrain:V OrbitDriveAccessibility:V McpService:V Ov
 adb shell dumpsys accessibility | grep -A 15 ai.orbitdrive
 adb shell getprop ro.product.cpu.abilist
 ```
+
+## 6. Additional Skydive-Inspired Real-Device Checks
+
+| Check | Procedure on Device | Pass Criteria | Status |
+| --- | --- | --- | --- |
+| **Takeover / User-Input-Wins** | Start a multi-step task, then press the floating pill or manually switch apps | State flips immediately to `USER_TAKEOVER`, overlay clears, drag hold cancels, and Resume requires explicit confirmation | Not executed (no device) |
+| **Highlight Styles & Insets** | Cycle `Style: Spotlight / Ring / Corners` and `Text` scale in Live Agent Activity while rotating portrait ↔ landscape | Distinct canvas rendering, callout pills stay clear of status/nav bars and display cutout | Not executed (no device) |
+| **Custom Rules Boundary** | Save `block: checkout` in **Rules**, then ask Orbit-Drive (voice or text) to tap `Checkout` | Both `AndroidComputerUseEngine` and live voice tools reject with `user_custom_boundary` | Not executed (no device) |
+| **Live Bidirectional Redirect** | Type or speak `"Actually open YouTube instead"` / `"Chrome খোলো"` mid-run | `redirectRevision` increments, superseded steps marked `✕`, completed steps preserved `✓` | Not executed (no device) |
+| **Double-Tap Emergency Stop** | Rapidly trigger `registerEmergencyStopTap()` twice within 1 s | Task transitions to `CANCELLED`, bound approval tokens invalidated immediately | Not executed (no device; JVM-tested at `177 µs`) |
+| **MediaProjection Rotation & Revocation** | Start live screen stream, rotate portrait ↔ landscape, then revoke screen-sharing permission from system notification | Stream reconfigures cleanly without black-edge/leak, falls back to Accessibility screenshots on API 30+ (or transitions to `STOPPED_REVOKED`), and clears state on stop | Not executed (no device; lifecycle unit-tested in `LivePipelineAndStreamingTest`) |
+| **Live Voice Error Recovery & Modality Switch** | Start a live task via voice, switch to text mid-run, toggle airplane mode briefly | Task transitions to `RECOVERING` keeping `taskId` and completed steps intact, clears partial transcript, and stays responsive | Not executed (no device; engine recovery unit-tested in `LivePipelineAndStreamingTest`) |

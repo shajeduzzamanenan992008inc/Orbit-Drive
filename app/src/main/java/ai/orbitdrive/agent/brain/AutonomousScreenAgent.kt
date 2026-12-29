@@ -342,6 +342,11 @@ object AutonomousScreenAgent {
             preemptPrevious = false
         ) ?: return@withContext AutonomousRunResult(false, 0, "Another task is already running.")
 
+        if (!AndroidComputerUseEngine.tryAcquireWorkflow()) {
+            ExecutionControlGate.finishBlocked(lease, "workflow_busy")
+            return@withContext AutonomousRunResult(false, 0, "Another computer-use workflow is already running.")
+        }
+
         val observer = AndroidScreenObservationProvider(context, { OrbitDriveAccessibilityService.instance })
         val executor = AndroidComputerActionExecutor(context, backend, { OrbitDriveAccessibilityService.instance })
 
@@ -497,7 +502,19 @@ Rules:
                     )
                 }
 
-                // Check if user redirected mid-planner-call before acting on stale plan.
+                // Check if user redirected or stopped mid-planner-call before acting on stale plan.
+                if (cancelEpoch.get() != runEpoch ||
+                    AndroidComputerUseEngine.currentEpoch() != engineEpoch ||
+                    ExecutionControlGate.isUserPaused()
+                ) {
+                    if (AndroidComputerUseEngine.peekPendingRedirect() != null) continue
+                    finishedWithLease = true
+                    ExecutionControlGate.finishBlocked(lease, "cancelled_during_planning")
+                    return@withContext finishRun(
+                        context, AutonomousAgentPhase.CANCELLED, false, step - 1,
+                        "Stopped during planning — you took back control.", "Cancelled"
+                    )
+                }
                 if (AndroidComputerUseEngine.peekPendingRedirect() != null) {
                     continue
                 }
@@ -569,6 +586,7 @@ Rules:
                     executor = executor,
                     runEpoch = engineEpoch,
                     waitForTransition = { ms -> svc.waitForWindowChange(ms) },
+                    enforceWallClockFreshness = true,
                     onAuditLog = { kind, summary, app ->
                         runCatching { ActivityJournal.record(context, kind = kind, summary = summary, app = app) }
                     }
@@ -659,6 +677,7 @@ Rules:
                 "Finished $stepsLimit steps for: $activeGoal", "Step limit reached"
             )
         } finally {
+            AndroidComputerUseEngine.releaseWorkflow()
             if (!finishedWithLease) {
                 ExecutionControlGate.finishBlocked(lease, "aborted")
                 val cur = _state.value

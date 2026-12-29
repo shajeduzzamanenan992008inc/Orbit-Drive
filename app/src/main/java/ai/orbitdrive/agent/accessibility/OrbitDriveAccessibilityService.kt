@@ -192,6 +192,9 @@ class OrbitDriveAccessibilityService : AccessibilityService() {
             }
             val next = epochCounter.incrementAndGet()
             McpState.appendLog("Epoch -> $next ($reason)")
+            if (isUserTakeover && !reason.startsWith("computer_use_")) {
+                ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.onUserInteractionDetected(reason)
+            }
             return next
         }
 

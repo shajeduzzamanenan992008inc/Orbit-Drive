@@ -47,6 +47,7 @@ object AndroidComputerUseEngine {
     private val redirectSeq = AtomicLong(0L)
     private val pendingRedirect = AtomicReference<LiveRedirectInstruction?>(null)
     private val activeWorkflowRunning = AtomicBoolean(false)
+    private val lastEmergencyTapMs = AtomicLong(0L)
     @Volatile private var lastObservation: ScreenObservation? = null
     @Volatile private var activeSessionId: String = "sess_" + UUID.randomUUID().toString().take(8)
 
@@ -93,6 +94,67 @@ object AndroidComputerUseEngine {
         }
     }
 
+    /**
+     * Skydive-style custom user instructions & boundaries (strictly additive to safety floor;
+     * can restrict additional keywords/targets, never weaken built-in security rules).
+     */
+    fun setCustomInstructions(rules: String) {
+        val clean = rules.trim().take(360)
+        val parsedBlocked = parseBlockedKeywordsFromRules(clean)
+        _taskState.value = _taskState.value.copy(
+            customInstructions = clean,
+            blockedKeywords = parsedBlocked,
+            updatedAtMs = System.currentTimeMillis()
+        )
+    }
+
+    fun setBlockedKeywords(keywords: List<String>) {
+        val clean = keywords.map { it.trim().lowercase() }.filter { it.length >= 2 }.distinct().take(24)
+        _taskState.value = _taskState.value.copy(
+            blockedKeywords = clean,
+            updatedAtMs = System.currentTimeMillis()
+        )
+    }
+
+    /**
+     * Returns the matched user-configured blocked keyword if [combinedText] violates an additive
+     * custom boundary rule, or null if permitted.
+     */
+    fun checkUserCustomBoundary(combinedText: String): String? {
+        val userBlocked = _taskState.value.blockedKeywords
+        if (userBlocked.isEmpty() || combinedText.isBlank()) return null
+        val low = combinedText.lowercase()
+        return userBlocked.firstOrNull { kw -> kw.length >= 2 && low.contains(kw) }
+    }
+
+    internal fun parseBlockedKeywordsFromRules(rules: String): List<String> {
+        if (rules.isBlank()) return emptyList()
+        val found = LinkedHashSet<String>()
+        val pattern = Regex("""(?i)(?:^|[\s;,.])(?:block|deny|avoid|never\s+tap|don't\s+tap|do\s+not\s+tap|নিষেধ)\s*[:=-]\s*([^\n;]+)""")
+        for (m in pattern.findAll(rules)) {
+            m.groupValues[1].split(',').forEach { token ->
+                val clean = token.trim().lowercase().trim('"', '\'')
+                if (clean.length >= 2) found.add(clean)
+            }
+        }
+        return found.toList().take(24)
+    }
+
+    /**
+     * Double-tap / double-key Emergency Stop helper (triggers immediately when two presses occur
+     * within [windowMs], modeled after instant hardware kill-switches).
+     */
+    fun registerEmergencyStopTap(nowMs: Long = System.currentTimeMillis(), windowMs: Long = 1_000L): Boolean {
+        val prev = lastEmergencyTapMs.getAndSet(nowMs)
+        return if (prev > 0L && (nowMs - prev) in 0L..windowMs) {
+            lastEmergencyTapMs.set(0L)
+            emergencyStop("Emergency Stop triggered by double-tap.")
+            true
+        } else {
+            false
+        }
+    }
+
     fun switchModality(modality: String) {
         val clean = if (modality.equals("VOICE", ignoreCase = true)) "VOICE" else "TEXT"
         _taskState.value = _taskState.value.copy(
@@ -105,6 +167,51 @@ object AndroidComputerUseEngine {
         _taskState.value = _taskState.value.copy(
             liveAudioActive = active,
             inputModality = if (active) "VOICE" else _taskState.value.inputModality,
+            updatedAtMs = System.currentTimeMillis()
+        )
+    }
+
+    /**
+     * Publishes live screen capture/streaming health into the authoritative shared task state.
+     */
+    fun updateScreenStreamStatus(
+        state: String,
+        frames: Long = _taskState.value.screenStreamFrames,
+        resolution: String = _taskState.value.screenStreamResolution,
+        rotation: Int = _taskState.value.screenStreamRotation
+    ) {
+        _taskState.value = _taskState.value.copy(
+            screenStreamState = state.ifBlank { "IDLE" },
+            screenStreamFrames = frames.coerceAtLeast(0L),
+            screenStreamResolution = resolution,
+            screenStreamRotation = rotation,
+            updatedAtMs = System.currentTimeMillis()
+        )
+    }
+
+    /**
+     * Transitions an active task cleanly into RECOVERING on transient audio/provider disconnects,
+     * preserving completed step progress while invalidating stale bound approvals and overlays.
+     */
+    fun recoverFromProviderError(reason: String) {
+        val clean = reason.trim().ifBlank { "Transient provider interruption." }
+        cancelEpoch.incrementAndGet()
+        pendingRedirect.set(null)
+        SafetyFloorAndTaintGuard.invalidateAllBoundTokens()
+        OverlayAnnotationBridge.clear()
+        val cur = _taskState.value
+        val nextState = if (cur.isRunning && cur.state.canTransitionTo(ComputerUseState.RECOVERING)) {
+            ComputerUseState.RECOVERING
+        } else {
+            cur.state
+        }
+        _taskState.value = cur.copy(
+            state = nextState,
+            partialTranscript = "",
+            activeAnnotations = emptyList(),
+            recoveryNote = clean,
+            reasoningSummary = if (cur.isRunning) "Recovering: $clean" else cur.reasoningSummary,
+            executionStatus = if (cur.isRunning) "Recovering" else cur.executionStatus,
             updatedAtMs = System.currentTimeMillis()
         )
     }
@@ -171,6 +278,8 @@ object AndroidComputerUseEngine {
             activeMultiAppPlan = plan,
             executionProfile = profile,
             overlaySettings = _overlaySettings.value,
+            customInstructions = _taskState.value.customInstructions,
+            blockedKeywords = _taskState.value.blockedKeywords,
             startedAtMs = nowMs,
             updatedAtMs = nowMs
         )
@@ -233,7 +342,19 @@ object AndroidComputerUseEngine {
         )
     }
 
+    fun tryAcquireWorkflow(): Boolean = activeWorkflowRunning.compareAndSet(false, true)
+
+    fun releaseWorkflow() {
+        activeWorkflowRunning.set(false)
+    }
+
+    fun isWorkflowActive(): Boolean = activeWorkflowRunning.get()
+
     fun recordAnnotation(spec: VisualAnnotationSpec, currentObs: ScreenObservation): Boolean {
+        if (ExecutionControlGate.isUserPaused() || !_overlaySettings.value.annotationsVisible || !spec.bounds.isValid) {
+            OverlayAnnotationBridge.clear()
+            return false
+        }
         if (!VisualGroundingAndObservation.isAnnotationFresh(spec, currentObs)) {
             OverlayAnnotationBridge.clear()
             return false
@@ -274,13 +395,31 @@ object AndroidComputerUseEngine {
                 "protected_screen"
             )
         }
+        val matchedNode = if (request.nodeId.isNotBlank()) {
+            observation.elements.firstOrNull { it.id == request.nodeId }
+        } else null
         val focusedPasswordElement = observation.elements.any { it.focused && it.password }
-        if (request.type == ComputerActionType.TYPE_TEXT && (observation.hasPasswordFocused || focusedPasswordElement)) {
+        val targetsPasswordElement = matchedNode?.password == true
+        if (request.type == ComputerActionType.TYPE_TEXT &&
+            (observation.hasPasswordFocused || focusedPasswordElement || targetsPasswordElement)
+        ) {
             return SafetyFloorAndTaintGuard.GateAssessment(
                 SafetyFloorAndTaintGuard.GateDecision.HARD_DENY,
                 "Blocked: password field is focused.",
                 "credential_field"
             )
+        }
+
+        // Enforce observation freshness when caller provides a clock distinct from observation.timestampMs.
+        if (nowMs != observation.timestampMs) {
+            val obsAge = nowMs - observation.timestampMs
+            if (obsAge !in 0L..maxAgeMs) {
+                return SafetyFloorAndTaintGuard.GateAssessment(
+                    SafetyFloorAndTaintGuard.GateDecision.HARD_DENY,
+                    "Observation is stale (${obsAge}ms old, max ${maxAgeMs}ms). Re-observe before acting.",
+                    "stale_observation"
+                )
+            }
         }
 
         if (request.target != null && !VisualGroundingAndObservation.isCoordinateFresh(request.target, observation, nowMs, maxAgeMs)) {
@@ -364,10 +503,11 @@ object AndroidComputerUseEngine {
             request.type == ComputerActionType.TYPE_TEXT -> "type_text"
             else -> request.type.name.lowercase()
         }
-        val baseLabel = request.target?.label?.ifBlank { request.targetQuery } ?: request.targetQuery
+        val baseLabel = request.target?.label?.ifBlank { request.targetQuery }
+            ?: request.targetQuery.ifBlank { matchedNode?.effectiveLabel.orEmpty() }
         val label = if (request.type == ComputerActionType.TYPE_TEXT) {
             val focusedHints = observation.elements
-                .filter { it.focused || (it.editable && baseLabel.isBlank()) }
+                .filter { it.focused || it.id == request.nodeId || (it.editable && baseLabel.isBlank()) }
                 .joinToString(" ") { "${it.text} ${it.contentDescription} ${it.hint} ${it.shortResourceId}" }
             "$baseLabel $focusedHints".trim()
         } else if (isSensitiveSetting) {
@@ -375,7 +515,39 @@ object AndroidComputerUseEngine {
         } else {
             baseLabel
         }
-        val effectiveToken = if (SafetyFloorAndTaintGuard.isBoundToken(humanApprovalToken)) {
+        // Enforce additive user-configured blocked keywords (never weakens built-in safety floor).
+        val boundaryHit = checkUserCustomBoundary("$label ${request.appName} ${request.settingKey} ${request.text}")
+        if (boundaryHit != null) {
+            return SafetyFloorAndTaintGuard.GateAssessment(
+                SafetyFloorAndTaintGuard.GateDecision.HARD_DENY,
+                "Blocked by your custom rule boundary ('$boundaryHit').",
+                "user_custom_boundary"
+            )
+        }
+        val needsConfirm = SafetyFloorAndTaintGuard.requiresHumanConfirmation(safetyTool, label)
+        // Consume a bound token strictly when confirmation is actually required; never leak an unbound hum_ token.
+        if (SafetyFloorAndTaintGuard.isBoundToken(humanApprovalToken)) {
+            if (!needsConfirm) {
+                return SafetyFloorAndTaintGuard.evaluateAction(
+                    toolName = safetyTool,
+                    targetLabel = label,
+                    typedText = if (request.type == ComputerActionType.TYPE_TEXT) request.text else "",
+                    targetIsPasswordField = (observation.hasPasswordFocused || focusedPasswordElement || targetsPasswordElement) &&
+                        request.type == ComputerActionType.TYPE_TEXT,
+                    humanApprovalToken = null,
+                    enforceStrictHumanToken = true
+                )
+            }
+            val preCheck = SafetyFloorAndTaintGuard.evaluateAction(
+                toolName = safetyTool,
+                targetLabel = label,
+                typedText = if (request.type == ComputerActionType.TYPE_TEXT) request.text else "",
+                targetIsPasswordField = (observation.hasPasswordFocused || focusedPasswordElement || targetsPasswordElement) &&
+                    request.type == ComputerActionType.TYPE_TEXT,
+                humanApprovalToken = null,
+                enforceStrictHumanToken = true
+            )
+            if (preCheck.decision == SafetyFloorAndTaintGuard.GateDecision.HARD_DENY) return preCheck
             val actionKey = "$safetyTool:${baseLabel.lowercase()}"
             val okBound = SafetyFloorAndTaintGuard.consumeBoundApprovalToken(
                 token = humanApprovalToken,
@@ -383,16 +555,23 @@ object AndroidComputerUseEngine {
                 packageName = observation.packageName,
                 fingerprintFnv1a = observation.fingerprintFnv1a
             )
-            if (okBound) SafetyFloorAndTaintGuard.mintHumanApprovalToken() else null
-        } else {
-            humanApprovalToken
+            return if (okBound) {
+                SafetyFloorAndTaintGuard.GateAssessment(SafetyFloorAndTaintGuard.GateDecision.ALLOW, "Approved by context-bound user token")
+            } else {
+                SafetyFloorAndTaintGuard.GateAssessment(
+                    SafetyFloorAndTaintGuard.GateDecision.REQUIRE_HUMAN_CONFIRMATION,
+                    "1-tap confirmation required before '${label.ifBlank { safetyTool }}'.",
+                    if (safetyTool == "delete_file") "delete" else "outbound_send"
+                )
+            }
         }
         return SafetyFloorAndTaintGuard.evaluateAction(
             toolName = safetyTool,
             targetLabel = label,
             typedText = if (request.type == ComputerActionType.TYPE_TEXT) request.text else "",
-            targetIsPasswordField = (observation.hasPasswordFocused || focusedPasswordElement) && request.type == ComputerActionType.TYPE_TEXT,
-            humanApprovalToken = effectiveToken,
+            targetIsPasswordField = (observation.hasPasswordFocused || focusedPasswordElement || targetsPasswordElement) &&
+                request.type == ComputerActionType.TYPE_TEXT,
+            humanApprovalToken = humanApprovalToken,
             enforceStrictHumanToken = true
         )
     }
@@ -422,6 +601,7 @@ object AndroidComputerUseEngine {
                     _taskState.value = cur.copy(
                         feedbackLog = log,
                         partialTranscript = "",
+                        activeAnnotations = emptyList(),
                         redirectRevision = rev,
                         plannedAction = parsed.request.type.name,
                         reasoningSummary = parsed.request.humanExplanation.ifBlank { "Updated plan from user feedback." },
@@ -440,6 +620,7 @@ object AndroidComputerUseEngine {
                     state = if (cur.isRunning) ComputerUseState.PLANNING else cur.state,
                     redirectRevision = rev,
                     partialTranscript = "",
+                    activeAnnotations = emptyList(),
                     plannedAction = "OPEN_APP ${parsed.newAppOrGoal}",
                     reasoningSummary = "Direction updated by user to use ${parsed.newAppOrGoal}.",
                     recoveryNote = "Previous obsolete plan cancelled.",
@@ -451,9 +632,11 @@ object AndroidComputerUseEngine {
                 val rev = redirectSeq.incrementAndGet()
                 pendingRedirect.set(LiveRedirectInstruction(rev, clean, "stop_scrolling", parsed))
                 cancelEpoch.incrementAndGet()
+                OverlayAnnotationBridge.clear()
                 _taskState.value = cur.copy(
                     redirectRevision = rev,
                     partialTranscript = "",
+                    activeAnnotations = emptyList(),
                     feedbackLog = log,
                     recoveryNote = "Stopped scrolling per user instruction.",
                     reasoningSummary = "Scrolling halted; awaiting next instruction.",
@@ -588,6 +771,7 @@ object AndroidComputerUseEngine {
     fun emergencyStop(reason: String = "Stopped by user.") {
         cancelEpoch.incrementAndGet()
         pendingRedirect.set(null)
+        SafetyFloorAndTaintGuard.invalidateAllBoundTokens()
         OrbitDriveAccessibilityService.bumpEpoch("computer_use_emergency_stop", isUserTakeover = true)
         OrbitDriveAccessibilityService.instance?.cancelDragHold()
         ExecutionControlGate.pauseByUserTakeover(reason = "emergency_stop")
@@ -613,26 +797,142 @@ object AndroidComputerUseEngine {
      */
     fun onSessionTerminated(reason: String) {
         setLiveAudioActive(false)
+        pendingRedirect.set(null)
         OverlayAnnotationBridge.clear()
         val cur = _taskState.value
         if (cur.isRunning) {
             emergencyStop(reason)
+            _taskState.value = _taskState.value.copy(
+                screenStreamState = "STOPPED",
+                screenStreamFrames = 0L,
+                screenStreamResolution = "",
+                screenStreamRotation = 0,
+                updatedAtMs = System.currentTimeMillis()
+            )
         } else {
             _taskState.value = cur.copy(
                 partialTranscript = "",
                 activeAnnotations = emptyList(),
+                screenStreamState = "STOPPED",
+                screenStreamFrames = 0L,
+                screenStreamResolution = "",
+                screenStreamRotation = 0,
                 updatedAtMs = System.currentTimeMillis()
             )
         }
     }
 
+    /**
+     * Dynamically redirects an active multi-app plan: preserves completed steps, invalidates
+     * superseded pending steps, appends new pending steps, bumps epoch/revision, and clears stale overlays.
+     */
+    fun redirectMultiAppPlan(newGoal: String): MultiAppPlan? {
+        val replacement = MultiAppTaskPlanner.decompose(newGoal) ?: return null
+        return replacePendingSteps(replacement.steps, newGoal)
+    }
+
+    fun replacePendingSteps(newPendingSteps: List<MultiAppStep>, newGoalLabel: String = ""): MultiAppPlan {
+        val cur = _taskState.value
+        val existingPlan = cur.activeMultiAppPlan
+        val keptCompleted = if (existingPlan != null) {
+            existingPlan.steps.filter { it.index in cur.completedStepIndices }
+        } else emptyList()
+        val invalidated = if (existingPlan != null) {
+            cur.invalidatedStepIndices + existingPlan.steps
+                .filter { it.index !in cur.completedStepIndices }
+                .map { it.index }
+        } else cur.invalidatedStepIndices
+
+        val baseIndex = maxOf(
+            keptCompleted.maxOfOrNull { it.index } ?: -1,
+            invalidated.maxOfOrNull { it } ?: -1
+        ) + 1
+        val reindexedNew = newPendingSteps.mapIndexed { offset, step ->
+            val nextIdx = baseIndex + offset
+            step.copy(
+                index = nextIdx,
+                dependsOnStepIndex = if (offset == 0) keptCompleted.lastOrNull()?.index else nextIdx - 1
+            )
+        }
+        val updatedPlan = MultiAppPlan(
+            goal = newGoalLabel.ifBlank { cur.goal },
+            steps = keptCompleted + reindexedNew
+        )
+        val rev = redirectSeq.incrementAndGet()
+        cancelEpoch.incrementAndGet()
+        OverlayAnnotationBridge.clear()
+        _taskState.value = cur.copy(
+            goal = updatedPlan.goal,
+            activeMultiAppPlan = updatedPlan,
+            invalidatedStepIndices = invalidated,
+            redirectRevision = rev,
+            activeAnnotations = emptyList(),
+            recoveryNote = "Plan redirected: kept ${keptCompleted.size} completed step(s), queued ${reindexedNew.size} new step(s).",
+            updatedAtMs = System.currentTimeMillis()
+        )
+        return updatedPlan
+    }
+
+    /**
+     * Explicit Skydive-style "User-Input-Wins" takeover: immediately yields control,
+     * cancels in-flight drag holds and annotations, and requires confirmation to hand back.
+     */
+    fun triggerUserTakeover(reason: String = "User took manual control.") {
+        cancelEpoch.incrementAndGet()
+        pendingRedirect.set(null)
+        OrbitDriveAccessibilityService.bumpEpoch("computer_use_user_takeover", isUserTakeover = true)
+        OrbitDriveAccessibilityService.instance?.cancelDragHold()
+        ExecutionControlGate.pauseByUserTakeover(reason = "user_takeover")
+        OverlayAnnotationBridge.clear()
+        val cur = _taskState.value
+        if (!cur.state.isTerminal) {
+            _taskState.value = cur.copy(
+                state = ComputerUseState.USER_TAKEOVER,
+                userTakeoverActive = true,
+                activeAnnotations = emptyList(),
+                reasoningSummary = reason,
+                executionStatus = "User takeover",
+                updatedAtMs = System.currentTimeMillis()
+            )
+        }
+    }
+
+    /**
+     * Non-recursive callback invoked by [OrbitDriveAccessibilityService] when manual window switching
+     * or user interaction occurs during an active task.
+     */
+    fun onUserInteractionDetected(reason: String) {
+        val cur = _taskState.value
+        if (!cur.isRunning) return
+        cancelEpoch.incrementAndGet()
+        pendingRedirect.set(null)
+        ExecutionControlGate.pauseByUserTakeover(reason = "user_interaction:$reason")
+        OverlayAnnotationBridge.clear()
+        _taskState.value = cur.copy(
+            state = ComputerUseState.USER_TAKEOVER,
+            userTakeoverActive = true,
+            activeAnnotations = emptyList(),
+            reasoningSummary = "Manual interaction detected ($reason) — paused for your control.",
+            executionStatus = "User takeover",
+            updatedAtMs = System.currentTimeMillis()
+        )
+    }
+
+    fun handBackToAgent(userConfirmed: Boolean, freshObservation: ScreenObservation? = null): Boolean =
+        resume(userConfirmed = userConfirmed, freshObservation = freshObservation)
+
     fun clearTaskHistory() {
         lastObservation = null
         pendingRedirect.set(null)
+        SafetyFloorAndTaintGuard.invalidateAllBoundTokens()
+        activeSessionId = "sess_" + UUID.randomUUID().toString().take(8)
         OverlayAnnotationBridge.clear()
         _taskState.value = ComputerUseTaskState(
+            sessionId = activeSessionId,
             executionProfile = _taskState.value.executionProfile,
             overlaySettings = _overlaySettings.value,
+            customInstructions = _taskState.value.customInstructions,
+            blockedKeywords = _taskState.value.blockedKeywords,
             liveAudioActive = _taskState.value.liveAudioActive,
             inputModality = _taskState.value.inputModality
         )
@@ -667,6 +967,7 @@ object AndroidComputerUseEngine {
         runEpoch: Long = cancelEpoch.get(),
         humanApprovalToken: String? = null,
         waitForTransition: ((Long) -> Boolean)? = null,
+        enforceWallClockFreshness: Boolean = false,
         onAuditLog: ((kind: String, summary: String, app: String) -> Unit)? = null
     ): StepExecutionResult {
         val profile = _taskState.value.executionProfile
@@ -720,7 +1021,7 @@ object AndroidComputerUseEngine {
             request = req,
             observation = observation,
             humanApprovalToken = humanApprovalToken,
-            nowMs = observation.timestampMs,
+            nowMs = if (enforceWallClockFreshness) System.currentTimeMillis() else observation.timestampMs,
             maxAgeMs = profile.observationMaxAgeMs
         )
         when (assessment.decision) {
@@ -753,7 +1054,7 @@ object AndroidComputerUseEngine {
             SafetyFloorAndTaintGuard.GateDecision.ALLOW -> Unit
         }
 
-        if (cancelEpoch.get() != runEpoch || ExecutionControlGate.isUserPaused()) {
+        if (cancelEpoch.get() != runEpoch || ExecutionControlGate.isUserPaused() || pendingRedirect.get() != null) {
             onAuditLog?.invoke("cu_cancelled", "Cancelled before dispatch: ${req.type}", observation.packageName)
             return StepExecutionResult(
                 outcome = ActionExecutionOutcome(false, false, "Cancelled immediately before dispatch", "cancelled"),
@@ -946,7 +1247,7 @@ object AndroidComputerUseEngine {
                     observer.observe().also { recordObservation(it) }
                 }
 
-                val noOpSig = "${obs.packageName}|${obs.fingerprintFnv1a}|${rawReq.type}|${rawReq.targetQuery}|${rawReq.text}"
+                val noOpSig = "${obs.packageName}|${obs.fingerprintFnv1a}|${rawReq.type}|${rawReq.targetQuery}|${rawReq.nodeId}|${rawReq.xNorm}:${rawReq.yNorm}|${rawReq.appName}|${rawReq.settingKey}|${rawReq.text}"
                 if (noOpSig in seenNoOpSignatures) {
                     _taskState.value = _taskState.value.copy(
                         state = ComputerUseState.FAILED,
@@ -964,6 +1265,11 @@ object AndroidComputerUseEngine {
                 var curObs = obs
 
                 while (attempt <= retries && !stepVerified) {
+                    if (pendingRedirect.get() != null) {
+                        val redir = consumePendingRedirect()
+                        transitionTo(ComputerUseState.CANCELLED, "Redirected to: ${redir?.newAppOrGoal}")
+                        return _taskState.value
+                    }
                     if (cancelEpoch.get() != runEpoch || ExecutionControlGate.isUserPaused()) {
                         transitionTo(ComputerUseState.CANCELLED, "Cancelled during execution.")
                         return _taskState.value
@@ -1013,6 +1319,11 @@ object AndroidComputerUseEngine {
                     transitionTo(ComputerUseState.FAILED, "Could not verify step ${idx + 1} (${rawReq.type}).")
                     return _taskState.value
                 }
+                val curState = _taskState.value
+                _taskState.value = curState.copy(
+                    completedStepIndices = curState.completedStepIndices + idx,
+                    updatedAtMs = System.currentTimeMillis()
+                )
             }
 
             if (!_taskState.value.state.isTerminal) {
@@ -1040,7 +1351,9 @@ object AndroidComputerUseEngine {
         val profile = runCatching { ExecutionProfile.valueOf(saved.executionProfileName) }.getOrDefault(ExecutionProfile.BALANCED)
         val restoredOverlay = OverlayVisualSettings(
             accentColorHex = saved.accentColorHex,
+            highlightStyle = saved.highlightStyle.ifBlank { "spotlight" },
             annotationsVisible = saved.annotationsVisible,
+            textScale = saved.textScale.coerceIn(0.8f, 1.5f),
             animationsEnabled = saved.animationsEnabled
         )
         activeSessionId = saved.sessionId.ifBlank { "sess_" + UUID.randomUUID().toString().take(8) }
@@ -1057,6 +1370,8 @@ object AndroidComputerUseEngine {
             maxSteps = saved.maxSteps,
             executionProfile = profile,
             overlaySettings = restoredOverlay,
+            customInstructions = saved.customInstructions,
+            blockedKeywords = saved.blockedKeywords,
             userTakeoverActive = true,
             reasoningSummary = "Restored previous session (${saved.completedStepSummaries.size} verified step(s)). Tap Resume after reviewing screen.",
             recoveryNote = saved.completedStepSummaries.lastOrNull()?.let { "Last verified: $it" }.orEmpty(),
@@ -1071,6 +1386,7 @@ object AndroidComputerUseEngine {
 
     internal fun resetForTest() {
         cancelEpoch.incrementAndGet()
+        lastEmergencyTapMs.set(0L)
         activeWorkflowRunning.set(false)
         pendingRedirect.set(null)
         lastObservation = null

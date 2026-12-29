@@ -19,29 +19,45 @@ import kotlinx.coroutines.launch
 import java.io.ByteArrayOutputStream
 import java.security.MessageDigest
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicLong
 
 /**
- * Dual-Mode Live Screen Vision Streamer (1080p JPEG @ quality 82):
+ * Dual-Mode Live Screen Vision Streamer:
  *
  * 1) **MediaProjection Mode** (when user grants live projection):
- *    Captures 600 ms frames via `VirtualDisplay` + `ImageReader`, cleanly crops row-padding
- *    artifacts so no black right-edge border ever leaks, and recycles every bitmap immediately.
+ *    Captures adaptive frames via `VirtualDisplay` + `ImageReader`, cleanly crops row-padding
+ *    artifacts so no black right-edge border ever leaks, recycles every bitmap immediately, and
+ *    dynamically reconfigures on rotation, size, or density changes.
  * 2) **Zero-Popup Accessibility Mode** (automatic fallback on Android 11+):
- *    Uses [OrbitDriveAccessibilityService.captureScreenJpeg] respecting the OS ~1.1 s screenshot
- *    cooldown — ZERO extra MediaProjection consent dialog every call!
+ *    Uses [OrbitDriveAccessibilityService.captureScreenJpeg] respecting OS screenshot cooldown —
+ *    automatically engages if MediaProjection is revoked or fails to create a VirtualDisplay.
  *
- * Deduplicates static unchanged screens via SHA-1 hash so WebSocket bandwidth stays lean
- * while still supporting forced immediate captures (`captureNow(force = true)`).
+ * Deduplicates static unchanged screens via SHA-1 hash, enforces [canCapture] on both streaming
+ * and forced captures (protected-screen safety), and guarantees full cleanup on [stopStreaming]/[release].
  */
 class ScreenVisionStreamer(
-    private val mediaProjection: MediaProjection? = null,
-    private val screenWidth: Int = 1080,
-    private val screenHeight: Int = 1920,
+    private var mediaProjection: MediaProjection? = null,
+    screenWidth: Int = 1080,
+    screenHeight: Int = 1920,
+    densityDpi: Int = 160,
+    displayRotation: Int = 0,
     private val jpegQuality: Int = 82,
+    private val enableAccessibilityFallback: Boolean = true,
     private val canCapture: () -> Boolean = { true },
     private val adaptiveIntervalProvider: (() -> Long)? = null,
+    private val onStateChanged: ((StreamHealthState, String, Long) -> Unit)? = null,
     private val onFrameCaptured: (jpegBytes: ByteArray) -> Unit
 ) {
+    enum class StreamHealthState {
+        IDLE,
+        STREAMING_MEDIA_PROJECTION,
+        STREAMING_ACCESSIBILITY_FALLBACK,
+        PAUSED_PROTECTED,
+        STOPPED_REVOKED,
+        STOPPED,
+        ERROR_RECOVERING
+    }
+
     companion object {
         fun recommendedIntervalMs(
             isMediaProjection: Boolean,
@@ -53,20 +69,38 @@ class ScreenVisionStreamer(
             else -> if (isMediaProjection) 200L else 350L
         }
     }
+
+    @Volatile private var currentWidth: Int = screenWidth.coerceIn(240, 2560)
+    @Volatile private var currentHeight: Int = screenHeight.coerceIn(240, 2560)
+    @Volatile private var currentDensityDpi: Int = densityDpi.coerceIn(72, 640)
+    @Volatile private var currentRotation: Int = displayRotation
+
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val running = AtomicBoolean(false)
+    private val released = AtomicBoolean(false)
+    private val frameCounter = AtomicLong(0L)
+    private val configLock = Any()
 
+    @Volatile private var healthState: StreamHealthState = StreamHealthState.IDLE
     private var virtualDisplay: VirtualDisplay? = null
     private var imageReader: ImageReader? = null
     private var streamJob: Job? = null
+    private var projectionCallback: MediaProjection.Callback? = null
 
-    @Volatile
-    private var lastFrameHash: String = ""
-
-    @Volatile
-    private var latestFrameBytes: ByteArray? = null
+    @Volatile private var lastFrameHash: String = ""
+    @Volatile private var latestFrameBytes: ByteArray? = null
 
     fun isRunning(): Boolean = running.get()
+
+    fun isReleased(): Boolean = released.get()
+
+    fun currentState(): StreamHealthState = healthState
+
+    fun frameCount(): Long = frameCounter.get()
+
+    fun resolutionLabel(): String = "${currentWidth}x${currentHeight}"
+
+    fun displayRotation(): Int = currentRotation
 
     fun latestFrame(): ByteArray? = latestFrameBytes
 
@@ -74,7 +108,49 @@ class ScreenVisionStreamer(
         mediaProjection != null ||
             (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && OrbitDriveAccessibilityService.instance != null)
 
+    private fun updateState(next: StreamHealthState, detail: String = "") {
+        healthState = next
+        onStateChanged?.invoke(next, detail, frameCounter.get())
+    }
+
+    /**
+     * Dynamically adapts capture dimensions, density, and rotation (e.g., portrait <-> landscape
+     * or foldable resize) without leaking the previous ImageReader or VirtualDisplay.
+     */
+    fun reconfigure(width: Int, height: Int, densityDpi: Int = currentDensityDpi, rotation: Int = currentRotation) {
+        if (released.get()) return
+        val safeW = width.coerceIn(240, 2560)
+        val safeH = height.coerceIn(240, 2560)
+        val safeDpi = densityDpi.coerceIn(72, 640)
+        val changed = safeW != currentWidth || safeH != currentHeight || safeDpi != currentDensityDpi || rotation != currentRotation
+        if (!changed) return
+
+        synchronized(configLock) {
+            currentWidth = safeW
+            currentHeight = safeH
+            currentDensityDpi = safeDpi
+            currentRotation = rotation
+            lastFrameHash = ""
+            if (running.get() && mediaProjection != null) {
+                runCatching { virtualDisplay?.release() }
+                virtualDisplay = null
+                runCatching { imageReader?.close() }
+                imageReader = null
+                val proj = mediaProjection
+                if (proj != null) {
+                    val created = attachVirtualDisplay(proj, safeW, safeH, safeDpi)
+                    if (!created) {
+                        handleProjectionUnavailable("VirtualDisplay resize failed after rotation/config change")
+                        return
+                    }
+                }
+            }
+        }
+        updateState(healthState, "Reconfigured ${safeW}x${safeH} rot=$rotation")
+    }
+
     fun startStreaming(intervalMs: Long? = null) {
+        if (released.get()) return
         if (!running.compareAndSet(false, true)) return
         lastFrameHash = ""
 
@@ -86,45 +162,85 @@ class ScreenVisionStreamer(
         }
     }
 
-    private var projectionCallback: MediaProjection.Callback? = null
-
-    private fun startMediaProjectionLoop(proj: MediaProjection, intervalMs: Long) {
-        // Android 14+ (API 34-36) mandates registerCallback() BEFORE createVirtualDisplay()
-        val cb = object : MediaProjection.Callback() {
-            override fun onStop() {
-                stopStreaming()
-            }
-        }
-        projectionCallback = cb
-        runCatching { proj.registerCallback(cb, android.os.Handler(android.os.Looper.getMainLooper())) }
-
-        val reader = ImageReader.newInstance(screenWidth, screenHeight, PixelFormat.RGBA_8888, 2)
+    private fun attachVirtualDisplay(proj: MediaProjection, w: Int, h: Int, dpi: Int): Boolean {
+        val reader = ImageReader.newInstance(w, h, PixelFormat.RGBA_8888, 2)
         imageReader = reader
-        virtualDisplay = runCatching {
+        val display = runCatching {
             proj.createVirtualDisplay(
                 "OrbitDriveScreenStream",
-                screenWidth,
-                screenHeight,
-                160,
+                w,
+                h,
+                dpi,
                 DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
                 reader.surface,
                 null,
                 null
             )
         }.getOrNull()
-
-        if (virtualDisplay == null) {
-            running.set(false)
+        if (display == null) {
             runCatching { reader.close() }
             imageReader = null
+            return false
+        }
+        virtualDisplay = display
+        return true
+    }
+
+    private fun handleProjectionUnavailable(reason: String) {
+        synchronized(configLock) {
+            runCatching { virtualDisplay?.release() }
+            virtualDisplay = null
+            runCatching { imageReader?.close() }
+            imageReader = null
+            projectionCallback?.let { cb -> runCatching { mediaProjection?.unregisterCallback(cb) } }
+            projectionCallback = null
+            mediaProjection = null
+        }
+        streamJob?.cancel()
+        streamJob = null
+        if (!released.get() && enableAccessibilityFallback &&
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && OrbitDriveAccessibilityService.instance != null
+        ) {
+            updateState(StreamHealthState.ERROR_RECOVERING, "$reason — switching to Accessibility fallback.")
+            startAccessibilityLoop(350L)
+        } else {
+            running.set(false)
+            updateState(StreamHealthState.STOPPED_REVOKED, reason)
+        }
+    }
+
+    private fun startMediaProjectionLoop(proj: MediaProjection, intervalMs: Long) {
+        // Android 14+ (API 34-36) mandates registerCallback() BEFORE createVirtualDisplay()
+        val cb = object : MediaProjection.Callback() {
+            override fun onStop() {
+                handleProjectionUnavailable("MediaProjection permission revoked or stopped by OS")
+            }
+        }
+        projectionCallback = cb
+        runCatching { proj.registerCallback(cb, android.os.Handler(android.os.Looper.getMainLooper())) }
+
+        val created = synchronized(configLock) {
+            attachVirtualDisplay(proj, currentWidth, currentHeight, currentDensityDpi)
+        }
+        if (!created) {
+            handleProjectionUnavailable("Unable to create VirtualDisplay for MediaProjection")
             return
         }
 
+        updateState(StreamHealthState.STREAMING_MEDIA_PROJECTION, "Streaming ${resolutionLabel()} rot=$currentRotation")
         streamJob = scope.launch {
-            while (isActive && running.get()) {
+            while (isActive && running.get() && !released.get()) {
                 val waitMs = (adaptiveIntervalProvider?.invoke() ?: intervalMs).coerceAtLeast(180L)
                 delay(waitMs)
-                if (!canCapture()) continue
+                if (!canCapture()) {
+                    if (healthState != StreamHealthState.PAUSED_PROTECTED) {
+                        updateState(StreamHealthState.PAUSED_PROTECTED, "Protected or paused screen")
+                    }
+                    continue
+                }
+                if (healthState == StreamHealthState.PAUSED_PROTECTED) {
+                    updateState(StreamHealthState.STREAMING_MEDIA_PROJECTION, "Resumed ${resolutionLabel()}")
+                }
                 val jpeg = grabMediaProjectionFrame() ?: continue
                 emitIfChanged(jpeg, force = false)
             }
@@ -132,18 +248,29 @@ class ScreenVisionStreamer(
     }
 
     private fun startAccessibilityLoop(intervalMs: Long) {
+        updateState(StreamHealthState.STREAMING_ACCESSIBILITY_FALLBACK, "Accessibility capture ${resolutionLabel()}")
         streamJob = scope.launch {
             // Brief settle delay so the WebSocket call greeting starts instantly
             delay(180L)
-            while (isActive && running.get()) {
-                if (!canCapture()) { delay(250L); continue }
+            while (isActive && running.get() && !released.get()) {
+                if (!canCapture()) {
+                    if (healthState != StreamHealthState.PAUSED_PROTECTED) {
+                        updateState(StreamHealthState.PAUSED_PROTECTED, "Protected or paused screen")
+                    }
+                    delay(250L)
+                    continue
+                }
+                if (healthState == StreamHealthState.PAUSED_PROTECTED) {
+                    updateState(StreamHealthState.STREAMING_ACCESSIBILITY_FALLBACK, "Resumed Accessibility capture")
+                }
                 val svc = OrbitDriveAccessibilityService.instance
                 if (svc != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                     val shot = runCatching {
                         svc.captureScreenJpeg(
-                            maxWidth = screenWidth,
+                            maxWidth = currentWidth,
                             quality = jpegQuality,
-                            reuseIfFreshMs = 180L, waitForSlot = false
+                            reuseIfFreshMs = 180L,
+                            waitForSlot = false
                         )?.first
                     }.getOrNull()
                     if (shot != null && shot.isFile && shot.length() > 256L) {
@@ -160,10 +287,15 @@ class ScreenVisionStreamer(
     }
 
     /**
-     * Immediately captures and emits a fresh screen JPEG frame (e.g. right after opening YouTube
-     * or when the user asks "screen pe kya chal raha hai?").
+     * Immediately captures and emits a fresh screen JPEG frame while still honoring [canCapture]
+     * so protected/paused screens never leak.
      */
     fun captureNow(force: Boolean = true): ByteArray? {
+        if (released.get()) return null
+        if (!canCapture()) {
+            updateState(StreamHealthState.PAUSED_PROTECTED, "Blocked forced capture on protected/paused screen")
+            return null
+        }
         val bytes = if (mediaProjection != null) {
             grabMediaProjectionFrame()
         } else {
@@ -171,7 +303,7 @@ class ScreenVisionStreamer(
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
             val shot = runCatching {
                 svc.captureScreenJpeg(
-                    maxWidth = screenWidth,
+                    maxWidth = currentWidth,
                     quality = jpegQuality,
                     reuseIfFreshMs = if (force) 0L else 450L
                 )?.first
@@ -186,25 +318,27 @@ class ScreenVisionStreamer(
         return bytes
     }
 
-    private fun grabMediaProjectionFrame(): ByteArray? {
+    private fun grabMediaProjectionFrame(): ByteArray? = synchronized(configLock) {
+        val w = currentWidth
+        val h = currentHeight
         val image = runCatching { imageReader?.acquireLatestImage() }.getOrNull() ?: return null
         var rawBitmap: Bitmap? = null
         var croppedBitmap: Bitmap? = null
-        return try {
+        try {
             val plane = image.planes.firstOrNull() ?: return null
             val buffer = plane.buffer
             val pixelStride = plane.pixelStride
             val rowStride = plane.rowStride
             if (pixelStride <= 0) return null
-            val rowPadding = (rowStride - pixelStride * screenWidth).coerceAtLeast(0)
-            val paddedWidth = screenWidth + rowPadding / pixelStride
+            val rowPadding = (rowStride - pixelStride * w).coerceAtLeast(0)
+            val paddedWidth = w + rowPadding / pixelStride
 
-            rawBitmap = Bitmap.createBitmap(paddedWidth, screenHeight, Bitmap.Config.ARGB_8888)
+            rawBitmap = Bitmap.createBitmap(paddedWidth, h, Bitmap.Config.ARGB_8888)
             rawBitmap.copyPixelsFromBuffer(buffer)
 
-            // Crop out row-stride padding so Gemini never sees distorted right-edge bands
-            val finalBmp = if (paddedWidth > screenWidth) {
-                croppedBitmap = Bitmap.createBitmap(rawBitmap, 0, 0, screenWidth, screenHeight)
+            // Crop out row-stride padding so vision consumers never see distorted right-edge bands
+            val finalBmp = if (paddedWidth > w) {
+                croppedBitmap = Bitmap.createBitmap(rawBitmap, 0, 0, w, h)
                 croppedBitmap
             } else {
                 rawBitmap
@@ -224,10 +358,12 @@ class ScreenVisionStreamer(
     }
 
     private fun emitIfChanged(jpegBytes: ByteArray, force: Boolean) {
+        if (released.get()) return
         val hash = sha1Short(jpegBytes)
         latestFrameBytes = jpegBytes
         if (!force && hash == lastFrameHash) return
         lastFrameHash = hash
+        frameCounter.incrementAndGet()
         onFrameCaptured(jpegBytes)
     }
 
@@ -238,16 +374,24 @@ class ScreenVisionStreamer(
         running.set(false)
         streamJob?.cancel()
         streamJob = null
-        runCatching { virtualDisplay?.release() }
-        virtualDisplay = null
-        runCatching { imageReader?.close() }
-        imageReader = null
-        projectionCallback?.let { cb -> runCatching { mediaProjection?.unregisterCallback(cb) } }
-        projectionCallback = null
+        synchronized(configLock) {
+            runCatching { virtualDisplay?.release() }
+            virtualDisplay = null
+            runCatching { imageReader?.close() }
+            imageReader = null
+            projectionCallback?.let { cb -> runCatching { mediaProjection?.unregisterCallback(cb) } }
+            projectionCallback = null
+        }
+        if (healthState != StreamHealthState.STOPPED_REVOKED) {
+            updateState(StreamHealthState.STOPPED, "Stopped")
+        }
     }
 
     fun release() {
+        released.set(true)
         stopStreaming()
+        latestFrameBytes = null
+        lastFrameHash = ""
         runCatching { scope.cancel() }
     }
 }

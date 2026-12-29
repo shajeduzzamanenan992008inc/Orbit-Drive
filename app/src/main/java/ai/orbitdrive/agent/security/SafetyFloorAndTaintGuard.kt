@@ -165,9 +165,36 @@ object SafetyFloorAndTaintGuard {
         }
     }
 
+    fun invalidateAllBoundTokens() {
+        boundApprovalTokens.clear()
+    }
+
     internal fun clearAllTokensForTest() {
         approvedHumanTokens.clear()
         boundApprovalTokens.clear()
+    }
+
+    private val ALWAYS_CONFIRM_TOOLS = setOf(
+        "call_contact", "whatsapp_message", "send_sms", "delete_file",
+        "publish_content", "make_payment", "change_security_setting", "share_sensitive_data"
+    )
+
+    fun isHandsFreeQuickSendLabel(label: String): Boolean {
+        val low = label.trim().lowercase(Locale.US)
+        return low in setOf("send", "send message", "send sms", "भेजें", "पठाउनुहोस्", "পাঠান")
+    }
+
+    fun requiresHumanConfirmation(toolName: String, targetLabel: String = ""): Boolean {
+        if (toolName in ALWAYS_CONFIRM_TOOLS) return true
+        val normLabel = targetLabel.lowercase(Locale.US)
+        return (toolName == "tap" || toolName == "tap_text") &&
+            SENSITIVE_SEND_OR_MUTATE_KEYWORDS.any { kw ->
+                if (kw.any { it.code > 127 }) {
+                    normLabel.contains(kw)
+                } else {
+                    Regex("\\b${Regex.escape(kw)}\\b").containsMatchIn(normLabel)
+                }
+            }
     }
 
     /**
@@ -207,17 +234,7 @@ object SafetyFloorAndTaintGuard {
             }
         }
 
-        val alwaysConfirmTools = setOf(
-            "call_contact", "whatsapp_message", "send_sms", "delete_file",
-            "publish_content", "make_payment", "change_security_setting", "share_sensitive_data"
-        )
-        val normLabel = targetLabel.lowercase(Locale.US)
-        val hitsSensitiveButton = (toolName == "tap" || toolName == "tap_text") &&
-            SENSITIVE_SEND_OR_MUTATE_KEYWORDS.any { kw ->
-                normLabel == kw || normLabel.startsWith("$kw ") || normLabel.endsWith(" $kw")
-            }
-
-        if (toolName in alwaysConfirmTools || hitsSensitiveButton) {
+        if (requiresHumanConfirmation(toolName, targetLabel)) {
             if (consumeHumanApprovalToken(humanApprovalToken) || !enforceStrictHumanToken) {
                 return GateAssessment(GateDecision.ALLOW, "Approved by user")
             }

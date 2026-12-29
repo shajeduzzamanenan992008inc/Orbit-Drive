@@ -88,7 +88,7 @@ To run the MCP end-to-end verification script against a running Orbit-Drive phon
 ORBITDRIVE_TOKEN="<your-token>" bash test/test_orbitdrive_mcp.sh
 ```
 
-### Android Unit Tests (`app/src/test/`, 61 classes / 352 tests)
+### Android Unit Tests (`app/src/test/`, 66 classes / 394 tests: 394 passed, 0 failed)
 
 ```bash
 ./gradlew :app:testDebugUnitTest

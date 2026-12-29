@@ -784,15 +784,66 @@ class OrbitDriveLiveAudioEngine(
     }
 
     /**
-     * Captures and pushes a fresh 1080p JPEG frame into Gemini 3.8 Live right now.
+     * Updates active MediaProjection streaming on rotation, foldable resize, or density changes.
+     */
+    fun onDisplayConfigurationChanged() {
+        val (w, h, dpi, rot) = currentDisplayConfig()
+        visionStreamer?.reconfigure(width = w, height = h, densityDpi = dpi, rotation = rot)
+        visionStreamer?.let { streamer ->
+            ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.updateScreenStreamStatus(
+                state = streamer.currentState().name,
+                frames = streamer.frameCount(),
+                resolution = streamer.resolutionLabel(),
+                rotation = streamer.displayRotation()
+            )
+        }
+    }
+
+    private fun currentDisplayConfig(): Quad<Int, Int, Int, Int> {
+        val dm = appContext.resources.displayMetrics
+        val rot = runCatching {
+            appContext.getSystemService(android.hardware.display.DisplayManager::class.java)
+                ?.getDisplay(android.view.Display.DEFAULT_DISPLAY)?.rotation ?: android.view.Surface.ROTATION_0
+        }.getOrDefault(android.view.Surface.ROTATION_0)
+        return Quad(
+            dm.widthPixels.coerceIn(240, 2560),
+            dm.heightPixels.coerceIn(240, 2560),
+            dm.densityDpi.coerceIn(72, 640),
+            rot
+        )
+    }
+
+    private data class Quad<A, B, C, D>(val first: A, val second: B, val third: C, val fourth: D)
+
+    /**
+     * Captures and pushes a fresh JPEG frame into Gemini Live right now.
      */
     fun requestInstantVisualScan(reason: String = "", sendNudge: Boolean = false): Boolean {
         val currentWs = ws ?: return false
         if (!currentWs.isOpen() || !visionAllowed(OrbitDriveAccessibilityService.foregroundPackage())) return false
-        val streamer = visionStreamer ?: ScreenVisionStreamer(
-            mediaProjection = mediaProjectionRef,
-            onFrameCaptured = { bytes -> pushVideoFrame(bytes) }
-        ).also { visionStreamer = it }
+        val streamer = visionStreamer ?: run {
+            val (w, h, dpi, rot) = currentDisplayConfig()
+            ScreenVisionStreamer(
+                mediaProjection = mediaProjectionRef,
+                screenWidth = w,
+                screenHeight = h,
+                densityDpi = dpi,
+                displayRotation = rot,
+                canCapture = {
+                    !muted.get() && running.get() && !userClosed.get() &&
+                        visionAllowed(OrbitDriveAccessibilityService.foregroundPackage())
+                },
+                onStateChanged = { state, _, frames ->
+                    ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.updateScreenStreamStatus(
+                        state = state.name,
+                        frames = frames,
+                        resolution = visionStreamer?.resolutionLabel() ?: "${w}x${h}",
+                        rotation = visionStreamer?.displayRotation() ?: rot
+                    )
+                },
+                onFrameCaptured = { bytes -> pushVideoFrame(bytes) }
+            ).also { visionStreamer = it }
+        }
         if (!streamer.hasVisionSource()) return false
         val sc = sessionScope ?: engineScope
         sc.launch {
@@ -839,6 +890,7 @@ class OrbitDriveLiveAudioEngine(
 
     private fun restartVisionStreamer() {
         visionStreamer?.release()
+        val (w, h, dpi, rot) = currentDisplayConfig()
         val streamer = ScreenVisionStreamer(
             canCapture = { !muted.get() && running.get() && !userClosed.get() &&
                 visionAllowed(OrbitDriveAccessibilityService.foregroundPackage()) },
@@ -852,15 +904,27 @@ class OrbitDriveLiveAudioEngine(
                 )
             },
             mediaProjection = mediaProjectionRef,
-            screenWidth = 1080,
-            screenHeight = 1920,
+            screenWidth = w,
+            screenHeight = h,
+            densityDpi = dpi,
+            displayRotation = rot,
             jpegQuality = 82,
+            onStateChanged = { state, _, frames ->
+                ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.updateScreenStreamStatus(
+                    state = state.name,
+                    frames = frames,
+                    resolution = visionStreamer?.resolutionLabel() ?: "${w}x${h}",
+                    rotation = visionStreamer?.displayRotation() ?: rot
+                )
+            },
             onFrameCaptured = { jpeg -> pushVideoFrame(jpeg) }
         )
         visionStreamer = streamer
         if (streamer.hasVisionSource()) {
             streamer.startStreaming()
-            McpState.appendLog("Live screen vision streaming active (1080p JPEG)")
+            McpState.appendLog("Live screen vision streaming active (${w}x${h} JPEG)")
+        } else {
+            ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.updateScreenStreamStatus("IDLE", 0L, "${w}x${h}", rot)
         }
     }
 
@@ -2059,6 +2123,7 @@ class OrbitDriveLiveAudioEngine(
     private fun handleSocketDropped(mySeq: Long, reason: String) {
         if (userClosed.get() || sessionSeq.get() != mySeq) return
         if (!running.get()) return
+        ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.recoverFromProviderError("Live socket dropped: $reason")
         McpState.appendLog("Live socket closed ($reason) — reconnecting…")
         scheduleReconnect(mySeq)
     }
@@ -2210,6 +2275,7 @@ class OrbitDriveLiveAudioEngine(
         bridgeReplyJob = null
         visionStreamer?.release()
         visionStreamer = null
+        ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.updateScreenStreamStatus("STOPPED", 0L, "", 0)
         setupLatch?.countDown()
         wsWriterJob?.cancel()
         wsWriterJob = null

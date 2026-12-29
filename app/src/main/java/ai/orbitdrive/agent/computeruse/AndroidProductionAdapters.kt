@@ -293,6 +293,10 @@ class AndroidComputerActionExecutor(
                     )
                 }
                 ComputerActionType.LONG_PRESS -> {
+                    val hasCoords = request.xNorm != null && request.yNorm != null
+                    if (request.target == null && !request.nodeId.startsWith("#P") && !hasCoords) {
+                        return@runCatching ActionExecutionOutcome(false, false, "Missing target for LONG_PRESS", "missing_target")
+                    }
                     val tx = request.target?.bounds?.centerX ?: ((request.xNorm ?: 500) / 1000f * observation.screenWidth)
                     val ty = request.target?.bounds?.centerY ?: ((request.yNorm ?: 500) / 1000f * observation.screenHeight)
                     val r = backend.call("long_press", buildJsonObject {
@@ -396,6 +400,12 @@ class AndroidComputerActionExecutor(
                                 return@runCatching ActionExecutionOutcome(false, false, "Drag move failed", "drag_move_error")
                             }
                         }
+                        if (ExecutionControlGate.isUserPaused() ||
+                            OrbitDriveAccessibilityService.currentEpoch() != observation.epochId
+                        ) {
+                            svc?.cancelDragHold(gid)
+                            return@runCatching ActionExecutionOutcome(false, false, "Drag cancelled before release", "drag_cancelled")
+                        }
                         val u = backend.call("drag_step", buildJsonObject {
                             put("phase", "up"); put("gesture_id", gid); put("x", ex); put("y", ey)
                             put("epoch_id", observation.epochId)
@@ -473,7 +483,9 @@ class AndroidComputerActionExecutor(
                     )
                 }
                 ComputerActionType.CAPTURE_SCREEN -> {
-                    if (!request.captureAuthorized) {
+                    if (observation.isProtected) {
+                        ActionExecutionOutcome(false, false, "Blocked on protected screen", "protected_screen")
+                    } else if (!request.captureAuthorized) {
                         ActionExecutionOutcome(false, false, "Screen capture not authorized", "unauthorized")
                     } else {
                         val shot = svc?.captureScreenJpeg(reuseIfFreshMs = 100L)
@@ -507,11 +519,11 @@ object OverlayAnnotationBridge {
         observation: ScreenObservation,
         settings: OverlayVisualSettings
     ): Boolean {
-        if (!settings.annotationsVisible) {
+        if (!settings.annotationsVisible || ExecutionControlGate.isUserPaused()) {
             clear()
             return false
         }
-        if (observation.isProtected || !VisualGroundingAndObservation.isAnnotationFresh(spec, observation)) {
+        if (observation.isProtected || !spec.bounds.isValid || !VisualGroundingAndObservation.isAnnotationFresh(spec, observation)) {
             clear()
             return false
         }

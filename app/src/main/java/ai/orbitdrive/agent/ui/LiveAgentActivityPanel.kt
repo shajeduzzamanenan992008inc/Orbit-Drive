@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.StopCircle
@@ -18,15 +19,19 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -45,9 +50,9 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * Real-time Live Agent Activity, Step Verification Timeline, Emergency Stop,
- * and persisted 7-day ActivityJournal audit view.
- * Reflects strictly actual runtime state from [AutonomousScreenAgent.state].
+ * Real-time Live Agent Activity, Step Verification Timeline, Human Takeover, Emergency Stop,
+ * live bidirectional redirect bar, overlay styling, custom boundary rules, and 7-day ActivityJournal view.
+ * Reflects strictly actual runtime state from [AndroidComputerUseEngine.taskState] & [AutonomousScreenAgent.state].
  */
 @Composable
 internal fun LiveAgentActivityPanel(context: Context) {
@@ -55,6 +60,10 @@ internal fun LiveAgentActivityPanel(context: Context) {
     val cuState by AndroidComputerUseEngine.taskState.collectAsState()
     val colors = MaterialTheme.colorScheme
     val timeFmt = remember { SimpleDateFormat("HH:mm:ss", Locale.US) }
+    var liveDirectionDraft by remember { mutableStateOf("") }
+    var showCustomRules by remember { mutableStateOf(false) }
+    var rulesDraft by remember(cuState.customInstructions) { mutableStateOf(cuState.customInstructions) }
+
     val recentAudit = remember(snapshot.steps.size, snapshot.phase, cuState.steps.size) {
         ActivityJournal.recent(context, limit = 8)
     }
@@ -106,13 +115,22 @@ internal fun LiveAgentActivityPanel(context: Context) {
                         text = "State: $activePhaseLabel • ${cuState.inputModality}" +
                             (if (cuState.liveAudioActive) " Live" else "") +
                             " • Profile: ${cuState.executionProfile.label}" +
+                            (if (cuState.screenStreamState != "IDLE") " • Stream: ${cuState.screenStreamState} (${cuState.screenStreamFrames}f)" else "") +
                             if (snapshot.verificationStatus.isNotBlank()) " • ${snapshot.verificationStatus}" else "",
                         style = MaterialTheme.typography.labelMedium,
                         color = phaseColor
                     )
                 }
                 if (isRunning) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        TextButton(
+                            onClick = { AndroidComputerUseEngine.triggerUserTakeover("Manual takeover from Live Agent Activity.") },
+                            modifier = Modifier
+                                .heightIn(min = 48.dp)
+                                .testTag("live_agent_takeover_button")
+                        ) {
+                            Text("Take over")
+                        }
                         TextButton(
                             onClick = { AndroidComputerUseEngine.pause("Paused by user from Live Agent Activity.") },
                             modifier = Modifier
@@ -142,7 +160,7 @@ internal fun LiveAgentActivityPanel(context: Context) {
                 } else if (cuState.state == ComputerUseState.PAUSED || cuState.state == ComputerUseState.USER_TAKEOVER) {
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         FilledTonalButton(
-                            onClick = { AndroidComputerUseEngine.resume(userConfirmed = true) },
+                            onClick = { AndroidComputerUseEngine.handBackToAgent(userConfirmed = true) },
                             modifier = Modifier
                                 .heightIn(min = 48.dp)
                                 .testTag("live_agent_resume_button")
@@ -248,6 +266,127 @@ internal fun LiveAgentActivityPanel(context: Context) {
                 )
             }
 
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                val ov = cuState.overlaySettings
+                FilterChip(
+                    selected = ov.highlightStyle != "spotlight",
+                    onClick = {
+                        val nextStyle = when (ov.highlightStyle) {
+                            "spotlight" -> "ring"
+                            "ring" -> "corners"
+                            else -> "spotlight"
+                        }
+                        AndroidComputerUseEngine.updateOverlaySettings(ov.copy(highlightStyle = nextStyle))
+                    },
+                    label = { Text("Style: ${ov.highlightStyle.replaceFirstChar { it.uppercase() }}") },
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .testTag("overlay_style_cycle_chip")
+                )
+                FilterChip(
+                    selected = ov.textScale > 1.01f || ov.textScale < 0.99f,
+                    onClick = {
+                        val nextScale = when {
+                            ov.textScale < 0.95f -> 1.0f
+                            ov.textScale < 1.15f -> 1.2f
+                            ov.textScale < 1.3f -> 1.35f
+                            else -> 0.9f
+                        }
+                        AndroidComputerUseEngine.updateOverlaySettings(ov.copy(textScale = nextScale))
+                    },
+                    label = { Text(String.format(Locale.US, "Text %.1fx", ov.textScale)) },
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .testTag("overlay_text_scale_chip")
+                )
+                FilterChip(
+                    selected = showCustomRules || cuState.customInstructions.isNotBlank(),
+                    onClick = { showCustomRules = !showCustomRules },
+                    label = { Text(if (cuState.blockedKeywords.isNotEmpty()) "Rules (${cuState.blockedKeywords.size})" else "Rules") },
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .testTag("custom_rules_toggle_chip")
+                )
+            }
+
+            if (showCustomRules) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    OutlinedTextField(
+                        value = rulesDraft,
+                        onValueChange = { rulesDraft = it.take(360) },
+                        label = { Text("Custom rules (e.g. block: checkout, uninstall)") },
+                        singleLine = false,
+                        maxLines = 3,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("custom_rules_input")
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = if (cuState.blockedKeywords.isEmpty()) {
+                                "Built-in safety floor always active."
+                            } else {
+                                "Active boundaries: ${cuState.blockedKeywords.joinToString(", ")}"
+                            },
+                            style = MaterialTheme.typography.labelSmall,
+                            color = colors.onSurfaceVariant,
+                            modifier = Modifier.weight(1f)
+                        )
+                        TextButton(
+                            onClick = {
+                                AndroidComputerUseEngine.setCustomInstructions(rulesDraft)
+                                AndroidComputerUseEngine.persistSession(context)
+                            },
+                            modifier = Modifier
+                                .heightIn(min = 48.dp)
+                                .testTag("custom_rules_save_button")
+                        ) {
+                            Text("Save")
+                        }
+                    }
+                }
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                OutlinedTextField(
+                    value = liveDirectionDraft,
+                    onValueChange = { liveDirectionDraft = it.take(200) },
+                    label = { Text(if (isRunning) "Redirect or guide agent…" else "Enter instruction or Bangla/English command…") },
+                    singleLine = true,
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("live_direction_input")
+                )
+                IconButton(
+                    onClick = {
+                        val text = liveDirectionDraft.trim()
+                        if (text.isNotEmpty()) {
+                            AndroidComputerUseEngine.switchModality("TEXT")
+                            AndroidComputerUseEngine.applyLiveFeedback(text)
+                            liveDirectionDraft = ""
+                        }
+                    },
+                    modifier = Modifier.testTag("live_direction_send_button")
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.Send,
+                        contentDescription = "Send live instruction to agent"
+                    )
+                }
+            }
+
             if (cuState.partialTranscript.isNotBlank()) {
                 Text(
                     text = "Listening: \"${cuState.partialTranscript}\"",
@@ -269,6 +408,46 @@ internal fun LiveAgentActivityPanel(context: Context) {
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.onSurfaceVariant
                 )
+            }
+
+            cuState.activeMultiAppPlan?.let { plan ->
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = colors.surface.copy(alpha = 0.6f),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("multi_app_plan_card")
+                ) {
+                    Column(
+                        modifier = Modifier.padding(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Text(
+                            text = "Multi-app plan (${plan.steps.size} steps, rev ${cuState.redirectRevision})",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        plan.steps.forEach { st ->
+                            val statusPrefix = when {
+                                st.index in cuState.completedStepIndices -> "✓"
+                                st.index in cuState.invalidatedStepIndices -> "✕"
+                                else -> "○"
+                            }
+                            val condSuffix = if (st.condition.isNotBlank()) " [if ${st.condition}]" else ""
+                            val riskSuffix = if (st.requiresConfirmation) " [confirm]" else ""
+                            Text(
+                                text = "$statusPrefix #${st.index + 1} ${st.description}$condSuffix$riskSuffix",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = when {
+                                    st.index in cuState.completedStepIndices -> colors.primary
+                                    st.index in cuState.invalidatedStepIndices -> colors.onSurfaceVariant
+                                    st.requiresConfirmation -> colors.tertiary
+                                    else -> colors.onSurface
+                                }
+                            )
+                        }
+                    }
+                }
             }
 
             val appText = cuState.currentApp.ifBlank { snapshot.currentApp }
@@ -338,14 +517,16 @@ internal fun LiveAgentActivityPanel(context: Context) {
                 )
             }
 
-            if (snapshot.maxSteps > 0) {
-                val progress = (snapshot.stepNumber.toFloat() / snapshot.maxSteps.toFloat()).coerceIn(0f, 1f)
+            val totalSteps = if (snapshot.maxSteps > 0) snapshot.maxSteps else cuState.maxSteps
+            val currentStepNum = if (snapshot.maxSteps > 0) snapshot.stepNumber else cuState.stepNumber
+            if (totalSteps > 0) {
+                val progress = (currentStepNum.toFloat() / totalSteps.toFloat()).coerceIn(0f, 1f)
                 LinearProgressIndicator(
                     progress = { progress },
                     modifier = Modifier.fillMaxWidth()
                 )
                 Text(
-                    text = "Step ${snapshot.stepNumber} of ${snapshot.maxSteps}",
+                    text = "Step $currentStepNum of $totalSteps",
                     style = MaterialTheme.typography.labelSmall,
                     color = colors.onSurfaceVariant
                 )
@@ -359,35 +540,63 @@ internal fun LiveAgentActivityPanel(context: Context) {
                 )
             }
 
-            if (snapshot.steps.isNotEmpty()) {
+            if (snapshot.steps.isNotEmpty() || cuState.steps.isNotEmpty()) {
                 HorizontalDivider(color = colors.outlineVariant.copy(alpha = 0.5f))
                 Text(
                     text = "Step Timeline",
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold
                 )
-                snapshot.steps.takeLast(8).reversed().forEach { step ->
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.Top
-                    ) {
-                        Icon(
-                            imageVector = if (step.verified) Icons.Rounded.CheckCircle else Icons.Rounded.ErrorOutline,
-                            contentDescription = if (step.verified) "Verified step" else "Unverified or failed step",
-                            tint = if (step.verified) colors.primary else colors.error
-                        )
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "#${step.stepNumber} ${step.action} ${step.target}".trim(),
-                                style = MaterialTheme.typography.bodySmall,
-                                fontWeight = FontWeight.Medium
+                if (snapshot.steps.isNotEmpty()) {
+                    snapshot.steps.takeLast(8).reversed().forEach { step ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.Top
+                        ) {
+                            Icon(
+                                imageVector = if (step.verified) Icons.Rounded.CheckCircle else Icons.Rounded.ErrorOutline,
+                                contentDescription = if (step.verified) "Verified step" else "Unverified or failed step",
+                                tint = if (step.verified) colors.primary else colors.error
                             )
-                            Text(
-                                text = "${if (step.verified) "Verified" else if (step.succeeded) "Unconfirmed" else "Failed"} • ${step.evidence}",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = colors.onSurfaceVariant
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "#${step.stepNumber} ${step.action} ${step.target}".trim(),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    fontWeight = FontWeight.Medium
+                                )
+                                Text(
+                                    text = "${if (step.verified) "Verified" else if (step.succeeded) "Unconfirmed" else "Failed"} • ${step.evidence}",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = colors.onSurfaceVariant
+                                )
+                            }
+                        }
+                    }
+                } else {
+                    cuState.steps.takeLast(8).reversed().forEach { step ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.Top
+                        ) {
+                            Icon(
+                                imageVector = if (step.verified) Icons.Rounded.CheckCircle else Icons.Rounded.ErrorOutline,
+                                contentDescription = if (step.verified) "Verified step" else "Unverified or failed step",
+                                tint = if (step.verified) colors.primary else colors.error
                             )
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "#${step.stepNumber} ${step.actionType} ${step.targetLabel}".trim(),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    fontWeight = FontWeight.Medium
+                                )
+                                Text(
+                                    text = "${step.status} • ${step.evidence}",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = colors.onSurfaceVariant
+                                )
+                            }
                         }
                     }
                 }

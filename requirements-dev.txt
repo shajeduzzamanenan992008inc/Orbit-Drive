@@ -2,5 +2,5 @@
 # Not required by the Android application (app/).
 # Pillow is imported lazily in antigem_live_listener._encode_illustration_jpeg() and is only
 # needed when running visual-flow illustration generation or test/test_visual_flow.py.
-Pillow==11.1.0
-pytest==8.3.4
+Pillow==13.0.0
+pytest==9.0.3

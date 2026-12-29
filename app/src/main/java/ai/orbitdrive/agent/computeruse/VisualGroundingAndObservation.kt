@@ -230,5 +230,57 @@ object VisualGroundingAndObservation {
         spec: VisualAnnotationSpec,
         currentObservation: ScreenObservation
     ): Boolean = !currentObservation.isProtected &&
-        spec.observationFingerprint == currentObservation.fingerprintFnv1a
+        spec.observationFingerprint == currentObservation.fingerprintFnv1a &&
+        spec.displayRotation == currentObservation.displayRotation
+
+    /**
+     * Maps normalized (0..1000) portrait-oriented coordinates to display pixel coordinates
+     * respecting Android display rotation (Surface.ROTATION_0/90/180/270).
+     */
+    fun mapNormalizedToDisplayPixels(
+        xNorm: Int,
+        yNorm: Int,
+        screenWidth: Int,
+        screenHeight: Int,
+        displayRotation: Int
+    ): Pair<Float, Float> {
+        val nx = (xNorm.coerceIn(0, 1000)) / 1000f
+        val ny = (yNorm.coerceIn(0, 1000)) / 1000f
+        val w = screenWidth.coerceAtLeast(1).toFloat()
+        val h = screenHeight.coerceAtLeast(1).toFloat()
+        return when (displayRotation) {
+            1 -> Pair((1f - ny) * w, nx * h)      // Surface.ROTATION_90
+            2 -> Pair((1f - nx) * w, (1f - ny) * h) // Surface.ROTATION_180
+            3 -> Pair(ny * w, (1f - nx) * h)      // Surface.ROTATION_270
+            else -> Pair(nx * w, ny * h)          // Surface.ROTATION_0
+        }
+    }
+
+    /**
+     * Enriches an empty or low-confidence accessibility observation with on-device OCR elements.
+     * Never populates protected screens.
+     */
+    fun mergeOcrFallback(
+        base: ScreenObservation,
+        ocrElements: List<ScreenElement>
+    ): ScreenObservation {
+        if (base.isProtected || ocrElements.isEmpty()) return base
+        val merged = (base.elements + ocrElements).distinctBy { "${it.effectiveLabel}|${it.bounds.left},${it.bounds.top}" }
+        val source = if (base.elements.isEmpty()) ObservationSource.OCR else base.source
+        return buildObservation(
+            packageName = base.packageName,
+            windowId = base.windowId,
+            elements = merged,
+            epochId = base.epochId,
+            source = source,
+            timestampMs = base.timestampMs,
+            isProtected = false,
+            hasPasswordFocused = base.hasPasswordFocused,
+            screenWidth = base.screenWidth,
+            screenHeight = base.screenHeight
+        ).copy(
+            displayRotation = base.displayRotation,
+            screenshotBytes = base.screenshotBytes
+        )
+    }
 }

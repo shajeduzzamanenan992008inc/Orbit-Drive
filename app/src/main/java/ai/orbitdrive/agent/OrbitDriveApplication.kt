@@ -50,9 +50,13 @@ class OrbitDriveApplication : Application() {
         if (level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL ||
             level == ComponentCallbacks2.TRIM_MEMORY_COMPLETE
         ) {
-            // Reclaim idle GPU/CPU LiteRT-LM weights cleanly so low-RAM devices avoid OOM kills
+            // Reclaim idle GPU/CPU LiteRT-LM weights and persist recoverable task metadata
             if (!OnDeviceLiteRtBrain.isLoading()) {
                 runCatching { OnDeviceLiteRtBrain.unload() }
+            }
+            runCatching {
+                ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.persistSession(this)
+                ai.orbitdrive.agent.computeruse.OverlayAnnotationBridge.clear()
             }
         }
     }

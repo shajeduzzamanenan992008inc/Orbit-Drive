@@ -14,7 +14,7 @@ Orbit-Drive is an Android-only Kotlin / Jetpack Compose autonomous AI computer-u
 .
 ├── app/                          # Native Android app (Kotlin, Jetpack Compose, Gradle KTS)
 │   ├── src/main/                 # Core application source, assets, resources, and manifest
-│   ├── src/test/                 # Android local JVM unit & Robolectric tests (60 classes)
+│   ├── src/test/                 # Android local JVM unit & Robolectric tests (61 classes)
 │   ├── src/androidTest/          # Instrumented probe (DeviceProbe.kt)
 │   └── src/{playStore,sideload,voiceLite}/  # Legacy flavor source sets (retained for reference)
 ├── antigem_live_listener.py      # Optional Python MCP bridge listener (phone ↔ desktop/CLI)
@@ -88,7 +88,7 @@ To run the MCP end-to-end verification script against a running Orbit-Drive phon
 ORBITDRIVE_TOKEN="<your-token>" bash test/test_orbitdrive_mcp.sh
 ```
 
-### Android Unit Tests (`app/src/test/`, 60 classes / 344 tests)
+### Android Unit Tests (`app/src/test/`, 61 classes / 352 tests)
 
 ```bash
 ./gradlew :app:testDebugUnitTest

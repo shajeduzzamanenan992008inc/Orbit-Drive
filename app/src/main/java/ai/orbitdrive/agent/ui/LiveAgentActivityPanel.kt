@@ -35,6 +35,8 @@ import androidx.compose.ui.unit.dp
 import ai.orbitdrive.agent.brain.AutonomousAgentPhase
 import ai.orbitdrive.agent.brain.AutonomousScreenAgent
 import ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine
+import ai.orbitdrive.agent.computeruse.AndroidScreenObservationProvider
+import ai.orbitdrive.agent.computeruse.ComputerUseSessionStore
 import ai.orbitdrive.agent.computeruse.ComputerUseState
 import ai.orbitdrive.agent.computeruse.ExecutionProfile
 import ai.orbitdrive.agent.core.ActivityJournal
@@ -55,6 +57,12 @@ internal fun LiveAgentActivityPanel(context: Context) {
     val timeFmt = remember { SimpleDateFormat("HH:mm:ss", Locale.US) }
     val recentAudit = remember(snapshot.steps.size, snapshot.phase, cuState.steps.size) {
         ActivityJournal.recent(context, limit = 8)
+    }
+    val capabilities = remember(cuState.state, cuState.executionProfile) {
+        AndroidScreenObservationProvider.inspectCapabilities(context)
+    }
+    val recoverableSession = remember(cuState.state, cuState.taskId) {
+        if (cuState.state == ComputerUseState.IDLE) ComputerUseSessionStore.load(context) else null
     }
 
     val isRunning = snapshot.isRunning || cuState.isRunning
@@ -95,33 +103,79 @@ internal fun LiveAgentActivityPanel(context: Context) {
                         fontWeight = FontWeight.SemiBold
                     )
                     Text(
-                        text = "State: $activePhaseLabel • Profile: ${cuState.executionProfile.label}" +
+                        text = "State: $activePhaseLabel • ${cuState.inputModality}" +
+                            (if (cuState.liveAudioActive) " Live" else "") +
+                            " • Profile: ${cuState.executionProfile.label}" +
                             if (snapshot.verificationStatus.isNotBlank()) " • ${snapshot.verificationStatus}" else "",
                         style = MaterialTheme.typography.labelMedium,
                         color = phaseColor
                     )
                 }
                 if (isRunning) {
-                    FilledTonalButton(
-                        onClick = { AutonomousScreenAgent.emergencyStop("Stopped by user from Live Agent Activity.") },
-                        colors = ButtonDefaults.filledTonalButtonColors(
-                            containerColor = colors.errorContainer,
-                            contentColor = colors.onErrorContainer
-                        ),
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        TextButton(
+                            onClick = { AndroidComputerUseEngine.pause("Paused by user from Live Agent Activity.") },
+                            modifier = Modifier
+                                .heightIn(min = 48.dp)
+                                .testTag("live_agent_pause_button")
+                        ) {
+                            Text("Pause")
+                        }
+                        FilledTonalButton(
+                            onClick = { AutonomousScreenAgent.emergencyStop("Stopped by user from Live Agent Activity.") },
+                            colors = ButtonDefaults.filledTonalButtonColors(
+                                containerColor = colors.errorContainer,
+                                contentColor = colors.onErrorContainer
+                            ),
+                            modifier = Modifier
+                                .heightIn(min = 48.dp)
+                                .testTag("live_agent_emergency_stop_button")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.StopCircle,
+                                contentDescription = "Emergency stop autonomous agent",
+                                modifier = Modifier.padding(end = 6.dp)
+                            )
+                            Text("Stop")
+                        }
+                    }
+                } else if (cuState.state == ComputerUseState.PAUSED || cuState.state == ComputerUseState.USER_TAKEOVER) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        FilledTonalButton(
+                            onClick = { AndroidComputerUseEngine.resume(userConfirmed = true) },
+                            modifier = Modifier
+                                .heightIn(min = 48.dp)
+                                .testTag("live_agent_resume_button")
+                        ) {
+                            Text("Resume")
+                        }
+                        TextButton(
+                            onClick = {
+                                AndroidComputerUseEngine.clearPersistedSession(context)
+                                AndroidComputerUseEngine.clearTaskHistory()
+                            },
+                            modifier = Modifier
+                                .heightIn(min = 48.dp)
+                                .testTag("live_agent_clear_history_button")
+                        ) {
+                            Text("Clear")
+                        }
+                    }
+                } else if (recoverableSession != null) {
+                    TextButton(
+                        onClick = { AndroidComputerUseEngine.restoreRecoverableSession(context) },
                         modifier = Modifier
                             .heightIn(min = 48.dp)
-                            .testTag("live_agent_emergency_stop_button")
+                            .testTag("live_agent_restore_session_button")
                     ) {
-                        Icon(
-                            imageVector = Icons.Rounded.StopCircle,
-                            contentDescription = "Emergency stop autonomous agent",
-                            modifier = Modifier.padding(end = 6.dp)
-                        )
-                        Text("Stop")
+                        Text("Restore")
                     }
                 } else if (cuState.goal.isNotBlank() || cuState.steps.isNotEmpty()) {
                     TextButton(
-                        onClick = { AndroidComputerUseEngine.clearTaskHistory() },
+                        onClick = {
+                            AndroidComputerUseEngine.clearPersistedSession(context)
+                            AndroidComputerUseEngine.clearTaskHistory()
+                        },
                         modifier = Modifier
                             .heightIn(min = 48.dp)
                             .testTag("live_agent_clear_history_button")
@@ -130,6 +184,13 @@ internal fun LiveAgentActivityPanel(context: Context) {
                     }
                 }
             }
+
+            Text(
+                text = capabilities.summary,
+                style = MaterialTheme.typography.labelSmall,
+                color = colors.onSurfaceVariant,
+                modifier = Modifier.testTag("live_agent_capabilities_text")
+            )
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -146,6 +207,53 @@ internal fun LiveAgentActivityPanel(context: Context) {
                             .testTag("execution_profile_${profile.name.lowercase(Locale.US)}")
                     )
                 }
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                val ov = cuState.overlaySettings
+                FilterChip(
+                    selected = ov.annotationsVisible,
+                    onClick = {
+                        AndroidComputerUseEngine.updateOverlaySettings(ov.copy(annotationsVisible = !ov.annotationsVisible))
+                    },
+                    label = { Text(if (ov.annotationsVisible) "Overlay On" else "Overlay Off") },
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .testTag("overlay_annotations_toggle_chip")
+                )
+                FilterChip(
+                    selected = ov.animationsEnabled,
+                    onClick = {
+                        AndroidComputerUseEngine.updateOverlaySettings(ov.copy(animationsEnabled = !ov.animationsEnabled))
+                    },
+                    label = { Text(if (ov.animationsEnabled) "Motion On" else "Motion Off") },
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .testTag("overlay_motion_toggle_chip")
+                )
+                FilterChip(
+                    selected = ov.accentColorHex.equals("#34D399", ignoreCase = true),
+                    onClick = {
+                        val nextColor = if (ov.accentColorHex.equals("#34D399", ignoreCase = true)) "#70EEFF" else "#34D399"
+                        AndroidComputerUseEngine.updateOverlaySettings(ov.copy(accentColorHex = nextColor))
+                    },
+                    label = { Text(if (ov.accentColorHex.equals("#34D399", ignoreCase = true)) "Jade" else "Cyan") },
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .testTag("overlay_color_cycle_chip")
+                )
+            }
+
+            if (cuState.partialTranscript.isNotBlank()) {
+                Text(
+                    text = "Listening: \"${cuState.partialTranscript}\"",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.primary
+                )
             }
 
             val goalText = cuState.goal.ifBlank { snapshot.goal }

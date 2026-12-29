@@ -39,8 +39,20 @@ class ScreenVisionStreamer(
     private val screenHeight: Int = 1920,
     private val jpegQuality: Int = 82,
     private val canCapture: () -> Boolean = { true },
+    private val adaptiveIntervalProvider: (() -> Long)? = null,
     private val onFrameCaptured: (jpegBytes: ByteArray) -> Unit
 ) {
+    companion object {
+        fun recommendedIntervalMs(
+            isMediaProjection: Boolean,
+            isBatterySaver: Boolean,
+            isLowRam: Boolean
+        ): Long = when {
+            isLowRam -> if (isMediaProjection) 650L else 950L
+            isBatterySaver -> if (isMediaProjection) 450L else 750L
+            else -> if (isMediaProjection) 200L else 350L
+        }
+    }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val running = AtomicBoolean(false)
 
@@ -110,7 +122,8 @@ class ScreenVisionStreamer(
 
         streamJob = scope.launch {
             while (isActive && running.get()) {
-                delay(intervalMs.coerceAtLeast(180L))
+                val waitMs = (adaptiveIntervalProvider?.invoke() ?: intervalMs).coerceAtLeast(180L)
+                delay(waitMs)
                 if (!canCapture()) continue
                 val jpeg = grabMediaProjectionFrame() ?: continue
                 emitIfChanged(jpeg, force = false)
@@ -140,7 +153,8 @@ class ScreenVisionStreamer(
                         }
                     }
                 }
-                delay(intervalMs.coerceAtLeast(300L))
+                val waitMs = (adaptiveIntervalProvider?.invoke() ?: intervalMs).coerceAtLeast(300L)
+                delay(waitMs)
             }
         }
     }

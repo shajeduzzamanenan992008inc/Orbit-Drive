@@ -591,7 +591,17 @@ class McpServer(
                     return RpcOutcome(jsonRpcError(effectiveId, -32600, "Request id already in use"), incomingSessionId)
                 }
                 val callResult = try {
-                    if (toolName in setOf("send_sms", "whatsapp_message", "call_contact")) backend.call(toolName, JsonObject(args - "confirmed" - "user_confirmed" - "approval_token")) else backend.call(toolName, args)
+                    val stripRemoteApproval = toolName in setOf(
+                        "send_sms", "whatsapp_message", "call_contact",
+                        "publish_content", "make_payment", "change_security_setting",
+                        "share_sensitive_data", "delete_file",
+                        "tap", "tap_text", "tap_normalized", "long_press", "type_text"
+                    )
+                    if (stripRemoteApproval) {
+                        backend.call(toolName, JsonObject(args - "confirmed" - "user_confirmed" - "approval_token"))
+                    } else {
+                        backend.call(toolName, args)
+                    }
                 } catch (e: ToolError) {
                     McpToolCallResult(
                         payload = buildJsonObject {

@@ -66,7 +66,15 @@ object SafetyFloorAndTaintGuard {
         "पासवर्ड", "পাসওয়ার্ড", "পিন", "ওটিপি", "গোপন কোড"
     )
 
+    private data class BoundApprovalRecord(
+        val actionKey: String,
+        val packageName: String,
+        val fingerprintFnv1a: Long,
+        val expiresAtMs: Long
+    )
+
     private val approvedHumanTokens = ConcurrentHashMap<String, Long>()
+    private val boundApprovalTokens = ConcurrentHashMap<String, BoundApprovalRecord>()
     private const val APPROVAL_TOKEN_TTL_MS = 120_000L
 
     private val lastSelfGestureStartMs = AtomicLong(0L)
@@ -87,6 +95,58 @@ object SafetyFloorAndTaintGuard {
         return token
     }
 
+    /**
+     * Mints a context-bound single-use approval token tied to action, foreground package,
+     * and UI state fingerprint so screen transitions invalidate stale approvals automatically.
+     */
+    fun mintBoundApprovalToken(
+        actionKey: String,
+        packageName: String,
+        fingerprintFnv1a: Long,
+        ttlMs: Long = APPROVAL_TOKEN_TTL_MS,
+        nowMs: Long = System.currentTimeMillis()
+    ): String {
+        pruneExpiredTokens(nowMs)
+        val token = "humb_" + UUID.randomUUID().toString().replace("-", "")
+        boundApprovalTokens[token] = BoundApprovalRecord(
+            actionKey = actionKey.trim().lowercase(Locale.US),
+            packageName = packageName.trim(),
+            fingerprintFnv1a = fingerprintFnv1a,
+            expiresAtMs = nowMs + ttlMs.coerceIn(1_000L, 300_000L)
+        )
+        return token
+    }
+
+    fun isBoundToken(token: String?): Boolean = !token.isNullOrBlank() && token.startsWith("humb_")
+
+    fun consumeBoundApprovalToken(
+        token: String?,
+        actionKey: String,
+        packageName: String,
+        fingerprintFnv1a: Long,
+        nowMs: Long = System.currentTimeMillis()
+    ): Boolean {
+        if (token.isNullOrBlank()) return false
+        pruneExpiredTokens(nowMs)
+        val rec = boundApprovalTokens.remove(token) ?: return false
+        if (nowMs > rec.expiresAtMs) return false
+        return rec.actionKey == actionKey.trim().lowercase(Locale.US) &&
+            rec.packageName == packageName.trim() &&
+            rec.fingerprintFnv1a == fingerprintFnv1a
+    }
+
+    fun invalidateBoundTokensForContextChange(currentPackage: String, currentFingerprint: Long) {
+        val iter = boundApprovalTokens.entries.iterator()
+        while (iter.hasNext()) {
+            val rec = iter.next().value
+            if (rec.packageName != currentPackage.trim() || rec.fingerprintFnv1a != currentFingerprint) {
+                iter.remove()
+            }
+        }
+    }
+
+    fun activeBoundTokenCount(): Int = boundApprovalTokens.size
+
     fun consumeHumanApprovalToken(token: String?): Boolean {
         if (token.isNullOrBlank()) return false
         pruneExpiredTokens()
@@ -94,12 +154,20 @@ object SafetyFloorAndTaintGuard {
         return System.currentTimeMillis() <= expiry
     }
 
-    private fun pruneExpiredTokens() {
-        val now = System.currentTimeMillis()
+    private fun pruneExpiredTokens(now: Long = System.currentTimeMillis()) {
         val iter = approvedHumanTokens.entries.iterator()
         while (iter.hasNext()) {
             if (iter.next().value < now) iter.remove()
         }
+        val bIter = boundApprovalTokens.entries.iterator()
+        while (bIter.hasNext()) {
+            if (bIter.next().value.expiresAtMs < now) bIter.remove()
+        }
+    }
+
+    internal fun clearAllTokensForTest() {
+        approvedHumanTokens.clear()
+        boundApprovalTokens.clear()
     }
 
     /**

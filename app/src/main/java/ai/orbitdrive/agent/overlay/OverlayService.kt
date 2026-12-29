@@ -169,7 +169,14 @@ class OverlayService : Service() {
         }
         observeJobs += scope.launch {
             combine(McpState.highlight, suppressOverlay) { target, suppressed ->
-                if (suppressed) null else target
+                when {
+                    suppressed || target == null -> null
+                    target.observationFingerprint != 0L -> {
+                        val last = ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.getLastObservation()
+                        if (last != null && (last.isProtected || last.fingerprintFnv1a != target.observationFingerprint || last.displayRotation != target.displayRotation)) null else target
+                    }
+                    else -> target
+                }
             }.collectLatest { visibleTarget ->
                 highlightView?.let { hv ->
                     hv.updateTarget(visibleTarget)
@@ -386,6 +393,7 @@ class OverlayService : Service() {
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         ScreenMarker.clear()
+        ai.orbitdrive.agent.computeruse.OverlayAnnotationBridge.clear()
         floatingBrief?.fit()
         clampPillToScreen()
         highlightView?.postInvalidate()
@@ -1016,6 +1024,7 @@ class OverlayService : Service() {
 
     private fun detachLayersSafely() {
         ScreenMarker.clear()
+        ai.orbitdrive.agent.computeruse.OverlayAnnotationBridge.clear()
         observeJobs.forEach { it.cancel() }
         observeJobs.clear()
         toastJob?.cancel()
@@ -1219,6 +1228,23 @@ class OverlayService : Service() {
             target = next
             expireAlpha = 1f
             if (next != null && (isValidTarget(next) || next.badges.isNotEmpty())) {
+                // Apply configurable accent color, text scale, and verified styling.
+                val resolvedColor = when {
+                    next.kind == "verified" -> Color.parseColor("#34D399")
+                    !next.accentColorHex.isNullOrBlank() -> runCatching { Color.parseColor(next.accentColorHex) }.getOrDefault(Color.parseColor("#70EEFF"))
+                    else -> Color.parseColor("#9CCDEA")
+                }
+                val glowColor = Color.argb(85, Color.red(resolvedColor), Color.green(resolvedColor), Color.blue(resolvedColor))
+                pass1GlowPaint.color = glowColor
+                pass3CoreStrokePaint.color = resolvedColor
+                ripplePaint.color = resolvedColor
+                chipBorderPaint.color = Color.argb(175, Color.red(resolvedColor), Color.green(resolvedColor), Color.blue(resolvedColor))
+                chipTextPaint.textSize = TypedValue.applyDimension(
+                    TypedValue.COMPLEX_UNIT_SP,
+                    10.5f * next.textScale.coerceIn(0.8f, 1.5f),
+                    resources.displayMetrics
+                )
+
                 val tx = next.pointerX
                 val ty = next.pointerY
                 if (tx.isFinite() && ty.isFinite()) {
@@ -1231,11 +1257,16 @@ class OverlayService : Service() {
                     }
                     endX = tx
                     endY = ty
-                    startFlightAnimation()
+                    if (next.animate) startFlightAnimation() else flightProgress = 1f
                 }
-                if (next.kind == "ripple") {
+                if (!next.animate) {
+                    pulseAnimator?.cancel(); pulseAnimator = null
+                    rippleAnimator?.cancel(); rippleAnimator = null
+                    pulsePhase = 0f
+                    rippleProgress = 0.5f
+                } else if (next.kind == "ripple") {
                     startRippleBurst()
-                } else {
+                } else if (next.kind !in setOf("label", "rect", "teach", "verified")) {
                     startPulseIfNeeded()
                 }
                 if (next.autoExpireMs > 0L) {
@@ -1363,12 +1394,20 @@ class OverlayService : Service() {
             val radius = dp(12f)
             rect.set(h.leftPx, h.topPx, h.rightPx, h.bottomPx)
 
-            // 2. Tap-confirmation shockwave ripple, passive TeachMode outline, OR sleek HUD corner-bracket reticle
-            if (h.kind == "teach") {
-                // SoloDive TeachMode.swift: calm passive static outline (never flashes, respects Reduce Motion)
+            // 2. Tap-confirmation shockwave ripple, passive TeachMode outline, rect, circle, pointer, verified, OR corner-bracket reticle
+            if (h.kind == "teach" || h.kind == "rect" || h.kind == "verified") {
                 canvas.drawRoundRect(rect, dp(8f), dp(8f), pass2DarkHaloPaint)
                 canvas.drawRoundRect(rect, dp(8f), dp(8f), pass3CoreStrokePaint)
-                drawCornerBrackets(canvas, rect, dp(10f))
+                if (h.kind != "rect") drawCornerBrackets(canvas, rect, dp(10f))
+            } else if (h.kind == "label" || h.kind == "step_marker") {
+                // Pill label / step badge drawn in sections 1 & 4 without obscuring target box.
+                canvas.drawRoundRect(rect, dp(8f), dp(8f), pass2DarkHaloPaint)
+            } else if (h.kind == "pointer") {
+                val cx = if (h.pointerX.isFinite()) h.pointerX else rect.centerX()
+                val cy = if (h.pointerY.isFinite()) h.pointerY else rect.centerY()
+                canvas.drawCircle(cx, cy, dp(16f + pulsePhase * 5f), pass1GlowPaint)
+                canvas.drawCircle(cx, cy, dp(10f), pass2DarkHaloPaint)
+                canvas.drawCircle(cx, cy, dp(6f), dropBuddyPaint)
             } else if (h.kind == "ripple") {
                 val cx = if (h.pointerX.isFinite()) h.pointerX else rect.centerX()
                 val cy = if (h.pointerY.isFinite()) h.pointerY else rect.centerY()

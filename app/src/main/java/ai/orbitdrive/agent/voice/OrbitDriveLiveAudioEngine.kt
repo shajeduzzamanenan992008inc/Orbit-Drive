@@ -842,6 +842,15 @@ class OrbitDriveLiveAudioEngine(
         val streamer = ScreenVisionStreamer(
             canCapture = { !muted.get() && running.get() && !userClosed.get() &&
                 visionAllowed(OrbitDriveAccessibilityService.foregroundPackage()) },
+            adaptiveIntervalProvider = {
+                val pm = appContext.getSystemService(android.os.PowerManager::class.java)
+                val am = appContext.getSystemService(android.app.ActivityManager::class.java)
+                ScreenVisionStreamer.recommendedIntervalMs(
+                    isMediaProjection = mediaProjectionRef != null,
+                    isBatterySaver = pm?.isPowerSaveMode == true,
+                    isLowRam = am?.isLowRamDevice == true
+                )
+            },
             mediaProjection = mediaProjectionRef,
             screenWidth = 1080,
             screenHeight = 1920,
@@ -1187,6 +1196,7 @@ class OrbitDriveLiveAudioEngine(
                 }
                 _activeModelLabel.value = label
                 McpState.setLiveModeLabel(label)
+                ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.setLiveAudioActive(true)
                 McpState.appendLog("Connected full-duplex $label")
 
                 startPingLoop(mySeq, socket)
@@ -1395,10 +1405,16 @@ class OrbitDriveLiveAudioEngine(
                         userTranscriptBuf.toString().trim()
                     }
                     lastUserSpeechAtMs = android.os.SystemClock.elapsedRealtime()
+                    val partialIntent = ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.handlePartialSpeech(liveText)
                     if (ai.orbitdrive.agent.brain.ContinuousTaskEngine.isStopOrCancelRequest(liveText)) {
                         pendingLiveContinuation = false
                         pendingLiveResumeOnReconnect = false
                         liveContinuousTask.pause("voice_stop")
+                        val alreadyStopped = partialIntent is ai.orbitdrive.agent.computeruse.ParsedComputerIntent.Action &&
+                            partialIntent.request.type == ai.orbitdrive.agent.computeruse.ComputerActionType.CANCEL_ACTION
+                        if (!alreadyStopped && ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.taskState.value.isRunning) {
+                            ai.orbitdrive.agent.brain.AutonomousScreenAgent.emergencyStop("Stopped by voice command.")
+                        }
                     }
                     if (ai.orbitdrive.agent.automation.PlaybackControl.stopPhrase(liveText)) {
                         ai.orbitdrive.agent.automation.PlaybackControl.stopNow()
@@ -1483,6 +1499,9 @@ class OrbitDriveLiveAudioEngine(
                     (finishedNow || sc["modelTurn"] != null || sc["outputTranscription"] != null)
                 ) {
                     liveLastClassifiedTurn = curTurnId
+                    if (ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.taskState.value.isRunning) {
+                        ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.applyLiveFeedback(completedInput)
+                    }
                     when {
                         ai.orbitdrive.agent.brain.ContinuousTaskEngine.isStopOrCancelRequest(completedInput) -> {
                             pendingLiveContinuation = false
@@ -2171,6 +2190,7 @@ class OrbitDriveLiveAudioEngine(
         pendingLiveResumeOnReconnect = false
         liveContinuousTask.cancel("session_stopped")
         liveMarkerFilter.reset()
+        ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.onSessionTerminated("Live voice session ended.")
         running.set(false)
         muted.set(false)
         sessionSeq.incrementAndGet()

@@ -48,17 +48,53 @@ enum class ComputerUseState {
 }
 
 /**
- * User-configurable execution speed profile. Never disables permission or safety checks.
+ * User-configurable execution profile that tunes real observation, verification,
+ * grounding confidence, and retry timing. Never disables permission or safety checks.
  */
 enum class ExecutionProfile(
     val label: String,
     val postActionSettleMs: Long,
     val maxRetriesPerStep: Int,
-    val observationMaxAgeMs: Long
+    val observationMaxAgeMs: Long,
+    val minGroundingConfidence: Float,
+    val verificationTimeoutMs: Long,
+    val waitPollIntervalMs: Long,
+    val reuseObservationWindowMs: Long,
+    val requireStrictAmbiguityCheck: Boolean
 ) {
-    SAFE("Safe", postActionSettleMs = 600L, maxRetriesPerStep = 2, observationMaxAgeMs = 3_500L),
-    BALANCED("Balanced", postActionSettleMs = 360L, maxRetriesPerStep = 2, observationMaxAgeMs = 4_000L),
-    FAST("Fast", postActionSettleMs = 180L, maxRetriesPerStep = 1, observationMaxAgeMs = 3_000L)
+    SAFE(
+        label = "Safe",
+        postActionSettleMs = 600L,
+        maxRetriesPerStep = 2,
+        observationMaxAgeMs = 3_000L,
+        minGroundingConfidence = 0.72f,
+        verificationTimeoutMs = 1_600L,
+        waitPollIntervalMs = 80L,
+        reuseObservationWindowMs = 0L,
+        requireStrictAmbiguityCheck = true
+    ),
+    BALANCED(
+        label = "Balanced",
+        postActionSettleMs = 320L,
+        maxRetriesPerStep = 2,
+        observationMaxAgeMs = 4_000L,
+        minGroundingConfidence = 0.55f,
+        verificationTimeoutMs = 1_100L,
+        waitPollIntervalMs = 60L,
+        reuseObservationWindowMs = 160L,
+        requireStrictAmbiguityCheck = true
+    ),
+    FAST(
+        label = "Fast",
+        postActionSettleMs = 140L,
+        maxRetriesPerStep = 1,
+        observationMaxAgeMs = 3_000L,
+        minGroundingConfidence = 0.55f,
+        verificationTimeoutMs = 700L,
+        waitPollIntervalMs = 40L,
+        reuseObservationWindowMs = 350L,
+        requireStrictAmbiguityCheck = true
+    )
 }
 
 enum class ObservationSource {
@@ -85,11 +121,14 @@ enum class ComputerActionType {
     LONG_PRESS,
     SWIPE,
     SCROLL,
+    DRAG_DROP,
     TYPE_TEXT,
     CLEAR_TEXT,
+    PRESS_ENTER,
     PRESS_BACK,
     PRESS_HOME,
     OPEN_APP,
+    OPEN_SETTING,
     SELECT_ELEMENT,
     FOCUS_FIELD,
     WAIT_FOR_STATE,
@@ -116,7 +155,9 @@ data class ScreenObservation(
     val isProtected: Boolean = false,
     val hasPasswordFocused: Boolean = false,
     val screenWidth: Int = 1080,
-    val screenHeight: Int = 2400
+    val screenHeight: Int = 2400,
+    val displayRotation: Int = 0,
+    val screenshotBytes: ByteArray? = null
 ) {
     val summary: String
         get() = buildString {
@@ -127,6 +168,7 @@ data class ScreenObservation(
             if (dialogDetected) append(", dialog")
             if (permissionDialogDetected) append(", permission prompt")
             if (isProtected) append(", protected")
+            if (screenshotBytes != null) append(", img")
             append(")")
         }
 }
@@ -155,15 +197,27 @@ data class ComputerActionRequest(
     val type: ComputerActionType,
     val targetQuery: String = "",
     val target: GroundedTarget? = null,
+    val nodeId: String = "",
+    val xNorm: Int? = null,
+    val yNorm: Int? = null,
+    val endXNorm: Int? = null,
+    val endYNorm: Int? = null,
     val text: String = "",
     val direction: String = "down",
     val appName: String = "",
+    val settingKey: String = "",
     val expectedState: String = "",
     val timeoutMs: Long = 10_000L,
     val maxRetries: Int = 2,
     val humanExplanation: String = "",
     val riskCategory: String = "standard",
-    val captureAuthorized: Boolean = false
+    val captureAuthorized: Boolean = false,
+    val submitAfterType: Boolean = false,
+    val durationMs: Long = 260L,
+    val tapCount: Int = 1,
+    val replaceExisting: Boolean = false,
+    val rotationAware: Boolean = true,
+    val multiStepWaypoints: List<Pair<Int, Int>> = emptyList()
 )
 
 data class ActionExecutionOutcome(
@@ -188,7 +242,10 @@ enum class AnnotationKind {
     RECT,
     HIGHLIGHT,
     STEP_MARKER,
-    LABEL
+    LABEL,
+    POINTER,
+    PROGRESS,
+    VERIFIED
 }
 
 data class VisualAnnotationSpec(
@@ -197,7 +254,43 @@ data class VisualAnnotationSpec(
     val text: String,
     val stepNumber: Int = 0,
     val observationFingerprint: Long,
+    val createdAtMs: Long = System.currentTimeMillis(),
+    val displayRotation: Int = 0,
+    val autoExpireMs: Long = 4_000L
+)
+
+/**
+ * User-configurable visual collaboration overlay settings.
+ */
+data class OverlayVisualSettings(
+    val accentColorHex: String = "#70EEFF",
+    val highlightStyle: String = "spotlight",
+    val annotationsVisible: Boolean = true,
+    val textScale: Float = 1.0f,
+    val animationsEnabled: Boolean = true
+)
+
+data class MultiAppStep(
+    val index: Int,
+    val description: String,
+    val targetApp: String,
+    val actionHint: ComputerActionRequest,
+    val dependsOnStepIndex: Int? = null,
+    val verificationGoal: String = ""
+)
+
+data class MultiAppPlan(
+    val goal: String,
+    val steps: List<MultiAppStep>,
     val createdAtMs: Long = System.currentTimeMillis()
+)
+
+data class LiveRedirectInstruction(
+    val revision: Long,
+    val rawUtterance: String,
+    val newAppOrGoal: String,
+    val intent: ParsedComputerIntent,
+    val timestampMs: Long = System.currentTimeMillis()
 )
 
 data class ComputerUseStepEntry(
@@ -214,8 +307,12 @@ data class ComputerUseStepEntry(
 
 data class ComputerUseTaskState(
     val taskId: String = "",
+    val sessionId: String = "",
     val goal: String = "",
     val state: ComputerUseState = ComputerUseState.IDLE,
+    val inputModality: String = "TEXT",
+    val partialTranscript: String = "",
+    val liveAudioActive: Boolean = false,
     val currentApp: String = "",
     val currentScreen: String = "",
     val observationSummary: String = "",
@@ -226,14 +323,45 @@ data class ComputerUseTaskState(
     val verificationResult: String = "",
     val recoveryNote: String = "",
     val confirmationPrompt: String = "",
+    val stepNumber: Int = 0,
+    val maxSteps: Int = 0,
+    val redirectRevision: Long = 0L,
+    val userTakeoverActive: Boolean = false,
     val appTrail: List<String> = emptyList(),
     val steps: List<ComputerUseStepEntry> = emptyList(),
     val feedbackLog: List<String> = emptyList(),
     val activeAnnotations: List<VisualAnnotationSpec> = emptyList(),
+    val activeMultiAppPlan: MultiAppPlan? = null,
     val executionProfile: ExecutionProfile = ExecutionProfile.BALANCED,
+    val overlaySettings: OverlayVisualSettings = OverlayVisualSettings(),
     val metrics: ComputerUseLatencyMetrics = ComputerUseLatencyMetrics(),
     val startedAtMs: Long = 0L,
     val updatedAtMs: Long = 0L
 ) {
     val isRunning: Boolean get() = state.isActive
+}
+
+/**
+ * Truthful runtime capability report for Android phones and tablets.
+ */
+data class AndroidCapabilitySnapshot(
+    val apiLevel: Int,
+    val screenControlBuildEnabled: Boolean,
+    val accessibilityConnected: Boolean,
+    val overlayPermissionGranted: Boolean,
+    val micPermissionGranted: Boolean,
+    val isDeviceLocked: Boolean,
+    val isBatterySaver: Boolean,
+    val isLowRamDevice: Boolean,
+    val displayRotation: Int
+) {
+    val summary: String
+        get() = buildString {
+            append("API ").append(apiLevel)
+            append(" • ScreenCtrl:").append(if (screenControlBuildEnabled && accessibilityConnected) "ON" else if (screenControlBuildEnabled) "OFF" else "Play-safe")
+            append(" • Overlay:").append(if (overlayPermissionGranted) "ON" else "OFF")
+            append(" • Mic:").append(if (micPermissionGranted) "ON" else "OFF")
+            if (isBatterySaver) append(" • Saver")
+            if (isLowRamDevice) append(" • LowRAM")
+        }
 }

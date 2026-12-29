@@ -108,44 +108,49 @@ Orbit-Drive implements a real Android-native agent loop (`OBSERVE -> PLAN -> ACT
 | `ExecutionControlGate`, `SafetyFloorAndTaintGuard`, Emergency Stop | Yes | Yes | Probe module `9` | No | No | — | Real gesture cancel timing |
 | `OrbitDriveAccessibilityService` lifecycle, gestures, node discovery, app switching | Yes | Helper logic only | Probe modules `2`, `7`, `8`, `10` | No | No | — | Real OS Accessibility execution |
 | Bangla voice pref (`bn-BD`), stop/resume, safety keywords | Yes | Yes | Probe module `11` | No | No | — | Real STT/TTS audio on device |
-| Android JVM / Robolectric suite (`./gradlew :app:testDebugUnitTest --continue`) | Yes | **344/344 (60 classes)** | N/A | N/A | N/A | — | — |
+| Android JVM / Robolectric suite (`./gradlew :app:testDebugUnitTest --continue`) | Yes | **352/352 (61 classes)** | N/A | N/A | N/A | — | — |
 | Python bridge suite (`test/test_*.py`) | Yes | **36/36 (27 subtests)** | N/A | N/A | N/A | — | Live phone MCP endpoint |
 | Legacy desktop scripts (`test/legacy_desktop/`) | Archived | **7 collection errors** | N/A | N/A | N/A | Deleted desktop modules | — |
 | Acceptance workflows A–G (`docs/device-testing.md`) | Ready | Partial logic | Prepared | No | No | — | **All A–G require real device/emulator** |
 
+## 7. A. Internal Engineering Status Matrix
 
-## 7. A–Z Computer-Use Feature Status Matrix
+Status labels: `Implemented`, `Implemented and unit-tested`, `Instrumentation-compiled`, `Instrumentation-tested`, `Emulator-verified`, `Physical-device-verified`, `Partially implemented`, `Unsupported`, `Not implemented`.
 
-Status legend: `Implemented`, `Unit-tested`, `Instrumentation-compiled`, `Emulator-tested`, `Physical-device-tested`, `Partially implemented`, `Unsupported`, `Not implemented`.
-
-| ID | Capability | Status | Evidence / Notes |
+| Component / Capability | Source Path(s) | Status | Evidence / Notes |
 | --- | --- | --- | --- |
-| A | Unified `AndroidComputerUseEngine` orchestration layer | Implemented, Unit-tested | `computeruse/AndroidComputerUseEngine.kt`; wired into `AutonomousScreenAgent` & `LiveAgentActivityPanel` |
-| B | 13-state validated task lifecycle (`IDLE`..`CANCELLED`) | Implemented, Unit-tested | `ComputerUseState.canTransitionTo()` verified in `AndroidComputerUseEngineTest` |
-| C | Execution profiles (`SAFE`/`BALANCED`/`FAST`) | Implemented, Unit-tested | UI chips in `LiveAgentActivityPanel` (`execution_profile_*`) |
-| D | 15 validated Android action types | Implemented, Unit-tested | `ComputerActionType` + precondition checks in `validateActionRequest()` |
-| E | Screen observation & FNV-1a fingerprinting | Implemented, Unit-tested | `VisualGroundingAndObservation.buildObservation()` |
-| F | Screen change classification (`NO_OP`, `LOADING`, `PERMISSION_PROMPT`, etc.) | Implemented, Unit-tested | `detectScreenChange()` verified across transitions |
-| G | UI target grounding & clickable-parent promotion | Implemented, Unit-tested | `groundTarget()` with ambiguity rejection & password exclusion |
-| H | Coordinate & annotation freshness guard | Implemented, Unit-tested | `isCoordinateFresh()` & `isAnnotationFresh()` |
-| I | Multi-app flow trail tracking | Implemented, Unit-tested | `appTrail` tracked across `com.android.chrome` → `com.example.notes` |
-| J | Bounded retry & recovery loop | Implemented, Unit-tested | `runBoundedWorkflow()` with `maxRetriesPerStep` |
-| K | No-op loop prevention | Implemented, Unit-tested | `seenNoOpSignatures` verified in JVM test |
-| L | Emergency Stop & queued action cancellation | Implemented, Unit-tested, Instrumentation-compiled | `cancelEpoch`, `bumpEpoch()`, `cancelDragHold()`, `ExecutionControlGate` (Probe `9`) |
-| M | SafetyFloor & strict single-use approval tokens | Implemented, Unit-tested | Password/PIN/OTP hard-deny (EN/HI/BN) + token replay rejection |
-| N | Prompt-injection isolation | Implemented, Unit-tested | `<untrusted_screen_data>` tagging (`AutonomousAgentMasterTest`) |
-| O | Live bidirectional feedback & redirection | Implemented, Unit-tested | `applyLiveFeedback()` cancels obsolete plan on redirect |
-| P | Bangla + English intent parsing | Implemented, Unit-tested, Instrumentation-compiled | `BanglaEnglishIntentParser` + `bn-BD` voice tags (Probe `11`) |
-| Q | Live Agent Activity panel & 7-day `ActivityJournal` | Implemented | `LiveAgentActivityPanel.kt` (real device UI rendering unverified) |
-| R | Play-safe default build & manifest isolation | Implemented, Unit-tested | `ENABLE_SCREEN_CONTROL=false`; default merged manifest clean |
-| S | Opt-in screen-control build & `AccessibilityService` | Implemented, Instrumentation-compiled | `-Porbitdrive.enableScreenControl=true`; real OS binding requires device |
-| T | 64-bit LiteRT-LM native inference (`arm64-v8a`, `x86_64`) | Implemented, Instrumentation-compiled | Bundled in `litertlm-android:0.19.0` AAR (Probe `10`) |
-| U | 32-bit LiteRT-LM native inference (`armeabi-v7a`, `x86`) | Unsupported | Upstream AAR ships 64-bit only; graceful Cloud AI fallback unit-tested |
-| V | MediaProjection screen capture execution | Partially implemented | Consent/precondition gate enforced (`CAPTURE_SCREEN`); live capture needs device |
-| W | OCR-based screen fallback (`ObservationSource.OCR`) | Partially implemented | Model/confidence path wired; real-device OCR latency unbenchmarked |
-| X | Visual overlay annotations (runtime rendering) | Partially implemented | Spec/freshness engine implemented; real `OverlayService` drawing needs device |
-| Y | Real-device / emulator execution verification | Not implemented | No ADB/emulator hardware available in this cloud build environment |
-| Z | Python MCP loopback bridge suite | Implemented, Unit-tested | `test/test_*.py`: 36/36 passed (27 subtests); live phone endpoint untested |
+| Unified `AndroidComputerUseEngine` authoritative pipeline | `computeruse/AndroidComputerUseEngine.kt` | Implemented and unit-tested | Single `executeAuthorizedStep()` + `runBoundedWorkflow()` (`AndroidComputerUseEngineTest`, `AndroidComputerUseIntegrationTest`) |
+| Production `ScreenObservationProvider` | `computeruse/AndroidProductionAdapters.kt` (`AndroidScreenObservationProvider`) | Implemented | Wired to `OrbitDriveAccessibilityService`, `DisplayManager` rotation, lockscreen & `protected()` checks; real OS read needs device |
+| Production `ComputerActionExecutor` | `computeruse/AndroidProductionAdapters.kt` (`AndroidComputerActionExecutor`) | Implemented | Routes all 18 `ComputerActionType` actions via `PhoneAgentBackend`, `DeviceCornerAtlas`, and `waitForWindowChange`; real dispatch needs device |
+| `AutonomousScreenAgent` refactored (planner only) | `brain/AutonomousScreenAgent.kt` | Implemented and unit-tested | Direct `backend.call(...)` execution loop removed; maps JSON via `toComputerActionRequest()` into `AndroidComputerUseEngine` |
+| Shared `StateFlow<ComputerUseTaskState>` | `computeruse/ComputerUseModels.kt`, `ui/LiveAgentActivityPanel.kt` | Implemented and unit-tested | Tracks goal, state, modality, partial transcript, app trail, confirmation, recovery, metrics, profile, overlay settings |
+| Multi-app task decomposition | `computeruse/MultiAppTaskPlanner.kt` | Implemented and unit-tested | English + Bangla clause decomposition with step dependencies (`AndroidComputerUseIntegrationTest`) |
+| Real-time partial speech & live redirect | `voice/OrbitDriveLiveAudioEngine.kt`, `voice/OrbitDriveLiveToolsDispatcher.kt`, `computeruse/BanglaEnglishIntentParser.kt` | Implemented and unit-tested | `handlePartialSpeech()`, `applyLiveFeedback()`, `redirect_active_task`, `cancel_active_task` |
+| Voice ↔ Text modality switching | `computeruse/AndroidComputerUseEngine.kt` (`switchModality`) | Implemented and unit-tested | Preserves `taskId`, goal, history, confirmation, and recovery state |
+| Overlay annotation rendering & settings | `computeruse/AndroidProductionAdapters.kt` (`OverlayAnnotationBridge`), `overlay/OverlayService.kt`, `service/McpService.kt` | Implemented and unit-tested | Renders `spotlight`, `rect`, `circle`, `arrow`, `label`, `step_marker`, `pointer`, `verified`; enforces fingerprint, rotation, protection, touch passthrough |
+| Safe / Balanced / Fast execution profiles | `computeruse/ComputerUseModels.kt`, `ui/LiveAgentActivityPanel.kt` | Implemented and unit-tested | Tunes real grounding confidence (`0.72f`/`0.55f`), observation reuse (`0`/`160`/`350ms`), settle delays, retry count, adaptive verify timeouts |
+| SafetyFloor, single-use tokens, Emergency Stop | `security/SafetyFloorAndTaintGuard.kt`, `control/ExecutionControlGate.kt` | Implemented and unit-tested, Instrumentation-compiled | Hard-denies password/PIN/OTP (EN/HI/BN); single-use tokens; `cancelDragHold()` + `bumpEpoch()` (Probe `9`) |
+| Default Play-safe build & manifest isolation | `app/build.gradle.kts` | Implemented and verified | `ENABLE_SCREEN_CONTROL=false`, `ALLOW_DYNAMIC_SO_DOWNLOAD=false`, default merged manifest `CLEAN_PLAY_SAFE` |
+| Opt-in screen-control build | `app/build.gradle.kts`, `app/src/sideload/AndroidManifest.xml` | Instrumentation-compiled | `:app:compileDebugAndroidTestKotlin -Porbitdrive.enableScreenControl=true` succeeded |
+| 64-bit LiteRT-LM native inference | `brain/LocalModelManager.kt` | Instrumentation-compiled | `arm64-v8a` & `x86_64` shipped in `litertlm-android:0.19.0` (Probe `10`) |
+| 32-bit LiteRT-LM native inference | `brain/LocalModelManager.kt` | Unsupported | Upstream AAR is 64-bit only; graceful Cloud AI fallback unit-tested |
+| Android JVM / Robolectric suite | `app/src/test/java/ai/orbitdrive/agent/` | Implemented and unit-tested | **352/352 passed across 61 classes** |
+| Python MCP bridge suite | `test/test_*.py` | Implemented and unit-tested | **36 passed, 27 subtests passed in 0.30s** |
+| Emulator / Physical-device verification | `app/src/androidTest/java/ai/orbitdrive/agent/DeviceProbe.kt` | Not implemented (environment blocker) | No `adb`, emulator, or physical Android device available in this container |
 
-*Emulator-tested*: **None** (no emulator available in this environment).  
-*Physical-device-tested*: **None** (no physical Android device available in this environment).
+## 8. B. Skydive Feature Parity Status Matrix
+
+| Skydive-Inspired Capability | Orbit-Drive Android Mapping | Status | Notes / Verification Gap |
+| --- | --- | --- | --- |
+| Single unified computer-use agent loop | `AndroidComputerUseEngine` + `AutonomousScreenAgent` | Implemented and unit-tested | Zero competing direct action loop |
+| Real OS accessibility observation & action | `AndroidScreenObservationProvider` + `AndroidComputerActionExecutor` | Implemented | Needs physical Android device verification |
+| Continuous voice + live screen collaboration | `OrbitDriveLiveAudioEngine` + `LiveScreenMemoryEngine` + `ScreenVisionStreamer` | Implemented | Live audio/screen coordinated lifecycle (`onSessionTerminated`); real audio/video stream needs device |
+| Start working safely while user speaks | `handlePartialSpeech()` | Implemented and unit-tested | Safe draft & immediate stop/dont-click/stop-scrolling; never executes dangerous partial actions |
+| Live bidirectional mid-task redirection | `applyLiveFeedback()` + `consumePendingRedirect()` + `redirect_active_task` | Implemented and unit-tested | Works in English & Bangla; interrupts running `AutonomousScreenAgent` & cancels obsolete plan |
+| Seamless voice ↔ text switching | `switchModality()` + shared `ComputerUseTaskState` | Implemented and unit-tested | Preserves active task identity and history |
+| Rich visual overlay annotations (arrows/rects/labels/steps/verified) | `OverlayAnnotationBridge` + `OverlayService.HighlightCanvasView` | Implemented and unit-tested | User toggles (On/Off, Motion, Color) in `LiveAgentActivityPanel`; real window drawing needs device |
+| Execution speed profiles (Safe / Balanced / Fast) | `ExecutionProfile` | Implemented and unit-tested | Never bypasses safety or confirmation |
+| Multi-app workflow decomposition & recovery | `MultiAppTaskPlanner` + `runBoundedWorkflow()` | Implemented and unit-tested | Bounded retries, loop prevention, app trail tracking |
+| Hardware Emergency Stop & User Takeover | `emergencyStop()` + `ExecutionControlGate` | Implemented and unit-tested, Instrumentation-compiled | Physical gesture cancel timing requires real device |
+| Authorized on-demand screenshot evidence | `CAPTURE_SCREEN` + `captureScreenJpeg` | Partially implemented | Consent/precondition gate wired; live `MediaProjection` capture needs device |
+| End-to-end physical-device benchmark suite | `docs/device-testing.md` | Not implemented (environment blocker) | No emulator or physical device in container |

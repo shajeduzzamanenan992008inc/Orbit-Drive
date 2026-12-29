@@ -244,6 +244,22 @@ class OrbitDriveLiveToolsDispatcher(
                     required = listOf("goal")
                 )
             )
+            add(
+                fnDecl(
+                    name = "redirect_active_task",
+                    description = "Redirect or interrupt the currently running Android Computer Use task with a new instruction in English or Bangla (e.g. Actually open Firefox instead, Stop scrolling, Don't click that).",
+                    props = mapOf("instruction" to prop("STRING", "Updated user instruction")),
+                    required = listOf("instruction")
+                )
+            )
+            add(
+                fnDecl(
+                    name = "cancel_active_task",
+                    description = "Immediately cancel the active Android Computer Use task and engage user takeover safety interlock.",
+                    props = mapOf("reason" to prop("STRING", "Optional stop reason")),
+                    required = emptyList()
+                )
+            )
         }
         add(fnDecl(name = "dial_number", description = "Prefill a phone number. Place a call only on explicit request.",
             props = mapOf("spoken_number" to prop("STRING", "Only the number words or digits"), "place_call" to prop("BOOLEAN", "Explicit call request")), required = listOf("spoken_number")))
@@ -1130,6 +1146,7 @@ class OrbitDriveLiveToolsDispatcher(
                         ok = false
                         errorObj("Phone control unavailable")
                     } else {
+                        ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.switchModality("VOICE")
                         val goal = args.str("goal")
                         val maxSteps = args["max_steps"]?.jsonPrimitive?.intOrNull ?: 12
                         val res = ai.orbitdrive.agent.brain.AutonomousScreenAgent.executeGoal(
@@ -1144,6 +1161,24 @@ class OrbitDriveLiveToolsDispatcher(
                             put("steps_executed", res.stepsExecuted)
                             put("summary", res.summary)
                         }
+                    }
+                }
+                "redirect_active_task" -> {
+                    val instruction = args.str("instruction")
+                    val parsed = ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.applyLiveFeedback(instruction)
+                    buildJsonObject {
+                        put("ok", true)
+                        put("parsed", parsed.javaClass.simpleName)
+                        put("goal", ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.taskState.value.goal)
+                    }
+                }
+                "cancel_active_task" -> {
+                    val reason = args.str("reason").ifBlank { "Stopped by user." }
+                    ai.orbitdrive.agent.brain.AutonomousScreenAgent.emergencyStop(reason)
+                    buildJsonObject {
+                        put("ok", true)
+                        put("cancelled", true)
+                        put("reason", reason)
                     }
                 }
                 "show_visual_explanation" -> {

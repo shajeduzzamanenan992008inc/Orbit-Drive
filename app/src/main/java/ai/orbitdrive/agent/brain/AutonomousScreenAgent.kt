@@ -3,11 +3,15 @@ package ai.orbitdrive.agent.brain
 import android.content.Context
 import ai.orbitdrive.agent.accessibility.OrbitDriveAccessibilityService
 import ai.orbitdrive.agent.agent.PhoneAgentBackend
+import ai.orbitdrive.agent.computeruse.AndroidComputerActionExecutor
 import ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine
+import ai.orbitdrive.agent.computeruse.AndroidScreenObservationProvider
+import ai.orbitdrive.agent.computeruse.ComputerActionRequest
+import ai.orbitdrive.agent.computeruse.ComputerActionType
+import ai.orbitdrive.agent.computeruse.ComputerUseLatencyMetrics
 import ai.orbitdrive.agent.computeruse.ComputerUseState
-import ai.orbitdrive.agent.computeruse.ComputerUseStepEntry
-import ai.orbitdrive.agent.computeruse.ObservationSource
-import ai.orbitdrive.agent.computeruse.VisualGroundingAndObservation
+import ai.orbitdrive.agent.computeruse.MultiAppTaskPlanner
+import ai.orbitdrive.agent.computeruse.ParsedComputerIntent
 import ai.orbitdrive.agent.control.ExecutionControlGate
 import ai.orbitdrive.agent.control.ExecutionOwner
 import ai.orbitdrive.agent.control.ExecutionRoute
@@ -18,7 +22,6 @@ import ai.orbitdrive.agent.mcp.AntiGemSuperBridge
 import ai.orbitdrive.agent.security.SafetyFloorAndTaintGuard
 import ai.orbitdrive.agent.service.McpState
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -90,6 +93,12 @@ data class AutonomousRunResult(
     val summary: String
 )
 
+/**
+ * LLM Planner & goal runner backed exclusively by [AndroidComputerUseEngine].
+ * Does NOT own a competing direct action execution loop: every observation, safety check,
+ * overlay annotation, action dispatch, and adaptive verification passes through
+ * [AndroidComputerUseEngine.executeAuthorizedStep].
+ */
 object AutonomousScreenAgent {
 
     const val DEFAULT_TIMEOUT_MS = 120_000L
@@ -167,6 +176,100 @@ object AutonomousScreenAgent {
     fun isTimedOut(startedAtMs: Long, nowMs: Long, timeoutMs: Long = DEFAULT_TIMEOUT_MS): Boolean =
         timeoutMs > 0L && (nowMs - startedAtMs) >= timeoutMs
 
+    /**
+     * Maps planner JSON decisions losslessly into unified [ComputerActionRequest] objects.
+     */
+    fun toComputerActionRequest(
+        action: String,
+        nodeId: String,
+        xNorm: Int?,
+        yNorm: Int?,
+        textArg: String,
+        label: String,
+        reason: String
+    ): ComputerActionRequest? = when (action.uppercase()) {
+        "OPEN_SETTING" -> ComputerActionRequest(
+            type = ComputerActionType.OPEN_SETTING,
+            settingKey = textArg,
+            appName = "Settings",
+            humanExplanation = reason.ifBlank { "Open $textArg settings." }
+        )
+        "OPEN_APP" -> ComputerActionRequest(
+            type = ComputerActionType.OPEN_APP,
+            appName = textArg,
+            humanExplanation = reason.ifBlank { "Open $textArg." }
+        )
+        "TAP_NODE" -> ComputerActionRequest(
+            type = ComputerActionType.TAP,
+            nodeId = nodeId,
+            targetQuery = label,
+            humanExplanation = reason.ifBlank { "Tap ${label.ifBlank { nodeId }}." }
+        )
+        "TAP_NORM" -> ComputerActionRequest(
+            type = ComputerActionType.TAP,
+            xNorm = xNorm,
+            yNorm = yNorm,
+            targetQuery = label,
+            humanExplanation = reason.ifBlank { "Tap coordinate ($xNorm, $yNorm)." }
+        )
+        "TAP_TEXT" -> ComputerActionRequest(
+            type = ComputerActionType.TAP,
+            targetQuery = textArg,
+            humanExplanation = reason.ifBlank { "Tap \"$textArg\"." }
+        )
+        "TYPE" -> ComputerActionRequest(
+            type = ComputerActionType.TYPE_TEXT,
+            text = textArg,
+            submitAfterType = false,
+            humanExplanation = reason.ifBlank { "Enter text." }
+        )
+        "SCROLL" -> ComputerActionRequest(
+            type = ComputerActionType.SCROLL,
+            direction = textArg.ifBlank { "down" },
+            humanExplanation = reason.ifBlank { "Scroll ${textArg.ifBlank { "down" }}." }
+        )
+        "BACK" -> ComputerActionRequest(
+            type = ComputerActionType.PRESS_BACK,
+            humanExplanation = reason.ifBlank { "Navigate back." }
+        )
+        "HOME" -> ComputerActionRequest(
+            type = ComputerActionType.PRESS_HOME,
+            humanExplanation = reason.ifBlank { "Navigate home." }
+        )
+        else -> null
+    }
+
+    internal fun formatObservationTree(obs: ai.orbitdrive.agent.computeruse.ScreenObservation, maxNodes: Int = 65): String = buildString {
+        append("APP=").append(obs.packageName)
+        append(" SIZE=").append(obs.screenWidth).append('x').append(obs.screenHeight).append('\n')
+        val sw = obs.screenWidth.coerceAtLeast(1).toFloat()
+        val sh = obs.screenHeight.coerceAtLeast(1).toFloat()
+        for (el in obs.elements.take(maxNodes)) {
+            val kind = when {
+                el.editable -> "in"
+                el.clickable || el.hasClickAction -> "btn"
+                el.scrollable -> "scr"
+                else -> "txt"
+            }
+            val x1000 = (((el.bounds.left + el.bounds.right) / 2f) / sw * 1000f).toInt().coerceIn(0, 1000)
+            val y1000 = (((el.bounds.top + el.bounds.bottom) / 2f) / sh * 1000f).toInt().coerceIn(0, 1000)
+            val zone = when {
+                y1000 <= 180 -> "TOP"
+                y1000 >= 820 -> "BOT"
+                else -> "MID"
+            }
+            val lbl = if (el.password) "" else el.effectiveLabel.replace('\n', ' ').take(72)
+            append('[').append(zone).append("] ")
+            append(el.id).append('[').append(kind).append(']')
+            if (lbl.isNotEmpty()) append(' ').append('"').append(lbl).append('"')
+            if (el.shortResourceId.isNotEmpty()) append(" #").append(el.shortResourceId.take(48))
+            if (el.selected) append(" (selected)")
+            if (el.checked) append(" (checked)")
+            if (el.focused) append(" (focused)")
+            append(" (").append(x1000).append(',').append(y1000).append(")\n")
+        }
+    }
+
     private fun updateState(transform: (AutonomousAgentSnapshot) -> AutonomousAgentSnapshot) {
         _state.value = transform(_state.value)
     }
@@ -239,10 +342,15 @@ object AutonomousScreenAgent {
             preemptPrevious = false
         ) ?: return@withContext AutonomousRunResult(false, 0, "Another task is already running.")
 
+        val observer = AndroidScreenObservationProvider(context, { OrbitDriveAccessibilityService.instance })
+        val executor = AndroidComputerActionExecutor(context, backend, { OrbitDriveAccessibilityService.instance })
+
+        var activeGoal = goal.trim()
         val runEpoch = cancelEpoch.get()
+        var engineEpoch = AndroidComputerUseEngine.currentEpoch()
         val initialTakeover = OrbitDriveAccessibilityService.takeoverEpoch()
         val deviceHeader = DeviceCornerAtlas.buildDeviceKnowledgeHeader(context)
-        val isLongGoal = ContinuousTaskEngine.isLongTaskRequest(goal)
+        val isLongGoal = ContinuousTaskEngine.isLongTaskRequest(activeGoal)
         val stepsLimit = if (isLongGoal) {
             maxOf(maxSteps, MAX_CONTINUOUS_STEPS).coerceIn(1, MAX_CONTINUOUS_STEPS)
         } else {
@@ -254,10 +362,11 @@ object AutonomousScreenAgent {
         val actionCounts = HashMap<String, Int>()
         var consecutiveNoChange = 0
         var finishedWithLease = false
+        val multiAppPlan = MultiAppTaskPlanner.decompose(activeGoal)
 
-        AndroidComputerUseEngine.startTask(goal)
+        AndroidComputerUseEngine.startTask(activeGoal, maxSteps = stepsLimit, plan = multiAppPlan)
         _state.value = AutonomousAgentSnapshot(
-            goal = goal.trim(),
+            goal = activeGoal,
             phase = AutonomousAgentPhase.OBSERVING,
             currentApp = "",
             currentAction = "Reading screen",
@@ -270,7 +379,47 @@ object AutonomousScreenAgent {
 
         try {
             for (step in 1..stepsLimit) {
+                // Consume any live voice/text redirect before planning the next step.
+                AndroidComputerUseEngine.consumePendingRedirect()?.let { redir ->
+                    engineEpoch = AndroidComputerUseEngine.currentEpoch()
+                    when (redir.intent) {
+                        is ParsedComputerIntent.Redirect -> {
+                            activeGoal = "Open ${redir.newAppOrGoal}"
+                            stepLog.clear()
+                            actionCounts.clear()
+                            consecutiveNoChange = 0
+                            updateState { it.copy(goal = activeGoal, currentAction = "Redirected to ${redir.newAppOrGoal}") }
+                        }
+                        ParsedComputerIntent.StopScrolling -> {
+                            finishedWithLease = true
+                            ExecutionControlGate.finishCompleted(lease, "user_stop_scrolling")
+                            return@withContext finishRun(
+                                context, AutonomousAgentPhase.COMPLETED, true, step - 1,
+                                "Stopped scrolling as requested.", "Stopped scrolling"
+                            )
+                        }
+                        ParsedComputerIntent.DontClick -> {
+                            stepLog.add("USER:DONT_CLICK")
+                            updateState { it.copy(currentAction = "Skipped pending tap per user guidance") }
+                        }
+                        ParsedComputerIntent.Pause -> {
+                            finishedWithLease = true
+                            ExecutionControlGate.finishBlocked(lease, "paused")
+                            return@withContext finishRun(
+                                context, AutonomousAgentPhase.CANCELLED, false, step - 1,
+                                "Paused per user instruction.", "Paused"
+                            )
+                        }
+                        else -> {
+                            activeGoal = redir.rawUtterance
+                            stepLog.clear()
+                            updateState { it.copy(goal = activeGoal, currentAction = "Updated goal from user feedback") }
+                        }
+                    }
+                }
+
                 if (cancelEpoch.get() != runEpoch ||
+                    AndroidComputerUseEngine.currentEpoch() != engineEpoch ||
                     ai.orbitdrive.agent.core.OrbitDrivePolicy.sleeping ||
                     McpState.mode.value == AgentMode.PAUSE ||
                     ExecutionControlGate.isUserPaused() ||
@@ -289,15 +438,16 @@ object AutonomousScreenAgent {
                     ExecutionControlGate.finishBlocked(lease, "timeout")
                     return@withContext finishRun(
                         context, AutonomousAgentPhase.FAILED, false, step - 1,
-                        "Timed out after ${timeoutMs / 1000}s for: $goal", "Timeout"
+                        "Timed out after ${timeoutMs / 1000}s for: $activeGoal", "Timeout"
                     )
                 }
 
                 updateState {
                     it.copy(phase = AutonomousAgentPhase.OBSERVING, stepNumber = step, currentAction = "Observing screen")
                 }
-                val tree = svc.captureUiTree(maxNodes = 65)
-                if (ai.orbitdrive.agent.core.OrbitDrivePolicy.protected(context, tree.foregroundPackage)) {
+                val obs = observer.observe()
+                AndroidComputerUseEngine.recordObservation(obs)
+                if (obs.isProtected) {
                     finishedWithLease = true
                     ExecutionControlGate.finishBlocked(lease, "protected_screen")
                     return@withContext finishRun(
@@ -306,34 +456,23 @@ object AutonomousScreenAgent {
                     )
                 }
 
-                val beforeFp = SafetyFloorAndTaintGuard.computeUiFingerprint(
-                    tree.foregroundPackage,
-                    tree.epochId.hashCode(),
-                    tree.nodes.map { it.label }
-                )
-                val structuredObs = VisualGroundingAndObservation.buildObservation(
-                    packageName = tree.foregroundPackage,
-                    windowId = tree.epochId.hashCode(),
-                    elements = tree.nodes.mapIndexed { idx, n -> ai.orbitdrive.agent.screen.ScreenElement.fromUiNodeSnapshot(n, idx) },
-                    epochId = tree.epochId,
-                    source = ObservationSource.ACCESSIBILITY_TREE
-                )
-                AndroidComputerUseEngine.recordObservation(structuredObs)
-                AndroidComputerUseEngine.transitionTo(ComputerUseState.PLANNING, "Planning step $step on ${tree.foregroundPackage}")
+                AndroidComputerUseEngine.transitionTo(ComputerUseState.PLANNING, "Planning step $step on ${obs.packageName}")
                 updateState {
                     it.copy(
                         phase = AutonomousAgentPhase.PLANNING,
-                        currentApp = tree.foregroundPackage,
+                        currentApp = obs.packageName,
                         currentAction = "Planning step $step"
                     )
                 }
 
-                val compactTree = svc.buildCompactTreeString(tree)
+                val compactTree = formatObservationTree(obs, maxNodes = 65)
+                val planContext = multiAppPlan?.steps?.joinToString(" -> ") { "${it.index + 1}:${it.description}" }.orEmpty()
                 val plannerPrompt = buildString {
                     appendLine(deviceHeader)
-                    appendLine("GOAL: $goal")
+                    appendLine("GOAL: $activeGoal")
+                    if (planContext.isNotBlank()) appendLine("MULTI_APP_PLAN: $planContext")
                     appendLine("STEP $step/$stepsLimit | PAST_STEPS: ${stepLog.takeLast(4).joinToString(" -> ").ifBlank { "none" }}")
-                    appendLine(SafetyFloorAndTaintGuard.sanitizeAndWrapUntrustedScreenText(compactTree, tree.foregroundPackage))
+                    appendLine(SafetyFloorAndTaintGuard.sanitizeAndWrapUntrustedScreenText(compactTree, obs.packageName))
                     appendLine(
                         """
 Return STRICT JSON ONLY (no markdown):
@@ -358,6 +497,11 @@ Rules:
                     )
                 }
 
+                // Check if user redirected mid-planner-call before acting on stale plan.
+                if (AndroidComputerUseEngine.peekPendingRedirect() != null) {
+                    continue
+                }
+
                 val action = decisionJson["action"]?.jsonPrimitive?.contentOrNull?.uppercase() ?: "DONE"
                 val nid = decisionJson["node_id"]?.jsonPrimitive?.contentOrNull.orEmpty()
                 val xNorm = decisionJson["x"]?.jsonPrimitive?.intOrNull
@@ -371,13 +515,13 @@ Rules:
                     ExecutionControlGate.finishCompleted(lease, "goal_done")
                     return@withContext finishRun(
                         context, AutonomousAgentPhase.COMPLETED, true, step - 1,
-                        reason.ifBlank { "Completed: $goal" }, "Completed"
+                        reason.ifBlank { "Completed: $activeGoal" }, "Completed"
                     )
                 }
 
                 val validationErr = validateDecisionAction(action, nid, xNorm, yNorm, textArg)
                 if (validationErr != null) {
-                    val rec = AutonomousStepRecord(step, action, label.ifBlank { textArg }, tree.foregroundPackage, false, false, validationErr)
+                    val rec = AutonomousStepRecord(step, action, label.ifBlank { textArg }, obs.packageName, false, false, validationErr)
                     stepRecords.add(rec)
                     stepLog.add("$action:INVALID")
                     updateState { it.copy(phase = AutonomousAgentPhase.RECOVERING, steps = stepRecords.toList(), lastError = validationErr) }
@@ -390,11 +534,11 @@ Rules:
                     continue
                 }
 
-                // Duplicate-action loop guard on the same FNV-1a screen fingerprint
-                val sig = buildActionSignature(action, nid, xNorm, yNorm, textArg, tree.foregroundPackage, beforeFp)
+                // Duplicate-action loop guard on the same FNV-1a screen fingerprint.
+                val sig = buildActionSignature(action, nid, xNorm, yNorm, textArg, obs.packageName, obs.fingerprintFnv1a)
                 val nextCount = (actionCounts[sig] ?: 0) + 1
                 actionCounts[sig] = nextCount
-                if (nextCount > MAX_DUPLICATE_ACTIONS) {
+                if (isDuplicateActionExceeded(actionCounts, sig, MAX_DUPLICATE_ACTIONS + 1)) {
                     finishedWithLease = true
                     ExecutionControlGate.finishBlocked(lease, "duplicate_loop")
                     return@withContext finishRun(
@@ -403,43 +547,35 @@ Rules:
                     )
                 }
 
-                // Local safety floor before executing any consequential action
-                val gateTargetLabel = when (action) {
-                    "TAP_NODE" -> label.ifBlank { tree.nodes.firstOrNull { it.id == nid }?.label.orEmpty() }
-                    "TAP_TEXT" -> textArg
-                    else -> label
+                val req = toComputerActionRequest(action, nid, xNorm, yNorm, textArg, label, reason)
+                if (req == null) {
+                    continue
                 }
-                val safetyTool = when (action) {
-                    "TAP_NODE", "TAP_NORM" -> "tap"
-                    "TAP_TEXT" -> "tap_text"
-                    "TYPE" -> "type_text"
-                    else -> action.lowercase()
-                }
-                val assessment = SafetyFloorAndTaintGuard.evaluateAction(
-                    toolName = safetyTool,
-                    targetLabel = gateTargetLabel,
-                    typedText = if (action == "TYPE") textArg else "",
-                    enforceStrictHumanToken = true
-                )
-                if (assessment.decision != SafetyFloorAndTaintGuard.GateDecision.ALLOW) {
-                    val rec = AutonomousStepRecord(step, action, gateTargetLabel, tree.foregroundPackage, false, false, assessment.reason)
-                    stepRecords.add(rec)
-                    updateState { it.copy(steps = stepRecords.toList(), verificationStatus = "Awaiting confirmation") }
-                    finishedWithLease = true
-                    ExecutionControlGate.finishBlocked(lease, "safety_gate")
-                    return@withContext finishRun(
-                        context, AutonomousAgentPhase.FAILED, false, step - 1,
-                        assessment.reason, "Confirmation required"
+
+                ExecutionControlGate.markAttempt(lease, action)
+                updateState {
+                    it.copy(
+                        phase = AutonomousAgentPhase.ACTING,
+                        currentAction = "$action ${label.ifBlank { textArg }}".trim()
                     )
                 }
 
-                // Re-check stop/takeover/timeout AFTER the planner call so queued decisions never fire post-stop.
-                if (cancelEpoch.get() != runEpoch ||
-                    ai.orbitdrive.agent.core.OrbitDrivePolicy.sleeping ||
-                    McpState.mode.value == AgentMode.PAUSE ||
-                    ExecutionControlGate.isUserPaused() ||
-                    OrbitDriveAccessibilityService.takeoverEpoch() != initialTakeover
-                ) {
+                // Single authoritative execution pipeline (NO bypass!).
+                val stepRes = AndroidComputerUseEngine.executeAuthorizedStep(
+                    stepNumber = step,
+                    rawReq = req,
+                    observation = obs,
+                    observer = observer,
+                    executor = executor,
+                    runEpoch = engineEpoch,
+                    waitForTransition = { ms -> svc.waitForWindowChange(ms) },
+                    onAuditLog = { kind, summary, app ->
+                        runCatching { ActivityJournal.record(context, kind = kind, summary = summary, app = app) }
+                    }
+                )
+
+                if (stepRes.cancelled) {
+                    if (AndroidComputerUseEngine.peekPendingRedirect() != null) continue
                     finishedWithLease = true
                     ExecutionControlGate.finishBlocked(lease, "cancelled_before_dispatch")
                     return@withContext finishRun(
@@ -447,139 +583,61 @@ Rules:
                         "Stopped — you took back control.", "Cancelled"
                     )
                 }
-                if (isTimedOut(startedAtMs, System.currentTimeMillis(), timeoutMs)) {
+
+                if (stepRes.blocked) {
+                    val rec = AutonomousStepRecord(
+                        step, action, label.ifBlank { textArg }, obs.packageName,
+                        false, false, stepRes.outcome.detail
+                    )
+                    stepRecords.add(rec)
+                    updateState {
+                        it.copy(
+                            steps = stepRecords.toList(),
+                            verificationStatus = if (stepRes.awaitingConfirmation) "Awaiting confirmation" else "Blocked"
+                        )
+                    }
                     finishedWithLease = true
-                    ExecutionControlGate.finishBlocked(lease, "timeout_before_dispatch")
+                    ExecutionControlGate.finishBlocked(lease, if (stepRes.awaitingConfirmation) "confirmation_required" else "safety_gate")
                     return@withContext finishRun(
-                        context, AutonomousAgentPhase.FAILED, false, step - 1,
-                        "Timed out after ${timeoutMs / 1000}s for: $goal", "Timeout"
+                        context,
+                        AutonomousAgentPhase.FAILED,
+                        false,
+                        step - 1,
+                        stepRes.outcome.detail,
+                        if (stepRes.awaitingConfirmation) "Confirmation required" else "Blocked"
                     )
                 }
 
-                ExecutionControlGate.markAttempt(lease, action)
-                updateState {
-                    it.copy(
-                        phase = AutonomousAgentPhase.ACTING,
-                        currentAction = "$action ${gateTargetLabel.ifBlank { textArg }}".trim()
-                    )
-                }
-
-                val res = when (action) {
-                    "OPEN_SETTING" -> {
-                        val (ok, msg) = DeviceCornerAtlas.openSettingsCorner(context, textArg)
-                        ok to msg
-                    }
-                    "OPEN_APP" -> {
-                        val r = backend.call("open_app", buildJsonObject { put("app", textArg) })
-                        !r.isError to (r.payload["app"]?.jsonPrimitive?.contentOrNull ?: "Opened app")
-                    }
-                    "TAP_NODE" -> {
-                        val snap = tree.nodes.singleOrNull { it.id == nid }
-                        if (snap == null || svc.resolveCachedNode(nid) != snap) {
-                            finishedWithLease = true
-                            ExecutionControlGate.finishBlocked(lease, "target_changed")
-                            return@withContext finishRun(
-                                context, AutonomousAgentPhase.FAILED, false, step - 1,
-                                "Target changed. Read the screen again.", "Target stale"
-                            )
-                        }
-                        val r = backend.call("tap", buildJsonObject {
-                            put("node_id", nid)
-                            put("epoch_id", tree.epochId)
-                            put("label", label.ifBlank { snap.label })
-                        })
-                        if (!r.isError) {
-                            DeviceCornerAtlas.recordVerifiedLandmark(
-                                context,
-                                tree.foregroundPackage,
-                                snap.label,
-                                snap.viewIdResourceName,
-                                (snap.normCenterX * 1000f).toInt(),
-                                (snap.normCenterY * 1000f).toInt()
-                            )
-                        }
-                        !r.isError to "tap($nid)"
-                    }
-                    "TAP_NORM" -> {
-                        val r = backend.call("tap_normalized", buildJsonObject {
-                            put("epoch_id", tree.epochId)
-                            put("x_norm", xNorm ?: 500)
-                            put("y_norm", yNorm ?: 500)
-                            put("label", label)
-                        })
-                        !r.isError to "tap_norm($xNorm,$yNorm)"
-                    }
-                    "TAP_TEXT" -> {
-                        val r = backend.call("tap_text", buildJsonObject { put("text", textArg); put("epoch_id", tree.epochId) })
-                        !r.isError to "tap_text($textArg)"
-                    }
-                    "TYPE" -> {
-                        val r = backend.call("type_text", buildJsonObject {
-                            put("text", textArg)
-                            put("submit", false)
-                        })
-                        !r.isError to "type($textArg)"
-                    }
-                    "SCROLL" -> {
-                        val dir = textArg.ifBlank { "down" }
-                        val r = backend.call("scroll", buildJsonObject { put("direction", dir) })
-                        !r.isError to "scroll($dir)"
-                    }
-                    "BACK" -> !backend.call("global_action", buildJsonObject { put("action", "back") }).isError to "back"
-                    "HOME" -> !backend.call("global_action", buildJsonObject { put("action", "home") }).isError to "home"
-                    else -> false to "unknown"
-                }
-
-                updateState { it.copy(phase = AutonomousAgentPhase.VERIFYING, currentAction = "Verifying ${res.second}") }
-                delay(360L)
-                val afterTree = svc.captureUiTree(maxNodes = 65)
-                val afterFp = SafetyFloorAndTaintGuard.computeUiFingerprint(
-                    afterTree.foregroundPackage,
-                    afterTree.epochId.hashCode(),
-                    afterTree.nodes.map { it.label }
-                )
-                val changed = afterFp != beforeFp || afterTree.foregroundPackage != tree.foregroundPackage
-                val verified = res.first && changed
-                val evidence = when {
-                    !res.first -> "action_failed"
-                    afterTree.foregroundPackage != tree.foregroundPackage -> "app_changed:${afterTree.foregroundPackage}"
-                    changed -> "screen_fingerprint_changed"
-                    else -> "no_observable_change"
-                }
+                val afterPkg = stepRes.afterObservation?.packageName.orEmpty().ifBlank { obs.packageName }
                 stepRecords.add(
                     AutonomousStepRecord(
                         stepNumber = step,
                         action = action,
-                        target = res.second,
-                        appPackage = afterTree.foregroundPackage,
-                        succeeded = res.first,
-                        verified = verified,
-                        evidence = evidence
+                        target = req.targetQuery.ifBlank { req.appName.ifBlank { req.nodeId } },
+                        appPackage = afterPkg,
+                        succeeded = stepRes.outcome.dispatched,
+                        verified = stepRes.outcome.verified,
+                        evidence = stepRes.outcome.evidence
                     )
                 )
-                AndroidComputerUseEngine.recordStep(
-                    ComputerUseStepEntry(
-                        stepNumber = step,
-                        actionType = action,
-                        targetLabel = res.second,
-                        appPackage = afterTree.foregroundPackage,
-                        explanation = reason.ifBlank { "$action ${res.second}".trim() },
-                        status = if (verified) "Verified" else if (res.first) "Unconfirmed" else "Failed",
-                        verified = verified,
-                        evidence = evidence
-                    ),
-                    reasoningSummary = reason
+                stepLog.add("${req.type}:${if (!stepRes.outcome.dispatched) "FAIL" else if (stepRes.outcome.verified) "OK" else "NO_CHANGE"}")
+                AndroidComputerUseEngine.updateMetrics(
+                    ComputerUseLatencyMetrics(
+                        observationToGroundingMs = stepRes.groundingMs,
+                        groundingToActionMs = stepRes.groundingToActionMs,
+                        actionToVerificationMs = stepRes.verifyMs,
+                        endToEndMs = (System.currentTimeMillis() - startedAtMs).coerceAtLeast(0L)
+                    )
                 )
-                stepLog.add("${res.second}:${if (!res.first) "FAIL" else if (changed) "OK" else "NO_CHANGE"}")
                 updateState {
                     it.copy(
-                        currentApp = afterTree.foregroundPackage,
+                        currentApp = afterPkg,
                         steps = stepRecords.toList(),
-                        verificationStatus = evidence
+                        verificationStatus = stepRes.outcome.evidence
                     )
                 }
 
-                if (verified) {
+                if (stepRes.outcome.verified) {
                     consecutiveNoChange = 0
                 } else {
                     consecutiveNoChange++
@@ -589,7 +647,7 @@ Rules:
                         ExecutionControlGate.finishBlocked(lease, "no_change")
                         return@withContext finishRun(
                             context, AutonomousAgentPhase.FAILED, false, step,
-                            "Screen stopped responding after $step steps for: $goal", "No change"
+                            "Screen stopped responding after $step steps for: $activeGoal", "No change"
                         )
                     }
                 }
@@ -598,7 +656,7 @@ Rules:
             ExecutionControlGate.finishCompleted(lease, "max_steps")
             finishRun(
                 context, AutonomousAgentPhase.COMPLETED, true, stepsLimit,
-                "Finished $stepsLimit steps for: $goal", "Step limit reached"
+                "Finished $stepsLimit steps for: $activeGoal", "Step limit reached"
             )
         } finally {
             if (!finishedWithLease) {

@@ -78,7 +78,13 @@ data class OverlayHighlight(
     val badges: List<OverlayBadge> = emptyList(),
     val createdAtMs: Long = System.currentTimeMillis(),
     val autoExpireMs: Long = 0L,
-    val sourceWindow: Pair<String,Int>? = null
+    val sourceWindow: Pair<String,Int>? = null,
+    val accentColorHex: String? = null,
+    val textScale: Float = 1.0f,
+    val animate: Boolean = true,
+    val stepNumber: Int = 0,
+    val observationFingerprint: Long = 0L,
+    val displayRotation: Int = 0
 )
 
 data class ActivityLogEntry(

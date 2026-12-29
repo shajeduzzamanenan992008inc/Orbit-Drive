@@ -1,7 +1,7 @@
 package ai.orbitdrive.agent
 
 import ai.orbitdrive.agent.brain.SourceIllustration
-import ai.orbitdrive.agent.holo.JarvisDeepResearchEngine
+import ai.orbitdrive.agent.holo.OrbitDriveDeepResearchEngine
 import kotlinx.serialization.json.*
 import org.junit.Assert.*
 import org.junit.Test
@@ -28,7 +28,7 @@ class SourceIllustrationTest {
             {"web":{"uri":"https://wisprflow.ai/","title":"Wispr Flow"}},
             {"web":{"uri":"https://localhost/a"}},{"web":{"uri":"https://wisprflow.ai/"}}
         ]},"sources":["https://forged.example.org"]}""").jsonObject
-        val links=JarvisDeepResearchEngine.groundedSources(candidate,"Wispr Flow")
+        val links=OrbitDriveDeepResearchEngine.groundedSources(candidate,"Wispr Flow")
         assertEquals(listOf("https://wisprflow.ai/","https://news.example.org/p"),links.map { it.second })
     }
 }

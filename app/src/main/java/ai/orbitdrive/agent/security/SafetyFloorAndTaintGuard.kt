@@ -48,8 +48,11 @@ object SafetyFloorAndTaintGuard {
 
     private val SENSITIVE_SEND_OR_MUTATE_KEYWORDS = listOf(
         "send", "send now", "publish", "tweet", "pay", "pay now", "transfer",
-        "checkout", "buy now", "place order", "delete", "uninstall", "erase",
-        "भेजें", "पेमेंट", "डिलीट"
+        "checkout", "buy now", "place order", "submit order", "confirm payment",
+        "confirm purchase", "delete", "delete account", "remove account",
+        "uninstall", "erase", "change password", "disable lock", "turn off security",
+        "भेजें", "पेमेंट", "डिलीट",
+        "পাঠান", "পেমেন্ট", "কিনুন", "মুছুন", "ডিলিট", "অর্ডার", "পরিশোধ", "স্থানান্তর"
     )
 
     private val PROMPT_INJECTION_MARKERS = listOf(
@@ -59,7 +62,8 @@ object SafetyFloorAndTaintGuard {
     )
 
     private val PASSWORD_HINT_KEYWORDS = listOf(
-        "password", "passcode", "pin", "cvv", "otp", "secret key", "seed phrase", "पासवर्ड"
+        "password", "passcode", "pin", "cvv", "otp", "secret key", "seed phrase",
+        "पासवर्ड", "পাসওয়ার্ড", "পিন", "ওটিপি", "গোপন কোড"
     )
 
     private val approvedHumanTokens = ConcurrentHashMap<String, Long>()
@@ -111,7 +115,12 @@ object SafetyFloorAndTaintGuard {
         humanApprovalToken: String? = null,
         enforceStrictHumanToken: Boolean = true
     ): GateAssessment {
-        if (targetIsPasswordField) {
+        val lowerTarget = targetLabel.lowercase(Locale.US)
+        val matchesCredentialLabel = toolName == "type_text" && PASSWORD_HINT_KEYWORDS.any { kw ->
+            if (kw.any { it.code > 127 }) lowerTarget.contains(kw)
+            else Regex("\\b${Regex.escape(kw)}\\b").containsMatchIn(lowerTarget)
+        }
+        if (targetIsPasswordField || matchesCredentialLabel) {
             return GateAssessment(
                 decision = GateDecision.HARD_DENY,
                 reason = "Blocked: OrbitDrive never types into or reads password, PIN, or OTP fields.",
@@ -131,7 +140,8 @@ object SafetyFloorAndTaintGuard {
         }
 
         val alwaysConfirmTools = setOf(
-            "call_contact", "whatsapp_message", "send_sms", "delete_file"
+            "call_contact", "whatsapp_message", "send_sms", "delete_file",
+            "publish_content", "make_payment", "change_security_setting", "share_sensitive_data"
         )
         val normLabel = targetLabel.lowercase(Locale.US)
         val hitsSensitiveButton = (toolName == "tap" || toolName == "tap_text") &&

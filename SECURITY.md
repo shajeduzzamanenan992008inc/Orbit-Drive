@@ -12,6 +12,27 @@ Please do **not** open a public GitHub issue for security vulnerabilities, leake
 - **Safe default build configuration**: `app/build.gradle.kts` ships with `ALLOW_DYNAMIC_SO_DOWNLOAD = false` and `ENABLE_SCREEN_CONTROL = false`.
 - **Backup & network policy**: `app/src/main/AndroidManifest.xml` sets `android:allowBackup="false"`, `android:usesCleartextTraffic="false"`, and references `@xml/network_security_config`.
 
-## Scope Note
+## Screen-Control Opt-In Gate
 
-The `app/src/sideload/` directory contains an alternate manifest from the earlier multi-flavor setup and is not active in the current single-variant Gradle configuration.
+The `app/src/sideload/AndroidManifest.xml` overlay (`OrbitDriveAccessibilityService`, `OverlayService`, `OrbitDriveNotificationService`, and restricted permissions such as `MANAGE_EXTERNAL_STORAGE`, `SYSTEM_ALERT_WINDOW`, `CALL_PHONE`, `SEND_SMS`) is **excluded by default**. It is only merged into the APK when explicitly requested via:
+
+```bash
+./gradlew :app:assembleDebug -Porbitdrive.enableScreenControl=true
+```
+
+In both modes, `ExecutionControlGate` single-flight leasing, `AutonomousScreenAgent.emergencyStop()` (with `OrbitDriveAccessibilityService.bumpEpoch()` takeover invalidation and pre-dispatch re-checks), and `SafetyFloorAndTaintGuard` human-confirmation gates remain active.
+
+## Security Audit Checklist (Current State)
+
+| Control | Implementation | Verification |
+| --- | --- | --- |
+| Play-safe default permissions | `ENABLE_SCREEN_CONTROL = false`; `src/sideload/AndroidManifest.xml` excluded | Verified via default merged manifest inspection |
+| Opt-in screen-control permissions | Merged only with `-Porbitdrive.enableScreenControl=true` | Verified via opt-in merged manifest inspection |
+| Single-flight leasing & takeover interlock | `ExecutionControlGate` (concurrent lease rejection, unresolved latch, explicit confirm to resume) | Unit-tested (`DeviceReadinessAndSecurityTest`, `AutonomousAgentMasterTest`) |
+| Emergency Stop | `cancelEpoch`, `OrbitDriveAccessibilityService.bumpEpoch()`, `cancelDragHold()`, `ExecutionControlGate.pauseByUserTakeover()`, post-planner re-check in `AutonomousScreenAgent`, pause check in `ScreenActionCoordinator` (entry + L2 fallback) and `checkEpochOrReturn()` | Unit-tested (JVM); real-device timing not verified |
+| Human confirmation tokens | `SafetyFloorAndTaintGuard` hard-denies password/PIN/OTP fields (English, Hindi, Bangla) and consumes approval tokens single-use | Unit-tested (`DeviceReadinessAndSecurityTest`, `AutonomousAgentMasterTest`) |
+| Prompt-injection isolation | Untrusted screen text wrapped in `<untrusted_screen_data>` tags with directive filtering | Unit-tested (`AutonomousAgentMasterTest`) |
+| Notification & Overlay access | `OrbitDriveNotificationService` checks `asleep`, lockscreen, `protected()`, and `NOTIFICATION_REPLIES` toggle; `OverlayService.start()` checks `asleep`, `Settings.canDrawOverlays()`, and `FLOATING_OVERLAY_HUD` toggle | Code-audited; real-device grant/revoke not verified |
+| Background & FGS types (Android 14+) | `McpService` uses `specialUse|microphone` only when permitted; `OverlayService` uses `specialUse` | Manifest & code audited; real Android 14/15/16 FGS timing not verified |
+| Unified computer-use validation | `AndroidComputerUseEngine.validateActionRequest()` enforces preconditions, `ExecutionControlGate.isUserPaused()`, protected screens, focused password fields, coordinate freshness, and strict single-use approval tokens | Unit-tested (`AndroidComputerUseEngineTest`, JVM fake adapters) |
+| Native runtime integrity | `ALLOW_DYNAMIC_SO_DOWNLOAD = false`; `NativeRuntimeLoader.loadDownloaded()` throws `UnsupportedOperationException`; loads bundled `liblitertlm_jni.so` only on 64-bit ABIs | Code-audited & ABI-verified against AAR/APK |

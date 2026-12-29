@@ -1089,6 +1089,7 @@ class OrbitDriveAccessibilityService : AccessibilityService() {
 
     override fun onInterrupt() {
         bumpEpoch("accessibility_interrupt", isUserTakeover = true)
+        cancelDragHold()
     }
 
     override fun onUnbind(intent: Intent?): Boolean {
@@ -1097,6 +1098,7 @@ class OrbitDriveAccessibilityService : AccessibilityService() {
         autoScrollJob = null
         reelsScrollJob?.cancel()
         reelsScrollJob = null
+        cancelDragHold()
         McpState.setAutoScrollRunning(false)
         McpState.setReelsAutoScrollRunning(false)
         if (instance === this) {
@@ -1116,6 +1118,7 @@ class OrbitDriveAccessibilityService : AccessibilityService() {
         autoScrollJob = null
         reelsScrollJob?.cancel()
         reelsScrollJob = null
+        cancelDragHold()
         McpState.setAutoScrollRunning(false)
         McpState.setReelsAutoScrollRunning(false)
         if (instance === this) {
@@ -3115,6 +3118,8 @@ class OrbitDriveAccessibilityService : AccessibilityService() {
 
     private fun checkEpochOrReturn(expectedEpoch: Long?): ActionOutcome? {
         if (OrbitDrivePolicy.sleeping) return ActionOutcome(false, "sleep", "Session ended.", currentEpoch())
+        if (ai.orbitdrive.agent.control.ExecutionControlGate.isUserPaused())
+            return ActionOutcome(false, "user_paused", "Paused by user — tap Resume to continue.", currentEpoch())
         if (OrbitDrivePolicy.protected(this, foregroundPackage())) return ActionOutcome(false, "private_app", "Private screen blocked.", currentEpoch())
         if (expectedEpoch != null && expectedEpoch != currentEpoch())
             return ActionOutcome(false, "stale_target", "The screen changed. Read it again.", currentEpoch())

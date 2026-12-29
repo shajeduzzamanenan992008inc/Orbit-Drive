@@ -1,32 +1,39 @@
-# Tests
+# Orbit-Drive Tests & Execution Policy
 
 ## Layout
 
-- `test/` — Standalone Python unit tests and shell verification scripts for the Orbit-Drive MCP bridge:
+- `test/` — Genuine standalone Orbit-Drive Python & shell bridge tests:
   - `test_orbitdrive_listener.py` — Unit tests for `antigem_live_listener.py`
   - `test_shutdown.py` — Listener shutdown behavior tests
-  - `test_visual_flow.py` — Visual flow bridge tests (requires Pillow / `PIL`)
+  - `test_visual_flow.py` — Visual flow bridge tests (requires optional `Pillow` from `requirements-dev.txt`)
   - `test_voice_isolation.py` — Text delivery and audio-session ownership tests
   - `test_orbitdrive_mcp.sh` — Live HTTP/1.1 curl verification script against a running phone endpoint
-- `test/tools/` — Legacy desktop/tooling test scripts moved out of `tools/`:
-  - `test_error.py`, `test_error_code.py`, `test_gemini_url.py`, `test_gpt4all.py`, `test_image.py`, `test_local_brain.py`, `test_presentation.py`, `test_self_heal.py`, `test_sensorium_live.py`
-- `app/src/test/java/ai/orbitdrive/agent/` — Android local JVM & Robolectric tests (kept inside `app/src/test/` as required by Gradle).
-- `app/src/androidTest/java/ai/orbitdrive/agent/DeviceProbe.kt` — Android instrumentation probe (kept inside `app/src/androidTest/` as required by Gradle).
+- `test/legacy_desktop/` — Archived historical scripts moved out of `test/tools/` (preserved verbatim, unskipped, categorized in [test/legacy_desktop/README.md](legacy_desktop/README.md)):
+  - `interactive/` — `test_error.py`, `test_error_code.py`, `test_gemini_url.py`
+  - `network/` — `test_image.py`
+  - `windows_manual/` — `test_gpt4all.py`
+  - `broken_imports/` — `test_local_brain.py`, `test_presentation.py`, `test_self_heal.py`, `test_sensorium_live.py`
+- `app/src/test/java/ai/orbitdrive/agent/` — Android local JVM & Robolectric unit tests (60 test classes, 344/344 passed).
+  - Includes `AndroidComputerUseEngineTest.kt` (uses fake `ScreenObservationProvider`/`ComputerActionExecutor` adapters — JVM unit tests only, not device tests).
+- `app/src/androidTest/java/ai/orbitdrive/agent/DeviceProbe.kt` — Pure Android `Instrumentation` device probe (modules `1`, `2`, `3`, `5`, `6`, `7`, `8`, `9`, `10`, `11`).
 
-## Running Tests
+## Test Execution Policy
 
-From the repository root:
+1. **Do not** skip, mock out, or silently hide failing tests inside `pytest.ini` / `pyproject.toml`.
+2. Run Orbit-Drive's active test suites explicitly:
 
 ```bash
-# Python bridge unit tests
-python3 -m unittest discover -s test -p "test_*.py" -v
+# Python bridge suite (genuine Orbit-Drive tests)
+python3 -m pytest test/test_orbitdrive_listener.py test/test_shutdown.py test/test_visual_flow.py test/test_voice_isolation.py -v
 
-# Individual test file
-python3 -m unittest test/test_orbitdrive_listener.py
-
-# Live MCP endpoint check
+# Live MCP endpoint check (requires running phone bridge + bearer token)
 ORBITDRIVE_TOKEN="<your-token>" bash test/test_orbitdrive_mcp.sh
 
-# Android unit tests
-./gradlew :app:testDebugUnitTest
+# Android JVM & Robolectric suite
+./gradlew :app:testDebugUnitTest --continue
+
+# Compile device probe (execution requires real device or emulator; see docs/device-testing.md)
+./gradlew :app:compileDebugAndroidTestKotlin -Porbitdrive.enableScreenControl=true
 ```
+
+3. Running unfiltered `python3 -m pytest test/ -v` intentionally includes `test/legacy_desktop/` and surfaces the 7 collection errors from deleted desktop modules (`core.*`, `actions.*`, `pyautogui`, `requests`, `stdin` + deliberate `NameError` demos).

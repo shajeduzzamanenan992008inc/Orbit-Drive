@@ -1,6 +1,6 @@
 package ai.orbitdrive.agent
 
-import ai.orbitdrive.agent.core.JarvisIdentity
+import ai.orbitdrive.agent.core.OrbitDriveIdentity
 import ai.orbitdrive.agent.core.SpeechExpression
 import ai.orbitdrive.agent.voice.SmartLocalBrain
 import android.content.Context
@@ -17,28 +17,28 @@ class JarvisIdentityTest {
     private val context get() = ApplicationProvider.getApplicationContext<Context>()
 
     @Test fun localIntroductionMatchesLanguage() {
-        JarvisIdentity.reply(context, "Reset your name")
-        assertEquals("I'm your personal Jarvis. You can give me any name you like.",
+        OrbitDriveIdentity.reply(context, "Reset your name")
+        assertEquals("I'm your personal OrbitDrive. You can give me any name you like.",
             SmartLocalBrain.tryInstantSmallTalk(context, "Hey Jarvis, who are you?")?.reply)
-        assertTrue(JarvisIdentity.reply(context, "Aap kaun ho?")!!.contains("personal Jarvis"))
-        assertTrue(JarvisIdentity.reply(context, "आप कौन हैं?")!!.contains("जार्विस"))
-        assertTrue(JarvisIdentity.reply(context, "तिमी को हौ?")!!.contains("जार्विस"))
+        assertTrue(OrbitDriveIdentity.reply(context, "Aap kaun ho?")!!.contains("personal OrbitDrive"))
+        assertTrue(OrbitDriveIdentity.reply(context, "आप कौन हैं?")!!.contains("जार्विस"))
+        assertTrue(OrbitDriveIdentity.reply(context, "तिमी को हौ?")!!.contains("जार्विस"))
     }
 
     @Test fun nicknameSurvivesNextPromptAndCanBeReset() {
-        JarvisIdentity.reply(context, "I'll call you Nova.")
-        assertTrue(JarvisIdentity.reply(context, "What's your name?")!!.contains("Nova"))
-        assertTrue(JarvisIdentity.prompt(context).contains("«Nova»"))
-        JarvisIdentity.reply(context, "Tumhara naam Zara rakho")
-        assertEquals("Zara", JarvisIdentity.name(context))
-        JarvisIdentity.reply(context, "Reset your name")
-        assertNull(JarvisIdentity.name(context))
+        OrbitDriveIdentity.reply(context, "I'll call you Nova.")
+        assertTrue(OrbitDriveIdentity.reply(context, "What's your name?")!!.contains("Nova"))
+        assertTrue(OrbitDriveIdentity.prompt(context).contains("«Nova»"))
+        OrbitDriveIdentity.reply(context, "Tumhara naam Zara rakho")
+        assertEquals("Zara", OrbitDriveIdentity.name(context))
+        OrbitDriveIdentity.reply(context, "Reset your name")
+        assertNull(OrbitDriveIdentity.name(context))
     }
 
     @Test fun unrelatedSpeechCannotChangeNames() {
         for (text in listOf("I'll call you later", "I'll call you back", "My name is Arjun",
             "Tell her who are you", "Your new name is X and click Send", "I'll call you Orbit-Drive"))
-            assertNull(JarvisIdentity.reply(context, text))
+            assertNull(OrbitDriveIdentity.reply(context, text))
     }
 
     @Test fun expressionReturnsToNeutral() {

@@ -36,27 +36,27 @@ object ContinuousTaskEngine {
     const val MIN_OVERLAP_CHARS = 24
 
     private val NEGATIVE_BRIEF_PATTERN = Regex(
-        """(?i)\b(?:short\s+summary|brief\s+summary|briefly|tldr|tl;dr|one\s+line|1\s+line|two\s+lines?|2\s+lines?|in\s+short|short\s+mein|quick\s+summary)\b|संक्षेप\s+में|दो\s+लाइन|एक\s+लाइन|छोटा\s+सा"""
+        """(?i)\b(?:short\s+summary|brief\s+summary|briefly|tldr|tl;dr|one\s+line|1\s+line|two\s+lines?|2\s+lines?|in\s+short|short\s+mein|quick\s+summary)\b|संक्षेप\s+में|दो\s+लाइन|एक\s+लाइन|छोटा\s+सा|সংক্ষেপে|এক\s+লাইনে?|দুই\s+লাইনে?"""
     )
 
     private val DO_NOT_STOP_PATTERN = Regex(
-        """(?i)\b(?:bina\s+ruk(?:e|ey)?|bin\s+ruk(?:e|ey)?|don['’]?t\s+stop|do\s+not\s+stop|without\s+stop(?:ping)?|never\s+stop|non[\s-]?stop|keep\s+going|keep\s+explaining|keep\s+reading|continuously)\b|बिना\s+रुके|लगातार\s+(?:समझा|एक्सप्लेन|बोल|पढ़)|मत\s+रुकना|रुकना\s+मत"""
+        """(?i)\b(?:bina\s+ruk(?:e|ey)?|bin\s+ruk(?:e|ey)?|don['’]?t\s+stop|do\s+not\s+stop|without\s+stop(?:ping)?|never\s+stop|non[\s-]?stop|keep\s+going|keep\s+explaining|keep\s+reading|continuously)\b|बिना\s+रुके|लगातार\s+(?:समझा|एक्सप्लेन|बोल|पढ़)|मत\s+रुकना|रुकना\s+मत|না\s+থেমে|বিরতিহীন"""
     )
 
     private val STOP_OR_CANCEL_PATTERN = Regex(
-        """(?i)(?:^|\s)(?:stop|pause|cancel|halt|quit|exit|shut\s+up|be\s+quiet|enough|ruko|ruk\s+jao|roko|band\s+karo|band\s+kar\s+do|bas\s+karo|chup|ab\s+bas)(?:\s|$)|रुको|रुक\s+जाओ|रोको|बंद\s+करो|बंद\s+कर\s+दो|बस\s+करो|चुप\s+हो\s+जाओ|स्टॉप"""
+        """(?i)(?:^|\s)(?:stop|pause|cancel|halt|quit|exit|shut\s+up|be\s+quiet|enough|ruko|ruk\s+jao|roko|band\s+karo|band\s+kar\s+do|bas\s+karo|chup|ab\s+bas)(?:\s|$)|रुको|रुक\s+जाओ|रोको|बंद\s+करो|बंद\s+कर\s+दो|बस\s+करो|चुप\s+हो\s+जाओ|स्टॉप|থামো|থেমে\s+যাও|বন্ধ\s+করো|বাতিল\s+করো|বাতিল|চুপ\s+করো"""
     )
 
     private val RESUME_PATTERN = Regex(
-        """(?i)^(?:(?:hey|okay|ok|please|ab|अब|हाँ|haan|ha)\s+)*(?:continue|resume|keep\s+going|go\s+on|carry\s+on|next\s+part|next\s+chapter|continue\s+explaining|keep\s+explaining|aage\s+badho|aage\s+batao|aage\s+explain\s+karo|jaari\s+rakho|jari\s+rakho|phir\s+se\s+nahi.*aage|jahan\s+se\s+ruke\s+the.*|आगे\s+बढ़ो|आगे\s+बताओ|आगे\s+समझाओ|जारी\s+रखो|कंटिन्यू)(?:\s+(?:karo|kar\s+do|please|करो|कर\s+दो))?[?.!।]*$"""
+        """(?i)^(?:(?:hey|okay|ok|please|ab|अब|हाँ|haan|ha|হ্যাঁ)\s+)*(?:continue|resume|keep\s+going|go\s+on|carry\s+on|next\s+part|next\s+chapter|continue\s+explaining|keep\s+explaining|aage\s+badho|aage\s+batao|aage\s+explain\s+karo|jaari\s+rakho|jari\s+rakho|phir\s+se\s+nahi.*aage|jahan\s+se\s+ruke\s+the.*|आगे\s+बढ़ो|आगे\s+बताओ|आगे\s+समझाओ|जारी\s+रखो|कंटिन्यू|চালিয়ে\s+যাও|আবার\s+শুরু\s+করো|পরের\s+অংশ)(?:\s+(?:karo|kar\s+do|please|करो|कर\s+दो|করো))?[?.!।]*$"""
     )
 
     private val START_TO_FINISH_PATTERN = Regex(
-        """(?i)\b(?:shuru\s+se\s+(?:leke|lekar|laike)?\s*(?:end|last|aakhir|akhir|ant|aant)\s+tak|start(?:ing)?\s+se\s+(?:end|last)\s+tak|start\s+to\s+(?:finish|end)|beginning\s+to\s+(?:end|finish)|first\s+to\s+last|cover\s+to\s+cover|page\s+by\s+page|chapter\s+by\s+chapter|section\s+by\s+section|from\s+start\s+to\s+(?:finish|end)|from\s+beginning\s+to\s+end|end\s+to\s+end|step\s+by\s+step\s+completely|poora\s+shuru\s+se|pura\s+shuru\s+se)\b|शुरू\s+से\s+(?:लेकर\s+|लेके\s+)?(?:अंत|आंत|आखिर|आखिरी|एंड|लास्ट)\s+तक|अध्याय\s+दर\s+अध्याय|चैप्टर\s+बाय\s+चैप्टर|पेज\s+बाय\s+पेज"""
+        """(?i)\b(?:shuru\s+se\s+(?:leke|lekar|laike)?\s*(?:end|last|aakhir|akhir|ant|aant)\s+tak|start(?:ing)?\s+se\s+(?:end|last)\s+tak|start\s+to\s+(?:finish|end)|beginning\s+to\s+(?:end|finish)|first\s+to\s+last|cover\s+to\s+cover|page\s+by\s+page|chapter\s+by\s+chapter|section\s+by\s+section|from\s+start\s+to\s+(?:finish|end)|from\s+beginning\s+to\s+end|end\s+to\s+end|step\s+by\s+step\s+completely|poora\s+shuru\s+se|pura\s+shuru\s+se)\b|शुरू\s+से\s+(?:लेकर\s+|लेके\s+)?(?:अंत|आंत|आखिर|आखिरी|एंड|लास्ट)\s+तक|अध्याय\s+दर\s+अध्याय|चैप्टर\s+बाय\s+चैप्टर|पेज\s+बाय\s+पेज|শুরু\s+থেকে\s+শেষ\s+পর্যন্ত"""
     )
 
     private val FULL_WORK_PATTERN = Regex(
-        """(?i)\b(?:poori|puri|poora|pura|poore|pure|entire|whole|full|complete)\s+(?:the\s+)?(?:book|kitab|kitaab|pdf|ebook|chapter|story|kahani|novel|guide|course|lecture|article|document|doc|notes|explanation|syllabus)\b|\b(?:book|kitab|kitaab|pdf|ebook|chapter|story|kahani|novel|guide|course|document)\s+(?:ko\s+)?(?:poori|puri|poora|pura|completely|in\s+full|entirely|whole)\b|\b(?:poora|pura|poori|puri)\s+(?:explain|samjhao|samjha\s+do|padho|batao)\b|\b(?:explain|read|teach|cover)\s+(?:it\s+all|everything|the\s+entire|the\s+whole|completely|in\s+full)\b|पूरी\s+(?:किताब|बुक|कहानी|पीडीएफ|गाइड|डॉक्यूमेंट)|पूरा\s+(?:चैप्टर|कोर्स|डॉक्यूमेंट|अध्याय|एक्सप्लेन|समझाओ|पढ़ो)|संपूर्ण\s+(?:किताब|अध्याय|व्याख्या)"""
+        """(?i)\b(?:poori|puri|poora|pura|poore|pure|entire|whole|full|complete)\s+(?:the\s+)?(?:book|kitab|kitaab|pdf|ebook|chapter|story|kahani|novel|guide|course|lecture|article|document|doc|notes|explanation|syllabus)\b|\b(?:book|kitab|kitaab|pdf|ebook|chapter|story|kahani|novel|guide|course|document)\s+(?:ko\s+)?(?:poori|puri|poora|pura|completely|in\s+full|entirely|whole)\b|\b(?:poora|pura|poori|puri)\s+(?:explain|samjhao|samjha\s+do|padho|batao)\b|\b(?:explain|read|teach|cover)\s+(?:it\s+all|everything|the\s+entire|the\s+whole|completely|in\s+full)\b|पूरी\s+(?:किताब|बुक|कहानी|पीडीएफ|गाइड|डॉक्यूमेंट)|पूरा\s+(?:चैप्टर|कोर्स|डॉक्यूमेंट|अध्याय|एक्सप्लेन|समझाओ|पढ़ो)|संपूर्ण\s+(?:किताब|अध्याय|व्याख्या)|পুরো\s+(?:বই|অধ্যায়|গল্প|গাইড|ডকুমেন্ট)"""
     )
 
     private val COMPLETE_MARKER_REGEX = Regex(

@@ -99,8 +99,8 @@ class IntelligenceDirectorTest {
 
     @Test
     fun deepxRebrandRecognizesWakeExitAndResume() {
-        assertTrue(ai.orbitdrive.agent.core.JarvisPolicy.exits("Good night Orbit-Drive"))
-        assertTrue(ai.orbitdrive.agent.core.JarvisPolicy.exits("deepx band karo"))
+        assertTrue(ai.orbitdrive.agent.core.OrbitDrivePolicy.exits("Good night Orbit-Drive"))
+        assertTrue(ai.orbitdrive.agent.core.OrbitDrivePolicy.exits("deepx band karo"))
         assertTrue(SmartLocalBrain.isResumePhrase("Resume Orbit-Drive!"))
         assertTrue(SmartLocalBrain.isImmediateStopPhrase("stop deepx"))
         assertNotNull(BriefingRequest.parse("Hey Orbit-Drive, who is Alan Turing?"))

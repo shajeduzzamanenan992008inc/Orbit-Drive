@@ -10,8 +10,8 @@ import ai.orbitdrive.agent.vision.IndexedScreenButton
 import ai.orbitdrive.agent.vision.LiveScreenMemoryEngine
 import ai.orbitdrive.agent.vision.LiveScreenSnapshot
 import ai.orbitdrive.agent.voice.CartesiaWebSocketPool
-import ai.orbitdrive.agent.voice.JarvisLiveAudioEngine
-import ai.orbitdrive.agent.voice.JarvisLoudAudioEngine
+import ai.orbitdrive.agent.voice.OrbitDriveLiveAudioEngine
+import ai.orbitdrive.agent.voice.OrbitDriveLoudAudioEngine
 import ai.orbitdrive.agent.voice.SilentContinuousAudioSession
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.booleanOrNull
@@ -82,7 +82,7 @@ class ReleaseReadinessAuditTest {
     fun audioAccountingFadeInAndBidiOrderWorkWithoutGlitches() {
         assertEquals(
             0L,
-            JarvisLoudAudioEngine.computeRemainingPlaybackMs(
+            OrbitDriveLoudAudioEngine.computeRemainingPlaybackMs(
                 totalFramesWritten = 48_000L,
                 playbackHeadFrames = 48_000L,
                 queuedBytes = 0L,
@@ -94,13 +94,13 @@ class ReleaseReadinessAuditTest {
             pcm[i * 2] = (10_000 and 0xFF).toByte()
             pcm[i * 2 + 1] = ((10_000 ushr 8) and 0xFF).toByte()
         }
-        JarvisLoudAudioEngine.applySoftFadeInPcm16(pcm, pcm.size, rampSamples = 72)
+        OrbitDriveLoudAudioEngine.applySoftFadeInPcm16(pcm, pcm.size, rampSamples = 72)
         val s0 = ((pcm[1].toInt() shl 8) or (pcm[0].toInt() and 0xFF)).toShort().toInt()
         val s90 = ((pcm[181].toInt() shl 8) or (pcm[180].toInt() and 0xFF)).toShort().toInt()
         assertEquals(0, s0)
         assertEquals(10_000, s90)
 
-        val order = JarvisLiveAudioEngine.bidiCandidateOrder("gemini-3.5-flash-lite")
+        val order = OrbitDriveLiveAudioEngine.bidiCandidateOrder("gemini-3.5-flash-lite")
         assertEquals("gemini-3.8-live", order[0])
         assertEquals("gemini-3.8-live-extended-thinking", order[1])
         assertEquals("", SilentContinuousAudioSession.sanitizeTranscript("¿Qué?"))
@@ -144,10 +144,11 @@ class ReleaseReadinessAuditTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val expectBundled = !BuildConfig.ALLOW_DYNAMIC_SO_DOWNLOAD
         assertEquals(expectBundled, ai.orbitdrive.agent.brain.OnDeviceLiteRtBrain.shouldUseBundledRuntime())
-        // With no downloaded .so file in filesDir, playStore reports runtime ready immediately while sideload waits for download
-        assertEquals(expectBundled, ai.orbitdrive.agent.brain.LocalModelManager.isRuntimeInstalled(context))
+        // With no downloaded .so file in filesDir, bundled builds report runtime ready only on supported 64-bit ABIs
+        val expectRuntimeReady = expectBundled && ai.orbitdrive.agent.brain.LocalModelManager.supportedAbi() != null
+        assertEquals(expectRuntimeReady, ai.orbitdrive.agent.brain.LocalModelManager.isRuntimeInstalled(context))
         // Application class wiring avoids static Context leaks
-        assertTrue(context.applicationContext is SkydiveApplication)
+        assertTrue(context.applicationContext is OrbitDriveApplication)
         // Play 2026 AI consent & anonymized reporting persistence
         ai.orbitdrive.agent.core.AgentPrefs.setAiConsentAccepted(context, false)
         assertFalse(ai.orbitdrive.agent.core.AgentPrefs.isAiConsentAccepted(context))

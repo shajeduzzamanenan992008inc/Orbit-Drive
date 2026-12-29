@@ -30,3 +30,4 @@ jarvis_workflows.json
 # Environment / secrets
 .env
 .env.local
+.pytest_cache/

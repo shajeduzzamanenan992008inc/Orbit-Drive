@@ -2,10 +2,10 @@ package ai.orbitdrive.agent
 
 import kotlinx.coroutines.launch
 import android.content.Context
-import ai.orbitdrive.agent.core.JarvisPolicy
-import ai.orbitdrive.agent.voice.JarvisPlan
+import ai.orbitdrive.agent.core.OrbitDrivePolicy
+import ai.orbitdrive.agent.voice.OrbitDrivePlan
 import androidx.test.core.app.ApplicationProvider
-import ai.orbitdrive.agent.accessibility.SkydiveAccessibilityService
+import ai.orbitdrive.agent.accessibility.OrbitDriveAccessibilityService
 import ai.orbitdrive.agent.agent.PhoneAgentBackend
 import ai.orbitdrive.agent.core.AgentMode
 import ai.orbitdrive.agent.mcp.McpServer
@@ -16,7 +16,7 @@ import ai.orbitdrive.agent.security.SafetyFloorAndTaintGuard
 import ai.orbitdrive.agent.mcp.AntiGemBridgeHelper
 import ai.orbitdrive.agent.capabilities.CrossScriptMatcher
 import ai.orbitdrive.agent.brain.LineDslStreamParser
-import ai.orbitdrive.agent.brain.JarvisDslCommand
+import ai.orbitdrive.agent.brain.OrbitDriveDslCommand
 import android.graphics.Rect
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -166,7 +166,7 @@ class McpBackendVerificationTest {
                 val resp = readHttpResponse(input)
                 assertEquals("Keep-alive request #$i failed", 200, resp.status)
                 assertEquals("keep-alive", resp.headers["connection"])
-                assertNotNull("Missing X-Skydive-Latency-Ms on #$i", resp.headers["x-skydive-latency-ms"])
+                assertNotNull("Missing X-OrbitDrive-Latency-Ms on #$i", resp.headers["x-orbitdrive-latency-ms"])
             }
         }
     }
@@ -353,15 +353,15 @@ class McpBackendVerificationTest {
     @Test
     fun jarvisExitsOnlyForDirectRequests() {
         for (text in listOf("Close Jarvis", "End Jarvis!", "Hey Jarvis, shut down", "Deep Dive band karo", "जार्विस बंद करो"))
-            assertTrue(text, JarvisPolicy.exits(text))
+            assertTrue(text, OrbitDrivePolicy.exits(text))
         for (text in listOf("close YouTube", "don't close Jarvis", "tell Sam to end Jarvis", "pause", "Jarvis close Maps"))
-            assertFalse(text, JarvisPolicy.exits(text))
+            assertFalse(text, OrbitDrivePolicy.exits(text))
     }
 
     @Test
     fun plansRequireExplicitExecutionAndKeepProgress() {
         val sent = mutableListOf<String>()
-        fun say(text: String, live: Boolean = true) = JarvisPlan.route(context, text, live) { sent.add(it) }.orEmpty()
+        fun say(text: String, live: Boolean = true) = OrbitDrivePlan.route(context, text, live) { sent.add(it) }.orEmpty()
         say("clear plan")
         say("Jarvis, start plan: research solar then write a script")
         say("run step", false)
@@ -375,9 +375,9 @@ class McpBackendVerificationTest {
 
     @Test
     fun privateAppsAndStaleWorkAreBlocked() {
-        assertTrue(JarvisPolicy.protected(context, "com.example.bank"))
-        assertTrue(JarvisPolicy.protected(context, "com.example.app", "Private Wallet"))
-        assertFalse(JarvisPolicy.protected(context, "com.example.maps", "Maps"))
+        assertTrue(OrbitDrivePolicy.protected(context, "com.example.bank"))
+        assertTrue(OrbitDrivePolicy.protected(context, "com.example.app", "Private Wallet"))
+        assertFalse(OrbitDrivePolicy.protected(context, "com.example.maps", "Maps"))
         val task = McpState.enqueueUserMessage("go home")
         toolPayload("stop")
         assertTrue(McpState.pendingUserMessages.value.isEmpty())
@@ -493,14 +493,14 @@ class McpBackendVerificationTest {
         val parser = LineDslStreamParser()
         val c1 = parser.feedChunk("SAY \"Hey there! Aaj kis topic pe baat karein?\"\nOP")
         assertEquals(1, c1.size)
-        assertTrue(c1[0] is JarvisDslCommand.Say)
+        assertTrue(c1[0] is OrbitDriveDslCommand.Say)
 
         val c2 = parser.feedChunk("EN \"Facebook\"\nTAP_TEXT \"युवराज\"\nCONFIRM_SEND \"Yuvraj\" \"Hi\"\nDONE\n")
         assertEquals(4, c2.size)
-        assertTrue(c2[0] is JarvisDslCommand.Open)
-        assertTrue(c2[1] is JarvisDslCommand.TapText)
-        assertTrue(c2[2] is JarvisDslCommand.ConfirmSend)
-        assertTrue(c2[3] is JarvisDslCommand.Done)
+        assertTrue(c2[0] is OrbitDriveDslCommand.Open)
+        assertTrue(c2[1] is OrbitDriveDslCommand.TapText)
+        assertTrue(c2[2] is OrbitDriveDslCommand.ConfirmSend)
+        assertTrue(c2[3] is OrbitDriveDslCommand.Done)
     }
 
     @Test
@@ -700,27 +700,27 @@ class McpBackendVerificationTest {
         assertFalse(SmartLocalBrain.shouldPreferHybridBrain("open YouTube and search cats"))
         assertFalse(SmartLocalBrain.shouldPreferHybridBrain("open YouTube and play Kesariya"))
 
-        // Multi-step chains, live news, messaging & open Q&A route to HybridJarvisBrain
+        // Multi-step chains, live news, messaging & open Q&A route to HybridOrbitDriveBrain
         assertTrue(SmartLocalBrain.shouldPreferHybridBrain("open Facebook and message Yuvraj hi"))
         assertTrue(SmartLocalBrain.shouldPreferHybridBrain("latest news on X"))
         assertTrue(SmartLocalBrain.shouldPreferHybridBrain("what is photosynthesis"))
         assertTrue(SmartLocalBrain.shouldPreferHybridBrain("hi"))
 
         // Screen context only captured when actually referencing the live screen
-        assertFalse(ai.orbitdrive.agent.brain.HybridJarvisBrain.needsScreenContext("hi"))
-        assertFalse(ai.orbitdrive.agent.brain.HybridJarvisBrain.needsScreenContext("open Facebook"))
-        assertFalse(ai.orbitdrive.agent.brain.HybridJarvisBrain.needsScreenContext("open X and tell me the latest news"))
-        assertFalse(ai.orbitdrive.agent.brain.HybridJarvisBrain.needsScreenContext("what is gravity?"))
-        assertTrue(ai.orbitdrive.agent.brain.HybridJarvisBrain.needsScreenContext("what's on my screen?"))
-        assertTrue(ai.orbitdrive.agent.brain.HybridJarvisBrain.needsScreenContext("tap the submit button"))
-        assertTrue(ai.orbitdrive.agent.brain.HybridJarvisBrain.needsScreenContext("read this page"))
+        assertFalse(ai.orbitdrive.agent.brain.HybridOrbitDriveBrain.needsScreenContext("hi"))
+        assertFalse(ai.orbitdrive.agent.brain.HybridOrbitDriveBrain.needsScreenContext("open Facebook"))
+        assertFalse(ai.orbitdrive.agent.brain.HybridOrbitDriveBrain.needsScreenContext("open X and tell me the latest news"))
+        assertFalse(ai.orbitdrive.agent.brain.HybridOrbitDriveBrain.needsScreenContext("what is gravity?"))
+        assertTrue(ai.orbitdrive.agent.brain.HybridOrbitDriveBrain.needsScreenContext("what's on my screen?"))
+        assertTrue(ai.orbitdrive.agent.brain.HybridOrbitDriveBrain.needsScreenContext("tap the submit button"))
+        assertTrue(ai.orbitdrive.agent.brain.HybridOrbitDriveBrain.needsScreenContext("read this page"))
 
         // Action acks speak instantly offline while full answers use neural TTS
-        assertTrue(ai.orbitdrive.agent.brain.HybridJarvisBrain.isShortActionAck("Opening Facebook."))
-        assertTrue(ai.orbitdrive.agent.brain.HybridJarvisBrain.isShortActionAck("Checking X now..."))
-        assertTrue(ai.orbitdrive.agent.brain.HybridJarvisBrain.isShortActionAck("Done!"))
+        assertTrue(ai.orbitdrive.agent.brain.HybridOrbitDriveBrain.isShortActionAck("Opening Facebook."))
+        assertTrue(ai.orbitdrive.agent.brain.HybridOrbitDriveBrain.isShortActionAck("Checking X now..."))
+        assertTrue(ai.orbitdrive.agent.brain.HybridOrbitDriveBrain.isShortActionAck("Done!"))
         assertFalse(
-            ai.orbitdrive.agent.brain.HybridJarvisBrain.isShortActionAck(
+            ai.orbitdrive.agent.brain.HybridOrbitDriveBrain.isShortActionAck(
                 "Here are the top three updates from X today: the new model shipped with lower latency and improved voice output."
             )
         )
@@ -800,13 +800,13 @@ class McpBackendVerificationTest {
         ai.orbitdrive.agent.core.AgentPrefs.setVoiceSetupDoneOnce(prefsCtx, false)
 
         assertEquals(6, ai.orbitdrive.agent.core.AgentPrefs.JARVIS_CHARACTERS.size)
-        assertEquals("aura", ai.orbitdrive.agent.core.AgentPrefs.getJarvisCharacter(prefsCtx))
+        assertEquals("aura", ai.orbitdrive.agent.core.AgentPrefs.getOrbitDriveCharacter(prefsCtx))
         for (cid in listOf("aura", "winged_visor", "nova", "lumi", "pulse", "aero")) {
-            ai.orbitdrive.agent.core.AgentPrefs.setJarvisCharacter(prefsCtx, cid)
-            assertEquals(cid, ai.orbitdrive.agent.core.AgentPrefs.getJarvisCharacter(prefsCtx))
+            ai.orbitdrive.agent.core.AgentPrefs.setOrbitDriveCharacter(prefsCtx, cid)
+            assertEquals(cid, ai.orbitdrive.agent.core.AgentPrefs.getOrbitDriveCharacter(prefsCtx))
         }
-        ai.orbitdrive.agent.core.AgentPrefs.setJarvisCharacter(prefsCtx, "invalid_id")
-        assertEquals("aura", ai.orbitdrive.agent.core.AgentPrefs.getJarvisCharacter(prefsCtx))
+        ai.orbitdrive.agent.core.AgentPrefs.setOrbitDriveCharacter(prefsCtx, "invalid_id")
+        assertEquals("aura", ai.orbitdrive.agent.core.AgentPrefs.getOrbitDriveCharacter(prefsCtx))
     }
 
     @Test
@@ -956,9 +956,9 @@ class McpBackendVerificationTest {
             """.trimIndent()
         )
         assertEquals(3, holoCmds.size)
-        assertTrue(holoCmds[0] is ai.orbitdrive.agent.brain.JarvisDslCommand.HoloCallout)
-        assertTrue(holoCmds[1] is ai.orbitdrive.agent.brain.JarvisDslCommand.HoloHud)
-        assertTrue(holoCmds[2] is ai.orbitdrive.agent.brain.JarvisDslCommand.HoloClear)
+        assertTrue(holoCmds[0] is ai.orbitdrive.agent.brain.OrbitDriveDslCommand.HoloCallout)
+        assertTrue(holoCmds[1] is ai.orbitdrive.agent.brain.OrbitDriveDslCommand.HoloHud)
+        assertTrue(holoCmds[2] is ai.orbitdrive.agent.brain.OrbitDriveDslCommand.HoloClear)
 
         // Instant stop-explanation phrases (incl. slightly misheard STT) never hijack "stop music"
         for (stopCmd in listOf("stop explanation", "stop explaining", "stop explalaiton", "stop talking", "be quiet", "bas karo", "चुप हो जाओ")) {
@@ -1093,8 +1093,8 @@ class McpBackendVerificationTest {
         assertEquals("editorial", McpState.fontPreset.value)
         McpState.setFontPreset("modern")
 
-        assertEquals("winged_visor", ai.orbitdrive.agent.ui.theme.resolveSkydivePalette("nope").id)
-        assertEquals("modern", ai.orbitdrive.agent.ui.theme.resolveSkydiveFontSpec("nope").id)
+        assertEquals("winged_visor", ai.orbitdrive.agent.ui.theme.resolveOrbitDrivePalette("nope").id)
+        assertEquals("modern", ai.orbitdrive.agent.ui.theme.resolveOrbitDriveFontSpec("nope").id)
     }
 
     @Test
@@ -1102,7 +1102,7 @@ class McpBackendVerificationTest {
         val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
 
         // 1. Winged-Visor registered as first palette
-        val palette = ai.orbitdrive.agent.ui.theme.SkydivePalettes.first()
+        val palette = ai.orbitdrive.agent.ui.theme.OrbitDrivePalettes.first()
         assertEquals("winged_visor", palette.id)
         assertEquals("Winged Visor", palette.label)
 
@@ -1128,12 +1128,12 @@ class McpBackendVerificationTest {
 
         // 3. "winged_visor" character registered and persisted cleanly
         assertTrue(ai.orbitdrive.agent.core.AgentPrefs.JARVIS_CHARACTERS.any { it.first == "winged_visor" })
-        ai.orbitdrive.agent.core.AgentPrefs.setJarvisCharacter(ctx, "winged_visor")
-        assertEquals("winged_visor", ai.orbitdrive.agent.core.AgentPrefs.getJarvisCharacter(ctx))
-        McpState.setJarvisCharacter("winged_visor")
+        ai.orbitdrive.agent.core.AgentPrefs.setOrbitDriveCharacter(ctx, "winged_visor")
+        assertEquals("winged_visor", ai.orbitdrive.agent.core.AgentPrefs.getOrbitDriveCharacter(ctx))
+        McpState.setOrbitDriveCharacter("winged_visor")
         assertEquals("winged_visor", McpState.jarvisCharacter.value)
-        ai.orbitdrive.agent.core.AgentPrefs.setJarvisCharacter(ctx, "aero")
-        McpState.setJarvisCharacter("aero")
+        ai.orbitdrive.agent.core.AgentPrefs.setOrbitDriveCharacter(ctx, "aero")
+        McpState.setOrbitDriveCharacter("aero")
     }
 
     @Test
@@ -1142,7 +1142,7 @@ class McpBackendVerificationTest {
         val qwenFast = ai.orbitdrive.agent.brain.LocalModelManager.CATALOG.first()
         assertEquals("qwen3-0.6b-lite", qwenFast.id)
         assertEquals("328 MB", qwenFast.sizeLabel)
-        assertTrue(ai.orbitdrive.agent.brain.LineDslStreamParser().parseFullText("Hey Dipesh, I am ready right now.").single() is ai.orbitdrive.agent.brain.JarvisDslCommand.Say)
+        assertTrue(ai.orbitdrive.agent.brain.LineDslStreamParser().parseFullText("Hey Dipesh, I am ready right now.").single() is ai.orbitdrive.agent.brain.OrbitDriveDslCommand.Say)
     }
 
     @Test
@@ -1150,18 +1150,18 @@ class McpBackendVerificationTest {
         val parser = ai.orbitdrive.agent.brain.LineDslStreamParser()
         val cmds = parser.parseFullText("<think>Hmm let me reason carefully\nstep 1\nstep 2</think>\nSAY \"Done!\"\n")
         assertEquals(1, cmds.size)
-        assertEquals("Done!", (cmds.single() as ai.orbitdrive.agent.brain.JarvisDslCommand.Say).text)
+        assertEquals("Done!", (cmds.single() as ai.orbitdrive.agent.brain.OrbitDriveDslCommand.Say).text)
 
-        assertFalse(ai.orbitdrive.agent.brain.HybridJarvisBrain.needsScreenContext("how are you today"))
-        assertFalse(ai.orbitdrive.agent.brain.HybridJarvisBrain.needsScreenContext("tell me a short joke"))
-        assertTrue(ai.orbitdrive.agent.brain.HybridJarvisBrain.needsScreenContext("tap the send button on screen"))
-        assertTrue(ai.orbitdrive.agent.brain.HybridJarvisBrain.needsScreenContext("scroll down here"))
+        assertFalse(ai.orbitdrive.agent.brain.HybridOrbitDriveBrain.needsScreenContext("how are you today"))
+        assertFalse(ai.orbitdrive.agent.brain.HybridOrbitDriveBrain.needsScreenContext("tell me a short joke"))
+        assertTrue(ai.orbitdrive.agent.brain.HybridOrbitDriveBrain.needsScreenContext("tap the send button on screen"))
+        assertTrue(ai.orbitdrive.agent.brain.HybridOrbitDriveBrain.needsScreenContext("scroll down here"))
 
         // Early sentence flush streams Qwen's first sentence immediately without waiting for '\n'
         val liveParser = ai.orbitdrive.agent.brain.LineDslStreamParser()
         val early = liveParser.feedChunk("That idea is awesome! Here is the next ")
         assertEquals(1, early.size)
-        assertEquals("That idea is awesome!", (early.single() as ai.orbitdrive.agent.brain.JarvisDslCommand.Say).text)
+        assertEquals("That idea is awesome!", (early.single() as ai.orbitdrive.agent.brain.OrbitDriveDslCommand.Say).text)
         assertEquals("Here is the next", liveParser.peekLiveText().trim())
         assertEquals("0.19.0", ai.orbitdrive.agent.brain.LocalModelManager.RUNTIME_VERSION)
     }
@@ -1201,11 +1201,11 @@ class McpBackendVerificationTest {
             """.trimIndent()
         )
         assertEquals(12, dsl.size)
-        assertTrue(dsl.all { it is ai.orbitdrive.agent.brain.JarvisDslCommand.RunAction })
-        assertEquals("torch on", (dsl[0] as ai.orbitdrive.agent.brain.JarvisDslCommand.RunAction).instruction)
-        assertEquals("volume 50", (dsl[1] as ai.orbitdrive.agent.brain.JarvisDslCommand.RunAction).instruction)
-        assertEquals("close Chrome", (dsl[3] as ai.orbitdrive.agent.brain.JarvisDslCommand.RunAction).instruction)
-        assertEquals("pause music", (dsl[10] as ai.orbitdrive.agent.brain.JarvisDslCommand.RunAction).instruction)
+        assertTrue(dsl.all { it is ai.orbitdrive.agent.brain.OrbitDriveDslCommand.RunAction })
+        assertEquals("torch on", (dsl[0] as ai.orbitdrive.agent.brain.OrbitDriveDslCommand.RunAction).instruction)
+        assertEquals("volume 50", (dsl[1] as ai.orbitdrive.agent.brain.OrbitDriveDslCommand.RunAction).instruction)
+        assertEquals("close Chrome", (dsl[3] as ai.orbitdrive.agent.brain.OrbitDriveDslCommand.RunAction).instruction)
+        assertEquals("pause music", (dsl[10] as ai.orbitdrive.agent.brain.OrbitDriveDslCommand.RunAction).instruction)
 
         // Instant small-talk replies stay fastSpeech=true (never stall on cloud TTS)
         val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
@@ -1257,7 +1257,7 @@ class McpBackendVerificationTest {
 
     @Test
     fun testParallelDualBrainAndShowImageTools() {
-        val router = ai.orbitdrive.agent.brain.JarvisCommandRouter
+        val router = ai.orbitdrive.agent.brain.OrbitDriveCommandRouter
         assertEquals("image_gen", router.classifyHeavyAntiGemTask("create an image of a futuristic robot"))
         assertEquals("image_gen", router.classifyHeavyAntiGemTask("generate image sunset over Himalayas"))
         assertEquals("image_gen", router.classifyHeavyAntiGemTask("ek mast photo banao"))

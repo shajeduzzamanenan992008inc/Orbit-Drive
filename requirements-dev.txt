@@ -1,0 +1,6 @@
+# Development and Python test dependencies for Orbit-Drive.
+# Not required by the Android application (app/).
+# Pillow is imported lazily in antigem_live_listener.flow_illustration() and is only
+# needed when running visual-flow illustration generation or test/test_visual_flow.py.
+Pillow>=10.0.0
+pytest>=8.0.0

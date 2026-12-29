@@ -2987,6 +2987,7 @@ fun ConnectedHomeScreen(
                     } // end MEMORY card
                     // Card 5: History & recent tasks
                 if (page == PrefPage.TASKS) {
+                LiveAgentActivityPanel(context = context)
                 // SoloDive-inspired Control Gate, Readiness Badge & Session-Only Task Timeline
                 val gateTimeline by ai.orbitdrive.agent.control.ExecutionControlGate.timeline.collectAsState()
                 val gateTimeFmt = remember { SimpleDateFormat("HH:mm:ss", Locale.US) }
@@ -3559,8 +3560,9 @@ fun ConnectedHomeScreen(
                                         )
                                         Text(
                                             text = when {
-                                                runtimeReady -> "Installed · ${supportedAbi ?: "arm64-v8a"} native library"
-                                                supportedAbi == null -> "Needs an arm64-v8a or x86_64 Android phone."
+                                                supportedAbi == null -> "Unsupported ABI (32-bit). On-device AI needs arm64-v8a or x86_64; Cloud AI remains available."
+                                                runtimeReady -> "Installed · $supportedAbi native library (64-bit)"
+                                                !ai.orbitdrive.agent.BuildConfig.ALLOW_DYNAMIC_SO_DOWNLOAD -> "Bundled in APK for $supportedAbi."
                                                 else -> "One-time Google Maven download — keeps the APK small."
                                             },
                                             style = MaterialTheme.typography.labelSmall,
@@ -5013,6 +5015,7 @@ private fun LivingVoiceOrbPanel(
         VoiceLanguagePref.AUTO -> "AUTO"
         VoiceLanguagePref.EN_IN -> "EN"
         VoiceLanguagePref.HI_IN -> "HI"
+        VoiceLanguagePref.BN_BD -> "BN"
     }
     val ownerFirstName = remember {
         AgentPrefs.getUserName(ctx).trim().split(Regex("\\s+")).firstOrNull().orEmpty()

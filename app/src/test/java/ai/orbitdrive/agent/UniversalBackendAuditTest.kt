@@ -4,10 +4,10 @@ import ai.orbitdrive.agent.accessibility.UiNodeSnapshot
 import ai.orbitdrive.agent.accessibility.UiTreeSnapshot
 import ai.orbitdrive.agent.automation.ScreenVoice
 import ai.orbitdrive.agent.automation.VisibleVoiceTap
-import ai.orbitdrive.agent.core.JarvisBrainMemoryDb
+import ai.orbitdrive.agent.core.OrbitDriveBrainMemoryDb
 import ai.orbitdrive.agent.core.MemoryStore
 import ai.orbitdrive.agent.security.SafetyFloorAndTaintGuard
-import ai.orbitdrive.agent.voice.JarvisLiveAudioEngine
+import ai.orbitdrive.agent.voice.OrbitDriveLiveAudioEngine
 import ai.orbitdrive.agent.voice.LiveMicQueue
 import ai.orbitdrive.agent.voice.NaturalVoicePipeline
 import androidx.test.core.app.ApplicationProvider
@@ -27,7 +27,7 @@ import org.robolectric.annotation.Config
  *  2. Anti-confusion & tie safety (never mis-taps similar short names or guesses between ties)
  *  3. API-only strict voice routing & robotic local TTS suppression
  *  4. Live Audio WebSocket protocol, mute queue, and heartbeat/watchdog contracts
- *  5. MemoryStore + SQLite JarvisBrainMemoryDb WAL persistence & secret blocking
+ *  5. MemoryStore + SQLite OrbitDriveBrainMemoryDb WAL persistence & secret blocking
  *  6. SafetyFloorAndTaintGuard strict outbound confirmation token enforcement
  */
 @RunWith(RobolectricTestRunner::class)
@@ -157,10 +157,10 @@ class UniversalBackendAuditTest {
 
     @Test
     fun liveAudioQueueAndProtocolContractsHold() {
-        val end = JarvisLiveAudioEngine.buildAudioStreamEndPacket()
+        val end = OrbitDriveLiveAudioEngine.buildAudioStreamEndPacket()
         assertTrue(end.contains("audioStreamEnd"))
-        assertEquals(15_000, JarvisLiveAudioEngine.HEARTBEAT_TIMEOUT_MS)
-        assertEquals(7_500L, JarvisLiveAudioEngine.PING_INTERVAL_MS)
+        assertEquals(15_000, OrbitDriveLiveAudioEngine.HEARTBEAT_TIMEOUT_MS)
+        assertEquals(7_500L, OrbitDriveLiveAudioEngine.PING_INTERVAL_MS)
 
         val q = LiveMicQueue(end)
         q.offer("pcm1")
@@ -184,9 +184,9 @@ class UniversalBackendAuditTest {
     fun memoryStoreAndSqliteDbPersistSafelyAndBlockSecrets() {
         val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
         MemoryStore.resetForTest(ctx)
-        JarvisBrainMemoryDb.resetInstanceForTest()
+        OrbitDriveBrainMemoryDb.resetInstanceForTest()
 
-        val db = JarvisBrainMemoryDb.getInstance(ctx)
+        val db = OrbitDriveBrainMemoryDb.getInstance(ctx)
         assertTrue(db.writableDatabase.isWriteAheadLoggingEnabled)
 
         // Facts persist cleanly, secrets are strictly blocked!
@@ -230,7 +230,7 @@ class UniversalBackendAuditTest {
             SafetyFloorAndTaintGuard.evaluateAction("tap", targetLabel = "Send", humanApprovalToken = token, enforceStrictHumanToken = true).decision
         )
 
-        JarvisBrainMemoryDb.resetInstanceForTest()
+        OrbitDriveBrainMemoryDb.resetInstanceForTest()
         MemoryStore.resetForTest(ctx)
     }
 }

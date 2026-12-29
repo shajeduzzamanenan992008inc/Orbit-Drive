@@ -8,7 +8,7 @@ import ai.orbitdrive.agent.brain.RichExplanationHub
 import ai.orbitdrive.agent.brain.VisualBrief
 import ai.orbitdrive.agent.brain.VisualKnowledge
 import ai.orbitdrive.agent.voice.GeminiLiveTranscribeClient
-import ai.orbitdrive.agent.voice.JarvisLiveAudioEngine
+import ai.orbitdrive.agent.voice.OrbitDriveLiveAudioEngine
 import ai.orbitdrive.agent.voice.LiveVoiceMode
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.booleanOrNull
@@ -183,7 +183,7 @@ class ParallelKnowledgeMatrixTest {
         assertEquals("gemini-4-hydrogen", catalog.search.first())
 
         val liveSetup = json.parseToJsonElement(
-            JarvisLiveAudioEngine.buildLiveSetupJson(
+            OrbitDriveLiveAudioEngine.buildLiveSetupJson(
                 model = "gemini-3.8-live",
                 systemPrompt = "Test",
                 voiceName = "Puck",

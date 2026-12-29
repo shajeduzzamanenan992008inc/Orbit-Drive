@@ -1,6 +1,5 @@
 import unittest
 from unittest.mock import patch, Mock
-from pathlib import Path
 import sys
 from pathlib import Path
 _ROOT = str(Path(__file__).resolve().parent.parent)
@@ -12,7 +11,7 @@ class FlowTest(unittest.TestCase):
     def test_private_output_only(self):
         from PIL import Image
         def renderer(command, cwd, **kw):
-            self.assertIn("deepx_generate", command[-1])
+            self.assertIn("orbitdrive_generate", command[-1])
             self.assertIn("photosynthesis", command[-1])
             Image.new("RGB", (64, 32), "green").save(Path(cwd) / "illustration.png")
             return Mock(returncode=0, stdout="Plants use light to make sugars.")

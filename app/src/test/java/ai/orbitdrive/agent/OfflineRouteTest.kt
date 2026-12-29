@@ -20,8 +20,8 @@ class OfflineRouteTest {
         assertTrue(FastRoute.responseBudget("Write a poem") > FastRoute.responseBudget("Hi"))
     }
     @Test fun conversationDoesNotRequireScreen() {
-        assertFalse(HybridJarvisBrain.needsScreenContext("Where is Kathmandu?"))
-        assertFalse(HybridJarvisBrain.needsScreenContext("Gravity kya hai?"))
-        assertTrue(HybridJarvisBrain.needsScreenContext("Read this screen"))
+        assertFalse(HybridOrbitDriveBrain.needsScreenContext("Where is Kathmandu?"))
+        assertFalse(HybridOrbitDriveBrain.needsScreenContext("Gravity kya hai?"))
+        assertTrue(HybridOrbitDriveBrain.needsScreenContext("Read this screen"))
     }
 }

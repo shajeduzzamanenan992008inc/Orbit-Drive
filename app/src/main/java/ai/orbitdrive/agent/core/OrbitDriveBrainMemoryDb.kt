@@ -635,8 +635,10 @@ class OrbitDriveBrainMemoryDb(private val appContext: Context) :
                 "Speak naturally in everyday spoken Hindi / Hinglish matching how $addressingNote talks. Avoid stiff textbook phrasing and avoid repeating canned catchphrases."
             VoiceLanguagePref.EN_IN ->
                 "Speak naturally in warm, casual everyday English, adapting seamlessly if $addressingNote switches language. Never repeat canned catchphrases."
+            VoiceLanguagePref.BN_BD ->
+                "Speak naturally in everyday Bangla (বাংলা) matching how $addressingNote talks, adapting seamlessly if they switch to English or Hindi. Avoid stiff textbook phrasing and avoid repeating canned catchphrases."
             VoiceLanguagePref.AUTO ->
-                "Mirror $addressingNote's exact language, dialect, script, and energy dynamically — whether English, Hindi, Hinglish, or any other mix. Never force slang or scripted catchphrases they didn't use, and never fall into stiff formal or customer-support language."
+                "Mirror $addressingNote's exact language, dialect, script, and energy dynamically — whether English, Bangla, Hindi, Hinglish, or any other mix. Never force slang or scripted catchphrases they didn't use, and never fall into stiff formal or customer-support language."
         }
 
         val ownerBlock = buildString {

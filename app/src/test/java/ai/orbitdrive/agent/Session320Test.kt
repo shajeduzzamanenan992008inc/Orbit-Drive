@@ -103,16 +103,16 @@ class Session320Test {
     }
 
     @Test fun unifiedMedallionProgressAndSpeakingScale() {
-        assertEquals(0f, ai.orbitdrive.agent.overlay.JarvisRobotView.computeProgressSweepDeg(null), 0.01f)
-        assertEquals(180f, ai.orbitdrive.agent.overlay.JarvisRobotView.computeProgressSweepDeg(50), 0.01f)
-        assertEquals(360f, ai.orbitdrive.agent.overlay.JarvisRobotView.computeProgressSweepDeg(100), 0.01f)
-        val idle = ai.orbitdrive.agent.overlay.JarvisRobotView.computeSpeakingScale(
+        assertEquals(0f, ai.orbitdrive.agent.overlay.OrbitDriveRobotView.computeProgressSweepDeg(null), 0.01f)
+        assertEquals(180f, ai.orbitdrive.agent.overlay.OrbitDriveRobotView.computeProgressSweepDeg(50), 0.01f)
+        assertEquals(360f, ai.orbitdrive.agent.overlay.OrbitDriveRobotView.computeProgressSweepDeg(100), 0.01f)
+        val idle = ai.orbitdrive.agent.overlay.OrbitDriveRobotView.computeSpeakingScale(
             ai.orbitdrive.agent.service.VoiceOrbState.IDLE, 0f, 0f
         )
-        val loading = ai.orbitdrive.agent.overlay.JarvisRobotView.computeSpeakingScale(
+        val loading = ai.orbitdrive.agent.overlay.OrbitDriveRobotView.computeSpeakingScale(
             ai.orbitdrive.agent.service.VoiceOrbState.IDLE, 0f, 0f, isLoadingProgress = true
         )
-        val speaking = ai.orbitdrive.agent.overlay.JarvisRobotView.computeSpeakingScale(
+        val speaking = ai.orbitdrive.agent.overlay.OrbitDriveRobotView.computeSpeakingScale(
             ai.orbitdrive.agent.service.VoiceOrbState.SPEAKING, 0.8f, 0f
         )
         assertEquals(1.0f, idle, 0.001f)
@@ -124,21 +124,21 @@ class Session320Test {
     @Test fun adaptiveBargeInAndFadeOutWorkOnLoudspeaker() {
         // Residual loudspeaker echo during "Tiger" explanation must NOT false-trigger
         assertFalse(
-            ai.orbitdrive.agent.voice.JarvisLoudAudioEngine.detectAdaptiveBargeIn(
+            ai.orbitdrive.agent.voice.OrbitDriveLoudAudioEngine.detectAdaptiveBargeIn(
                 micRms = 1050.0, micZcr = 0.11f, speakerRms = 3500.0,
                 echoCouplingRatio = 0.18, externalHeadsetActive = false
             )
         )
         // Non-vocal click/noise burst must NOT false-trigger
         assertFalse(
-            ai.orbitdrive.agent.voice.JarvisLoudAudioEngine.detectAdaptiveBargeIn(
+            ai.orbitdrive.agent.voice.OrbitDriveLoudAudioEngine.detectAdaptiveBargeIn(
                 micRms = 3800.0, micZcr = 0.65f, speakerRms = 2000.0,
                 echoCouplingRatio = 0.18, externalHeadsetActive = false
             )
         )
         // Clear human "No, no, explain Leopard" MUST trigger immediately even on loudspeaker
         assertTrue(
-            ai.orbitdrive.agent.voice.JarvisLoudAudioEngine.detectAdaptiveBargeIn(
+            ai.orbitdrive.agent.voice.OrbitDriveLoudAudioEngine.detectAdaptiveBargeIn(
                 micRms = 2400.0, micZcr = 0.15f, speakerRms = 3500.0,
                 echoCouplingRatio = 0.18, externalHeadsetActive = false
             )
@@ -150,7 +150,7 @@ class Session320Test {
             pcm[i * 2] = (s and 0xFF).toByte()
             pcm[i * 2 + 1] = ((s ushr 8) and 0xFF).toByte()
         }
-        ai.orbitdrive.agent.voice.JarvisLoudAudioEngine.applySoftFadeOutPcm16(pcm, pcm.size, rampSamples = 48)
+        ai.orbitdrive.agent.voice.OrbitDriveLoudAudioEngine.applySoftFadeOutPcm16(pcm, pcm.size, rampSamples = 48)
         val last = ((pcm[119].toInt() shl 8) or (pcm[118].toInt() and 0xFF)).toShort().toInt()
         assertEquals(0, last)
     }

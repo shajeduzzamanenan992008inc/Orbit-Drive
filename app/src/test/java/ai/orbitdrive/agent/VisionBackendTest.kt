@@ -1,12 +1,12 @@
 package ai.orbitdrive.agent
 
-import ai.orbitdrive.agent.accessibility.SkydiveAccessibilityService
+import ai.orbitdrive.agent.accessibility.OrbitDriveAccessibilityService
 import ai.orbitdrive.agent.accessibility.UiNodeSnapshot
 import ai.orbitdrive.agent.accessibility.UiTreeSnapshot
 import ai.orbitdrive.agent.vision.IndexedScreenButton
 import ai.orbitdrive.agent.vision.LiveScreenMemoryEngine
 import ai.orbitdrive.agent.vision.LiveScreenSnapshot
-import ai.orbitdrive.agent.voice.JarvisLiveAudioEngine
+import ai.orbitdrive.agent.voice.OrbitDriveLiveAudioEngine
 import android.graphics.Rect
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.boolean
@@ -63,7 +63,7 @@ class VisionBackendTest {
             capturedAtMs = 100L,
             nodes = listOf(topBtn, midTxt, botTab)
         )
-        val digest = SkydiveAccessibilityService.buildCompactTreeString(tree)
+        val digest = OrbitDriveAccessibilityService.buildCompactTreeString(tree)
         assertTrue(digest.contains("[TOP] #P1[btn] \"Notifications\" #notification_toggle_button (selected) (860,80)"))
         assertTrue(digest.contains("[MID] #P2[txt] \"${longTitle.take(72)}\" #video_title (focused) (500,450)"))
         assertTrue(digest.contains("[BOT] #P3[btn] \"Reels\" #clips_tab (checked) (600,945)"))
@@ -91,7 +91,7 @@ class VisionBackendTest {
 
     @Test
     fun silentLiveScreenPacketNeverForcesTurnComplete() {
-        val pkt = JarvisLiveAudioEngine.buildSilentMemorySyncPacket("LIVE_SCREEN_RIGHT_NOW\nAPP=com.google.android.youtube")
+        val pkt = OrbitDriveLiveAudioEngine.buildSilentMemorySyncPacket("LIVE_SCREEN_RIGHT_NOW\nAPP=com.google.android.youtube")
         val obj = Json.parseToJsonElement(pkt).jsonObject["clientContent"]!!.jsonObject
         assertEquals(false, obj["turnComplete"]!!.jsonPrimitive.boolean)
     }

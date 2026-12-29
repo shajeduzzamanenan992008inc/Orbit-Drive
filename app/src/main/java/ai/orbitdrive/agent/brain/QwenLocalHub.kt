@@ -108,6 +108,9 @@ object QwenLocalHub {
             is OnDeviceReadiness.MissingRuntime -> {
                 return "Install engine for ${status.downloadedSpec.displayName}"
             }
+            is OnDeviceReadiness.UnsupportedAbi -> {
+                return "Cloud AI mode (32-bit device)"
+            }
             OnDeviceReadiness.MissingModel, OnDeviceReadiness.Disabled -> Unit
         }
         val local = cachedStatus.get()
@@ -158,6 +161,10 @@ object QwenLocalHub {
             OnDeviceReadiness.MissingModel -> {
                 if (hindi) "लाइव जवाब के लिए Settings में Google AI Studio की जोड़ें।"
                 else "Add a Google AI Studio key in Settings for live AI answers."
+            }
+            is OnDeviceReadiness.UnsupportedAbi -> {
+                if (hindi) "ऑन-डिवाइस AI के लिए 64-bit फ़ोन (arm64-v8a / x86_64) चाहिए। Cloud AI का उपयोग करें।"
+                else "On-device AI requires a 64-bit device (arm64-v8a or x86_64; detected: ${st.deviceAbis}). Use Cloud AI instead."
             }
         }
     }

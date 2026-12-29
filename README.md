@@ -1,8 +1,9 @@
 # Orbit-Drive
 
-Orbit-Drive is a Kotlin / Jetpack Compose Android companion application with an optional Python loopback MCP bridge (`antigem_live_listener.py`) and companion desktop/tooling modules.
+Orbit-Drive is an Android-only Kotlin / Jetpack Compose autonomous AI computer-use agent (unified `ai.orbitdrive.agent.computeruse` orchestration layer) with an optional Python loopback MCP bridge (`antigem_live_listener.py`).
 
 - **Android package / applicationId**: `ai.orbitdrive` (`namespace = "ai.orbitdrive.agent"`)
+- **Bundled LiteRT-LM native libraries**: 64-bit only (`arm64-v8a`, `x86_64`); `armeabi-v7a` and `x86` include `libandroidx.graphics.path.so` only
 - **Current Android version**: `4.6.3` (`versionCode = 70`)
 - **Minimum / Target / Compile SDK**: `26` / `36` / `36`
 - **Repository**: https://github.com/shajeduzzamanenan992008inc/Orbit-Drive.git
@@ -13,7 +14,7 @@ Orbit-Drive is a Kotlin / Jetpack Compose Android companion application with an 
 .
 ├── app/                          # Native Android app (Kotlin, Jetpack Compose, Gradle KTS)
 │   ├── src/main/                 # Core application source, assets, resources, and manifest
-│   ├── src/test/                 # Android local JVM unit & Robolectric tests (56 files)
+│   ├── src/test/                 # Android local JVM unit & Robolectric tests (60 classes)
 │   ├── src/androidTest/          # Instrumented probe (DeviceProbe.kt)
 │   └── src/{playStore,sideload,voiceLite}/  # Legacy flavor source sets (retained for reference)
 ├── antigem_live_listener.py      # Optional Python MCP bridge listener (phone ↔ desktop/CLI)
@@ -27,7 +28,7 @@ Orbit-Drive is a Kotlin / Jetpack Compose Android companion application with an 
 │   ├── test_visual_flow.py
 │   ├── test_voice_isolation.py
 │   ├── README.md
-│   └── tools/                    # Legacy Python tool test scripts
+│   └── legacy_desktop/           # Archived legacy desktop scripts (see test/legacy_desktop/README.md)
 ├── docs/
 │   └── architecture.md           # Package and integration overview
 ├── engine/                       # Legacy Python desktop assistant modules (39 files)
@@ -55,9 +56,15 @@ Requirements: JDK 17+, Android SDK 36, Gradle wrapper (`./gradlew`).
 
 Debug APK output path: `app/build/outputs/apk/debug/app-debug.apk`.
 
-The default configuration in `app/build.gradle.kts` sets Google Play-safe build flags:
+The default configuration in `app/build.gradle.kts` sets Google Play-safe build flags and excludes the restricted sideload manifest (`app/src/sideload/AndroidManifest.xml`):
 - `BuildConfig.ALLOW_DYNAMIC_SO_DOWNLOAD = false`
 - `BuildConfig.ENABLE_SCREEN_CONTROL = false`
+
+To build the explicitly authorized screen-control configuration (merges `OrbitDriveAccessibilityService`, `OverlayService`, `OrbitDriveNotificationService`, and restricted permissions for local/ADB testing only — never use for Play Store submission):
+
+```bash
+./gradlew :app:assembleDebug -Porbitdrive.enableScreenControl=true
+```
 
 Debug signing uses `${rootDir}/debug.keystore` (`debugConfig`). Release signing reads `ORBITDRIVE_KEYSTORE_PATH`, `ORBITDRIVE_KEYSTORE_PASSWORD`, `ORBITDRIVE_KEY_ALIAS`, and `ORBITDRIVE_KEY_PASSWORD` when set; otherwise it falls back to `debugConfig`.
 
@@ -69,7 +76,11 @@ Debug signing uses `${rootDir}/debug.keystore` (`debugConfig`). Release signing 
 python3 -m unittest discover -s test -p "test_*.py" -v
 ```
 
-Note: `test/test_visual_flow.py` requires Pillow (`PIL`).
+Install optional Python test dependencies first (not required by the Android app):
+
+```bash
+python3 -m pip install -r requirements-dev.txt
+```
 
 To run the MCP end-to-end verification script against a running Orbit-Drive phone endpoint:
 
@@ -77,7 +88,7 @@ To run the MCP end-to-end verification script against a running Orbit-Drive phon
 ORBITDRIVE_TOKEN="<your-token>" bash test/test_orbitdrive_mcp.sh
 ```
 
-### Android Unit Tests (`app/src/test/`)
+### Android Unit Tests (`app/src/test/`, 60 classes / 344 tests)
 
 ```bash
 ./gradlew :app:testDebugUnitTest
@@ -111,6 +122,7 @@ Pair local CLI agents (`agy`, `claude`, `opencode`, `codex`, `dsh`) with the run
 ## Documentation
 
 - [Architecture Overview](docs/architecture.md)
+- [Real Android Device Testing Guide](docs/device-testing.md)
 - [Testing Guide](test/README.md)
 - [Contributing](CONTRIBUTING.md)
 - [Security Policy](SECURITY.md)

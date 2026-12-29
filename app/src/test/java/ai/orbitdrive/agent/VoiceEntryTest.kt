@@ -1,7 +1,7 @@
 package ai.orbitdrive.agent
 
-import ai.orbitdrive.agent.permissions.SkydivePermissionsState
-import ai.orbitdrive.agent.voice.JarvisLoudAudioEngine
+import ai.orbitdrive.agent.permissions.OrbitDrivePermissionsState
+import ai.orbitdrive.agent.voice.OrbitDriveLoudAudioEngine
 import android.content.Intent
 import org.junit.Assert.*
 import org.junit.Test
@@ -24,7 +24,7 @@ class VoiceEntryTest {
 
     @Test fun consentProgressMatchesRequiredGrants() {
         for (mask in 0 until 32) {
-            val state = SkydivePermissionsState(
+            val state = OrbitDrivePermissionsState(
                 microphone = mask and 1 != 0, backgroundAlert = mask and 2 != 0,
                 screenControl = mask and 4 != 0, floatingHelper = mask and 8 != 0,
                 allFilesAndMedia = mask and 16 != 0
@@ -37,7 +37,7 @@ class VoiceEntryTest {
 
     @Test fun micPreRollNeverReplaysStaleFramesAfterReset() {
         for (write in 0 until 8) for (count in 1..8) {
-            val first = JarvisLoudAudioEngine.preRollStart(write, count, 8)
+            val first = OrbitDriveLoudAudioEngine.preRollStart(write, count, 8)
             assertTrue(first in 0..7)
             assertEquals(write, (first + count) % 8)
         }

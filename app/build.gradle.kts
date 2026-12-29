@@ -9,6 +9,11 @@ android {
     namespace = "ai.orbitdrive.agent"
     compileSdk = 36
 
+    // Opt-in screen-control build flag (default false = Play-safe, no AccessibilityService or restricted permissions).
+    // Explicitly opt in with: ./gradlew :app:assembleDebug -Porbitdrive.enableScreenControl=true
+    val enableScreenControl = providers.gradleProperty("orbitdrive.enableScreenControl")
+        .orNull?.equals("true", ignoreCase = true) == true
+
     defaultConfig {
         applicationId = "ai.orbitdrive"
         minSdk = 26
@@ -16,9 +21,9 @@ android {
         versionCode = 70
         versionName = "4.6.3"
 
-        // Google Play compliant defaults (bundled native runtime, no autonomous screen control)
+        // Google Play compliant defaults (bundled native runtime, opt-in screen control only)
         buildConfigField("boolean", "ALLOW_DYNAMIC_SO_DOWNLOAD", "false")
-        buildConfigField("boolean", "ENABLE_SCREEN_CONTROL", "false")
+        buildConfigField("boolean", "ENABLE_SCREEN_CONTROL", enableScreenControl.toString())
 
         // Universal 64-bit + 32-bit Android support (arm64-v8a, armeabi-v7a, x86_64, x86)
         ndk {
@@ -101,6 +106,14 @@ android {
         }
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
+        }
+    }
+
+    // Separate, explicitly authorized screen-control manifest overlay (NEVER merged in default Play-safe builds).
+    if (enableScreenControl) {
+        sourceSets {
+            getByName("debug").manifest.srcFile("src/sideload/AndroidManifest.xml")
+            getByName("release").manifest.srcFile("src/sideload/AndroidManifest.xml")
         }
     }
 }

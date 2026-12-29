@@ -5,14 +5,14 @@ import androidx.test.core.app.ApplicationProvider
 import ai.orbitdrive.agent.brain.LiveTemporalContext
 import ai.orbitdrive.agent.capabilities.InstantIntentRouter
 import ai.orbitdrive.agent.core.ExplicitVaultStore
-import ai.orbitdrive.agent.core.JarvisBrainMemoryDb
+import ai.orbitdrive.agent.core.OrbitDriveBrainMemoryDb
 import ai.orbitdrive.agent.core.MemoryStore
 import ai.orbitdrive.agent.core.VoiceLanguagePref
 import ai.orbitdrive.agent.holo.HoloHudTemplate
-import ai.orbitdrive.agent.holo.JarvisDeepResearchEngine
+import ai.orbitdrive.agent.holo.OrbitDriveDeepResearchEngine
 import ai.orbitdrive.agent.voice.GeminiLiveWebSocketClient
-import ai.orbitdrive.agent.voice.JarvisLiveAudioEngine
-import ai.orbitdrive.agent.voice.JarvisLiveToolsDispatcher
+import ai.orbitdrive.agent.voice.OrbitDriveLiveAudioEngine
+import ai.orbitdrive.agent.voice.OrbitDriveLiveToolsDispatcher
 import ai.orbitdrive.agent.voice.LiveVoiceMode
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -39,29 +39,28 @@ import org.robolectric.annotation.Config
 class JarvisLiveCompanionTest {
 
     private lateinit var context: Context
-    private lateinit var db: JarvisBrainMemoryDb
+    private lateinit var db: OrbitDriveBrainMemoryDb
     private val json = Json { ignoreUnknownKeys = true }
 
     @Before
     fun setUp() {
         context = ApplicationProvider.getApplicationContext()
-        JarvisBrainMemoryDb.resetInstanceForTest()
+        OrbitDriveBrainMemoryDb.resetInstanceForTest()
         MemoryStore.resetForTest(context)
-        context.deleteDatabase(JarvisBrainMemoryDb.DB_NAME)
-        db = JarvisBrainMemoryDb.getInstance(context)
+        context.deleteDatabase(OrbitDriveBrainMemoryDb.DB_NAME)
+        db = OrbitDriveBrainMemoryDb.getInstance(context)
     }
 
     @After
     fun tearDown() {
         db.clearAll()
-        JarvisBrainMemoryDb.resetInstanceForTest()
+        OrbitDriveBrainMemoryDb.resetInstanceForTest()
         MemoryStore.resetForTest(context)
     }
 
     @Test
     fun publicBuildsHaveNoRestrictedServicesOrPermissions() {
         if (BuildConfig.ENABLE_SCREEN_CONTROL) {
-            assertEquals("sideload", BuildConfig.FLAVOR)
             return
         }
         val info = context.packageManager.getPackageInfo(context.packageName,
@@ -71,7 +70,7 @@ class JarvisLiveCompanionTest {
             "READ_MEDIA_IMAGES", "READ_MEDIA_AUDIO", "READ_MEDIA_VIDEO", "REQUEST_INSTALL_PACKAGES")
         assertTrue(info.requestedPermissions.orEmpty().none { it.substringAfterLast('.') in blocked })
         assertTrue(info.services.orEmpty().none { it.name.substringAfterLast('.') in
-            setOf("SkydiveAccessibilityService", "SkydiveNotificationService", "OverlayService") })
+            setOf("OrbitDriveAccessibilityService", "SkydiveNotificationService", "OverlayService") })
         assertEquals("Orbit-Drive", context.getString(R.string.app_name))
     }
 
@@ -111,7 +110,7 @@ class JarvisLiveCompanionTest {
 
     @Test
     fun liveToolsDispatcherHandlesMemoryRoundTrip() {
-        val dispatcher = JarvisLiveToolsDispatcher(context, db, backend = null)
+        val dispatcher = OrbitDriveLiveToolsDispatcher(context, db, backend = null)
         val decls = dispatcher.buildGeminiToolsPayload()
             .first().jsonObject["functionDeclarations"]!!.jsonArray
         val names = decls.map { it.jsonObject["name"]!!.jsonPrimitive.content }
@@ -152,8 +151,8 @@ class JarvisLiveCompanionTest {
 
     @Test
     fun gemini38LiveSetupPayloadMatchesOfficialSpec() {
-        val dispatcher = JarvisLiveToolsDispatcher(context, db, backend = null)
-        val setupStr = JarvisLiveAudioEngine.buildLiveSetupJson(
+        val dispatcher = OrbitDriveLiveToolsDispatcher(context, db, backend = null)
+        val setupStr = OrbitDriveLiveAudioEngine.buildLiveSetupJson(
             model = "gemini-3.8-live",
             systemPrompt = "Warm friend prompt",
             voiceName = "Puck",
@@ -181,14 +180,14 @@ class JarvisLiveCompanionTest {
         assertTrue(GeminiLiveWebSocketClient.supportsLiveWebSocket("gemini-3.8-live"))
         assertTrue(GeminiLiveWebSocketClient.supportsLiveWebSocket("gemini-3.8-live-extended-thinking"))
         assertTrue(GeminiLiveWebSocketClient.supportsLiveWebSocket("gemini-3.5-transcribe-live"))
-        assertEquals("gemini-3.8-live", JarvisLiveAudioEngine.LIVE_MODEL_CHAIN[0])
-        assertEquals("gemini-3.8-live-extended-thinking", JarvisLiveAudioEngine.LIVE_MODEL_CHAIN[1])
-        assertEquals("gemini-3.5-transcribe-live", JarvisLiveAudioEngine.LIVE_MODEL_CHAIN[2])
-        assertEquals("Gemini 3.8 Live", JarvisLiveAudioEngine.friendlyModelDisplay("gemini-3.8-live"))
-        assertEquals("Gemini 3.8 Live Thinking", JarvisLiveAudioEngine.friendlyModelDisplay("gemini-3.8-live-extended-thinking"))
-        assertEquals("Gemini 3.5 Transcribe Live", JarvisLiveAudioEngine.friendlyModelDisplay("gemini-3.5-transcribe-live"))
-        assertEquals("Gemini Live Duplex 1", JarvisLiveAudioEngine.friendlyModelDisplay("gemini-live-duplex-1"))
-        assertEquals("Gemini Live 1", JarvisLiveAudioEngine.friendlyModelDisplay("gemini-live-1"))
+        assertEquals("gemini-3.8-live", OrbitDriveLiveAudioEngine.LIVE_MODEL_CHAIN[0])
+        assertEquals("gemini-3.8-live-extended-thinking", OrbitDriveLiveAudioEngine.LIVE_MODEL_CHAIN[1])
+        assertEquals("gemini-3.5-transcribe-live", OrbitDriveLiveAudioEngine.LIVE_MODEL_CHAIN[2])
+        assertEquals("Gemini 3.8 Live", OrbitDriveLiveAudioEngine.friendlyModelDisplay("gemini-3.8-live"))
+        assertEquals("Gemini 3.8 Live Thinking", OrbitDriveLiveAudioEngine.friendlyModelDisplay("gemini-3.8-live-extended-thinking"))
+        assertEquals("Gemini 3.5 Transcribe Live", OrbitDriveLiveAudioEngine.friendlyModelDisplay("gemini-3.5-transcribe-live"))
+        assertEquals("Gemini Live Duplex 1", OrbitDriveLiveAudioEngine.friendlyModelDisplay("gemini-live-duplex-1"))
+        assertEquals("Gemini Live 1", OrbitDriveLiveAudioEngine.friendlyModelDisplay("gemini-live-1"))
         assertTrue(GeminiLiveWebSocketClient.supportsLiveWebSocket("gemini-2.5-flash-native-audio-preview-12-2025"))
     }
 
@@ -201,16 +200,16 @@ class JarvisLiveCompanionTest {
             pcm[i * 2] = (sample and 0xFF).toByte()
             pcm[i * 2 + 1] = ((sample ushr 8) and 0xFF).toByte()
         }
-        val rms = JarvisLiveAudioEngine.computeNormalizedRms(pcm, pcm.size)
+        val rms = OrbitDriveLiveAudioEngine.computeNormalizedRms(pcm, pcm.size)
         assertTrue("Expected non-zero RMS, got $rms", rms in 0.2f..0.95f)
 
-        val pkt = JarvisLiveAudioEngine.buildAudioChunkPacket(pcm, pcm.size)
+        val pkt = OrbitDriveLiveAudioEngine.buildAudioChunkPacket(pcm, pcm.size)
         val obj = json.parseToJsonElement(pkt).jsonObject
         val audio = obj["realtimeInput"]!!.jsonObject["audio"]!!.jsonObject
         assertEquals("audio/pcm;rate=16000", audio["mimeType"]!!.jsonPrimitive.content)
         assertTrue(audio["data"]!!.jsonPrimitive.content.isNotBlank())
 
-        val kick = JarvisLiveAudioEngine.buildKickoffGreetingPacket("Tosh", isReturningSession = true)
+        val kick = OrbitDriveLiveAudioEngine.buildKickoffGreetingPacket("Tosh", isReturningSession = true)
         assertTrue(kick.contains("Tosh"))
     }
 
@@ -245,22 +244,22 @@ class JarvisLiveCompanionTest {
     @Test
     fun liveVideoFrameAndRealtimeTextPacketsMatchOfficialSpec() {
         val fakeJpeg = byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte(), 0xE0.toByte())
-        val videoPkt = json.parseToJsonElement(JarvisLiveAudioEngine.buildVideoFramePacket(fakeJpeg)).jsonObject
+        val videoPkt = json.parseToJsonElement(OrbitDriveLiveAudioEngine.buildVideoFramePacket(fakeJpeg)).jsonObject
         val videoObj = videoPkt["realtimeInput"]!!.jsonObject["video"]!!.jsonObject
         assertEquals("image/jpeg", videoObj["mimeType"]!!.jsonPrimitive.content)
         assertTrue(videoObj["data"]!!.jsonPrimitive.content.isNotBlank())
 
-        val textPkt = json.parseToJsonElement(JarvisLiveAudioEngine.buildRealtimeTextPacket("Check top video")).jsonObject
+        val textPkt = json.parseToJsonElement(OrbitDriveLiveAudioEngine.buildRealtimeTextPacket("Check top video")).jsonObject
         assertEquals("Check top video", textPkt["realtimeInput"]!!.jsonObject["text"]!!.jsonPrimitive.content)
 
-        assertTrue(JarvisLiveAudioEngine.isScreenQueryUtterance("screen pe kya chal raha hai"))
-        assertTrue(JarvisLiveAudioEngine.isScreenQueryUtterance("mere screen mein kya hai?"))
-        assertTrue(JarvisLiveAudioEngine.isScreenQueryUtterance("click on the reel button"))
-        assertTrue(JarvisLiveAudioEngine.isScreenQueryUtterance("tap ok"))
-        assertTrue(JarvisLiveAudioEngine.isScreenQueryUtterance("analyse my screen"))
-        assertFalse(JarvisLiveAudioEngine.isScreenQueryUtterance("tell me a joke"))
+        assertTrue(OrbitDriveLiveAudioEngine.isScreenQueryUtterance("screen pe kya chal raha hai"))
+        assertTrue(OrbitDriveLiveAudioEngine.isScreenQueryUtterance("mere screen mein kya hai?"))
+        assertTrue(OrbitDriveLiveAudioEngine.isScreenQueryUtterance("click on the reel button"))
+        assertTrue(OrbitDriveLiveAudioEngine.isScreenQueryUtterance("tap ok"))
+        assertTrue(OrbitDriveLiveAudioEngine.isScreenQueryUtterance("analyse my screen"))
+        assertFalse(OrbitDriveLiveAudioEngine.isScreenQueryUtterance("tell me a joke"))
 
-        val dispatcher = JarvisLiveToolsDispatcher(context, db, backend = null)
+        val dispatcher = OrbitDriveLiveToolsDispatcher(context, db, backend = null)
         val names = dispatcher.buildGeminiToolsPayload()
             .first().jsonObject["functionDeclarations"]!!.jsonArray
             .map { it.jsonObject["name"]!!.jsonPrimitive.content }
@@ -297,24 +296,24 @@ class JarvisLiveCompanionTest {
         db.markRemindersDelivered(listOf(remId))
         assertTrue(db.getDueRemindersForDate("2026-12-25").isEmpty())
 
-        assertEquals(640, JarvisLiveAudioEngine.MIC_CHUNK_BYTES)
+        assertEquals(640, OrbitDriveLiveAudioEngine.MIC_CHUNK_BYTES)
     }
 
     @Test
     fun holoHudResearchAndToolsMatchSpecWithoutHardcodedDemoData() {
-        val reqStr = JarvisDeepResearchEngine.buildGroundedResearchRequest("Nepal GDP", "RADAR")
+        val reqStr = OrbitDriveDeepResearchEngine.buildGroundedResearchRequest("Nepal GDP", "RADAR")
         val reqObj = json.parseToJsonElement(reqStr).jsonObject
         val tools = reqObj["tools"]!!.jsonArray
         assertTrue(tools.any { it.jsonObject.containsKey("google_search") })
         assertFalse(tools.any { it.jsonObject.containsKey("functionDeclarations") })
         assertTrue(reqStr.contains("RADAR"))
 
-        val extracted = JarvisDeepResearchEngine.extractJsonObject(
+        val extracted = OrbitDriveDeepResearchEngine.extractJsonObject(
             "```json\n{\"title\":\"TEST\",\"heroMetric\":\"+4.1%\"}\n```"
         )
         assertEquals("{\"title\":\"TEST\",\"heroMetric\":\"+4.1%\"}", extracted)
 
-        val dispatcher = JarvisLiveToolsDispatcher(context, db, backend = null)
+        val dispatcher = OrbitDriveLiveToolsDispatcher(context, db, backend = null)
         val toolNames = dispatcher.buildGeminiToolsPayload()
             .first().jsonObject["functionDeclarations"]!!.jsonArray
             .map { it.jsonObject["name"]!!.jsonPrimitive.content }
@@ -325,7 +324,7 @@ class JarvisLiveCompanionTest {
 
         // Ensure transparent glass HUD has no hardcoded Nepal demo numbers baked in
         assertTrue(HoloHudTemplate.HTML_ENGINE.contains("background: transparent !important"))
-        assertTrue(HoloHudTemplate.HTML_ENGINE.contains("window.JarvisHUD"))
+        assertTrue(HoloHudTemplate.HTML_ENGINE.contains("window.OrbitDriveHUD"))
         assertFalse(HoloHudTemplate.HTML_ENGINE.contains("NEPAL GDP TELEMETRY"))
     }
 
@@ -353,7 +352,7 @@ class JarvisLiveCompanionTest {
         assertEquals(1, removed)
 
         // Verify silent memory sync packet sets turnComplete = false (never interrupts live call)
-        val syncJson = JarvisLiveAudioEngine.buildSilentMemorySyncPacket(digest)
+        val syncJson = OrbitDriveLiveAudioEngine.buildSilentMemorySyncPacket(digest)
         val syncObj = json.parseToJsonElement(syncJson).jsonObject
         assertEquals(false, syncObj["clientContent"]!!.jsonObject["turnComplete"]!!.jsonPrimitive.booleanOrNull)
 
@@ -417,24 +416,24 @@ class JarvisLiveCompanionTest {
     @Test
     fun audioGlitchFixesEnforceSequentialCartesiaSentencesAndStrictEchoGate() {
         // Strict half-duplex echo gate thresholds prevent loud speaker self-barge-in
-        assertEquals(4800.0, ai.orbitdrive.agent.voice.JarvisLoudAudioEngine.DEFAULT_BARGE_IN_RMS_THRESHOLD, 0.01)
-        assertEquals(6, ai.orbitdrive.agent.voice.JarvisLoudAudioEngine.DEFAULT_BARGE_IN_FRAMES)
-        assertEquals(260L, ai.orbitdrive.agent.voice.JarvisLoudAudioEngine.PLAYBACK_REVERB_TAIL_MS)
+        assertEquals(4800.0, ai.orbitdrive.agent.voice.OrbitDriveLoudAudioEngine.DEFAULT_BARGE_IN_RMS_THRESHOLD, 0.01)
+        assertEquals(6, ai.orbitdrive.agent.voice.OrbitDriveLoudAudioEngine.DEFAULT_BARGE_IN_FRAMES)
+        assertEquals(260L, ai.orbitdrive.agent.voice.OrbitDriveLoudAudioEngine.PLAYBACK_REVERB_TAIL_MS)
 
         // Sentence buffering prevents overlapping token-by-token Cartesia TTS audio
         val buf = StringBuilder()
         buf.append("Hey, ")
-        assertTrue(JarvisLiveAudioEngine.extractCompleteSentences(buf, flushRemainder = false).isEmpty())
+        assertTrue(OrbitDriveLiveAudioEngine.extractCompleteSentences(buf, flushRemainder = false).isEmpty())
         buf.append("Gemini 3.5 is ready! Kya ")
-        val first = JarvisLiveAudioEngine.extractCompleteSentences(buf, flushRemainder = false)
+        val first = OrbitDriveLiveAudioEngine.extractCompleteSentences(buf, flushRemainder = false)
         assertEquals(listOf("Hey, Gemini 3.5 is ready!"), first)
         assertEquals("Kya ", buf.toString())
 
         buf.append("karein? मैं यहीं हूँ। आखिरी")
-        val second = JarvisLiveAudioEngine.extractCompleteSentences(buf, flushRemainder = false)
+        val second = OrbitDriveLiveAudioEngine.extractCompleteSentences(buf, flushRemainder = false)
         assertEquals(listOf("Kya karein?", "मैं यहीं हूँ।"), second)
 
-        val tail = JarvisLiveAudioEngine.extractCompleteSentences(buf, flushRemainder = true)
+        val tail = OrbitDriveLiveAudioEngine.extractCompleteSentences(buf, flushRemainder = true)
         assertEquals(listOf("आखिरी"), tail)
         assertEquals("", buf.toString())
     }
@@ -442,7 +441,7 @@ class JarvisLiveCompanionTest {
     @Test
     fun audioSmoothnessPlaybackAccountingNegationAndBidiOrderFixesHold() {
         // 1. Hardware playback accounting never double-counts burst PCM
-        val remHalf = ai.orbitdrive.agent.voice.JarvisLoudAudioEngine.computeRemainingPlaybackMs(
+        val remHalf = ai.orbitdrive.agent.voice.OrbitDriveLoudAudioEngine.computeRemainingPlaybackMs(
             totalFramesWritten = 48_000L,   // 2000 ms written
             playbackHeadFrames = 36_000L,   // 1500 ms already played
             queuedBytes = 24_000L,          // 500 ms queued
@@ -450,7 +449,7 @@ class JarvisLiveCompanionTest {
         )
         assertEquals(900L, remHalf) // 400ms clamped in-track + 500ms queued (never 4000ms!)
 
-        val remDone = ai.orbitdrive.agent.voice.JarvisLoudAudioEngine.computeRemainingPlaybackMs(
+        val remDone = ai.orbitdrive.agent.voice.OrbitDriveLoudAudioEngine.computeRemainingPlaybackMs(
             totalFramesWritten = 48_000L,
             playbackHeadFrames = 48_000L,
             queuedBytes = 0L,
@@ -465,18 +464,18 @@ class JarvisLiveCompanionTest {
             pcm[i * 2] = (v and 0xFF).toByte()
             pcm[i * 2 + 1] = ((v ushr 8) and 0xFF).toByte()
         }
-        ai.orbitdrive.agent.voice.JarvisLoudAudioEngine.applySoftFadeInPcm16(pcm, pcm.size, rampSamples = 72)
+        ai.orbitdrive.agent.voice.OrbitDriveLoudAudioEngine.applySoftFadeInPcm16(pcm, pcm.size, rampSamples = 72)
         val firstSample = ((pcm[1].toInt() shl 8) or (pcm[0].toInt() and 0xFF)).toShort().toInt()
         val lateSample = ((pcm[161].toInt() shl 8) or (pcm[160].toInt() and 0xFF)).toShort().toInt()
         assertEquals(0, firstSample)
         assertEquals(10_000, lateSample)
 
         // 3. audioStreamEnd packet matches official Gemini Live BidiGenerateContent spec
-        val endObj = json.parseToJsonElement(JarvisLiveAudioEngine.buildAudioStreamEndPacket()).jsonObject
+        val endObj = json.parseToJsonElement(OrbitDriveLiveAudioEngine.buildAudioStreamEndPacket()).jsonObject
         assertEquals(true, endObj["realtimeInput"]!!.jsonObject["audioStreamEnd"]!!.jsonPrimitive.booleanOrNull)
 
         // 4. Bidi connection order prefers official Google AI Studio GA Live models first
-        val bidiOrder = JarvisLiveAudioEngine.bidiCandidateOrder("gemini-3.5-flash-lite")
+        val bidiOrder = OrbitDriveLiveAudioEngine.bidiCandidateOrder("gemini-3.5-flash-lite")
         assertEquals("gemini-3.8-live", bidiOrder[0])
         assertEquals("gemini-3.8-live-extended-thinking", bidiOrder[1])
 
@@ -518,7 +517,7 @@ class JarvisLiveCompanionTest {
         assertEquals(null, InstantIntentRouter.parseAction("don't open Instagram Lite"))
         assertEquals(null, InstantIntentRouter.parseAction("never open WhatsApp"))
 
-        val dispatcher = JarvisLiveToolsDispatcher(context, db, backend = null)
+        val dispatcher = OrbitDriveLiveToolsDispatcher(context, db, backend = null)
         val names = dispatcher.buildGeminiToolsPayload()
             .first().jsonObject["functionDeclarations"]!!.jsonArray
             .map { it.jsonObject["name"]!!.jsonPrimitive.content }
@@ -527,7 +526,7 @@ class JarvisLiveCompanionTest {
 
         assertEquals(
             0L,
-            ai.orbitdrive.agent.voice.JarvisLoudAudioEngine.computeRemainingPlaybackMs(
+            ai.orbitdrive.agent.voice.OrbitDriveLoudAudioEngine.computeRemainingPlaybackMs(
                 totalFramesWritten = 48_000L,
                 playbackHeadFrames = 48_000L,
                 queuedBytes = 0L,
@@ -603,7 +602,7 @@ class JarvisLiveCompanionTest {
         assertEquals("Hi", hiOrder.messageText)
 
         // 4. Verify send_app_message tool is declared
-        val dispatcher = JarvisLiveToolsDispatcher(context, db, backend = null)
+        val dispatcher = OrbitDriveLiveToolsDispatcher(context, db, backend = null)
         val names = dispatcher.buildGeminiToolsPayload()
             .first().jsonObject["functionDeclarations"]!!.jsonArray
             .map { it.jsonObject["name"]!!.jsonPrimitive.content }
@@ -615,9 +614,9 @@ class JarvisLiveCompanionTest {
     @Test
     fun speakingCharacterGrowsSmoothlyAndUniversalLanguagePersonaWorks() {
         // 1. Professionalism rule: body stays calm & rock-steady while speaking (no whole-body voice pumping/vibration!)
-        val idleScale = ai.orbitdrive.agent.overlay.JarvisRobotView.computeSpeakingScale(ai.orbitdrive.agent.service.VoiceOrbState.IDLE, 0f, 0f)
-        val quietSpeak = ai.orbitdrive.agent.overlay.JarvisRobotView.computeSpeakingScale(ai.orbitdrive.agent.service.VoiceOrbState.SPEAKING, 0.0f, 0f)
-        val loudSpeak = ai.orbitdrive.agent.overlay.JarvisRobotView.computeSpeakingScale(ai.orbitdrive.agent.service.VoiceOrbState.SPEAKING, 0.9f, 0f)
+        val idleScale = ai.orbitdrive.agent.overlay.OrbitDriveRobotView.computeSpeakingScale(ai.orbitdrive.agent.service.VoiceOrbState.IDLE, 0f, 0f)
+        val quietSpeak = ai.orbitdrive.agent.overlay.OrbitDriveRobotView.computeSpeakingScale(ai.orbitdrive.agent.service.VoiceOrbState.SPEAKING, 0.0f, 0f)
+        val loudSpeak = ai.orbitdrive.agent.overlay.OrbitDriveRobotView.computeSpeakingScale(ai.orbitdrive.agent.service.VoiceOrbState.SPEAKING, 0.9f, 0f)
         assertEquals(1.0f, idleScale, 0.001f)
         assertEquals("Body must NOT vibrate/pump on voice loudness", quietSpeak, loudSpeak, 0.0001f)
         assertTrue("Expected subtle calm poise <= 1.03x", quietSpeak in 1.0f..1.03f)
@@ -642,24 +641,24 @@ class JarvisLiveCompanionTest {
 
         // 4. Adaptive AEC real-time barge-in: rejects speaker echo on loudspeaker while accepting clear human interruption
         assertFalse(
-            ai.orbitdrive.agent.voice.JarvisLoudAudioEngine.detectAdaptiveBargeIn(
+            ai.orbitdrive.agent.voice.OrbitDriveLoudAudioEngine.detectAdaptiveBargeIn(
                 micRms = 1100.0, micZcr = 0.12f, speakerRms = 3200.0,
                 echoCouplingRatio = 0.18, externalHeadsetActive = false
             )
         )
         assertTrue(
-            ai.orbitdrive.agent.voice.JarvisLoudAudioEngine.detectAdaptiveBargeIn(
+            ai.orbitdrive.agent.voice.OrbitDriveLoudAudioEngine.detectAdaptiveBargeIn(
                 micRms = 2600.0, micZcr = 0.14f, speakerRms = 3200.0,
                 echoCouplingRatio = 0.18, externalHeadsetActive = false
             )
         )
         assertTrue(
-            ai.orbitdrive.agent.voice.JarvisLoudAudioEngine.detectAdaptiveBargeIn(
+            ai.orbitdrive.agent.voice.OrbitDriveLoudAudioEngine.detectAdaptiveBargeIn(
                 micRms = 1500.0, micZcr = 0.14f, speakerRms = 3200.0,
                 echoCouplingRatio = 0.04, externalHeadsetActive = true
             )
         )
-        assertTrue(ai.orbitdrive.agent.voice.JarvisLoudAudioEngine.LOUDSPEAKER_TAIL_GUARD_MS >= ai.orbitdrive.agent.voice.JarvisLoudAudioEngine.PLAYBACK_REVERB_TAIL_MS)
+        assertTrue(ai.orbitdrive.agent.voice.OrbitDriveLoudAudioEngine.LOUDSPEAKER_TAIL_GUARD_MS >= ai.orbitdrive.agent.voice.OrbitDriveLoudAudioEngine.PLAYBACK_REVERB_TAIL_MS)
     }
 
     @Test
@@ -707,7 +706,7 @@ class JarvisLiveCompanionTest {
                 checked = false, focused = false, password = false
             )
         )
-        val prioritized = ai.orbitdrive.agent.accessibility.SkydiveAccessibilityService.prioritizeUiNodes(
+        val prioritized = ai.orbitdrive.agent.accessibility.OrbitDriveAccessibilityService.prioritizeUiNodes(
             rawList = rawNodes,
             screenH = screenH,
             maxNodes = 30
@@ -727,13 +726,13 @@ class JarvisLiveCompanionTest {
             capturedAtMs = 1L,
             nodes = prioritized
         )
-        val compact = ai.orbitdrive.agent.accessibility.SkydiveAccessibilityService.buildCompactTreeString(tree)
+        val compact = ai.orbitdrive.agent.accessibility.OrbitDriveAccessibilityService.buildCompactTreeString(tree)
         assertTrue(compact.contains("APP=com.instagram.android SIZE=1080x2400"))
         assertTrue(compact.contains("[btn] \"Reels\" #clips_tab (600,945)"))
 
         // 4. Gemini Live dispatcher exposes tap_node, tap_normalized, scroll_and_open_item, open_settings_page, capture_photo
         val backend = ai.orbitdrive.agent.agent.PhoneAgentBackend(context)
-        val dispatcher = JarvisLiveToolsDispatcher(context, db, backend = backend)
+        val dispatcher = OrbitDriveLiveToolsDispatcher(context, db, backend = backend)
         val names = dispatcher.buildGeminiToolsPayload().first().jsonObject["functionDeclarations"]!!.jsonArray
             .map { it.jsonObject["name"]!!.jsonPrimitive.content }
         assertTrue("tap_node" in names)
@@ -779,7 +778,7 @@ class JarvisLiveCompanionTest {
         assertTrue(obj["tools"]!!.jsonArray.any { it.jsonObject.containsKey("google_search") })
         assertTrue(req.contains("Asia/Kathmandu"))
 
-        val dispatcher = JarvisLiveToolsDispatcher(context, db, backend = null)
+        val dispatcher = OrbitDriveLiveToolsDispatcher(context, db, backend = null)
         val names = dispatcher.buildGeminiToolsPayload().first().jsonObject["functionDeclarations"]!!.jsonArray
             .map { it.jsonObject["name"]!!.jsonPrimitive.content }
         assertTrue("search_realtime_web" in names)
@@ -918,7 +917,7 @@ class JarvisLiveCompanionTest {
 
         // 5. Gemini Live dispatcher exposes run_autonomous_screen_task + open_settings_page + tap_node + search_realtime_web
         val backend = ai.orbitdrive.agent.agent.PhoneAgentBackend(context)
-        val dispatcher = JarvisLiveToolsDispatcher(context, db, backend = backend)
+        val dispatcher = OrbitDriveLiveToolsDispatcher(context, db, backend = backend)
         val names = dispatcher.buildGeminiToolsPayload().first().jsonObject["functionDeclarations"]!!.jsonArray
             .map { it.jsonObject["name"]!!.jsonPrimitive.content }
         assertTrue("run_autonomous_screen_task" in names)
@@ -949,7 +948,7 @@ class JarvisLiveCompanionTest {
 
         // 2. Gemini Live dispatcher exposes send_message_now and click_send_button
         val backend = ai.orbitdrive.agent.agent.PhoneAgentBackend(context)
-        val dispatcher = JarvisLiveToolsDispatcher(context, db, backend = backend)
+        val dispatcher = OrbitDriveLiveToolsDispatcher(context, db, backend = backend)
         val names = dispatcher.buildGeminiToolsPayload().first().jsonObject["functionDeclarations"]!!.jsonArray
             .map { it.jsonObject["name"]!!.jsonPrimitive.content }
         assertTrue("send_message_now" in names)
@@ -1029,7 +1028,7 @@ class JarvisLiveCompanionTest {
         android.provider.Settings.Secure.putString(
             context.contentResolver,
             android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES,
-            "${context.packageName}/.accessibility.SkydiveAccessibilityService"
+            "${context.packageName}/.accessibility.OrbitDriveAccessibilityService"
         )
         assertTrue(ai.orbitdrive.agent.permissions.PermissionChecker.isAccessibilityEnabled(context))
         android.provider.Settings.Secure.putString(

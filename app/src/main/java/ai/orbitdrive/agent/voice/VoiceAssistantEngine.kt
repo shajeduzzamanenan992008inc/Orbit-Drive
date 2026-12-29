@@ -1232,7 +1232,9 @@ class VoiceAssistantEngine(
 
         val langPref = McpState.voiceLanguage.value
         val langTag = when {
+            cleaned.any { it in '\u0980'..'\u09FF' } -> "bn-BD"
             SmartLocalBrain.containsDevanagari(cleaned) -> "hi-IN"
+            langPref == ai.orbitdrive.agent.core.VoiceLanguagePref.BN_BD -> "bn-BD"
             langPref == ai.orbitdrive.agent.core.VoiceLanguagePref.HI_IN -> "hi-IN"
             else -> "en-IN"
         }
@@ -1301,7 +1303,9 @@ class VoiceAssistantEngine(
 
             val langPref = McpState.voiceLanguage.value
             val langTag = when {
+                cleaned.any { it in '\u0980'..'\u09FF' } -> "bn-BD"
                 SmartLocalBrain.containsDevanagari(cleaned) -> "hi-IN"
+                langPref == ai.orbitdrive.agent.core.VoiceLanguagePref.BN_BD -> "bn-BD"
                 langPref == ai.orbitdrive.agent.core.VoiceLanguagePref.HI_IN -> "hi-IN"
                 else -> "en-IN"
             }

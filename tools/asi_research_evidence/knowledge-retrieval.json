@@ -1,0 +1,372 @@
+{
+  "fixture_version": 1,
+  "fixture_sha256": "85199ad54bbe8f2269f64670e066a501087a32f89c6b57250ec741a6a52bd06e",
+  "k": 3,
+  "baseline": "Whole-query substring in key or value, in fixture order.",
+  "candidate": "KnowledgeIndex lexical ranking.",
+  "sample_count": 16,
+  "baseline_results": {
+    "recall_at_k": 0.5625,
+    "mean_reciprocal_rank_at_k": 0.5625,
+    "cases": [
+      {
+        "query": "copper tubing",
+        "relevant": [
+          "a"
+        ],
+        "ranked": [
+          "a"
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0
+      },
+      {
+        "query": "steel tubing",
+        "relevant": [
+          "b"
+        ],
+        "ranked": [
+          "b"
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0
+      },
+      {
+        "query": "solar panel",
+        "relevant": [
+          "c"
+        ],
+        "ranked": [
+          "c"
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0
+      },
+      {
+        "query": "temperature readings",
+        "relevant": [
+          "d"
+        ],
+        "ranked": [
+          "d"
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0
+      },
+      {
+        "query": "শহর ঢাকা",
+        "relevant": [
+          "e"
+        ],
+        "ranked": [
+          "e"
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0
+      },
+      {
+        "query": "Atlas budget",
+        "relevant": [
+          "f"
+        ],
+        "ranked": [
+          "f"
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0
+      },
+      {
+        "query": "water pump",
+        "relevant": [
+          "g"
+        ],
+        "ranked": [
+          "g"
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0
+      },
+      {
+        "query": "weather station",
+        "relevant": [
+          "h"
+        ],
+        "ranked": [
+          "h"
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0
+      },
+      {
+        "query": "tubing",
+        "relevant": [
+          "a",
+          "b"
+        ],
+        "ranked": [
+          "a",
+          "b"
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0
+      },
+      {
+        "query": "tubing copper",
+        "relevant": [
+          "a"
+        ],
+        "ranked": [],
+        "recall": 0.0,
+        "reciprocal_rank": 0
+      },
+      {
+        "query": "budget for Atlas",
+        "relevant": [
+          "f"
+        ],
+        "ranked": [],
+        "recall": 0.0,
+        "reciprocal_rank": 0
+      },
+      {
+        "query": "ঢাকা শহর",
+        "relevant": [
+          "e"
+        ],
+        "ranked": [],
+        "recall": 0.0,
+        "reciprocal_rank": 0
+      },
+      {
+        "query": "station weather",
+        "relevant": [
+          "h"
+        ],
+        "ranked": [],
+        "recall": 0.0,
+        "reciprocal_rank": 0
+      },
+      {
+        "query": "solar Cedar",
+        "relevant": [
+          "c"
+        ],
+        "ranked": [],
+        "recall": 0.0,
+        "reciprocal_rank": 0
+      },
+      {
+        "query": "metal tubing",
+        "relevant": [
+          "a",
+          "b"
+        ],
+        "ranked": [],
+        "recall": 0.0,
+        "reciprocal_rank": 0
+      },
+      {
+        "query": "photovoltaic",
+        "relevant": [
+          "c"
+        ],
+        "ranked": [],
+        "recall": 0.0,
+        "reciprocal_rank": 0
+      }
+    ]
+  },
+  "candidate_results": {
+    "recall_at_k": 0.9375,
+    "mean_reciprocal_rank_at_k": 0.9375,
+    "cases": [
+      {
+        "query": "copper tubing",
+        "relevant": [
+          "a"
+        ],
+        "ranked": [
+          "a",
+          "b"
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0
+      },
+      {
+        "query": "steel tubing",
+        "relevant": [
+          "b"
+        ],
+        "ranked": [
+          "b",
+          "a"
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0
+      },
+      {
+        "query": "solar panel",
+        "relevant": [
+          "c"
+        ],
+        "ranked": [
+          "c"
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0
+      },
+      {
+        "query": "temperature readings",
+        "relevant": [
+          "d"
+        ],
+        "ranked": [
+          "d"
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0
+      },
+      {
+        "query": "শহর ঢাকা",
+        "relevant": [
+          "e"
+        ],
+        "ranked": [
+          "e"
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0
+      },
+      {
+        "query": "Atlas budget",
+        "relevant": [
+          "f"
+        ],
+        "ranked": [
+          "f",
+          "a"
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0
+      },
+      {
+        "query": "water pump",
+        "relevant": [
+          "g"
+        ],
+        "ranked": [
+          "g"
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0
+      },
+      {
+        "query": "weather station",
+        "relevant": [
+          "h"
+        ],
+        "ranked": [
+          "h"
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0
+      },
+      {
+        "query": "tubing",
+        "relevant": [
+          "a",
+          "b"
+        ],
+        "ranked": [
+          "a",
+          "b"
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0
+      },
+      {
+        "query": "tubing copper",
+        "relevant": [
+          "a"
+        ],
+        "ranked": [
+          "a",
+          "b"
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0
+      },
+      {
+        "query": "budget for Atlas",
+        "relevant": [
+          "f"
+        ],
+        "ranked": [
+          "f",
+          "a"
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0
+      },
+      {
+        "query": "ঢাকা শহর",
+        "relevant": [
+          "e"
+        ],
+        "ranked": [
+          "e"
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0
+      },
+      {
+        "query": "station weather",
+        "relevant": [
+          "h"
+        ],
+        "ranked": [
+          "h"
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0
+      },
+      {
+        "query": "solar Cedar",
+        "relevant": [
+          "c"
+        ],
+        "ranked": [
+          "c"
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0
+      },
+      {
+        "query": "metal tubing",
+        "relevant": [
+          "a",
+          "b"
+        ],
+        "ranked": [
+          "a",
+          "b"
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0
+      },
+      {
+        "query": "photovoltaic",
+        "relevant": [
+          "c"
+        ],
+        "ranked": [],
+        "recall": 0.0,
+        "reciprocal_rank": 0
+      }
+    ]
+  },
+  "limitations": [
+    "Small author-created synthetic fixture.",
+    "No independent held-out corpus or semantic retrieval evaluation."
+  ]
+}

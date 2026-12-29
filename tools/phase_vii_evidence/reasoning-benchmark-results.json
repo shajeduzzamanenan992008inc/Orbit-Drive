@@ -1,0 +1,23 @@
+{
+  "status": "benchmark_dataset_unavailable",
+  "runner": "core/intelligence/benchmark.py",
+  "benchmark_scores": [],
+  "unit_and_regression_tests": {
+    "python_3_15_2": {
+      "status": "completed",
+      "passed": 804,
+      "failed": 0,
+      "skipped": 0,
+      "log": "tools/phase_vii_evidence/test_results/pytest_py315_full.log"
+    },
+    "python_3_12_3": {
+      "status": "completed",
+      "passed": 804,
+      "failed": 0,
+      "skipped": 0,
+      "log": "tools/phase_vii_evidence/test_results/pytest_py312_full.log"
+    }
+  },
+  "held_out_reasoning_dataset": false,
+  "reason": "Regression tests validate code behavior, not general reasoning accuracy; no consented held-out benchmark dataset was supplied."
+}

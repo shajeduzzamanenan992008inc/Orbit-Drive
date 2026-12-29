@@ -1,0 +1,8 @@
+{
+  "status": "dataset_unavailable",
+  "runner": "core/intelligence/benchmark.py",
+  "benchmarks_run": [],
+  "scores": [],
+  "reason": "The reproducible benchmark runner is implemented, but no approved held-out evaluation dataset was supplied; no independent score was produced.",
+  "claim": "No AGI or ASI achievement is claimed."
+}

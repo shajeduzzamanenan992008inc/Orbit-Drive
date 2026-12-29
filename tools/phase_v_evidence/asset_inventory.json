@@ -1,0 +1,1163 @@
+{
+  "generated_at": "2026-12-17T16:46:59Z",
+  "repository": ".",
+  "resource_roots": [
+    "assets",
+    "dashboard/static",
+    "omega-connect-android/app/src/main/assets",
+    "omega-connect-android/app/src/main/res",
+    "www",
+    "www/assets"
+  ],
+  "total": 128,
+  "by_category": {
+    "branding_or_image": 72,
+    "dashboard": 5,
+    "globe": 2,
+    "mobile_native": 12,
+    "radar": 1,
+    "space_cleaner": 1,
+    "web_background": 20,
+    "web_static": 15
+  },
+  "root_assets_count": 86,
+  "integrated_root_asset_count": 9,
+  "integrated_root_assets": [
+    "assets/banner-static.png",
+    "assets/globe/index.html",
+    "assets/icon.ico",
+    "assets/icon.png",
+    "assets/logo-mark.png",
+    "assets/radar/index.html",
+    "assets/space_cleaner/index.html",
+    "assets/web_background/index.html",
+    "assets/web_background/three.min.js"
+  ],
+  "duplicate_content_groups": [
+    [
+      "assets/ai-core.svg",
+      "assets/logo.svg"
+    ],
+    [
+      "assets/web_background/CopyShader.js",
+      "omega-connect-android/app/src/main/assets/web_background/CopyShader.js"
+    ],
+    [
+      "assets/web_background/EffectComposer.js",
+      "omega-connect-android/app/src/main/assets/web_background/EffectComposer.js"
+    ],
+    [
+      "assets/web_background/index_golden_orb_backup.html",
+      "omega-connect-android/app/src/main/assets/web_background/index_golden_orb_backup.html"
+    ],
+    [
+      "assets/web_background/LuminosityHighPassShader.js",
+      "omega-connect-android/app/src/main/assets/web_background/LuminosityHighPassShader.js"
+    ],
+    [
+      "assets/web_background/OrbitControls.js",
+      "omega-connect-android/app/src/main/assets/web_background/OrbitControls.js"
+    ],
+    [
+      "assets/web_background/RenderPass.js",
+      "omega-connect-android/app/src/main/assets/web_background/RenderPass.js"
+    ],
+    [
+      "assets/web_background/ShaderPass.js",
+      "omega-connect-android/app/src/main/assets/web_background/ShaderPass.js"
+    ],
+    [
+      "assets/web_background/three.min.js",
+      "omega-connect-android/app/src/main/assets/web_background/three.min.js"
+    ],
+    [
+      "assets/web_background/UnrealBloomPass.js",
+      "omega-connect-android/app/src/main/assets/web_background/UnrealBloomPass.js"
+    ]
+  ],
+  "runtime_asset_path_references": [
+    {
+      "source": "main.py",
+      "asset": "logo-mark.png"
+    },
+    {
+      "source": "main.py",
+      "asset": "icon.ico"
+    },
+    {
+      "source": "main.py",
+      "asset": "logo-mark.png"
+    },
+    {
+      "source": "ui.py",
+      "asset": "logo-mark.png"
+    },
+    {
+      "source": "ui.py",
+      "asset": "icon.ico"
+    },
+    {
+      "source": "ui.py",
+      "asset": "banner-static.png"
+    },
+    {
+      "source": "ui.py",
+      "asset": "web_background/index.html"
+    },
+    {
+      "source": "ui.py",
+      "asset": "web_background/index.html"
+    },
+    {
+      "source": "gui/window.py",
+      "asset": "icon.png"
+    },
+    {
+      "source": "core/globe_window.py",
+      "asset": "globe/index.html"
+    },
+    {
+      "source": "core/radar_hud.py",
+      "asset": "radar/index.html"
+    },
+    {
+      "source": "core/space_cleaner_hud.py",
+      "asset": "space_cleaner/index.html"
+    },
+    {
+      "source": "dashboard/server.py",
+      "asset": "logo-mark.png"
+    },
+    {
+      "source": "dashboard/server.py",
+      "asset": "web_background/index.html"
+    }
+  ],
+  "assets": [
+    {
+      "path": "assets/ai-brain.svg",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".svg",
+      "bytes": 80147,
+      "sha256": "627f887e8c14f8ac4ed0629378df5b25c7eafe753f4608c4dd20fb26aedc1fa9"
+    },
+    {
+      "path": "assets/ai-core 1.svg",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".svg",
+      "bytes": 59510,
+      "sha256": "2d45527d0d4d20f3b0b651dd21d3677f84a33fbea114a6e85cd410747146d6df"
+    },
+    {
+      "path": "assets/ai-core.svg",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".svg",
+      "bytes": 19369,
+      "sha256": "b1ddbcbbb5e6ddf5d4d70a089cb5544e5476bad4004cf639df3f206692ff4f04"
+    },
+    {
+      "path": "assets/architecture.svg",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".svg",
+      "bytes": 11582,
+      "sha256": "9b85ae9712d58008e5d9879336fa302dde440e399ed1330b93ba6ba32076810a"
+    },
+    {
+      "path": "assets/badges.svg",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".svg",
+      "bytes": 4911,
+      "sha256": "5bd7b17bff9709656071e22af457e6136888003fb307bab67ddb405881757241"
+    },
+    {
+      "path": "assets/badges/arduino.svg",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".svg",
+      "bytes": 17279,
+      "sha256": "6000c64e615a8a8b51b28efd28fe70d7794814b8ad8ef836283f5a6ada9a99bc"
+    },
+    {
+      "path": "assets/badges/esp32.svg",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".svg",
+      "bytes": 19647,
+      "sha256": "98ade1950bac80a7c7404013c3d2e22eca00de5c487fa4499a4089b7b8aa307a"
+    },
+    {
+      "path": "assets/badges/esp8266.svg",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".svg",
+      "bytes": 18848,
+      "sha256": "bbee0d96f2c53175120f1af4a86f0de9dc9d9c38996cbed07278c5dc61c19468"
+    },
+    {
+      "path": "assets/badges/microbit.svg",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".svg",
+      "bytes": 17035,
+      "sha256": "90f0779c92df8160bc110255a86f14c2e90548c83dffcdc15baca9ef32deab3e"
+    },
+    {
+      "path": "assets/badges/raspberry-pi-pico.svg",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".svg",
+      "bytes": 21315,
+      "sha256": "19268c239a3037758868d00ec69a921415baa606b7b25fead776d175bf09d90d"
+    },
+    {
+      "path": "assets/badges/raspberry-pi.svg",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".svg",
+      "bytes": 22434,
+      "sha256": "d29b7d8e796c006ef0f7295de1688fbce458ef73e84a3f700c63dfd62d2ea6fb"
+    },
+    {
+      "path": "assets/badges/stm32.svg",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".svg",
+      "bytes": 34224,
+      "sha256": "2a23405753fb29839afad19b2b21b03b1cda3c75242321cf2149a742f063683f"
+    },
+    {
+      "path": "assets/banner 1.svg",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".svg",
+      "bytes": 69994,
+      "sha256": "f378408c705e2db874c1b5ef422236a770885ae7e84bdbc779a298d43c1e59fc"
+    },
+    {
+      "path": "assets/banner 2.svg",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".svg",
+      "bytes": 51021,
+      "sha256": "b75f0525d974676308c03861a82bf3b29f20d53ea1793d73a21905cf97b95794"
+    },
+    {
+      "path": "assets/banner-static.png",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".png",
+      "bytes": 657412,
+      "sha256": "1ea4c481daee6bb7a2e6af88cfa750c484f0c7a4eb8d3ee538fae983501b9a51"
+    },
+    {
+      "path": "assets/banner.svg",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".svg",
+      "bytes": 87742,
+      "sha256": "70870531523f2c9e85358acb91785b9f6e9f31ba848ff457ad32b2a1cf5426f2"
+    },
+    {
+      "path": "assets/divider 1.svg",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".svg",
+      "bytes": 5089,
+      "sha256": "1d9e61d0bd91183827152e71bda51669631da39c3bb5b46bbdeb5d12f4166949"
+    },
+    {
+      "path": "assets/divider-wave.svg",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".svg",
+      "bytes": 8068,
+      "sha256": "ece3ceea09bbe247c1a79d4dc13c5572d8f15585efdc6a208d188de4636604a5"
+    },
+    {
+      "path": "assets/divider.svg",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".svg",
+      "bytes": 4281,
+      "sha256": "49b29267d3a086fa39dd0b9471a07fa0de1ecd7b1af94e48b34a0c1760b31104"
+    },
+    {
+      "path": "assets/evolution 1.svg",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".svg",
+      "bytes": 120204,
+      "sha256": "1efdd0b19bed23e1a0ac1ed739302de1cc50eff7c73aa49cc73d325f6b48f82f"
+    },
+    {
+      "path": "assets/evolution.svg",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".svg",
+      "bytes": 11235,
+      "sha256": "ad2b4ee16803c236819434f5b598eaeb513ad2788bbd46d151caaf75c2537bb2"
+    },
+    {
+      "path": "assets/favicon.svg",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".svg",
+      "bytes": 1970,
+      "sha256": "3735f21ceeab07cc33a4b351d51e7926e33d954a8690b6a7d430eba0cf1bd6d1"
+    },
+    {
+      "path": "assets/features.svg",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".svg",
+      "bytes": 14324,
+      "sha256": "dfa5a81faa2271ee1262b393ee38b2abcb06bd44c779ff633d9321e34c5473ae"
+    },
+    {
+      "path": "assets/footer 1.svg",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".svg",
+      "bytes": 40749,
+      "sha256": "a3c2db3e0867864d76f1e15c4e41af929ee8da7eb33e95e3a723c28e1302e9e9"
+    },
+    {
+      "path": "assets/footer.svg",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".svg",
+      "bytes": 20065,
+      "sha256": "cc0d2bbb100c9be496565f30743f93456cac57bcc24c3c0c1752902731960375"
+    },
+    {
+      "path": "assets/globe/earth-night-2k.jpg",
+      "asset_root": "assets",
+      "category": "globe",
+      "extension": ".jpg",
+      "bytes": 779638,
+      "sha256": "d87de751a264e4f8ff69c68de5dab9606daee87a6f15ae743c93200743bd7ec1"
+    },
+    {
+      "path": "assets/globe/index.html",
+      "asset_root": "assets",
+      "category": "globe",
+      "extension": ".html",
+      "bytes": 13210,
+      "sha256": "e9ffe05e4776d0a353048ce2d29d8aa37e84597393f340677da2f96976151ffc"
+    },
+    {
+      "path": "assets/hardware-row.svg",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".svg",
+      "bytes": 147711,
+      "sha256": "57f3ca97eefc6c26249e1709a50266cba530140a34030235ba81d91522fb85b6"
+    },
+    {
+      "path": "assets/headers/ai-brain.svg",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".svg",
+      "bytes": 3788,
+      "sha256": "549a573cc431034fed81d2581d43dec9b1fa171f701c6b97e0cdd47771e9238f"
+    },
+    {
+      "path": "assets/headers/ai-core.svg",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".svg",
+      "bytes": 3818,
+      "sha256": "071866098b92a37f686cdef88585fdbab757b1a62b80b95deef69d7a4987d544"
+    },
+    {
+      "path": "assets/headers/architecture.svg",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".svg",
+      "bytes": 3851,
+      "sha256": "7f0634bf983c1b41dcb918af353cb853f1798e6c0fddf4810f59aaa54e264d25"
+    },
+    {
+      "path": "assets/headers/arduino.svg",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".svg",
+      "bytes": 3603,
+      "sha256": "72d406f169eb0884cc6c3294294aca080fc114a2d235ddb995098bb00132cb2d"
+    },
+    {
+      "path": "assets/headers/configuration.svg",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".svg",
+      "bytes": 4041,
+      "sha256": "4cb73c09fc91fd6a233730aeba7d1726da252be527571b3b6c27b3bfdf6f17cf"
+    },
+    {
+      "path": "assets/headers/contributing.svg",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".svg",
+      "bytes": 3703,
+      "sha256": "2c8ace27c055c10ac8211178d0df51f87f400a95b90fc2548385ec5312515471"
+    },
+    {
+      "path": "assets/headers/esp32.svg",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".svg",
+      "bytes": 3646,
+      "sha256": "52879c3bfa2f715ac2bd15437efff8f743d8897d6212829b8a1f92186251d232"
+    },
+    {
+      "path": "assets/headers/esp8266.svg",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".svg",
+      "bytes": 3526,
+      "sha256": "39125a64f514f6764c04d01d1c3202e8ffe1c46c316bbe758d2fd21c43f8dbf8"
+    },
+    {
+      "path": "assets/headers/evolution.svg",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".svg",
+      "bytes": 3684,
+      "sha256": "d652faff2e92c1cf313fa5d80a84d100df19eae84ba137c74d52f23a6ee13c47"
+    },
+    {
+      "path": "assets/headers/features.svg",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".svg",
+      "bytes": 4383,
+      "sha256": "6da73f12502d7a0b070599f4617e7756812b7f5ebe495910e2d20d8a672fa0a9"
+    },
+    {
+      "path": "assets/headers/installation.svg",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".svg",
+      "bytes": 3726,
+      "sha256": "b3b81dac24c223aa2c7a434119dc63be73db4954c8af3c0d92cf1b359bb679d5"
+    },
+    {
+      "path": "assets/headers/license.svg",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".svg",
+      "bytes": 3605,
+      "sha256": "a6a6d18191d96331ee09a85bfdc04c7afc77e6e3f7fdf9467d54853424b4102b"
+    },
+    {
+      "path": "assets/headers/microbit.svg",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".svg",
+      "bytes": 4983,
+      "sha256": "85b5e1fd5ff0a37be43b91c14b0cf30ba909fce1560f63f4c828b62481d54231"
+    },
+    {
+      "path": "assets/headers/raspberry-pi-pico.svg",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".svg",
+      "bytes": 3586,
+      "sha256": "6c93e254263bb9c895e33b7b2601b4de02dab1853223958eca8810920078ff74"
+    },
+    {
+      "path": "assets/headers/raspberry-pi.svg",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".svg",
+      "bytes": 3589,
+      "sha256": "30a96f7f319cfb5d49f6ea4b5a26db4f9ce55aef123c3d311f3cedd2a444cf41"
+    },
+    {
+      "path": "assets/headers/roadmap.svg",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".svg",
+      "bytes": 3847,
+      "sha256": "8eb3474f7863a451bd8074122dbeb897f06987c581474b98670f47b891fc64b6"
+    },
+    {
+      "path": "assets/headers/stm32.svg",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".svg",
+      "bytes": 3543,
+      "sha256": "22abf354be2ed3af89bea94ff996034b6823f0407f1e70a0a67e62812164074b"
+    },
+    {
+      "path": "assets/headers/usage.svg",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".svg",
+      "bytes": 3658,
+      "sha256": "fce7d2893be8f5424b89c60828502764443990b33afa4edb263625e035659d3f"
+    },
+    {
+      "path": "assets/icon.ico",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".ico",
+      "bytes": 154319,
+      "sha256": "057c6eb3531fcdfd8b76280eadfb0e7c8fcf11e20bdafbaa3470d7a9dcf578df"
+    },
+    {
+      "path": "assets/icon.png",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".png",
+      "bytes": 96439,
+      "sha256": "e8aab8b2190f1eb9ed74aa7287f82784bd0e4eb40124bd599bae9ee3b8a414e2"
+    },
+    {
+      "path": "assets/icon.svg",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".svg",
+      "bytes": 9455,
+      "sha256": "fd1e0611a68cd6343789d8ef17884ce024e5157993758f49855f8074fdf37758"
+    },
+    {
+      "path": "assets/logo-mark.png",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".png",
+      "bytes": 364278,
+      "sha256": "39e0acbe3238da138bb8925909977a31c0632366f4c2a5bb28da2f60eda9a6cd"
+    },
+    {
+      "path": "assets/logo-mark.svg",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".svg",
+      "bytes": 32748,
+      "sha256": "3f3b34153587b2135c3566de633794e2e4e9e674096e9467732117a14b908c73"
+    },
+    {
+      "path": "assets/logo-wordmark.svg",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".svg",
+      "bytes": 59064,
+      "sha256": "e4ad1b3675b54eb954fec2985bcaaf6f6949be758fe25a56b8d6153c0e700d1f"
+    },
+    {
+      "path": "assets/logo.svg",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".svg",
+      "bytes": 19369,
+      "sha256": "b1ddbcbbb5e6ddf5d4d70a089cb5544e5476bad4004cf639df3f206692ff4f04"
+    },
+    {
+      "path": "assets/png/arduino.png",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".png",
+      "bytes": 153187,
+      "sha256": "ce0affab00425ced653021de7d25cd010853e6f97d3d39345311edb2c9d1d36b"
+    },
+    {
+      "path": "assets/png/esp32.png",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".png",
+      "bytes": 220156,
+      "sha256": "0880c08e16e1175e6e7b98f22c6be04c7f4da1e7980208decb7a7f91f1deaecf"
+    },
+    {
+      "path": "assets/png/esp8266.png",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".png",
+      "bytes": 212229,
+      "sha256": "44b6f6ab9c5154f1c68bca1666ac30d812b7e3149b1307fbb9ce4209e707f3d0"
+    },
+    {
+      "path": "assets/png/microbit.png",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".png",
+      "bytes": 214568,
+      "sha256": "60db86bb122080dc154ac913f09ea6df155737aafe4507593ee9c9bf51665580"
+    },
+    {
+      "path": "assets/png/raspberry-pi-pico.png",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".png",
+      "bytes": 150465,
+      "sha256": "60b4e501b2bd3840a1ff357e1e2a3ac7f0cb631e42ec96254ede2e3c6198cff5"
+    },
+    {
+      "path": "assets/png/raspberry-pi.png",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".png",
+      "bytes": 189526,
+      "sha256": "f79c36ed50cb1aed6e856b8e8f0e7cc85d58826d64946e92f2ae8f4c2eecd53f"
+    },
+    {
+      "path": "assets/png/stm32.png",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".png",
+      "bytes": 187494,
+      "sha256": "d5d543472da624eadf238664fd770d2be3ddcaba8555b32b3dcf469d637dde82"
+    },
+    {
+      "path": "assets/radar/index.html",
+      "asset_root": "assets",
+      "category": "radar",
+      "extension": ".html",
+      "bytes": 10659,
+      "sha256": "68a92f300afcd6f38dcf7d9ecb1f0395a3c6237fc574f04937d291d083bdf914"
+    },
+    {
+      "path": "assets/social-preview.png",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".png",
+      "bytes": 611224,
+      "sha256": "759ffde1d9cd9e823e2fdead213aa5a96a06c182faa8f5a2ec36ca677692dd48"
+    },
+    {
+      "path": "assets/social-preview.svg",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".svg",
+      "bytes": 85133,
+      "sha256": "2dd00f86c443bee22738877b883fe69eb6fa0f061937cb9604feafe5da2fa980"
+    },
+    {
+      "path": "assets/space_cleaner/index.html",
+      "asset_root": "assets",
+      "category": "space_cleaner",
+      "extension": ".html",
+      "bytes": 11438,
+      "sha256": "af3715385ab3f233569fcf7db37cc49d0e6f69ecb721f1ea7a08dd25c1abe38f"
+    },
+    {
+      "path": "assets/terminal.svg",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".svg",
+      "bytes": 4625,
+      "sha256": "3533d153aa505e7ee370f97c0a262d343ec87776ac175cede74e8908b1f62086"
+    },
+    {
+      "path": "assets/themes/banner-gold.svg",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".svg",
+      "bytes": 69994,
+      "sha256": "851b7c8ab474c9a9a35c7b93aa660441a278c51a84c24844b3c845451f602d13"
+    },
+    {
+      "path": "assets/themes/banner-neon.svg",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".svg",
+      "bytes": 69994,
+      "sha256": "ed5ef855845aa3a05cc55d47825be09a042bce989c1313988aa7906074ac0a99"
+    },
+    {
+      "path": "assets/typing 1.svg",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".svg",
+      "bytes": 9305,
+      "sha256": "179191882c28f002da90947b4e93dcff8a2c32b0f1a96f389e437853d1636395"
+    },
+    {
+      "path": "assets/typing.svg",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".svg",
+      "bytes": 7466,
+      "sha256": "bc002c9f7fa8d559f9c303ed1206161a9126c92082e284748dd669e4667d73e4"
+    },
+    {
+      "path": "assets/web_background/CopyShader.js",
+      "asset_root": "assets",
+      "category": "web_background",
+      "extension": ".js",
+      "bytes": 606,
+      "sha256": "6b5da4fe3b410286974590885f82fe4a446f25c728f7d6c888e2a2a331333949"
+    },
+    {
+      "path": "assets/web_background/EffectComposer.js",
+      "asset_root": "assets",
+      "category": "web_background",
+      "extension": ".js",
+      "bytes": 6271,
+      "sha256": "4fc320fa3185847797332bc2b0125b1a39b9cf5fc4170a2f180cfa54fb057a2b"
+    },
+    {
+      "path": "assets/web_background/LuminosityHighPassShader.js",
+      "asset_root": "assets",
+      "category": "web_background",
+      "extension": ".js",
+      "bytes": 1228,
+      "sha256": "00ed0682e61ca207d9c62298269472d6d4eedd9d33528400e7cbc633da8544da"
+    },
+    {
+      "path": "assets/web_background/OrbitControls.js",
+      "asset_root": "assets",
+      "category": "web_background",
+      "extension": ".js",
+      "bytes": 26375,
+      "sha256": "02bb4ade710f3e607329e37a21f098bc3ac70eb6e33daf8a65e79f4db785e7b2"
+    },
+    {
+      "path": "assets/web_background/RenderPass.js",
+      "asset_root": "assets",
+      "category": "web_background",
+      "extension": ".js",
+      "bytes": 1746,
+      "sha256": "57a549b2d6a947cddf0385a804dc70c3b2d155663d908e99e35d42274b3878be"
+    },
+    {
+      "path": "assets/web_background/ShaderPass.js",
+      "asset_root": "assets",
+      "category": "web_background",
+      "extension": ".js",
+      "bytes": 1416,
+      "sha256": "2e64890b8e4c4dafcfd796d5c84877f2ad36a101c83263211c500ec40eaf1240"
+    },
+    {
+      "path": "assets/web_background/UnrealBloomPass.js",
+      "asset_root": "assets",
+      "category": "web_background",
+      "extension": ".js",
+      "bytes": 12612,
+      "sha256": "1ed342b273e9b077a3e92e5caeecd45043f03071306c696564d5b53f0562dced"
+    },
+    {
+      "path": "assets/web_background/index.html",
+      "asset_root": "assets",
+      "category": "web_background",
+      "extension": ".html",
+      "bytes": 554297,
+      "sha256": "2519873e1db942a22e4e89e58d56a59667bf9a274cf1df1289ac688a19ed36b9"
+    },
+    {
+      "path": "assets/web_background/index_golden_orb_backup.html",
+      "asset_root": "assets",
+      "category": "web_background",
+      "extension": ".html",
+      "bytes": 48585,
+      "sha256": "f1a44ac12b0665cda07b909439eb1073c6c0284cc833d596b04dc4566d0c7015"
+    },
+    {
+      "path": "assets/web_background/three.min.js",
+      "asset_root": "assets",
+      "category": "web_background",
+      "extension": ".js",
+      "bytes": 603445,
+      "sha256": "9274bbcec8d96168626c732b5d31c775aa8cfb7eaa0599bec0c175908a2c1ce2"
+    },
+    {
+      "path": "assets/wide/arduino.svg",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".svg",
+      "bytes": 13247,
+      "sha256": "be1949bda6f1b89dab397cc25055bb558814625bf3d3b717c021a4965685cb27"
+    },
+    {
+      "path": "assets/wide/esp32.svg",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".svg",
+      "bytes": 15616,
+      "sha256": "1d1ea99fa0710991b36d43c6e83c4bd60443ac6703c3d47189e5dc3e7f45a463"
+    },
+    {
+      "path": "assets/wide/esp8266.svg",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".svg",
+      "bytes": 14803,
+      "sha256": "20b71d2da40ff13fd1c4beb847980789029791ff1af46b42a5609af8cd6c8ca3"
+    },
+    {
+      "path": "assets/wide/microbit.svg",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".svg",
+      "bytes": 12990,
+      "sha256": "4e38366d579e446cd8d1bb05d17686938b8439de9f7096487bb5c675ac6b2e9d"
+    },
+    {
+      "path": "assets/wide/raspberry-pi-pico.svg",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".svg",
+      "bytes": 17271,
+      "sha256": "e8691cfdffc685b65be9c1313913c45e07597e22034dde3ef6f9c0cb59e0779b"
+    },
+    {
+      "path": "assets/wide/raspberry-pi.svg",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".svg",
+      "bytes": 18394,
+      "sha256": "7945bc234cd69404d60a6e50e2f120625574d53428f46678b0e2ecce4ef977f4"
+    },
+    {
+      "path": "assets/wide/stm32.svg",
+      "asset_root": "assets",
+      "category": "branding_or_image",
+      "extension": ".svg",
+      "bytes": 30193,
+      "sha256": "95eb15f8ba3b048e4ceb98ae3b47787bad16d43592239a99747c771e2998573b"
+    },
+    {
+      "path": "dashboard/static/app.html",
+      "asset_root": "dashboard/static",
+      "category": "dashboard",
+      "extension": ".html",
+      "bytes": 39607,
+      "sha256": "3f99d0595fe8292dfac9cd9b6c2b1c1a74aab9300cba05005e8021189b429d23"
+    },
+    {
+      "path": "dashboard/static/crypto-js.min.js",
+      "asset_root": "dashboard/static",
+      "category": "dashboard",
+      "extension": ".js",
+      "bytes": 60819,
+      "sha256": "769a555de553babc35a3338f344dd7aa16260c93cea2c7db290707c90484e7cc"
+    },
+    {
+      "path": "dashboard/static/login.html",
+      "asset_root": "dashboard/static",
+      "category": "dashboard",
+      "extension": ".html",
+      "bytes": 6993,
+      "sha256": "91e3cceb0adca25a8610e0c176320de7d300f36979e7a322de2a4adc89bc3c45"
+    },
+    {
+      "path": "dashboard/static/omega_nexus_prime_logo.png",
+      "asset_root": "dashboard/static",
+      "category": "dashboard",
+      "extension": ".png",
+      "bytes": 334514,
+      "sha256": "8e137e15d65c98e15794f9cea20ef8e210f57e57142aac1afd56d672fad8a325"
+    },
+    {
+      "path": "dashboard/static/voice.html",
+      "asset_root": "dashboard/static",
+      "category": "dashboard",
+      "extension": ".html",
+      "bytes": 35793,
+      "sha256": "baa4534627cb08fdbd1d4a151c53e9d0a93de7aea2b45a42222a770c405509ab"
+    },
+    {
+      "path": "omega-connect-android/app/src/main/assets/web_background/CopyShader.js",
+      "asset_root": "omega-connect-android/app/src/main/assets",
+      "category": "web_background",
+      "extension": ".js",
+      "bytes": 606,
+      "sha256": "6b5da4fe3b410286974590885f82fe4a446f25c728f7d6c888e2a2a331333949"
+    },
+    {
+      "path": "omega-connect-android/app/src/main/assets/web_background/EffectComposer.js",
+      "asset_root": "omega-connect-android/app/src/main/assets",
+      "category": "web_background",
+      "extension": ".js",
+      "bytes": 6271,
+      "sha256": "4fc320fa3185847797332bc2b0125b1a39b9cf5fc4170a2f180cfa54fb057a2b"
+    },
+    {
+      "path": "omega-connect-android/app/src/main/assets/web_background/LuminosityHighPassShader.js",
+      "asset_root": "omega-connect-android/app/src/main/assets",
+      "category": "web_background",
+      "extension": ".js",
+      "bytes": 1228,
+      "sha256": "00ed0682e61ca207d9c62298269472d6d4eedd9d33528400e7cbc633da8544da"
+    },
+    {
+      "path": "omega-connect-android/app/src/main/assets/web_background/OrbitControls.js",
+      "asset_root": "omega-connect-android/app/src/main/assets",
+      "category": "web_background",
+      "extension": ".js",
+      "bytes": 26375,
+      "sha256": "02bb4ade710f3e607329e37a21f098bc3ac70eb6e33daf8a65e79f4db785e7b2"
+    },
+    {
+      "path": "omega-connect-android/app/src/main/assets/web_background/RenderPass.js",
+      "asset_root": "omega-connect-android/app/src/main/assets",
+      "category": "web_background",
+      "extension": ".js",
+      "bytes": 1746,
+      "sha256": "57a549b2d6a947cddf0385a804dc70c3b2d155663d908e99e35d42274b3878be"
+    },
+    {
+      "path": "omega-connect-android/app/src/main/assets/web_background/ShaderPass.js",
+      "asset_root": "omega-connect-android/app/src/main/assets",
+      "category": "web_background",
+      "extension": ".js",
+      "bytes": 1416,
+      "sha256": "2e64890b8e4c4dafcfd796d5c84877f2ad36a101c83263211c500ec40eaf1240"
+    },
+    {
+      "path": "omega-connect-android/app/src/main/assets/web_background/UnrealBloomPass.js",
+      "asset_root": "omega-connect-android/app/src/main/assets",
+      "category": "web_background",
+      "extension": ".js",
+      "bytes": 12612,
+      "sha256": "1ed342b273e9b077a3e92e5caeecd45043f03071306c696564d5b53f0562dced"
+    },
+    {
+      "path": "omega-connect-android/app/src/main/assets/web_background/index.html",
+      "asset_root": "omega-connect-android/app/src/main/assets",
+      "category": "web_background",
+      "extension": ".html",
+      "bytes": 547973,
+      "sha256": "c3a1b121c4a6b8d1b76ff419996f261debdf522c52d61037118f0527c332773c"
+    },
+    {
+      "path": "omega-connect-android/app/src/main/assets/web_background/index_golden_orb_backup.html",
+      "asset_root": "omega-connect-android/app/src/main/assets",
+      "category": "web_background",
+      "extension": ".html",
+      "bytes": 48585,
+      "sha256": "f1a44ac12b0665cda07b909439eb1073c6c0284cc833d596b04dc4566d0c7015"
+    },
+    {
+      "path": "omega-connect-android/app/src/main/assets/web_background/three.min.js",
+      "asset_root": "omega-connect-android/app/src/main/assets",
+      "category": "web_background",
+      "extension": ".js",
+      "bytes": 603445,
+      "sha256": "9274bbcec8d96168626c732b5d31c775aa8cfb7eaa0599bec0c175908a2c1ce2"
+    },
+    {
+      "path": "omega-connect-android/app/src/main/res/drawable-xxxhdpi/ic_launcher_foreground.png",
+      "asset_root": "omega-connect-android/app/src/main/res",
+      "category": "mobile_native",
+      "extension": ".png",
+      "bytes": 74432,
+      "sha256": "1c6277835707fa9c4ac93c40269ff0c7620853107a5d0555ed0946760f30e6af"
+    },
+    {
+      "path": "omega-connect-android/app/src/main/res/drawable-xxxhdpi/omega_splash_logo.png",
+      "asset_root": "omega-connect-android/app/src/main/res",
+      "category": "mobile_native",
+      "extension": ".png",
+      "bytes": 141077,
+      "sha256": "3ff0b0a21d781d22c9ae1285050cdf9171b9653ba84556237f90c8f53dfe9b17"
+    },
+    {
+      "path": "omega-connect-android/app/src/main/res/mipmap-hdpi/ic_launcher.png",
+      "asset_root": "omega-connect-android/app/src/main/res",
+      "category": "mobile_native",
+      "extension": ".png",
+      "bytes": 6353,
+      "sha256": "cb274d2f5e592ec90ae72f26a55e2c754e572ffa7dc11699161560730ae62dc5"
+    },
+    {
+      "path": "omega-connect-android/app/src/main/res/mipmap-hdpi/ic_launcher_round.png",
+      "asset_root": "omega-connect-android/app/src/main/res",
+      "category": "mobile_native",
+      "extension": ".png",
+      "bytes": 6152,
+      "sha256": "ba5895943b76c832599907f207e04cfca1be80a1c5f5b3cc6e82306a57dc70c2"
+    },
+    {
+      "path": "omega-connect-android/app/src/main/res/mipmap-mdpi/ic_launcher.png",
+      "asset_root": "omega-connect-android/app/src/main/res",
+      "category": "mobile_native",
+      "extension": ".png",
+      "bytes": 3611,
+      "sha256": "7aa449e14754ca792809d656f9c0bf8b1d0e70da091a22724db427b96ce9abf8"
+    },
+    {
+      "path": "omega-connect-android/app/src/main/res/mipmap-mdpi/ic_launcher_round.png",
+      "asset_root": "omega-connect-android/app/src/main/res",
+      "category": "mobile_native",
+      "extension": ".png",
+      "bytes": 3575,
+      "sha256": "381f6f62ae0ba9297ae712286fe7b0ad34fd250f4c96696eab562c91dcf452ec"
+    },
+    {
+      "path": "omega-connect-android/app/src/main/res/mipmap-xhdpi/ic_launcher.png",
+      "asset_root": "omega-connect-android/app/src/main/res",
+      "category": "mobile_native",
+      "extension": ".png",
+      "bytes": 9547,
+      "sha256": "186ef685506e2f3754f0ce1342d9c6a3ed90d789f725186084680dba8ad72e1d"
+    },
+    {
+      "path": "omega-connect-android/app/src/main/res/mipmap-xhdpi/ic_launcher_round.png",
+      "asset_root": "omega-connect-android/app/src/main/res",
+      "category": "mobile_native",
+      "extension": ".png",
+      "bytes": 9040,
+      "sha256": "2933a4df4ce8ec2134d42473776a4aa28e463492c90ddbf293f61daadb159c63"
+    },
+    {
+      "path": "omega-connect-android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png",
+      "asset_root": "omega-connect-android/app/src/main/res",
+      "category": "mobile_native",
+      "extension": ".png",
+      "bytes": 16446,
+      "sha256": "88ab78f7feada268312cf9c2b526835be9ca07b92a59ed61b00867b7eecb71fe"
+    },
+    {
+      "path": "omega-connect-android/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png",
+      "asset_root": "omega-connect-android/app/src/main/res",
+      "category": "mobile_native",
+      "extension": ".png",
+      "bytes": 15514,
+      "sha256": "864d20c717c6b84e8d8087c5e7bf97ac3a97675cb931bad079f5b2730ebbd701"
+    },
+    {
+      "path": "omega-connect-android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+      "asset_root": "omega-connect-android/app/src/main/res",
+      "category": "mobile_native",
+      "extension": ".png",
+      "bytes": 23913,
+      "sha256": "4686eada2c5d08b67ec0a05d9238b8ba87cd5a389bce38831fd555bab9054247"
+    },
+    {
+      "path": "omega-connect-android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png",
+      "asset_root": "omega-connect-android/app/src/main/res",
+      "category": "mobile_native",
+      "extension": ".png",
+      "bytes": 22600,
+      "sha256": "ae0141fabdbbaa7556b11487ff48bcceb8c4b86bd2f2f81664746aa979eb225a"
+    },
+    {
+      "path": "www/assets/audio/start_sound.mp3",
+      "asset_root": "www",
+      "category": "web_static",
+      "extension": ".mp3",
+      "bytes": 5512,
+      "sha256": "3ab284615955a09d31892eabc5689f52ac100248dde0582da9a292b21a51ad63"
+    },
+    {
+      "path": "www/assets/img/logo.ico",
+      "asset_root": "www",
+      "category": "web_static",
+      "extension": ".ico",
+      "bytes": 15540,
+      "sha256": "7d90b2c7245bf845ae0b49b9e48e0baa5aca4114072519fcbff0ce49a6a17042"
+    },
+    {
+      "path": "www/assets/vendore/texllate/animate.css",
+      "asset_root": "www",
+      "category": "web_static",
+      "extension": ".css",
+      "bytes": 61149,
+      "sha256": "8c6b52ea5f56d608116c606d60c6df84fd7c82ea37f5258413a3574dd4ab52ef"
+    },
+    {
+      "path": "www/assets/vendore/texllate/jquery.fittext.js",
+      "asset_root": "www",
+      "category": "web_static",
+      "extension": ".js",
+      "bytes": 1068,
+      "sha256": "53aa05a6d14e2767100b14ca0cf16a8ebbc6d577c8e821c99bc6046bf765a3e7"
+    },
+    {
+      "path": "www/assets/vendore/texllate/jquery.lettering.js",
+      "asset_root": "www",
+      "category": "web_static",
+      "extension": ".js",
+      "bytes": 1715,
+      "sha256": "69c08060a7398e0b545f2b9a3ab739333b6908cdef049c83fb131cd935028237"
+    },
+    {
+      "path": "www/assets/vendore/texllate/style.css",
+      "asset_root": "www",
+      "category": "web_static",
+      "extension": ".css",
+      "bytes": 842,
+      "sha256": "e553f127bdf0f8cd8c779e8d03f83be99713e5de5973b6bacfd65e36e35862ba"
+    },
+    {
+      "path": "www/chatbot-script.js",
+      "asset_root": "www",
+      "category": "web_static",
+      "extension": ".js",
+      "bytes": 53045,
+      "sha256": "4c2447c9bc4ce8ed625c5d31ce0cfbbd1d07c31ed58447305944d1832d1a0e23"
+    },
+    {
+      "path": "www/chatbot-style.css",
+      "asset_root": "www",
+      "category": "web_static",
+      "extension": ".css",
+      "bytes": 21513,
+      "sha256": "6ddfe0315d319f36251b19dc9f62d56524e5d7c59ceb2a7525ebd806824fdff2"
+    },
+    {
+      "path": "www/chatbot-template.html",
+      "asset_root": "www",
+      "category": "web_static",
+      "extension": ".html",
+      "bytes": 28035,
+      "sha256": "d918ec1423caae9a76ea7f044a71c058c9a9ac19397d892c661ef17ef0f42de2"
+    },
+    {
+      "path": "www/controller.js",
+      "asset_root": "www",
+      "category": "web_static",
+      "extension": ".js",
+      "bytes": 15123,
+      "sha256": "03e806d3eac5ca00406c54d7d948975588bdf0e095ab24245c13e1acdcd87375"
+    },
+    {
+      "path": "www/index.html",
+      "asset_root": "www",
+      "category": "web_static",
+      "extension": ".html",
+      "bytes": 61560,
+      "sha256": "604ada2d0d6a34b72a4555833bf613d5d7ad386db1fb7ea68a4ebbfe255bda1d"
+    },
+    {
+      "path": "www/main.js",
+      "asset_root": "www",
+      "category": "web_static",
+      "extension": ".js",
+      "bytes": 29401,
+      "sha256": "8840825d6ec30eaab5610000b7d067e017136d55bb5da0928bc9dcdb66862a29"
+    },
+    {
+      "path": "www/script.js",
+      "asset_root": "www",
+      "category": "web_static",
+      "extension": ".js",
+      "bytes": 8639,
+      "sha256": "dc8b252104dd825a925f6993ea08d468994d6e76411d924896dcfdcbd3fe39df"
+    },
+    {
+      "path": "www/settings-animations.css",
+      "asset_root": "www",
+      "category": "web_static",
+      "extension": ".css",
+      "bytes": 3740,
+      "sha256": "3a6e667a46d4f5689eeb4098341874d224e683020736bd171e28c67399857511"
+    },
+    {
+      "path": "www/style.css",
+      "asset_root": "www",
+      "category": "web_static",
+      "extension": ".css",
+      "bytes": 44202,
+      "sha256": "a3e2d692af573d5b28e2cd06718fd4253a09da8bbfecca02fb57f98e738dd34b"
+    }
+  ],
+  "elapsed_seconds": 1.235
+}

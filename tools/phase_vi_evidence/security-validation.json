@@ -1,0 +1,22 @@
+{
+  "permission_gateway": "core.intelligence.tools.PermissionGateway",
+  "capability_registry": "core.intelligence.registry.UniversalCapabilityRegistry",
+  "model_cannot_self_confirm": true,
+  "governed_cloud_and_task_paths": true,
+  "full_python_3_15_2_suite": {
+    "status": "completed",
+    "passed": 804,
+    "failed": 0,
+    "skipped": 0,
+    "log": "tools/phase_vii_evidence/test_results/pytest_py315_full.log"
+  },
+  "full_python_3_12_3_suite": {
+    "status": "completed",
+    "passed": 804,
+    "failed": 0,
+    "skipped": 0,
+    "log": "tools/phase_vii_evidence/test_results/pytest_py312_full.log"
+  },
+  "external_security_audit": "not performed",
+  "live_device_or_production_security_test": "not performed"
+}

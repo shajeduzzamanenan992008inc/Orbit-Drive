@@ -1,0 +1,2 @@
+{"ts":1797659004.169,"event":"attempt","fingerprint":"3df4b2ba2cc7365d","attempt":1,"target":"test_action.py","line":10,"exception":"ZeroDivisionError","reason":""}
+{"ts":1797659004.203,"event":"success","fingerprint":"3df4b2ba2cc7365d","attempt":1,"target":"test_action.py","line":0,"exception":"ZeroDivisionError","reason":""}

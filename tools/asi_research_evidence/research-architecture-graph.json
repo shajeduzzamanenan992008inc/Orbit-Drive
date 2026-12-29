@@ -1,0 +1,325 @@
+{
+  "scope": "Selected research modules; static absolute imports only.",
+  "components": [
+    {
+      "module": "core.intelligence.orchestrator",
+      "path": "core/intelligence/orchestrator.py",
+      "summary": "One request in, one answer out — whichever subsystem ends up doing the work.",
+      "public_functions": [],
+      "public_methods": {
+        "Execution": [
+          "remaining"
+        ],
+        "ResponseSynthesizer": [
+          "synthesize"
+        ],
+        "UnifiedAIOrchestrator": [
+          "ask",
+          "ask_json",
+          "science_models",
+          "calculate_science",
+          "plan",
+          "infer",
+          "analyze_study",
+          "solve_quantitative",
+          "reason_quantitative",
+          "handle",
+          "fan_out",
+          "converse",
+          "invoke",
+          "discover",
+          "capability",
+          "cancel",
+          "status",
+          "providers_failures",
+          "record_answer",
+          "record_tool_outcome"
+        ]
+      }
+    },
+    {
+      "module": "core.intelligence.quantitative",
+      "path": "core/intelligence/quantitative.py",
+      "summary": "Deterministic, bounded reasoning for structured quantitative problems.",
+      "public_functions": [
+        "formulation_prompt",
+        "verify",
+        "solve"
+      ],
+      "public_methods": {
+        "Step": [],
+        "Constraint": [],
+        "Problem": []
+      }
+    },
+    {
+      "module": "core.intelligence.reasoning",
+      "path": "core/intelligence/reasoning.py",
+      "summary": "Bounded propositional inference with explicit evidence provenance.",
+      "public_functions": [
+        "infer"
+      ],
+      "public_methods": {}
+    },
+    {
+      "module": "core.intelligence.planning",
+      "path": "core/intelligence/planning.py",
+      "summary": "Dependency planning for structured research and engineering tasks.",
+      "public_functions": [
+        "plan"
+      ],
+      "public_methods": {}
+    },
+    {
+      "module": "core.intelligence.experiments",
+      "path": "core/intelligence/experiments.py",
+      "summary": "Reproducible analysis of paired numerical observations.",
+      "public_functions": [
+        "analyze_paired_study"
+      ],
+      "public_methods": {}
+    },
+    {
+      "module": "core.intelligence.benchmark",
+      "path": "core/intelligence/benchmark.py",
+      "summary": "Reproducible, consent-gated benchmark loading and held-out evaluation.",
+      "public_functions": [],
+      "public_methods": {
+        "BenchmarkDataset": [
+          "load",
+          "validate"
+        ],
+        "BenchmarkResult": [
+          "as_dict"
+        ],
+        "BenchmarkRunner": [
+          "run"
+        ]
+      }
+    },
+    {
+      "module": "core.intelligence.evaluation",
+      "path": "core/intelligence/evaluation.py",
+      "summary": "Compact, evidence-backed records for significant intelligence tasks.",
+      "public_functions": [
+        "from_result"
+      ],
+      "public_methods": {
+        "TaskEvaluation": [
+          "as_dict"
+        ],
+        "EvaluationLedger": [
+          "append",
+          "read"
+        ]
+      }
+    },
+    {
+      "module": "core.intelligence.context",
+      "path": "core/intelligence/context.py",
+      "summary": "Conversation context and memory — scoped, shared, and never over-shared.",
+      "public_functions": [],
+      "public_methods": {
+        "Turn": [
+          "as_dict"
+        ],
+        "ContextSession": [
+          "add_user",
+          "add_model",
+          "add_tool",
+          "turns",
+          "as_messages",
+          "text",
+          "last_user",
+          "clear",
+          "snapshot",
+          "export_for"
+        ],
+        "UnifiedContextManager": [
+          "scope",
+          "child",
+          "drop",
+          "keys",
+          "snapshot"
+        ],
+        "UnifiedMemoryBridge": [
+          "backup_to",
+          "recover_to",
+          "local_knowledge_index",
+          "recall",
+          "remember",
+          "prompt_context",
+          "forget",
+          "all_entries",
+          "remember_many",
+          "learn_interaction",
+          "harvest_user_facts"
+        ]
+      }
+    },
+    {
+      "module": "core.intelligence.memory_backup",
+      "path": "core/intelligence/memory_backup.py",
+      "summary": "Local snapshots of the two existing memory stores.",
+      "public_functions": [
+        "create_backup",
+        "recover_backup"
+      ],
+      "public_methods": {}
+    },
+    {
+      "module": "core.intelligence.knowledge_index",
+      "path": "core/intelligence/knowledge_index.py",
+      "summary": "Read-only local index over records from the unified memory bridge.",
+      "public_functions": [],
+      "public_methods": {
+        "KnowledgeIndex": [
+          "search",
+          "audit"
+        ]
+      }
+    },
+    {
+      "module": "core.intelligence.scientific_models",
+      "path": "core/intelligence/scientific_models.py",
+      "summary": "Small SI-unit scientific calculations with explicit model assumptions.",
+      "public_functions": [
+        "describe_models",
+        "calculate"
+      ],
+      "public_methods": {}
+    },
+    {
+      "module": "core.tasks.engine",
+      "path": "core/tasks/engine.py",
+      "summary": "core/tasks/engine.py — the scheduler and the worker loop.",
+      "public_functions": [
+        "trim_turns",
+        "default_context"
+      ],
+      "public_methods": {
+        "TaskEngine": [
+          "agents",
+          "start_scheduler",
+          "shutdown",
+          "start",
+          "get",
+          "list",
+          "verify_result",
+          "cancel",
+          "steer",
+          "dependency_input"
+        ]
+      }
+    },
+    {
+      "module": "core.tasks.research",
+      "path": "core/tasks/research.py",
+      "summary": "core/tasks/research.py — deep research, as a method rather than a hope.",
+      "public_functions": [
+        "quote_support",
+        "parse_json",
+        "fix_citations"
+      ],
+      "public_methods": {
+        "ResearchRunner": [
+          "run"
+        ]
+      }
+    },
+    {
+      "module": "core.tasks.store",
+      "path": "core/tasks/store.py",
+      "summary": "core/tasks/store.py — tasks on disk, one JSON file each, written atomically.",
+      "public_functions": [
+        "new_id",
+        "write_json",
+        "read_json"
+      ],
+      "public_methods": {
+        "TaskStore": [
+          "workdir",
+          "create",
+          "get",
+          "mutate",
+          "update",
+          "all",
+          "load_turns",
+          "save_turns"
+        ]
+      }
+    },
+    {
+      "module": "core.resources",
+      "path": "core/resources.py",
+      "summary": "Portable lookup for project assets and importable package resources.",
+      "public_functions": [
+        "asset_root",
+        "asset_path",
+        "resource_bytes",
+        "resource_text",
+        "validate_assets",
+        "asset_catalog"
+      ],
+      "public_methods": {}
+    }
+  ],
+  "edges": [
+    {
+      "from": "core.intelligence.context",
+      "to": "core.intelligence.knowledge_index"
+    },
+    {
+      "from": "core.intelligence.context",
+      "to": "core.intelligence.memory_backup"
+    },
+    {
+      "from": "core.intelligence.orchestrator",
+      "to": "core.intelligence.context"
+    },
+    {
+      "from": "core.intelligence.orchestrator",
+      "to": "core.intelligence.evaluation"
+    },
+    {
+      "from": "core.intelligence.orchestrator",
+      "to": "core.intelligence.experiments"
+    },
+    {
+      "from": "core.intelligence.orchestrator",
+      "to": "core.intelligence.planning"
+    },
+    {
+      "from": "core.intelligence.orchestrator",
+      "to": "core.intelligence.quantitative"
+    },
+    {
+      "from": "core.intelligence.orchestrator",
+      "to": "core.intelligence.reasoning"
+    },
+    {
+      "from": "core.intelligence.orchestrator",
+      "to": "core.intelligence.scientific_models"
+    },
+    {
+      "from": "core.tasks.engine",
+      "to": "core.intelligence.context"
+    },
+    {
+      "from": "core.tasks.engine",
+      "to": "core.tasks.research"
+    },
+    {
+      "from": "core.tasks.engine",
+      "to": "core.tasks.store"
+    },
+    {
+      "from": "core.tasks.research",
+      "to": "core.tasks.engine"
+    },
+    {
+      "from": "core.tasks.research",
+      "to": "core.tasks.store"
+    }
+  ]
+}

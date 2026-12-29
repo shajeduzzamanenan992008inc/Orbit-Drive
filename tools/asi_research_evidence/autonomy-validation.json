@@ -1,0 +1,39 @@
+{
+  "status": "partial",
+  "source_reports": [
+    "research-tests-3.15.2.json",
+    "research-tests-3.12.3.json",
+    "pytest-py312-full-final.xml"
+  ],
+  "local_results": {
+    "research_planning_and_dependency_tests": {"3.15.2": 7, "3.12.3": 7, "failures": 0},
+    "task_dependency_engine_tests": {"3.15.2": 3, "3.12.3": 3, "failures": 0},
+    "python_3_12_full_suite_autonomy_related_tests": {
+      "autonomous_evolution": 10,
+      "evolution_research": 21,
+      "failures": 0
+    }
+  },
+  "verified_behaviors": [
+    "Dependency layers reject cycles and unknown IDs.",
+    "Dependents wait for a caller-supplied verifier before receiving predecessor results.",
+    "Failed or cancelled predecessors fail dependent work.",
+    "The wider full suite includes cancellation and control checks across registry, API, scheduler, speech and dashboard paths.",
+    "Evolution proposals remain approval-gated in the existing test coverage."
+  ],
+  "prototype_test_execution": {
+    "status": "static-analysis-only",
+    "sandbox_engine": "docker",
+    "docker_available": false,
+    "pinned_image_configured": false,
+    "execution_available": false,
+    "observed_reason": "Docker executable not found on PATH",
+    "behavior": "DevelopmentLab.run_tests fails closed and does not execute prototype tests without the pinned sandbox."
+  },
+  "limitations": [
+    "A full autonomous research-to-patch experiment against a measured baseline was not run.",
+    "The current host has no Docker sandbox, so candidate code could not be executed through the development lab.",
+    "No production change is applied automatically by the new research planner.",
+    "The final full-suite runs include the workspace-retention and fast-intent routing changes."
+  ]
+}

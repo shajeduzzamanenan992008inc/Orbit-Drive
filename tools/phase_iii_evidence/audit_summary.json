@@ -1,0 +1,145 @@
+{
+  "generated_at": "2026-12-11T06:08:08Z",
+  "python": "3.15.2",
+  "platform": "Linux-4.19.0-gvisor-x86_64-with-glibc2.39",
+  "elapsed_seconds": 17.37,
+  "total": 95,
+  "status": {
+    "BLOCKED": 3,
+    "INTEGRATED": 32,
+    "PARTIAL": 2,
+    "UNAVAILABLE": 4,
+    "VERIFIED": 54
+  },
+  "by_source": {
+    "action": 18,
+    "agent": 2,
+    "core": 19,
+    "operation": 23,
+    "feature": 20,
+    "plugin": 1,
+    "skill": 12
+  },
+  "executions_attempted": 57,
+  "executions_verified": 55,
+  "executions_failed": [
+    "agent.task.status",
+    "agent.task.cancel"
+  ],
+  "cleanups": {
+    "memory.forget": {
+      "args": {
+        "key": "phase_iii_probe_1796969270",
+        "category": "notes"
+      },
+      "ok": true,
+      "error": ""
+    },
+    "op.monitor.remove": {
+      "args": {
+        "topic": "phase iii audit probe"
+      },
+      "ok": true,
+      "error": ""
+    }
+  },
+  "removed_backups": [],
+  "denial_probes": {
+    "tool.action.send_message": {
+      "ok": false,
+      "risk": "confirm",
+      "error": "tool.action.send_message changes something that is not trivially undone and needs the user's confirmation"
+    },
+    "tool.action.open_app": {
+      "ok": false,
+      "risk": "confirm",
+      "error": "tool.action.open_app changes something that is not trivially undone and needs the user's confirmation"
+    },
+    "tool.action.computer_control": {
+      "ok": false,
+      "risk": "confirm",
+      "error": "tool.action.computer_control changes something that is not trivially undone and needs the user's confirmation"
+    },
+    "tool.action.desktop_control": {
+      "ok": false,
+      "risk": "confirm",
+      "error": "tool.action.desktop_control changes something that is not trivially undone and needs the user's confirmation"
+    },
+    "tool.action.computer_settings": {
+      "ok": false,
+      "risk": "confirm",
+      "error": "tool.action.computer_settings changes something that is not trivially undone and needs the user's confirmation"
+    },
+    "tool.action.reminder": {
+      "ok": false,
+      "risk": "confirm",
+      "error": "tool.action.reminder changes something that is not trivially undone and needs the user's confirmation"
+    }
+  },
+  "denial_records_in_ledger": 38,
+  "audit_records_before": 400,
+  "audit_records_after": 400,
+  "audit_chain": {
+    "ok": true,
+    "reason": "verified",
+    "segments": 1,
+    "records": 562
+  },
+  "safe_to_run_but_not_run": [],
+  "verified_ids": [
+    "agent.tasks",
+    "ai.capabilities",
+    "ai.routing",
+    "ai.status",
+    "backup.create",
+    "backup.list",
+    "backup.status",
+    "memory.forget",
+    "memory.list",
+    "memory.recall",
+    "memory.remember",
+    "models.local",
+    "op.calendar.upcoming",
+    "op.docs.pdf",
+    "op.docs.presentation",
+    "op.docs.spreadsheet",
+    "op.docs.word",
+    "op.geo.earthquakes",
+    "op.geo.geocode",
+    "op.geo.iss",
+    "op.geo.nearby",
+    "op.geo.weather",
+    "op.monitor.add",
+    "op.monitor.list",
+    "op.monitor.remove",
+    "op.system.battery",
+    "op.system.diagnostics",
+    "op.system.health",
+    "op.system.metrics",
+    "op.system.storage",
+    "op.system.top_processes",
+    "op.weather.current",
+    "security.audit",
+    "security.audit.verify",
+    "security.status",
+    "skill.api_mock_engine",
+    "skill.browser_automation",
+    "skill.code_review",
+    "skill.database_architect",
+    "skill.docker_devops",
+    "skill.fullstack_scaffolder",
+    "skill.git_workflow",
+    "skill.github_automation",
+    "skill.performance_profiler",
+    "skill.security_auditor",
+    "skill.test_driven_development",
+    "skill.web_scraper_stealth",
+    "skills.list",
+    "tool.action.background_tasks",
+    "tool.action.file_controller",
+    "tool.action.file_processor",
+    "tool.action.reminder",
+    "tool.action.web_search",
+    "tool.plugin.bangla"
+  ]
+}

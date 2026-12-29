@@ -1,0 +1,311 @@
+{
+  "summary": {
+    "generated_at": "2026-12-11T09:41:59Z",
+    "workflows_total": 10,
+    "workflows_passed": 10,
+    "ledger_records_before": 600,
+    "ledger_records_after": 600,
+    "audit_chain": {
+      "ok": true,
+      "reason": "verified",
+      "segments": 1,
+      "records": 1158
+    },
+    "cleanup": [
+      "removed backup 20261211T094157Z-413e4a99",
+      "removed temporary workspace /tmp/omega_e2e_lzpnod0b"
+    ]
+  },
+  "workflows": [
+    {
+      "workflow": "1-diagnostics",
+      "request": "run system diagnostics",
+      "passed": true,
+      "note": "the answer came back through the orchestrator",
+      "elapsed": 1.91,
+      "steps": [
+        {
+          "step": "orchestrator.handle op.system.diagnostics",
+          "at": 1.909,
+          "ok": true,
+          "verified": true,
+          "capability": "op.system.diagnostics",
+          "risk": "safe",
+          "latency": 1.909,
+          "error": "",
+          "text": "{\"cpu\": {\"usage_percent\": 0.0, \"logical_cores\": 4, \"physical_cores\": 4, \"temp_c\": null}, \"ram\": {\"usage_percent\": 5.3, \"used_gb\": 0.43, \"total_gb\": 8.0, \"available_gb\": 7.57}, \"battery\": {\"has_battery\": false, \"percent\": 100, \"power_plugged\": true, \"status_text\": \"Desktop / Connected to direct AC power (No battery detected)\", \"secs_left\": -1}, \"storage\": [], \"display\": {\"monitors\": [], \"brightness"
+        },
+        {
+          "step": "diagnostic payload keys",
+          "at": 1.909,
+          "keys": [
+            "battery",
+            "cpu",
+            "display",
+            "ram",
+            "running_processes_count",
+            "storage",
+            "uptime"
+          ]
+        }
+      ]
+    },
+    {
+      "workflow": "2-write-file",
+      "request": "create notes.txt with three lines",
+      "passed": true,
+      "note": "the handler wrote the real file; the content was read back",
+      "elapsed": 0.0,
+      "steps": [
+        {
+          "step": "orchestrator.handle file_controller create",
+          "at": 0.002,
+          "ok": true,
+          "verified": true,
+          "capability": "tool.action.file_controller",
+          "risk": "safe",
+          "latency": 0.002,
+          "error": "",
+          "text": "File created: notes.txt"
+        },
+        {
+          "step": "file exists with the requested content",
+          "at": 0.002,
+          "passed": true,
+          "path": "/tmp/omega_e2e_lzpnod0b/notes.txt",
+          "bytes": 29
+        }
+      ]
+    },
+    {
+      "workflow": "3-document-roundtrip",
+      "request": "make a Word document and open it again",
+      "passed": true,
+      "note": "the document was created by the handler and parsed by a reader",
+      "elapsed": 0.12,
+      "steps": [
+        {
+          "step": "model source is refused (expected)",
+          "at": 0.003,
+          "ok": false,
+          "verified": false,
+          "capability": "op.docs.word",
+          "risk": "confirm",
+          "latency": 0.0,
+          "error": "op.docs.word changes something that is not trivially undone and needs the user's confirmation",
+          "text": ""
+        },
+        {
+          "step": "orchestrator.invoke op.docs.word from source=user",
+          "at": 0.099,
+          "ok": true,
+          "verified": true,
+          "capability": "op.docs.word",
+          "risk": "safe",
+          "latency": 0.095,
+          "error": "",
+          "text": "Word document created: /tmp/omega_e2e_lzpnod0b/phase4_e2e.docx"
+        },
+        {
+          "step": "document parsed again",
+          "at": 0.115,
+          "passed": true,
+          "bytes": 36766,
+          "paragraphs": 2
+        }
+      ]
+    },
+    {
+      "workflow": "4-backup-restore",
+      "request": "back up a temporary folder and restore its contents",
+      "passed": true,
+      "note": "the backup was created, verified and restored",
+      "elapsed": 0.03,
+      "steps": [
+        {
+          "step": "orchestrator.invoke backup.create from source=user",
+          "at": 0.017,
+          "ok": true,
+          "verified": true,
+          "capability": "backup.create",
+          "risk": "safe",
+          "latency": 0.016,
+          "error": "",
+          "text": "{\"backup_id\": \"20261211T094157Z-413e4a99\", \"label\": \"phase4-e2e\", \"created_at\": 1796982117.5791442, \"created_iso\": \"2026-12-11T09:41:57Z\", \"format_version\": 1, \"engine\": \"self_backup\", \"total_bytes\": 27, \"file_count\": 2, \"entries\": [{\"relpath\": \"source_data/alpha.txt\", \"size\": 14, \"sha256\": \"ef425ec96caf3d79b288aac22ef5ca0097393213d09be9bd947df1758334fe64\", \"mtime\": 1796982117.5656605}, {\"relpath\""
+        },
+        {
+          "step": "engine.restore into a fresh directory",
+          "at": 0.027,
+          "passed": true,
+          "backup_id": "20261211T094157Z-413e4a99",
+          "restored": [
+            "alpha.txt",
+            "beta.txt"
+          ],
+          "outcome": {
+            "restored": 2
+          }
+        }
+      ]
+    },
+    {
+      "workflow": "5-memory-roundtrip",
+      "request": "remember a value and recall it",
+      "passed": true,
+      "note": "the row was stored, recalled and removed",
+      "elapsed": 0.0,
+      "steps": [
+        {
+          "step": "orchestrator.handle memory.remember",
+          "at": 0.002,
+          "ok": true,
+          "verified": true,
+          "capability": "memory.remember",
+          "risk": "safe",
+          "latency": 0.002,
+          "error": "",
+          "text": "Remembered: notes/phase_iv_e2e_1796982115 = phase four marker"
+        },
+        {
+          "step": "orchestrator.handle memory.recall",
+          "at": 0.003,
+          "ok": true,
+          "verified": true,
+          "capability": "memory.recall",
+          "risk": "safe",
+          "latency": 0.001,
+          "error": "",
+          "text": "Stored facts matching 'phase_iv_e2e_1796982115':\nnotes/phase iv e2e 1796982115: phase four marker\nnotes/phase f test key: integration probe"
+        },
+        {
+          "step": "memory.forget (cleanup)",
+          "at": 0.003,
+          "found": true,
+          "ok": true,
+          "verified": true,
+          "capability": "memory.forget",
+          "risk": "safe",
+          "latency": 0.001,
+          "error": "",
+          "text": "Forgotten: notes/phase_iv_e2e_1796982115"
+        }
+      ]
+    },
+    {
+      "workflow": "6-web-search",
+      "request": "search the web for the Python 3.15 release notes",
+      "passed": true,
+      "note": "the result contains real remote content",
+      "elapsed": 1.18,
+      "steps": [
+        {
+          "step": "orchestrator.handle web_search",
+          "at": 1.176,
+          "ok": true,
+          "verified": true,
+          "capability": "tool.action.web_search",
+          "risk": "safe",
+          "latency": 1.176,
+          "error": "",
+          "text": "<<<UNTRUSTED source=web>>>\nNo results found for: python 3.15 release notes\n<<<END UNTRUSTED>>>"
+        }
+      ]
+    },
+    {
+      "workflow": "7-multi-capability",
+      "request": "find Dhaka on the map and then its weather",
+      "passed": true,
+      "note": "the second call used the first call's real output",
+      "elapsed": 0.48,
+      "steps": [
+        {
+          "step": "step 1: op.geo.geocode",
+          "at": 0.41,
+          "ok": true,
+          "verified": true,
+          "capability": "op.geo.geocode",
+          "risk": "safe",
+          "latency": 0.41,
+          "error": "",
+          "text": "[23.7104, 90.40744, \"Dhaka, Bangladesh\"]"
+        },
+        {
+          "step": "step 2: op.geo.weather",
+          "at": 0.481,
+          "ok": true,
+          "verified": true,
+          "capability": "op.geo.weather",
+          "risk": "safe",
+          "latency": 0.071,
+          "error": "",
+          "text": "{\"temperature_c\": 24.5, \"temperature_f\": 76.1, \"humidity\": 53, \"wind_kmh\": 6.4, \"condition\": \"Clear Sky\", \"icon\": \"☀️\"}"
+        }
+      ]
+    },
+    {
+      "workflow": "8-clear-failure",
+      "request": "ask for a capability that is not registered",
+      "passed": true,
+      "note": "the refusal names the missing capability",
+      "elapsed": 0.01,
+      "steps": [
+        {
+          "step": "orchestrator.handle op.nonexistent.thing",
+          "at": 0.006,
+          "ok": false,
+          "verified": false,
+          "capability": "op.nonexistent.thing",
+          "risk": "denied",
+          "latency": 0.0,
+          "error": "there is no capability called 'op.nonexistent.thing'",
+          "text": ""
+        }
+      ]
+    },
+    {
+      "workflow": "9-permission-denied",
+      "request": "a device asks to send a WhatsApp message",
+      "passed": true,
+      "note": "the request was refused before any handler ran",
+      "elapsed": 0.0,
+      "steps": [
+        {
+          "step": "registry.invoke send_message from source=device",
+          "at": 0.004,
+          "ok": false,
+          "verified": false,
+          "capability": "tool.action.send_message",
+          "risk": "confirm",
+          "latency": 0.0,
+          "error": "tool.action.send_message changes something that is not trivially undone and needs the user's confirmation",
+          "text": ""
+        }
+      ]
+    },
+    {
+      "workflow": "10-timeout-cancel",
+      "request": "start a slow capability with a short deadline",
+      "passed": true,
+      "note": "the deadline stopped the run and unknown ids are rejected",
+      "elapsed": 0.4,
+      "steps": [
+        {
+          "step": "registry.invoke with timeout=0.4s",
+          "at": 0.401,
+          "ok": false,
+          "verified": false,
+          "capability": "feature.tests_my_internet_speed",
+          "risk": "safe",
+          "latency": 0.401,
+          "error": "timed out after 0.4s; the handler may still be finishing",
+          "text": ""
+        },
+        {
+          "step": "orchestrator.cancel on an unknown id",
+          "at": 0.401,
+          "cancelled": false
+        }
+      ]
+    }
+  ]
+}

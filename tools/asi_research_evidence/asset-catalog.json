@@ -1,0 +1,618 @@
+{
+  "asset_count": 87,
+  "errors": [],
+  "assets": [
+    {
+      "name": "ai-brain.svg",
+      "suffix": ".svg",
+      "size_bytes": 80147,
+      "sha256": "627f887e8c14f8ac4ed0629378df5b25c7eafe753f4608c4dd20fb26aedc1fa9",
+      "check": "svg_xml_parsed"
+    },
+    {
+      "name": "ai-core 1.svg",
+      "suffix": ".svg",
+      "size_bytes": 59510,
+      "sha256": "2d45527d0d4d20f3b0b651dd21d3677f84a33fbea114a6e85cd410747146d6df",
+      "check": "svg_xml_parsed"
+    },
+    {
+      "name": "ai-core.svg",
+      "suffix": ".svg",
+      "size_bytes": 19369,
+      "sha256": "b1ddbcbbb5e6ddf5d4d70a089cb5544e5476bad4004cf639df3f206692ff4f04",
+      "check": "svg_xml_parsed"
+    },
+    {
+      "name": "architecture.svg",
+      "suffix": ".svg",
+      "size_bytes": 11582,
+      "sha256": "9b85ae9712d58008e5d9879336fa302dde440e399ed1330b93ba6ba32076810a",
+      "check": "svg_xml_parsed"
+    },
+    {
+      "name": "badges.svg",
+      "suffix": ".svg",
+      "size_bytes": 4911,
+      "sha256": "5bd7b17bff9709656071e22af457e6136888003fb307bab67ddb405881757241",
+      "check": "svg_xml_parsed"
+    },
+    {
+      "name": "badges/arduino.svg",
+      "suffix": ".svg",
+      "size_bytes": 17279,
+      "sha256": "6000c64e615a8a8b51b28efd28fe70d7794814b8ad8ef836283f5a6ada9a99bc",
+      "check": "svg_xml_parsed"
+    },
+    {
+      "name": "badges/esp32.svg",
+      "suffix": ".svg",
+      "size_bytes": 19647,
+      "sha256": "98ade1950bac80a7c7404013c3d2e22eca00de5c487fa4499a4089b7b8aa307a",
+      "check": "svg_xml_parsed"
+    },
+    {
+      "name": "badges/esp8266.svg",
+      "suffix": ".svg",
+      "size_bytes": 18848,
+      "sha256": "bbee0d96f2c53175120f1af4a86f0de9dc9d9c38996cbed07278c5dc61c19468",
+      "check": "svg_xml_parsed"
+    },
+    {
+      "name": "badges/microbit.svg",
+      "suffix": ".svg",
+      "size_bytes": 17035,
+      "sha256": "90f0779c92df8160bc110255a86f14c2e90548c83dffcdc15baca9ef32deab3e",
+      "check": "svg_xml_parsed"
+    },
+    {
+      "name": "badges/raspberry-pi-pico.svg",
+      "suffix": ".svg",
+      "size_bytes": 21315,
+      "sha256": "19268c239a3037758868d00ec69a921415baa606b7b25fead776d175bf09d90d",
+      "check": "svg_xml_parsed"
+    },
+    {
+      "name": "badges/raspberry-pi.svg",
+      "suffix": ".svg",
+      "size_bytes": 22434,
+      "sha256": "d29b7d8e796c006ef0f7295de1688fbce458ef73e84a3f700c63dfd62d2ea6fb",
+      "check": "svg_xml_parsed"
+    },
+    {
+      "name": "badges/stm32.svg",
+      "suffix": ".svg",
+      "size_bytes": 34224,
+      "sha256": "2a23405753fb29839afad19b2b21b03b1cda3c75242321cf2149a742f063683f",
+      "check": "svg_xml_parsed"
+    },
+    {
+      "name": "banner 1.svg",
+      "suffix": ".svg",
+      "size_bytes": 69994,
+      "sha256": "f378408c705e2db874c1b5ef422236a770885ae7e84bdbc779a298d43c1e59fc",
+      "check": "svg_xml_parsed"
+    },
+    {
+      "name": "banner 2.svg",
+      "suffix": ".svg",
+      "size_bytes": 51021,
+      "sha256": "b75f0525d974676308c03861a82bf3b29f20d53ea1793d73a21905cf97b95794",
+      "check": "svg_xml_parsed"
+    },
+    {
+      "name": "banner-static.png",
+      "suffix": ".png",
+      "size_bytes": 657412,
+      "sha256": "1ea4c481daee6bb7a2e6af88cfa750c484f0c7a4eb8d3ee538fae983501b9a51",
+      "check": "image_verified"
+    },
+    {
+      "name": "banner.svg",
+      "suffix": ".svg",
+      "size_bytes": 87742,
+      "sha256": "70870531523f2c9e85358acb91785b9f6e9f31ba848ff457ad32b2a1cf5426f2",
+      "check": "svg_xml_parsed"
+    },
+    {
+      "name": "divider 1.svg",
+      "suffix": ".svg",
+      "size_bytes": 5089,
+      "sha256": "1d9e61d0bd91183827152e71bda51669631da39c3bb5b46bbdeb5d12f4166949",
+      "check": "svg_xml_parsed"
+    },
+    {
+      "name": "divider-wave.svg",
+      "suffix": ".svg",
+      "size_bytes": 8068,
+      "sha256": "ece3ceea09bbe247c1a79d4dc13c5572d8f15585efdc6a208d188de4636604a5",
+      "check": "svg_xml_parsed"
+    },
+    {
+      "name": "divider.svg",
+      "suffix": ".svg",
+      "size_bytes": 4281,
+      "sha256": "49b29267d3a086fa39dd0b9471a07fa0de1ecd7b1af94e48b34a0c1760b31104",
+      "check": "svg_xml_parsed"
+    },
+    {
+      "name": "evolution 1.svg",
+      "suffix": ".svg",
+      "size_bytes": 120204,
+      "sha256": "1efdd0b19bed23e1a0ac1ed739302de1cc50eff7c73aa49cc73d325f6b48f82f",
+      "check": "svg_xml_parsed"
+    },
+    {
+      "name": "evolution.svg",
+      "suffix": ".svg",
+      "size_bytes": 11235,
+      "sha256": "ad2b4ee16803c236819434f5b598eaeb513ad2788bbd46d151caaf75c2537bb2",
+      "check": "svg_xml_parsed"
+    },
+    {
+      "name": "favicon.svg",
+      "suffix": ".svg",
+      "size_bytes": 1970,
+      "sha256": "3735f21ceeab07cc33a4b351d51e7926e33d954a8690b6a7d430eba0cf1bd6d1",
+      "check": "svg_xml_parsed"
+    },
+    {
+      "name": "features.svg",
+      "suffix": ".svg",
+      "size_bytes": 14324,
+      "sha256": "dfa5a81faa2271ee1262b393ee38b2abcb06bd44c779ff633d9321e34c5473ae",
+      "check": "svg_xml_parsed"
+    },
+    {
+      "name": "footer 1.svg",
+      "suffix": ".svg",
+      "size_bytes": 40749,
+      "sha256": "a3c2db3e0867864d76f1e15c4e41af929ee8da7eb33e95e3a723c28e1302e9e9",
+      "check": "svg_xml_parsed"
+    },
+    {
+      "name": "footer.svg",
+      "suffix": ".svg",
+      "size_bytes": 20065,
+      "sha256": "cc0d2bbb100c9be496565f30743f93456cac57bcc24c3c0c1752902731960375",
+      "check": "svg_xml_parsed"
+    },
+    {
+      "name": "globe/earth-night-2k.jpg",
+      "suffix": ".jpg",
+      "size_bytes": 779638,
+      "sha256": "d87de751a264e4f8ff69c68de5dab9606daee87a6f15ae743c93200743bd7ec1",
+      "check": "image_verified"
+    },
+    {
+      "name": "globe/index.html",
+      "suffix": ".html",
+      "size_bytes": 13210,
+      "sha256": "e9ffe05e4776d0a353048ce2d29d8aa37e84597393f340677da2f96976151ffc",
+      "check": "cataloged"
+    },
+    {
+      "name": "hardware-row.svg",
+      "suffix": ".svg",
+      "size_bytes": 147711,
+      "sha256": "57f3ca97eefc6c26249e1709a50266cba530140a34030235ba81d91522fb85b6",
+      "check": "svg_xml_parsed"
+    },
+    {
+      "name": "headers/ai-brain.svg",
+      "suffix": ".svg",
+      "size_bytes": 3788,
+      "sha256": "549a573cc431034fed81d2581d43dec9b1fa171f701c6b97e0cdd47771e9238f",
+      "check": "svg_xml_parsed"
+    },
+    {
+      "name": "headers/ai-core.svg",
+      "suffix": ".svg",
+      "size_bytes": 3818,
+      "sha256": "071866098b92a37f686cdef88585fdbab757b1a62b80b95deef69d7a4987d544",
+      "check": "svg_xml_parsed"
+    },
+    {
+      "name": "headers/architecture.svg",
+      "suffix": ".svg",
+      "size_bytes": 3851,
+      "sha256": "7f0634bf983c1b41dcb918af353cb853f1798e6c0fddf4810f59aaa54e264d25",
+      "check": "svg_xml_parsed"
+    },
+    {
+      "name": "headers/arduino.svg",
+      "suffix": ".svg",
+      "size_bytes": 3603,
+      "sha256": "72d406f169eb0884cc6c3294294aca080fc114a2d235ddb995098bb00132cb2d",
+      "check": "svg_xml_parsed"
+    },
+    {
+      "name": "headers/configuration.svg",
+      "suffix": ".svg",
+      "size_bytes": 4041,
+      "sha256": "4cb73c09fc91fd6a233730aeba7d1726da252be527571b3b6c27b3bfdf6f17cf",
+      "check": "svg_xml_parsed"
+    },
+    {
+      "name": "headers/contributing.svg",
+      "suffix": ".svg",
+      "size_bytes": 3703,
+      "sha256": "2c8ace27c055c10ac8211178d0df51f87f400a95b90fc2548385ec5312515471",
+      "check": "svg_xml_parsed"
+    },
+    {
+      "name": "headers/esp32.svg",
+      "suffix": ".svg",
+      "size_bytes": 3646,
+      "sha256": "52879c3bfa2f715ac2bd15437efff8f743d8897d6212829b8a1f92186251d232",
+      "check": "svg_xml_parsed"
+    },
+    {
+      "name": "headers/esp8266.svg",
+      "suffix": ".svg",
+      "size_bytes": 3526,
+      "sha256": "39125a64f514f6764c04d01d1c3202e8ffe1c46c316bbe758d2fd21c43f8dbf8",
+      "check": "svg_xml_parsed"
+    },
+    {
+      "name": "headers/evolution.svg",
+      "suffix": ".svg",
+      "size_bytes": 3684,
+      "sha256": "d652faff2e92c1cf313fa5d80a84d100df19eae84ba137c74d52f23a6ee13c47",
+      "check": "svg_xml_parsed"
+    },
+    {
+      "name": "headers/features.svg",
+      "suffix": ".svg",
+      "size_bytes": 4383,
+      "sha256": "6da73f12502d7a0b070599f4617e7756812b7f5ebe495910e2d20d8a672fa0a9",
+      "check": "svg_xml_parsed"
+    },
+    {
+      "name": "headers/installation.svg",
+      "suffix": ".svg",
+      "size_bytes": 3726,
+      "sha256": "b3b81dac24c223aa2c7a434119dc63be73db4954c8af3c0d92cf1b359bb679d5",
+      "check": "svg_xml_parsed"
+    },
+    {
+      "name": "headers/license.svg",
+      "suffix": ".svg",
+      "size_bytes": 3605,
+      "sha256": "a6a6d18191d96331ee09a85bfdc04c7afc77e6e3f7fdf9467d54853424b4102b",
+      "check": "svg_xml_parsed"
+    },
+    {
+      "name": "headers/microbit.svg",
+      "suffix": ".svg",
+      "size_bytes": 4983,
+      "sha256": "85b5e1fd5ff0a37be43b91c14b0cf30ba909fce1560f63f4c828b62481d54231",
+      "check": "svg_xml_parsed"
+    },
+    {
+      "name": "headers/raspberry-pi-pico.svg",
+      "suffix": ".svg",
+      "size_bytes": 3586,
+      "sha256": "6c93e254263bb9c895e33b7b2601b4de02dab1853223958eca8810920078ff74",
+      "check": "svg_xml_parsed"
+    },
+    {
+      "name": "headers/raspberry-pi.svg",
+      "suffix": ".svg",
+      "size_bytes": 3589,
+      "sha256": "30a96f7f319cfb5d49f6ea4b5a26db4f9ce55aef123c3d311f3cedd2a444cf41",
+      "check": "svg_xml_parsed"
+    },
+    {
+      "name": "headers/roadmap.svg",
+      "suffix": ".svg",
+      "size_bytes": 3847,
+      "sha256": "8eb3474f7863a451bd8074122dbeb897f06987c581474b98670f47b891fc64b6",
+      "check": "svg_xml_parsed"
+    },
+    {
+      "name": "headers/stm32.svg",
+      "suffix": ".svg",
+      "size_bytes": 3543,
+      "sha256": "22abf354be2ed3af89bea94ff996034b6823f0407f1e70a0a67e62812164074b",
+      "check": "svg_xml_parsed"
+    },
+    {
+      "name": "headers/usage.svg",
+      "suffix": ".svg",
+      "size_bytes": 3658,
+      "sha256": "fce7d2893be8f5424b89c60828502764443990b33afa4edb263625e035659d3f",
+      "check": "svg_xml_parsed"
+    },
+    {
+      "name": "icon.ico",
+      "suffix": ".ico",
+      "size_bytes": 154319,
+      "sha256": "057c6eb3531fcdfd8b76280eadfb0e7c8fcf11e20bdafbaa3470d7a9dcf578df",
+      "check": "image_verified"
+    },
+    {
+      "name": "icon.png",
+      "suffix": ".png",
+      "size_bytes": 96439,
+      "sha256": "e8aab8b2190f1eb9ed74aa7287f82784bd0e4eb40124bd599bae9ee3b8a414e2",
+      "check": "image_verified"
+    },
+    {
+      "name": "icon.svg",
+      "suffix": ".svg",
+      "size_bytes": 9455,
+      "sha256": "fd1e0611a68cd6343789d8ef17884ce024e5157993758f49855f8074fdf37758",
+      "check": "svg_xml_parsed"
+    },
+    {
+      "name": "logo-mark.png",
+      "suffix": ".png",
+      "size_bytes": 364278,
+      "sha256": "39e0acbe3238da138bb8925909977a31c0632366f4c2a5bb28da2f60eda9a6cd",
+      "check": "image_verified"
+    },
+    {
+      "name": "logo-mark.svg",
+      "suffix": ".svg",
+      "size_bytes": 32748,
+      "sha256": "3f3b34153587b2135c3566de633794e2e4e9e674096e9467732117a14b908c73",
+      "check": "svg_xml_parsed"
+    },
+    {
+      "name": "logo-wordmark.svg",
+      "suffix": ".svg",
+      "size_bytes": 59064,
+      "sha256": "e4ad1b3675b54eb954fec2985bcaaf6f6949be758fe25a56b8d6153c0e700d1f",
+      "check": "svg_xml_parsed"
+    },
+    {
+      "name": "logo.svg",
+      "suffix": ".svg",
+      "size_bytes": 19369,
+      "sha256": "b1ddbcbbb5e6ddf5d4d70a089cb5544e5476bad4004cf639df3f206692ff4f04",
+      "check": "svg_xml_parsed"
+    },
+    {
+      "name": "png/arduino.png",
+      "suffix": ".png",
+      "size_bytes": 153187,
+      "sha256": "ce0affab00425ced653021de7d25cd010853e6f97d3d39345311edb2c9d1d36b",
+      "check": "image_verified"
+    },
+    {
+      "name": "png/esp32.png",
+      "suffix": ".png",
+      "size_bytes": 220156,
+      "sha256": "0880c08e16e1175e6e7b98f22c6be04c7f4da1e7980208decb7a7f91f1deaecf",
+      "check": "image_verified"
+    },
+    {
+      "name": "png/esp8266.png",
+      "suffix": ".png",
+      "size_bytes": 212229,
+      "sha256": "44b6f6ab9c5154f1c68bca1666ac30d812b7e3149b1307fbb9ce4209e707f3d0",
+      "check": "image_verified"
+    },
+    {
+      "name": "png/microbit.png",
+      "suffix": ".png",
+      "size_bytes": 214568,
+      "sha256": "60db86bb122080dc154ac913f09ea6df155737aafe4507593ee9c9bf51665580",
+      "check": "image_verified"
+    },
+    {
+      "name": "png/raspberry-pi-pico.png",
+      "suffix": ".png",
+      "size_bytes": 150465,
+      "sha256": "60b4e501b2bd3840a1ff357e1e2a3ac7f0cb631e42ec96254ede2e3c6198cff5",
+      "check": "image_verified"
+    },
+    {
+      "name": "png/raspberry-pi.png",
+      "suffix": ".png",
+      "size_bytes": 189526,
+      "sha256": "f79c36ed50cb1aed6e856b8e8f0e7cc85d58826d64946e92f2ae8f4c2eecd53f",
+      "check": "image_verified"
+    },
+    {
+      "name": "png/stm32.png",
+      "suffix": ".png",
+      "size_bytes": 187494,
+      "sha256": "d5d543472da624eadf238664fd770d2be3ddcaba8555b32b3dcf469d637dde82",
+      "check": "image_verified"
+    },
+    {
+      "name": "radar/index.html",
+      "suffix": ".html",
+      "size_bytes": 10659,
+      "sha256": "68a92f300afcd6f38dcf7d9ecb1f0395a3c6237fc574f04937d291d083bdf914",
+      "check": "cataloged"
+    },
+    {
+      "name": "README-usage.md",
+      "suffix": ".md",
+      "size_bytes": 2676,
+      "sha256": "e7c4818f6fd92a7d4c2b2db2cf25314629489f3307de6350c76d78291c0715ee",
+      "check": "cataloged"
+    },
+    {
+      "name": "social-preview.png",
+      "suffix": ".png",
+      "size_bytes": 611224,
+      "sha256": "759ffde1d9cd9e823e2fdead213aa5a96a06c182faa8f5a2ec36ca677692dd48",
+      "check": "image_verified"
+    },
+    {
+      "name": "social-preview.svg",
+      "suffix": ".svg",
+      "size_bytes": 85133,
+      "sha256": "2dd00f86c443bee22738877b883fe69eb6fa0f061937cb9604feafe5da2fa980",
+      "check": "svg_xml_parsed"
+    },
+    {
+      "name": "space_cleaner/index.html",
+      "suffix": ".html",
+      "size_bytes": 11438,
+      "sha256": "af3715385ab3f233569fcf7db37cc49d0e6f69ecb721f1ea7a08dd25c1abe38f",
+      "check": "cataloged"
+    },
+    {
+      "name": "terminal.svg",
+      "suffix": ".svg",
+      "size_bytes": 4625,
+      "sha256": "3533d153aa505e7ee370f97c0a262d343ec87776ac175cede74e8908b1f62086",
+      "check": "svg_xml_parsed"
+    },
+    {
+      "name": "themes/banner-gold.svg",
+      "suffix": ".svg",
+      "size_bytes": 69994,
+      "sha256": "851b7c8ab474c9a9a35c7b93aa660441a278c51a84c24844b3c845451f602d13",
+      "check": "svg_xml_parsed"
+    },
+    {
+      "name": "themes/banner-neon.svg",
+      "suffix": ".svg",
+      "size_bytes": 69994,
+      "sha256": "ed5ef855845aa3a05cc55d47825be09a042bce989c1313988aa7906074ac0a99",
+      "check": "svg_xml_parsed"
+    },
+    {
+      "name": "typing 1.svg",
+      "suffix": ".svg",
+      "size_bytes": 9305,
+      "sha256": "179191882c28f002da90947b4e93dcff8a2c32b0f1a96f389e437853d1636395",
+      "check": "svg_xml_parsed"
+    },
+    {
+      "name": "typing.svg",
+      "suffix": ".svg",
+      "size_bytes": 7466,
+      "sha256": "bc002c9f7fa8d559f9c303ed1206161a9126c92082e284748dd669e4667d73e4",
+      "check": "svg_xml_parsed"
+    },
+    {
+      "name": "web_background/CopyShader.js",
+      "suffix": ".js",
+      "size_bytes": 606,
+      "sha256": "6b5da4fe3b410286974590885f82fe4a446f25c728f7d6c888e2a2a331333949",
+      "check": "cataloged"
+    },
+    {
+      "name": "web_background/EffectComposer.js",
+      "suffix": ".js",
+      "size_bytes": 6271,
+      "sha256": "4fc320fa3185847797332bc2b0125b1a39b9cf5fc4170a2f180cfa54fb057a2b",
+      "check": "cataloged"
+    },
+    {
+      "name": "web_background/index.html",
+      "suffix": ".html",
+      "size_bytes": 554297,
+      "sha256": "2519873e1db942a22e4e89e58d56a59667bf9a274cf1df1289ac688a19ed36b9",
+      "check": "cataloged"
+    },
+    {
+      "name": "web_background/index_golden_orb_backup.html",
+      "suffix": ".html",
+      "size_bytes": 683403,
+      "sha256": "74780bdcaad2e47cadc3b39999b67bfadeb312fe7f1f0db73d0290ef9be7d0b2",
+      "check": "cataloged"
+    },
+    {
+      "name": "web_background/LuminosityHighPassShader.js",
+      "suffix": ".js",
+      "size_bytes": 1228,
+      "sha256": "00ed0682e61ca207d9c62298269472d6d4eedd9d33528400e7cbc633da8544da",
+      "check": "cataloged"
+    },
+    {
+      "name": "web_background/OrbitControls.js",
+      "suffix": ".js",
+      "size_bytes": 26375,
+      "sha256": "02bb4ade710f3e607329e37a21f098bc3ac70eb6e33daf8a65e79f4db785e7b2",
+      "check": "cataloged"
+    },
+    {
+      "name": "web_background/RenderPass.js",
+      "suffix": ".js",
+      "size_bytes": 1746,
+      "sha256": "57a549b2d6a947cddf0385a804dc70c3b2d155663d908e99e35d42274b3878be",
+      "check": "cataloged"
+    },
+    {
+      "name": "web_background/ShaderPass.js",
+      "suffix": ".js",
+      "size_bytes": 1416,
+      "sha256": "2e64890b8e4c4dafcfd796d5c84877f2ad36a101c83263211c500ec40eaf1240",
+      "check": "cataloged"
+    },
+    {
+      "name": "web_background/three.min.js",
+      "suffix": ".js",
+      "size_bytes": 603445,
+      "sha256": "9274bbcec8d96168626c732b5d31c775aa8cfb7eaa0599bec0c175908a2c1ce2",
+      "check": "cataloged"
+    },
+    {
+      "name": "web_background/UnrealBloomPass.js",
+      "suffix": ".js",
+      "size_bytes": 12612,
+      "sha256": "1ed342b273e9b077a3e92e5caeecd45043f03071306c696564d5b53f0562dced",
+      "check": "cataloged"
+    },
+    {
+      "name": "wide/arduino.svg",
+      "suffix": ".svg",
+      "size_bytes": 13247,
+      "sha256": "be1949bda6f1b89dab397cc25055bb558814625bf3d3b717c021a4965685cb27",
+      "check": "svg_xml_parsed"
+    },
+    {
+      "name": "wide/esp32.svg",
+      "suffix": ".svg",
+      "size_bytes": 15616,
+      "sha256": "1d1ea99fa0710991b36d43c6e83c4bd60443ac6703c3d47189e5dc3e7f45a463",
+      "check": "svg_xml_parsed"
+    },
+    {
+      "name": "wide/esp8266.svg",
+      "suffix": ".svg",
+      "size_bytes": 14803,
+      "sha256": "20b71d2da40ff13fd1c4beb847980789029791ff1af46b42a5609af8cd6c8ca3",
+      "check": "svg_xml_parsed"
+    },
+    {
+      "name": "wide/microbit.svg",
+      "suffix": ".svg",
+      "size_bytes": 12990,
+      "sha256": "4e38366d579e446cd8d1bb05d17686938b8439de9f7096487bb5c675ac6b2e9d",
+      "check": "svg_xml_parsed"
+    },
+    {
+      "name": "wide/raspberry-pi-pico.svg",
+      "suffix": ".svg",
+      "size_bytes": 17271,
+      "sha256": "e8691cfdffc685b65be9c1313913c45e07597e22034dde3ef6f9c0cb59e0779b",
+      "check": "svg_xml_parsed"
+    },
+    {
+      "name": "wide/raspberry-pi.svg",
+      "suffix": ".svg",
+      "size_bytes": 18394,
+      "sha256": "7945bc234cd69404d60a6e50e2f120625574d53428f46678b0e2ecce4ef977f4",
+      "check": "svg_xml_parsed"
+    },
+    {
+      "name": "wide/stm32.svg",
+      "suffix": ".svg",
+      "size_bytes": 30193,
+      "sha256": "95eb15f8ba3b048e4ceb98ae3b47787bad16d43592239a99747c771e2998573b",
+      "check": "svg_xml_parsed"
+    }
+  ],
+  "limitations": [
+    "File checks do not establish visual correctness or platform rendering."
+  ]
+}

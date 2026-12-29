@@ -1,0 +1,572 @@
+{
+  "summary": {
+    "generated_at": "2026-12-11T06:30:26Z",
+    "requirements": 46,
+    "rows": 92,
+    "failures": 0,
+    "by_python": {
+      "3.15.2": {
+        "total": 46,
+        "failed": []
+      },
+      "3.12.3": {
+        "total": 46,
+        "failed": []
+      }
+    }
+  },
+  "rows": [
+    {
+      "python": "3.15.2",
+      "requirement": "fastapi>=0.115,<1",
+      "ok": true,
+      "detail": "Would make no changes"
+    },
+    {
+      "python": "3.15.2",
+      "requirement": "uvicorn[standard]>=0.30,<1",
+      "ok": true,
+      "detail": " + watchfiles==1.3.0"
+    },
+    {
+      "python": "3.15.2",
+      "requirement": "python-multipart>=0.0.9,<1",
+      "ok": true,
+      "detail": "Would make no changes"
+    },
+    {
+      "python": "3.15.2",
+      "requirement": "cryptography>=42,<51",
+      "ok": true,
+      "detail": " + cryptography==50.0.2"
+    },
+    {
+      "python": "3.15.2",
+      "requirement": "qrcode[pil]",
+      "ok": true,
+      "detail": " + qrcode==8.2"
+    },
+    {
+      "python": "3.15.2",
+      "requirement": "google-genai>=3.0.0,<4",
+      "ok": true,
+      "detail": "Would make no changes"
+    },
+    {
+      "python": "3.15.2",
+      "requirement": "google-generativeai>=0.8.6,<0.9",
+      "ok": true,
+      "detail": "Would make no changes"
+    },
+    {
+      "python": "3.15.2",
+      "requirement": "edge-tts>=7.3.1,<8",
+      "ok": true,
+      "detail": " + yarl==1.25.1"
+    },
+    {
+      "python": "3.15.2",
+      "requirement": "websockets>=15,<18",
+      "ok": true,
+      "detail": "Would make no changes"
+    },
+    {
+      "python": "3.15.2",
+      "requirement": "websocket-client>=1.8,<2",
+      "ok": true,
+      "detail": "Would make no changes"
+    },
+    {
+      "python": "3.15.2",
+      "requirement": "httpx>=0.28,<1",
+      "ok": true,
+      "detail": "Would make no changes"
+    },
+    {
+      "python": "3.15.2",
+      "requirement": "aiohttp>=3.10,<4",
+      "ok": true,
+      "detail": " + yarl==1.25.1"
+    },
+    {
+      "python": "3.15.2",
+      "requirement": "sounddevice",
+      "ok": true,
+      "detail": "Would make no changes"
+    },
+    {
+      "python": "3.15.2",
+      "requirement": "pyaudio; python_version < \"3.15\"",
+      "ok": true,
+      "detail": "Would make no changes"
+    },
+    {
+      "python": "3.15.2",
+      "requirement": "PyQt6>=6.7,<7",
+      "ok": true,
+      "detail": "Would make no changes"
+    },
+    {
+      "python": "3.15.2",
+      "requirement": "PyQt6-WebEngine>=6.7,<7",
+      "ok": true,
+      "detail": "Would make no changes"
+    },
+    {
+      "python": "3.15.2",
+      "requirement": "pyautogui",
+      "ok": true,
+      "detail": "Would make no changes"
+    },
+    {
+      "python": "3.15.2",
+      "requirement": "pyperclip",
+      "ok": true,
+      "detail": "Would make no changes"
+    },
+    {
+      "python": "3.15.2",
+      "requirement": "pygetwindow",
+      "ok": true,
+      "detail": "Would make no changes"
+    },
+    {
+      "python": "3.15.2",
+      "requirement": "pywinauto",
+      "ok": true,
+      "detail": " + pywinauto==0.6.9"
+    },
+    {
+      "python": "3.15.2",
+      "requirement": "comtypes",
+      "ok": true,
+      "detail": " + comtypes==1.5.0"
+    },
+    {
+      "python": "3.15.2",
+      "requirement": "pycaw",
+      "ok": true,
+      "detail": " + pycaw==20260927"
+    },
+    {
+      "python": "3.15.2",
+      "requirement": "psutil",
+      "ok": true,
+      "detail": "Would make no changes"
+    },
+    {
+      "python": "3.15.2",
+      "requirement": "win10toast",
+      "ok": true,
+      "detail": " + win10toast==0.9"
+    },
+    {
+      "python": "3.15.2",
+      "requirement": "send2trash",
+      "ok": true,
+      "detail": " + send2trash==2.2.0"
+    },
+    {
+      "python": "3.15.2",
+      "requirement": "speedtest-cli",
+      "ok": true,
+      "detail": "Would make no changes"
+    },
+    {
+      "python": "3.15.2",
+      "requirement": "pillow",
+      "ok": true,
+      "detail": "Would make no changes"
+    },
+    {
+      "python": "3.15.2",
+      "requirement": "opencv-python",
+      "ok": true,
+      "detail": " + opencv-python==5.1.0.95"
+    },
+    {
+      "python": "3.15.2",
+      "requirement": "numpy",
+      "ok": true,
+      "detail": "Would make no changes"
+    },
+    {
+      "python": "3.15.2",
+      "requirement": "mediapipe",
+      "ok": true,
+      "detail": " + opencv-contrib-python==5.1.0.95"
+    },
+    {
+      "python": "3.15.2",
+      "requirement": "mss",
+      "ok": true,
+      "detail": "Would make no changes"
+    },
+    {
+      "python": "3.15.2",
+      "requirement": "matplotlib",
+      "ok": true,
+      "detail": "Would make no changes"
+    },
+    {
+      "python": "3.15.2",
+      "requirement": "openpyxl",
+      "ok": true,
+      "detail": "Would make no changes"
+    },
+    {
+      "python": "3.15.2",
+      "requirement": "python-pptx",
+      "ok": true,
+      "detail": "Would make no changes"
+    },
+    {
+      "python": "3.15.2",
+      "requirement": "python-docx",
+      "ok": true,
+      "detail": "Would make no changes"
+    },
+    {
+      "python": "3.15.2",
+      "requirement": "reportlab",
+      "ok": true,
+      "detail": "Would make no changes"
+    },
+    {
+      "python": "3.15.2",
+      "requirement": "lxml<6.2.1",
+      "ok": true,
+      "detail": " + lxml==6.2.0"
+    },
+    {
+      "python": "3.15.2",
+      "requirement": "requests",
+      "ok": true,
+      "detail": "Would make no changes"
+    },
+    {
+      "python": "3.15.2",
+      "requirement": "paho-mqtt>=2,<3",
+      "ok": true,
+      "detail": "Would make no changes"
+    },
+    {
+      "python": "3.15.2",
+      "requirement": "python-kasa",
+      "ok": true,
+      "detail": " + yarl==1.25.1"
+    },
+    {
+      "python": "3.15.2",
+      "requirement": "beautifulsoup4",
+      "ok": true,
+      "detail": " + soupsieve==4.1.4"
+    },
+    {
+      "python": "3.15.2",
+      "requirement": "duckduckgo-search",
+      "ok": true,
+      "detail": "Would make no changes"
+    },
+    {
+      "python": "3.15.2",
+      "requirement": "playwright",
+      "ok": true,
+      "detail": "Would make no changes"
+    },
+    {
+      "python": "3.15.2",
+      "requirement": "instagrapi",
+      "ok": true,
+      "detail": " + pysocks==1.7.1"
+    },
+    {
+      "python": "3.15.2",
+      "requirement": "youtube-transcript-api",
+      "ok": true,
+      "detail": " + youtube-transcript-api==1.2.6"
+    },
+    {
+      "python": "3.15.2",
+      "requirement": "discord.py",
+      "ok": true,
+      "detail": " + yarl==1.25.1"
+    },
+    {
+      "python": "3.12.3",
+      "requirement": "fastapi>=0.115,<1",
+      "ok": true,
+      "detail": "Would make no changes"
+    },
+    {
+      "python": "3.12.3",
+      "requirement": "uvicorn[standard]>=0.30,<1",
+      "ok": true,
+      "detail": " + watchfiles==1.3.0"
+    },
+    {
+      "python": "3.12.3",
+      "requirement": "python-multipart>=0.0.9,<1",
+      "ok": true,
+      "detail": "Would make no changes"
+    },
+    {
+      "python": "3.12.3",
+      "requirement": "cryptography>=42,<51",
+      "ok": true,
+      "detail": " + cryptography==50.0.2"
+    },
+    {
+      "python": "3.12.3",
+      "requirement": "qrcode[pil]",
+      "ok": true,
+      "detail": " + qrcode==8.2"
+    },
+    {
+      "python": "3.12.3",
+      "requirement": "google-genai>=3.0.0,<4",
+      "ok": true,
+      "detail": "Would make no changes"
+    },
+    {
+      "python": "3.12.3",
+      "requirement": "google-generativeai>=0.8.6,<0.9",
+      "ok": true,
+      "detail": " + uritemplate==4.2.0"
+    },
+    {
+      "python": "3.12.3",
+      "requirement": "edge-tts>=7.3.1,<8",
+      "ok": true,
+      "detail": " + yarl==1.25.1"
+    },
+    {
+      "python": "3.12.3",
+      "requirement": "websockets>=15,<18",
+      "ok": true,
+      "detail": "Would make no changes"
+    },
+    {
+      "python": "3.12.3",
+      "requirement": "websocket-client>=1.8,<2",
+      "ok": true,
+      "detail": "Would make no changes"
+    },
+    {
+      "python": "3.12.3",
+      "requirement": "httpx>=0.28,<1",
+      "ok": true,
+      "detail": "Would make no changes"
+    },
+    {
+      "python": "3.12.3",
+      "requirement": "aiohttp>=3.10,<4",
+      "ok": true,
+      "detail": " + yarl==1.25.1"
+    },
+    {
+      "python": "3.12.3",
+      "requirement": "sounddevice",
+      "ok": true,
+      "detail": "Would make no changes"
+    },
+    {
+      "python": "3.12.3",
+      "requirement": "pyaudio; python_version < \"3.15\"",
+      "ok": true,
+      "detail": " + pyaudio==0.2.14"
+    },
+    {
+      "python": "3.12.3",
+      "requirement": "PyQt6>=6.7,<7",
+      "ok": true,
+      "detail": "Would make no changes"
+    },
+    {
+      "python": "3.12.3",
+      "requirement": "PyQt6-WebEngine>=6.7,<7",
+      "ok": true,
+      "detail": "Would make no changes"
+    },
+    {
+      "python": "3.12.3",
+      "requirement": "pyautogui",
+      "ok": true,
+      "detail": "Would make no changes"
+    },
+    {
+      "python": "3.12.3",
+      "requirement": "pyperclip",
+      "ok": true,
+      "detail": "Would make no changes"
+    },
+    {
+      "python": "3.12.3",
+      "requirement": "pygetwindow",
+      "ok": true,
+      "detail": "Would make no changes"
+    },
+    {
+      "python": "3.12.3",
+      "requirement": "pywinauto",
+      "ok": true,
+      "detail": " + pywinauto==0.6.9"
+    },
+    {
+      "python": "3.12.3",
+      "requirement": "comtypes",
+      "ok": true,
+      "detail": " + comtypes==1.5.0"
+    },
+    {
+      "python": "3.12.3",
+      "requirement": "pycaw",
+      "ok": true,
+      "detail": " + pycaw==20260927"
+    },
+    {
+      "python": "3.12.3",
+      "requirement": "psutil",
+      "ok": true,
+      "detail": "Would make no changes"
+    },
+    {
+      "python": "3.12.3",
+      "requirement": "win10toast",
+      "ok": true,
+      "detail": " + win10toast==0.9"
+    },
+    {
+      "python": "3.12.3",
+      "requirement": "send2trash",
+      "ok": true,
+      "detail": " + send2trash==2.2.0"
+    },
+    {
+      "python": "3.12.3",
+      "requirement": "speedtest-cli",
+      "ok": true,
+      "detail": "Would make no changes"
+    },
+    {
+      "python": "3.12.3",
+      "requirement": "pillow",
+      "ok": true,
+      "detail": "Would make no changes"
+    },
+    {
+      "python": "3.12.3",
+      "requirement": "opencv-python",
+      "ok": true,
+      "detail": " + opencv-python==5.1.0.95"
+    },
+    {
+      "python": "3.12.3",
+      "requirement": "numpy",
+      "ok": true,
+      "detail": "Would make no changes"
+    },
+    {
+      "python": "3.12.3",
+      "requirement": "mediapipe",
+      "ok": true,
+      "detail": " + opencv-contrib-python==5.1.0.95"
+    },
+    {
+      "python": "3.12.3",
+      "requirement": "mss",
+      "ok": true,
+      "detail": "Would make no changes"
+    },
+    {
+      "python": "3.12.3",
+      "requirement": "matplotlib",
+      "ok": true,
+      "detail": "Would make no changes"
+    },
+    {
+      "python": "3.12.3",
+      "requirement": "openpyxl",
+      "ok": true,
+      "detail": "Would make no changes"
+    },
+    {
+      "python": "3.12.3",
+      "requirement": "python-pptx",
+      "ok": true,
+      "detail": "Would make no changes"
+    },
+    {
+      "python": "3.12.3",
+      "requirement": "python-docx",
+      "ok": true,
+      "detail": "Would make no changes"
+    },
+    {
+      "python": "3.12.3",
+      "requirement": "reportlab",
+      "ok": true,
+      "detail": "Would make no changes"
+    },
+    {
+      "python": "3.12.3",
+      "requirement": "lxml<6.2.1",
+      "ok": true,
+      "detail": " + lxml==6.2.0"
+    },
+    {
+      "python": "3.12.3",
+      "requirement": "requests",
+      "ok": true,
+      "detail": "Would make no changes"
+    },
+    {
+      "python": "3.12.3",
+      "requirement": "paho-mqtt>=2,<3",
+      "ok": true,
+      "detail": "Would make no changes"
+    },
+    {
+      "python": "3.12.3",
+      "requirement": "python-kasa",
+      "ok": true,
+      "detail": " + yarl==1.25.1"
+    },
+    {
+      "python": "3.12.3",
+      "requirement": "beautifulsoup4",
+      "ok": true,
+      "detail": " + soupsieve==4.1.4"
+    },
+    {
+      "python": "3.12.3",
+      "requirement": "duckduckgo-search",
+      "ok": true,
+      "detail": "Would make no changes"
+    },
+    {
+      "python": "3.12.3",
+      "requirement": "playwright",
+      "ok": true,
+      "detail": "Would make no changes"
+    },
+    {
+      "python": "3.12.3",
+      "requirement": "instagrapi",
+      "ok": true,
+      "detail": " + pysocks==1.7.1"
+    },
+    {
+      "python": "3.12.3",
+      "requirement": "youtube-transcript-api",
+      "ok": true,
+      "detail": " + youtube-transcript-api==1.2.6"
+    },
+    {
+      "python": "3.12.3",
+      "requirement": "discord.py",
+      "ok": true,
+      "detail": " + yarl==1.25.1"
+    }
+  ]
+}

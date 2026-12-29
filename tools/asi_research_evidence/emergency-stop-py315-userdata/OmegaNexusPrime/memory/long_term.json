@@ -1,0 +1,19 @@
+{
+  "identity": {},
+  "preferences": {},
+  "projects": {},
+  "relationships": {},
+  "wishes": {},
+  "notes": {
+    "phase_f_test_key": {
+      "value": "integration probe",
+      "updated": "2026-12-19",
+      "provenance": "unverified",
+      "verified": false,
+      "version": 1,
+      "record_id": "32ee7724abee4b8081044fd0936a0a5a",
+      "conflict_status": "unassessed",
+      "conflicts_with": []
+    }
+  }
+}

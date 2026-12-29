@@ -1,0 +1,172 @@
+{
+  "scope": "Textbook and illustrative inputs; no physical measurements were performed.",
+  "examples": [
+    {
+      "model": "kinetic_energy",
+      "schema": {
+        "inputs": {
+          "mass_kg": "kg",
+          "speed_m_s": "m/s"
+        },
+        "outputs": {
+          "energy_j": "J"
+        },
+        "assumptions": [
+          "Classical, nonrelativistic translational motion."
+        ],
+        "source": "https://openstax.org/books/university-physics-volume-1/pages/7-2-kinetic-energy"
+      },
+      "result": {
+        "ok": true,
+        "model": "kinetic_energy",
+        "inputs": {
+          "mass_kg": 30.0,
+          "speed_m_s": 0.5
+        },
+        "outputs": {
+          "energy_j": 3.75
+        },
+        "units": {
+          "energy_j": "J"
+        },
+        "checks": {
+          "twice_energy_equals_mass_speed_squared": true
+        },
+        "assumptions": [
+          "Classical, nonrelativistic translational motion."
+        ],
+        "warnings": [],
+        "verification_scope": "Equation consistency only; empirical validity requires observations."
+      }
+    },
+    {
+      "model": "ideal_gas_pressure",
+      "schema": {
+        "inputs": {
+          "amount_mol": "mol",
+          "temperature_k": "K",
+          "volume_m3": "m³"
+        },
+        "outputs": {
+          "pressure_pa": "Pa"
+        },
+        "assumptions": [
+          "Ideal gas at thermodynamic equilibrium.",
+          "Temperature is absolute."
+        ],
+        "source": "https://physics.nist.gov/cgi-bin/cuu/Value?r="
+      },
+      "result": {
+        "ok": true,
+        "model": "ideal_gas_pressure",
+        "inputs": {
+          "amount_mol": 1.0,
+          "temperature_k": 273.15,
+          "volume_m3": 0.02241396954
+        },
+        "outputs": {
+          "pressure_pa": 101325.000022667
+        },
+        "units": {
+          "pressure_pa": "Pa"
+        },
+        "checks": {
+          "pv_equals_nrt": true
+        },
+        "assumptions": [
+          "Ideal gas at thermodynamic equilibrium.",
+          "Temperature is absolute."
+        ],
+        "warnings": [],
+        "verification_scope": "Equation consistency only; empirical validity requires observations."
+      }
+    },
+    {
+      "model": "circular_orbit",
+      "schema": {
+        "inputs": {
+          "mu_m3_s2": "m³/s²",
+          "radius_m": "m"
+        },
+        "outputs": {
+          "speed_m_s": "m/s",
+          "period_s": "s"
+        },
+        "assumptions": [
+          "Newtonian circular orbit around a dominant central body.",
+          "Radius is measured from the central body's center.",
+          "Perturbations and the orbiting body's mass are neglected."
+        ],
+        "source": "https://openstax.org/books/university-physics-volume-1/pages/13-4-satellite-orbits-and-energy"
+      },
+      "result": {
+        "ok": true,
+        "model": "circular_orbit",
+        "inputs": {
+          "mu_m3_s2": 398601200000000.0,
+          "radius_m": 6778000.0
+        },
+        "outputs": {
+          "speed_m_s": 7668.642968662728,
+          "period_s": 5553.450615199225
+        },
+        "units": {
+          "speed_m_s": "m/s",
+          "period_s": "s"
+        },
+        "checks": {
+          "speed_squared_radius_equals_mu": true,
+          "distance_equals_speed_times_period": true
+        },
+        "assumptions": [
+          "Newtonian circular orbit around a dominant central body.",
+          "Radius is measured from the central body's center.",
+          "Perturbations and the orbiting body's mass are neglected."
+        ],
+        "warnings": [],
+        "verification_scope": "Equation consistency only; empirical validity requires observations."
+      }
+    },
+    {
+      "model": "resistor_power",
+      "schema": {
+        "inputs": {
+          "current_a": "A",
+          "resistance_ohm": "Ω"
+        },
+        "outputs": {
+          "power_w": "W",
+          "voltage_v": "V"
+        },
+        "assumptions": [
+          "Ideal ohmic resistor with constant resistance."
+        ],
+        "source": "https://openstax.org/books/university-physics-volume-2/pages/9-key-equations"
+      },
+      "result": {
+        "ok": true,
+        "model": "resistor_power",
+        "inputs": {
+          "current_a": 2.0,
+          "resistance_ohm": 3.0
+        },
+        "outputs": {
+          "power_w": 12.0,
+          "voltage_v": 6.0
+        },
+        "units": {
+          "power_w": "W",
+          "voltage_v": "V"
+        },
+        "checks": {
+          "power_equals_voltage_times_current": true
+        },
+        "assumptions": [
+          "Ideal ohmic resistor with constant resistance."
+        ],
+        "warnings": [],
+        "verification_scope": "Equation consistency only; empirical validity requires observations."
+      }
+    }
+  ]
+}

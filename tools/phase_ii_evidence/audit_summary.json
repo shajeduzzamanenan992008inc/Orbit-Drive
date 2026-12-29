@@ -1,0 +1,106 @@
+{
+  "generated_at": "2026-12-10T17:56:05Z",
+  "python": "3.12.3",
+  "platform": "Linux-4.19.0-gvisor-x86_64-with-glibc2.39",
+  "elapsed_seconds": 12.17,
+  "registry": {
+    "total": 95,
+    "by_category": {
+      "intelligence": 4,
+      "memory": 4,
+      "security": 3,
+      "backup": 3,
+      "agents": 5,
+      "automation": 1,
+      "skills": 13,
+      "actions": 18,
+      "plugins": 1,
+      "system": 6,
+      "calendar": 1,
+      "documents": 4,
+      "geospatial": 5,
+      "weather": 1,
+      "monitors": 3,
+      "workspace": 1,
+      "media": 1,
+      "notes": 1,
+      "features": 20
+    },
+    "loaded": [
+      "load_actions",
+      "load_agents",
+      "load_features",
+      "load_operations",
+      "load_plugins",
+      "load_skills"
+    ],
+    "note": "ai.capabilities lists every source, including actions and plugins, which are imported on first use"
+  },
+  "total": 95,
+  "status": {
+    "DISCOVERABLE_ONLY": 63,
+    "UNAVAILABLE": 4,
+    "VERIFIED": 28
+  },
+  "by_source": {
+    "action": 18,
+    "agent": 2,
+    "core": 19,
+    "operation": 23,
+    "feature": 20,
+    "plugin": 1,
+    "skill": 12
+  },
+  "by_category": {
+    "actions": 18,
+    "agents": 5,
+    "automation": 1,
+    "backup": 3,
+    "calendar": 1,
+    "documents": 4,
+    "features": 20,
+    "geospatial": 5,
+    "intelligence": 4,
+    "media": 1,
+    "memory": 4,
+    "monitors": 3,
+    "notes": 1,
+    "plugins": 1,
+    "security": 3,
+    "skills": 13,
+    "system": 6,
+    "weather": 1,
+    "workspace": 1
+  },
+  "executions_attempted": 28,
+  "executions_verified": 28,
+  "executions_failed": [],
+  "execution_kinds": {
+    "read_only": 21,
+    "writes_file": 4,
+    "live_network": 3
+  },
+  "security": {
+    "refusal_ok": false,
+    "refusal_risk": "admin",
+    "refusal_error": "backup.create is an administrative capability; it needs the user's explicit approval, and model output cannot grant that",
+    "audit_records_before": 200,
+    "audit_records_after": 200,
+    "denial_recorded": true,
+    "verified": true
+  },
+  "phase_h_diff": {
+    "phase_h_count": 95,
+    "current_count": 95,
+    "missing_now": [],
+    "added_since": [],
+    "import_probe": {},
+    "explanation": ""
+  },
+  "audit_chain": {
+    "ok": true,
+    "reason": "verified",
+    "segments": 1,
+    "records": 304
+  }
+}

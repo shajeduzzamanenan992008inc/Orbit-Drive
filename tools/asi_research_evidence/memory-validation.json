@@ -1,0 +1,30 @@
+{
+  "status": "validated for local regression scope",
+  "source_reports": [
+    "research-tests-3.15.2.xml",
+    "research-tests-3.12.3.xml"
+  ],
+  "python_versions": {
+    "3.15.2": {"selected_memory_and_knowledge_tests": 14, "failed": 0, "errors": 0},
+    "3.12.3": {"selected_memory_and_knowledge_tests": 14, "failed": 0, "errors": 0}
+  },
+  "test_modules": [
+    "tests/test_memory_recall.py",
+    "tests/test_phase_vii_knowledge.py",
+    "tests/test_memory_backup.py",
+    "tests/test_knowledge_index.py",
+    "tests/test_knowledge_evaluation.py"
+  ],
+  "covered_behaviors": [
+    "Memory provenance and version lineage",
+    "Conflicted and expired record exclusion",
+    "Checksum-validated backup and recovery into a new destination",
+    "WAL-aware SQLite backup behavior",
+    "Local lexical retrieval with exact provenance references",
+    "Reproducible retrieval metrics on a synthetic fixture"
+  ],
+  "limitations": [
+    "The selected tests use temporary local stores; they do not exercise user-specific live memory data.",
+    "Cross-store migration, semantic retrieval quality and independent held-out evaluation remain unverified."
+  ]
+}

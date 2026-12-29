@@ -1,0 +1,92 @@
+{
+  "generated_at": "2026-12-17T16:39:14Z",
+  "node_available": true,
+  "inline_scripts": [
+    {
+      "page": "assets/web_background/index.html",
+      "index": 0,
+      "ok": true,
+      "exit_code": 0,
+      "error": ""
+    },
+    {
+      "page": "assets/web_background/index.html",
+      "index": 1,
+      "ok": true,
+      "exit_code": 0,
+      "error": ""
+    },
+    {
+      "page": "assets/globe/index.html",
+      "index": 2,
+      "ok": true,
+      "exit_code": 0,
+      "error": ""
+    },
+    {
+      "page": "assets/radar/index.html",
+      "index": 1,
+      "ok": true,
+      "exit_code": 0,
+      "error": ""
+    },
+    {
+      "page": "assets/space_cleaner/index.html",
+      "index": 1,
+      "ok": true,
+      "exit_code": 0,
+      "error": ""
+    }
+  ],
+  "local_scripts": [
+    {
+      "path": "assets/web_background/CopyShader.js",
+      "ok": true,
+      "exit_code": 0,
+      "error": ""
+    },
+    {
+      "path": "assets/web_background/EffectComposer.js",
+      "ok": true,
+      "exit_code": 0,
+      "error": ""
+    },
+    {
+      "path": "assets/web_background/LuminosityHighPassShader.js",
+      "ok": true,
+      "exit_code": 0,
+      "error": ""
+    },
+    {
+      "path": "assets/web_background/OrbitControls.js",
+      "ok": true,
+      "exit_code": 0,
+      "error": ""
+    },
+    {
+      "path": "assets/web_background/RenderPass.js",
+      "ok": true,
+      "exit_code": 0,
+      "error": ""
+    },
+    {
+      "path": "assets/web_background/ShaderPass.js",
+      "ok": true,
+      "exit_code": 0,
+      "error": ""
+    },
+    {
+      "path": "assets/web_background/three.min.js",
+      "ok": true,
+      "exit_code": 0,
+      "error": ""
+    },
+    {
+      "path": "assets/web_background/UnrealBloomPass.js",
+      "ok": true,
+      "exit_code": 0,
+      "error": ""
+    }
+  ],
+  "errors": []
+}

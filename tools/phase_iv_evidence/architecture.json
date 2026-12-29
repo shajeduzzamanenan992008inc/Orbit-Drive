@@ -1,0 +1,401 @@
+{
+  "generated_at": "2026-12-11T09:46:59Z",
+  "elapsed_seconds": 5.98,
+  "python": "3.15.2",
+  "orchestrator_classes": [
+    {
+      "file": "core/intelligence/orchestrator.py",
+      "line": 98,
+      "text": "class UnifiedAIOrchestrator:"
+    },
+    {
+      "file": "core/subagent_orchestrator.py",
+      "line": 127,
+      "text": "class SubagentOrchestrator:"
+    }
+  ],
+  "orchestrator_instance": "UnifiedAIOrchestrator",
+  "registry_classes": [
+    {
+      "file": "actions/browser_control.py",
+      "line": 1058,
+      "text": "class _SessionRegistry:"
+    },
+    {
+      "file": "core/action_loader.py",
+      "line": 121,
+      "text": "class ActionRegistry:"
+    },
+    {
+      "file": "core/dynamic_registry.py",
+      "line": 100,
+      "text": "class DynamicToolRegistry:"
+    },
+    {
+      "file": "core/evolution/gaps.py",
+      "line": 124,
+      "text": "class CapabilityRegistry:"
+    },
+    {
+      "file": "core/intelligence/agents.py",
+      "line": 85,
+      "text": "class AgentRegistry:"
+    },
+    {
+      "file": "core/intelligence/capabilities.py",
+      "line": 139,
+      "text": "class CapabilityRegistry:"
+    },
+    {
+      "file": "core/intelligence/providers.py",
+      "line": 55,
+      "text": "class ModelProviderRegistry:"
+    },
+    {
+      "file": "core/intelligence/registry.py",
+      "line": 176,
+      "text": "class RegistryError(ValueError):"
+    },
+    {
+      "file": "core/intelligence/registry.py",
+      "line": 194,
+      "text": "class UniversalCapabilityRegistry:"
+    },
+    {
+      "file": "core/plugin_loader.py",
+      "line": 74,
+      "text": "class PluginRegistry:"
+    },
+    {
+      "file": "smart_home/service.py",
+      "line": 24,
+      "text": "class ProviderRegistry:"
+    }
+  ],
+  "other_brain_classes": [
+    {
+      "file": "core/cloud.py",
+      "line": 960,
+      "text": "class Brain:"
+    },
+    {
+      "file": "core/local_brain.py",
+      "line": 43,
+      "text": "class LocalBrain:"
+    }
+  ],
+  "provider_calls_outside_adapters": [
+    {
+      "file": "actions/call_assistant.py",
+      "line": 465,
+      "text": "from google import genai"
+    },
+    {
+      "file": "actions/call_assistant.py",
+      "line": 502,
+      "text": "from google import genai"
+    },
+    {
+      "file": "actions/call_assistant.py",
+      "line": 532,
+      "text": "from google import genai"
+    },
+    {
+      "file": "actions/call_assistant.py",
+      "line": 562,
+      "text": "from google import genai"
+    },
+    {
+      "file": "actions/computer_control.py",
+      "line": 470,
+      "text": "from google import genai"
+    },
+    {
+      "file": "actions/flight_finder.py",
+      "line": 151,
+      "text": "from google import genai as _genai"
+    },
+    {
+      "file": "actions/meeting_assistant.py",
+      "line": 18,
+      "text": "from google import genai"
+    },
+    {
+      "file": "actions/screen_processor.py",
+      "line": 24,
+      "text": "from google import genai"
+    },
+    {
+      "file": "core/live_voice_engine.py",
+      "line": 659,
+      "text": "from google import genai"
+    },
+    {
+      "file": "core/llm_client.py",
+      "line": 11,
+      "text": "\"llm_provider\": \"openai\""
+    },
+    {
+      "file": "core/llm_client.py",
+      "line": 45,
+      "text": "\"llm_provider\": \"ollama\",   # \"ollama\" | \"openai\""
+    },
+    {
+      "file": "core/llm_client.py",
+      "line": 50,
+      "text": "\"\"\"Returns 'ollama' or 'openai' (covers LM Studio, LocalAI, Jan, etc.).\"\"\""
+    },
+    {
+      "file": "core/llm_client.py",
+      "line": 52,
+      "text": "return \"openai\" if raw in (\"openai\", \"lmstudio\", \"localai\", \"jan\", \"llamacpp\") else \"ollama\""
+    },
+    {
+      "file": "core/llm_client.py",
+      "line": 71,
+      "text": "if provider == \"openai\":"
+    },
+    {
+      "file": "core/llm_client.py",
+      "line": 149,
+      "text": "if provider == \"openai\":"
+    },
+    {
+      "file": "core/llm_client.py",
+      "line": 243,
+      "text": "if provider == \"openai\":"
+    },
+    {
+      "file": "core/llm_client.py",
+      "line": 504,
+      "text": "if provider == \"openai\":"
+    },
+    {
+      "file": "discord_bot.py",
+      "line": 34,
+      "text": "from google import genai"
+    },
+    {
+      "file": "engine/command.py",
+      "line": 1686,
+      "text": "'chatgpt': 'https://chat.openai.com',"
+    },
+    {
+      "file": "engine/dual_ai.py",
+      "line": 726,
+      "text": "import google.generativeai as genai"
+    },
+    {
+      "file": "engine/dual_ai_broken.py",
+      "line": 618,
+      "text": "import google.generativeai as genai"
+    },
+    {
+      "file": "engine/gemini_advanced_vision.py",
+      "line": 32,
+      "text": "import google.generativeai as genai"
+    },
+    {
+      "file": "engine/new_features.py",
+      "line": 7164,
+      "text": "URL: https://www.openai.com"
+    },
+    {
+      "file": "engine/voice_advanced_ai.py",
+      "line": 203,
+      "text": "import google.generativeai as genai"
+    },
+    {
+      "file": "linux/stage/nexus.py",
+      "line": 513,
+      "text": "\"wss://generativelanguage.googleapis.com/ws/\""
+    },
+    {
+      "file": "linux/stage/nexus.py",
+      "line": 597,
+      "text": "return (\"wss://generativelanguage.googleapis.com/ws/\""
+    },
+    {
+      "file": "linux/stage/nexus_modules/gemini_rest.py",
+      "line": 50,
+      "text": "url = f\"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent?key={key}\""
+    },
+    {
+      "file": "linux/stage/setup_omega_nexus_prime_coder.py",
+      "line": 137,
+      "text": "\"anthropic\": keys.get(\"ANTHROPIC_API_KEY\", \"\"),"
+    },
+    {
+      "file": "linux/stage/setup_omega_nexus_prime_coder.py",
+      "line": 155,
+      "text": "if config[\"apiKeys\"][\"anthropic\"] and not config[\"apiKeys\"][\"gemini\"]:"
+    },
+    {
+      "file": "linux/stage/setup_omega_nexus_prime_coder.py",
+      "line": 156,
+      "text": "config[\"provider\"] = \"anthropic\""
+    },
+    {
+      "file": "linux/stage/website_builder/agents/content_agent.py",
+      "line": 12,
+      "text": "import google.generativeai as genai"
+    },
+    {
+      "file": "linux/stage/website_builder/agents/generator_agent.py",
+      "line": 12,
+      "text": "import google.generativeai as genai"
+    },
+    {
+      "file": "linux/stage/website_builder/agents/planner_agent.py",
+      "line": 13,
+      "text": "import google.generativeai as genai"
+    },
+    {
+      "file": "main.py",
+      "line": 75,
+      "text": "from google import genai"
+    },
+    {
+      "file": "main.py",
+      "line": 1113,
+      "text": "\"description\": \"The Instagram username to look up (e.g. 'natgeo' or 'openai').\""
+    },
+    {
+      "file": "termux/omega_nexus_prime_termux/gemini.py",
+      "line": 9,
+      "text": "BASE = \"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent\""
+    },
+    {
+      "file": "termux/omega_nexus_prime_termux/phone_tools.py",
+      "line": 35,
+      "text": "\"termux\": \"com.termux\", \"files\": \"com.google.android.apps.nbu.files\", \"chatgpt\": \"com.openai.chatgpt\", \"gemini\": \"com.google.android.apps.bard\","
+    },
+    {
+      "file": "termux/omega_nexus_prime_termux/ui_html.py",
+      "line": 308,
+      "text": "var url=\"wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=\"+encodeURIComponent(L.cfg.key"
+    },
+    {
+      "file": "termux/omega_nexus_prime_termux/web.py",
+      "line": 76,
+      "text": "req = urllib.request.Request(\"https://generativelanguage.googleapis.com/v1beta/models?pageSize=1\", headers={\"x-goog-api-key\": key})"
+    },
+    {
+      "file": "termux/omega_nexus_prime_termux/web.py",
+      "line": 149,
+      "text": "self.send_header(\"Content-Security-Policy\", \"default-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' wss://generativelanguage.googleapis.co"
+    },
+    {
+      "file": "tests/test_action_operations.py",
+      "line": 231,
+      "text": "if \"genai.Client(\" in text or \"google.generativeai\" in text:"
+    }
+  ],
+  "provider_router": {
+    "engine": {
+      "kind": "gemini",
+      "label": "Gemini Live",
+      "detail": "the Live API holds the conversation"
+    },
+    "settings": {
+      "mode": "gemini",
+      "pipeline": {},
+      "sidecar": "",
+      "coding": "",
+      "gemini_key": false,
+      "error": ""
+    },
+    "sidecar": "",
+    "coding": "",
+    "local_available": [
+      {
+        "id": "openai_compat",
+        "kind": "llm",
+        "label": "OpenAI-compatible",
+        "note": "",
+        "local": true,
+        "available": true,
+        "configured": false,
+        "missing": [
+          "Address",
+          "Model"
+        ],
+        "selected_for": [],
+        "active": false,
+        "error": ""
+      }
+    ],
+    "reasons": [
+      "conversation → Gemini Live"
+    ]
+  },
+  "capabilities_registered": 95,
+  "capabilities_without_handler": [],
+  "capabilities_with_bad_schema": [
+    "op.calendar.upcoming",
+    "op.docs.pdf",
+    "op.docs.presentation",
+    "op.docs.spreadsheet",
+    "op.docs.word",
+    "op.geo.earthquakes",
+    "op.geo.geocode",
+    "op.geo.iss",
+    "op.geo.nearby",
+    "op.geo.weather",
+    "op.spotify.control",
+    "op.monitor.add",
+    "op.monitor.list",
+    "op.monitor.remove",
+    "op.notion.control",
+    "op.system.battery",
+    "op.system.diagnostics",
+    "op.system.health",
+    "op.system.metrics",
+    "op.system.storage",
+    "op.system.top_processes",
+    "op.weather.current",
+    "op.google.workspace"
+  ],
+  "capabilities_without_permissions": [],
+  "duplicate_features": [
+    {
+      "name": "ascii_banner",
+      "winner": "features/ascii_banner.py",
+      "skipped": "features/ascii_banner"
+    },
+    {
+      "name": "show_gif",
+      "winner": "features/show_gif.py",
+      "skipped": "features/show_gif"
+    },
+    {
+      "name": "show_headphones_image",
+      "winner": "features/show_headphones_image.py",
+      "skipped": "features/show_headphones_image"
+    },
+    {
+      "name": "system_monitor_ascii",
+      "winner": "features/system_monitor_ascii.py",
+      "skipped": "features/system_monitor_ascii"
+    }
+  ],
+  "local_only_request": {
+    "ok": false,
+    "provider": "",
+    "error": "local-only request, but no local provider is configured or installed — nothing will be sent to a cloud provider"
+  },
+  "local_only_stayed_local": true,
+  "discover_sample": [
+    "op.docs.word",
+    "tool.action.file_processor"
+  ],
+  "verdict": {
+    "single_orchestrator": false,
+    "single_registry": false,
+    "no_second_brain": false,
+    "no_unrouted_provider": false,
+    "all_capabilities_complete": false,
+    "local_only_honoured": true,
+    "duplicates_known": true
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "interface": "core.intelligence.context.UnifiedMemoryBridge",
+  "application_paths": [
+    "desktop prompts",
+    "voice memory tools",
+    "cloud memory tools",
+    "task recall",
+    "intent fact harvesting",
+    "memory panel list/delete"
+  ],
+  "new_json_records": "provenance-aware; hypothesis cannot be verified by metadata alone",
+  "legacy_sqlite_records": "read/list/delete through compatibility adapter; retained in place",
+  "legacy_provenance": "unclassified",
+  "sensitive_credentials_in_prompt_or_recall": false,
+  "expiry_filter": "covered by tests/test_phase_vi_evaluation.py",
+  "migration_or_backup_validation": "not performed"
+}

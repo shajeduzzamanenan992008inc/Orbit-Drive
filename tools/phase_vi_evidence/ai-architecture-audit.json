@@ -1,0 +1,25 @@
+{
+  "generated_from": "current Phase VI static audit",
+  "files": 1271,
+  "edges": 1318,
+  "canonical_orchestrator": "core.intelligence.orchestrator.UnifiedAIOrchestrator",
+  "canonical_registry": "core.intelligence.registry.UniversalCapabilityRegistry",
+  "active_cloud_loop": "core.cloud.CloudConversationAdapter delegates turns to the canonical orchestrator",
+  "active_direct_provider_file_count": 0,
+  "direct_provider_pattern_hits": [
+    "OMEGA_NEXUS_PRIME_DESKTOP/admin_and_build_tools/build_exe.py",
+    "OMEGA_NEXUS_PRIME_DESKTOP/website_builder/agents/content_agent.py",
+    "OMEGA_NEXUS_PRIME_DESKTOP/website_builder/agents/generator_agent.py",
+    "OMEGA_NEXUS_PRIME_DESKTOP/website_builder/agents/planner_agent.py",
+    "engine/dual_ai_broken.py",
+    "engine/ultimate_ai_executor_simple.py",
+    "linux/stage/website_builder/agents/content_agent.py",
+    "linux/stage/website_builder/agents/generator_agent.py",
+    "linux/stage/website_builder/agents/planner_agent.py",
+    "llm_client.py"
+  ],
+  "limitations": [
+    "This is a static repository audit; hardware, external services and UI behavior need live validation.",
+    "The disconnected legacy modules and package mirrors are inventoried separately and are not presumed active."
+  ]
+}

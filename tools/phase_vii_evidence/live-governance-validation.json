@@ -1,0 +1,26 @@
+{
+  "status": "unit_tested_live_runtime_not_verified",
+  "python_3_15_2": {
+    "passed": 29,
+    "failed": 0,
+    "log": "tools/phase_vii_evidence/test_results/pytest_py315_focused.log"
+  },
+  "python_3_12_3": {
+    "passed": 29,
+    "failed": 0,
+    "log": "tools/phase_vii_evidence/test_results/pytest_py312_focused.log"
+  },
+  "covered": [
+    "async and worker-thread capability handlers",
+    "schema, availability, timeout and cancellation outcomes",
+    "trusted interface approval versus spoofed handler context",
+    "conditional and fail-closed confirmation policy",
+    "HUD approval re-entry for dynamic agent skills",
+    "content-free Live tool evaluation records",
+    "pending, cancelled and expired confirmation states",
+    "memory provenance, version lineage and conflict filtering",
+    "benchmark byte integrity, split isolation and human-approval gates"
+  ],
+  "live_audio_or_external_tool_runs": 0,
+  "score_claims": []
+}

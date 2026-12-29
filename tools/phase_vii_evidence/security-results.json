@@ -1,0 +1,9 @@
+{
+  "status": "partial",
+  "test_suites": {
+    "phase_vi_governance": "see full logs",
+    "existing_security_regression": "see full logs"
+  },
+  "external_independent_audit": "not performed",
+  "production_security_claim": false
+}

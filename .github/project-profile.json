@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "project": {
+    "name": "Omega Nexus Prime",
+    "description": "AI voice assistant and website builder platform",
+    "type": "auto",
+    "criticality": "normal",
+    "languages": ["python", "javascript", "typescript"],
+    "platforms": ["windows", "linux", "android"],
+    "deploymentTargets": ["play_store", "github_pages"]
+  },
+  "governance": {
+    "dataClassification": ["unclassified"],
+    "securityBaseline": "strict",
+    "accessibilityRequired": true,
+    "changeApprovalRequiredForProduction": true
+  },
+  "ci": {
+    "enabled": true,
+    "noChecksPolicy": "warn",
+    "checks": []
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "generated_at": "2026-12-17T16:48:27Z",
+  "test_suites": [
+    {
+      "python": "Python 3.12.3",
+      "tests": 758,
+      "passed": 758,
+      "failures": 0,
+      "warnings": 13,
+      "elapsed_seconds": 397.75,
+      "security_permission_gateway_tests": 105,
+      "junit": "tools/phase_v_evidence/test_results/pytest_py312_final.xml",
+      "log": "tools/phase_v_evidence/test_results/pytest_py312_final.log"
+    },
+    {
+      "python": "Python 3.15.2",
+      "tests": 758,
+      "passed": 758,
+      "failures": 0,
+      "warnings": 13,
+      "elapsed_seconds": 287.54,
+      "security_permission_gateway_tests": 105,
+      "junit": "tools/phase_v_evidence/test_results/pytest_py315_final.xml",
+      "log": "tools/phase_v_evidence/test_results/pytest_py315_final.log"
+    }
+  ],
+  "current_capability_denial_probe": {
+    "denial_records_in_ledger": 90,
+    "audit_chain": {
+      "ok": true,
+      "reason": "verified",
+      "segments": 1,
+      "records": 904
+    }
+  },
+  "android_manifest": {
+    "cleartext_traffic_allowed": true,
+    "physical_device_review": "not performed; Android SDK/ADB unavailable"
+  },
+  "limits": [
+    "Test coverage and denial probes do not prove every security property.",
+    "No real message, payment, account mutation, or user-file deletion was performed.",
+    "Android transport security and physical-device pairing were not validated."
+  ],
+  "latest_audit_chain_after_end_to_end": {
+    "ok": true,
+    "reason": "verified",
+    "segments": 1,
+    "records": 909
+  },
+  "end_to_end_workflows": {
+    "total": 10,
+    "passed": 10
+  }
+}

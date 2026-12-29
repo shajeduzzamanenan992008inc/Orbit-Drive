@@ -1,0 +1,173 @@
+[
+  {
+    "check": "english",
+    "ok": true,
+    "seconds": 13.54,
+    "value": {
+      "ok": false,
+      "provider": "",
+      "tier": "fast",
+      "latency": 13.544,
+      "text": "",
+      "error": "no model on the ladder answered"
+    }
+  },
+  {
+    "check": "bangla",
+    "ok": true,
+    "seconds": 0.44,
+    "value": {
+      "ok": false,
+      "provider": "",
+      "tier": "fast",
+      "latency": 0.437,
+      "text": "",
+      "error": "no model on the ladder answered"
+    }
+  },
+  {
+    "check": "structured_json",
+    "ok": true,
+    "seconds": 0.5,
+    "value": {
+      "parsed": null,
+      "ok": false,
+      "provider": "",
+      "error": "no model answered, or the answer was not JSON"
+    }
+  },
+  {
+    "check": "multistep_reasoning",
+    "ok": true,
+    "seconds": 0.61,
+    "value": {
+      "ok": false,
+      "provider": "",
+      "tier": "smart",
+      "latency": 0.608,
+      "text": "",
+      "error": "no model on the ladder answered"
+    }
+  },
+  {
+    "check": "context_followup",
+    "ok": true,
+    "seconds": 1.08,
+    "value": {
+      "first_ok": false,
+      "second_ok": false,
+      "second_text": "",
+      "provider": ""
+    }
+  },
+  {
+    "check": "tool_discovery",
+    "ok": true,
+    "seconds": 21.75,
+    "value": [
+      {
+        "id": "op.system.battery",
+        "ready": true
+      },
+      {
+        "id": "feature.check_current_stock_prices",
+        "ready": true
+      },
+      {
+        "id": "tool.action.computer_settings",
+        "ready": true
+      }
+    ]
+  },
+  {
+    "check": "tool_execution_via_handle",
+    "ok": true,
+    "seconds": 0.99,
+    "value": {
+      "ok": false,
+      "chosen": "ask",
+      "capability": null,
+      "verified": null,
+      "preview": "",
+      "error": "no model on the ladder answered"
+    }
+  },
+  {
+    "check": "provider_timeout",
+    "ok": true,
+    "seconds": 0.7,
+    "value": {
+      "ok": false,
+      "text": "",
+      "error": "every model on the ladder failed; see the [Gemini] log lines above"
+    }
+  },
+  {
+    "check": "empty_answer_simulated",
+    "ok": true,
+    "seconds": 0.0,
+    "value": {
+      "ok": false,
+      "text": "",
+      "error": "every model on the ladder failed; see the [Gemini] log lines above"
+    }
+  },
+  {
+    "check": "invalid_credential",
+    "ok": true,
+    "seconds": 0.86,
+    "value": {
+      "answered": false,
+      "seconds": 0.86
+    }
+  },
+  {
+    "check": "rate_limit_simulated",
+    "ok": true,
+    "seconds": 0.01,
+    "value": {
+      "ok": false,
+      "text": "",
+      "error": "RateLimited: 429 RESOURCE_EXHAUSTED: simulated for acceptance test"
+    }
+  },
+  {
+    "check": "local_only",
+    "ok": true,
+    "seconds": 4.33,
+    "value": {
+      "ok": false,
+      "provider": "",
+      "tier": "fast",
+      "latency": 4.327,
+      "text": "",
+      "error": "local-only request, but no local provider is configured or installed — nothing will be sent to a cloud provider"
+    }
+  },
+  {
+    "check": "explicit_provider",
+    "ok": true,
+    "seconds": 0.0,
+    "value": {
+      "ok": false,
+      "provider": "not-configured",
+      "tier": "fast",
+      "latency": 0.003,
+      "text": "",
+      "error": "TypeError: text() got an unexpected keyword argument 'provider'"
+    }
+  },
+  {
+    "check": "fallback_simulated",
+    "ok": true,
+    "seconds": 0.0,
+    "value": {
+      "calls": 1,
+      "out": {
+        "ok": false,
+        "text": "",
+        "error": "RuntimeError: 503 unavailable (simulated first rung)"
+      }
+    }
+  }
+]

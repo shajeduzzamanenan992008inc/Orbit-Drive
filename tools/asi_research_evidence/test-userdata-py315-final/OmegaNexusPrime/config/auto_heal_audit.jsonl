@@ -1,0 +1,4 @@
+{"ts":1797654552.954,"event":"attempt","fingerprint":"3df4b2ba2cc7365d","attempt":1,"target":"test_action.py","line":10,"exception":"ZeroDivisionError","reason":""}
+{"ts":1797654552.99,"event":"success","fingerprint":"3df4b2ba2cc7365d","attempt":1,"target":"test_action.py","line":0,"exception":"ZeroDivisionError","reason":""}
+{"ts":1797656219.574,"event":"attempt","fingerprint":"3df4b2ba2cc7365d","attempt":1,"target":"test_action.py","line":10,"exception":"ZeroDivisionError","reason":""}
+{"ts":1797656219.578,"event":"success","fingerprint":"3df4b2ba2cc7365d","attempt":1,"target":"test_action.py","line":0,"exception":"ZeroDivisionError","reason":""}

@@ -1,0 +1,19 @@
+[
+  {
+    "session_id": "study_1797659407",
+    "subject": "Reading",
+    "target_duration_min": 15,
+    "started_at_str": "2026-12-19 11:50:07",
+    "ended_at_str": "2026-12-19 11:50:07",
+    "total_seconds": 0.0,
+    "active_focus_seconds": 0.0,
+    "distracted_seconds": 0.0,
+    "absent_seconds": 0.0,
+    "sleep_alerts": 0,
+    "phone_alerts": 0,
+    "absence_alerts": 0,
+    "focus_score": 0.0,
+    "is_completed": true,
+    "events": []
+  }
+]

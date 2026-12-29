@@ -1,0 +1,16 @@
+{
+  "status": "partial",
+  "record_schema": "core.intelligence.evaluation.TaskEvaluation",
+  "ledger": "bounded local JSONL for significant governed tool/conversation and Live Voice tool tasks",
+  "model_answer_confidence": null,
+  "model_only_result_status": "completed_unverified",
+  "live_tool_result_status": "completed_unverified without independent verifier",
+  "confirmation_outcomes": [
+    "confirmation_pending",
+    "cancelled",
+    "expired"
+  ],
+  "limitations": [
+    "Other legacy request paths and independent answer-accuracy scoring remain incomplete."
+  ]
+}

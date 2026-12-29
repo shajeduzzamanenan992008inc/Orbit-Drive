@@ -1,0 +1,7 @@
+{
+  "source": "tools/phase_vii_evidence/current_inventory/dependency-graph.json",
+  "sha256": "e30fff07673c78d32ee48b392704ce7f088ce13216dfeb39457e4e8b8c0db1f4",
+  "nodes": 1271,
+  "edges": 1318,
+  "graph_is_static": true
+}

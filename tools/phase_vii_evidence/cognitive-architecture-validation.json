@@ -1,0 +1,9 @@
+{
+  "status": "partial",
+  "orchestrator": "core.intelligence.orchestrator.UnifiedAIOrchestrator",
+  "registry": "core.intelligence.registry.UniversalCapabilityRegistry",
+  "cloud_and_task_tool_paths_governed": true,
+  "desktop_live_voice_adapter": "async registry adapter with schema/permission/availability/timeout/audit; live streaming remains specialized",
+  "dynamic_agent_skill_adapter": "shared capability registry plus HUD approval",
+  "agi_or_asi_claim": false
+}

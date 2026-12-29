@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "status": "partial",
+  "method": "Focused static source trace plus loopback runtime tests of central text routing and local tool-calling. No external provider, credential or third-party network service was used.",
+  "canonical_routes": [
+    {
+      "path": "core/gemini.py",
+      "role": "Central request router, model fallback ladder and sole current Gemini SDK client constructor in the core runtime.",
+      "client_constructor_lines": [
+        411,
+        509
+      ]
+    },
+    {
+      "path": "core/intelligence/transport.py",
+      "role": "Feature-facing request interface; ordinary generation delegates to core.gemini and special streaming uses its configured-client accessor."
+    },
+    {
+      "path": "core/intelligence/router.py",
+      "role": "Selects a service-specific provider by task and capability; local-only requests cannot append cloud rungs."
+    },
+    {
+      "path": "providers/registry.py",
+      "role": "Lazily loads a declared provider adapter; alternate provider network requests live in those adapters."
+    },
+    {
+      "path": "core/tasks/brain.py",
+      "role": "Tool-calling model loop shares the router and provider registry, including provider-configured local-only calls."
+    },
+    {
+      "path": "actions/dev_agent.py",
+      "role": "Active code-generation agent calls core.gemini with the configured coding provider override."
+    },
+    {
+      "path": "core/local_brain.py",
+      "role": "Compatibility surface for legacy local model callers; inference delegates to core.tasks.brain and providers.registry. Direct urllib calls remain only for Ollama availability and model-pull management."
+    }
+  ],
+  "special_transports": [
+    "Gemini Live voice and continuous screen/audio sessions obtain configured clients through core.intelligence.transport because they are streaming transports.",
+    "Provider implementations such as providers/llm_openai.py perform provider-specific HTTP requests behind providers.registry.",
+    "The application voice engine has its own live session transport; it does not create a separate feature model ladder."
+  ],
+  "legacy_candidates": [
+    {
+      "path": "llm_client.py",
+      "finding": "Contains a direct genai.Client constructor. No app-module caller or dynamic import reference was found in the scanned Python source."
+    },
+    {
+      "path": "core/llm_client.py",
+      "finding": "Contains direct local/OpenAI-compatible HTTP calls. No app-module caller or dynamic import reference was found in the scanned Python source."
+    },
+    {
+      "path": "core/local_llm.py",
+      "finding": "Contains a direct local-server HTTP call. Its only Python import reference found was tests/test_local_llm.py; capability inventory mentions it as text only."
+    },
+    {
+      "path": "actions/coding_agent.py",
+      "finding": "Contains a direct OpenAI-compatible HTTP call. It has no TOOL or PLUGIN declaration and no app-module caller; the action loader may import the module during discovery but does not register or invoke this function."
+    }
+  ],
+  "excluded_legacy_trees": [
+    "linux/stage/",
+    "OMEGA_NEXUS_PRIME_DESKTOP/website_builder/",
+    "engine/dual_ai_broken.py"
+  ],
+  "verified_routes": [
+    "Provider text mapping preserves user/assistant turn order, system instruction and temperature through the core router.",
+    "The active dev_agent path chooses its coding provider through memory.config_manager and calls core.gemini.call.",
+    "Catalog-backed services are discovered with separate IDs, so local Ollama and hosted OpenRouter have separate configured/local states.",
+    "LocalBrain.chat_complete converts legacy messages and tools to vendor-neutral turns and calls core.tasks.brain.ask with the registered Ollama adapter and local_only=True.",
+    "Local-only explicit routing produces one local provider rung; hosted catalog services are refused for local-only requests.",
+    "Loopback tests exercised core.gemini.call and the LocalBrain -> core.tasks.brain.ask -> router -> providers.registry path on Python 3.15.2 and 3.12.3; no external provider was contacted."
+  ],
+  "local_runtime_smoke": {
+    "tests": [
+      "tests/test_action_operations.py::test_central_provider_route_sends_chat_to_local_registered_adapter",
+      "tests/test_action_operations.py::test_local_brain_tool_call_uses_registered_provider_over_loopback"
+    ],
+    "python_versions": {
+      "3.15.2": "passed",
+      "3.12.3": "passed"
+    },
+    "transport": "127.0.0.1 loopback HTTP only",
+    "local_only_route_verified": true,
+    "external_provider_contacted": false,
+    "external_network_contacted": false
+  },
+  "remaining_checks": [
+    "Trace actual provider requests at runtime for desktop, dashboard, Android, Termux, live voice, task and plugin ingress.",
+    "Review build artifacts, external integrations and user-supplied plugins before declaring the legacy candidate modules unreachable.",
+    "Reconcile any host-side fast-intent handlers that still perform model or device work outside the capability registry.",
+    "The current test host has no Docker executable, so end-to-end self-improvement candidate execution remains unavailable."
+  ]
+}

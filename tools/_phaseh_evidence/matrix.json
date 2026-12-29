@@ -1,0 +1,2331 @@
+{
+  "matrix": {
+    "registry_load_seconds": 10.99,
+    "capabilities": 95,
+    "discovered": 95,
+    "schema_declared": 95,
+    "invalid_args_tested": 53,
+    "invalid_args_rejected": 53,
+    "permission_tested": 11,
+    "permission_denied": 11,
+    "not_ready": [
+      "automation.routines",
+      "op.spotify.control",
+      "op.notion.control",
+      "op.google.workspace"
+    ],
+    "rows": [
+      {
+        "id": "tool.action.background_tasks",
+        "registered": true,
+        "category": "actions",
+        "permissions": [
+          "read",
+          "write",
+          "network",
+          "execute"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [
+          "action"
+        ],
+        "strict": false,
+        "invalid_args": {
+          "accepted": false,
+          "risk": "invalid",
+          "error": "arguments do not match the capability: action is required"
+        },
+        "permission": null
+      },
+      {
+        "id": "tool.action.browser_control",
+        "registered": true,
+        "category": "actions",
+        "permissions": [
+          "read",
+          "write",
+          "system",
+          "network",
+          "execute"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [
+          "action"
+        ],
+        "strict": false,
+        "invalid_args": {
+          "accepted": false,
+          "risk": "invalid",
+          "error": "arguments do not match the capability: action is required"
+        },
+        "permission": null
+      },
+      {
+        "id": "tool.action.code_helper",
+        "registered": true,
+        "category": "actions",
+        "permissions": [
+          "read",
+          "write"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [
+          "action"
+        ],
+        "strict": false,
+        "invalid_args": {
+          "accepted": false,
+          "risk": "invalid",
+          "error": "arguments do not match the capability: action is required"
+        },
+        "permission": null
+      },
+      {
+        "id": "tool.action.computer_control",
+        "registered": true,
+        "category": "actions",
+        "permissions": [
+          "read",
+          "write",
+          "system"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [
+          "action"
+        ],
+        "strict": false,
+        "invalid_args": {
+          "accepted": false,
+          "risk": "invalid",
+          "error": "arguments do not match the capability: action is required"
+        },
+        "permission": null
+      },
+      {
+        "id": "tool.action.computer_settings",
+        "registered": true,
+        "category": "actions",
+        "permissions": [
+          "read",
+          "write",
+          "system"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [],
+        "strict": false,
+        "invalid_args": null,
+        "permission": null
+      },
+      {
+        "id": "tool.action.desktop_control",
+        "registered": true,
+        "category": "actions",
+        "permissions": [
+          "read",
+          "write",
+          "system",
+          "network"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [
+          "action"
+        ],
+        "strict": false,
+        "invalid_args": {
+          "accepted": false,
+          "risk": "invalid",
+          "error": "arguments do not match the capability: action is required"
+        },
+        "permission": null
+      },
+      {
+        "id": "tool.action.dev_agent",
+        "registered": true,
+        "category": "actions",
+        "permissions": [
+          "read",
+          "write",
+          "system",
+          "execute"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [
+          "description"
+        ],
+        "strict": false,
+        "invalid_args": {
+          "accepted": false,
+          "risk": "invalid",
+          "error": "arguments do not match the capability: description is required"
+        },
+        "permission": null
+      },
+      {
+        "id": "tool.action.file_controller",
+        "registered": true,
+        "category": "actions",
+        "permissions": [
+          "read",
+          "write"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [
+          "action"
+        ],
+        "strict": false,
+        "invalid_args": {
+          "accepted": false,
+          "risk": "invalid",
+          "error": "arguments do not match the capability: action is required"
+        },
+        "permission": null
+      },
+      {
+        "id": "tool.action.file_processor",
+        "registered": true,
+        "category": "actions",
+        "permissions": [
+          "read",
+          "write",
+          "system"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [],
+        "strict": false,
+        "invalid_args": null,
+        "permission": null
+      },
+      {
+        "id": "tool.action.flight_finder",
+        "registered": true,
+        "category": "actions",
+        "permissions": [
+          "read",
+          "network"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [
+          "origin",
+          "destination",
+          "date"
+        ],
+        "strict": false,
+        "invalid_args": {
+          "accepted": false,
+          "risk": "invalid",
+          "error": "arguments do not match the capability: origin is required"
+        },
+        "permission": null
+      },
+      {
+        "id": "tool.action.game_updater",
+        "registered": true,
+        "category": "actions",
+        "permissions": [
+          "read",
+          "write",
+          "network",
+          "execute"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [],
+        "strict": false,
+        "invalid_args": null,
+        "permission": null
+      },
+      {
+        "id": "tool.action.open_app",
+        "registered": true,
+        "category": "actions",
+        "permissions": [
+          "read",
+          "write",
+          "system",
+          "network"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [
+          "app_name"
+        ],
+        "strict": false,
+        "invalid_args": {
+          "accepted": false,
+          "risk": "invalid",
+          "error": "arguments do not match the capability: app_name is required"
+        },
+        "permission": null
+      },
+      {
+        "id": "tool.action.reminder",
+        "registered": true,
+        "category": "actions",
+        "permissions": [
+          "read",
+          "write",
+          "system"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [
+          "date",
+          "time",
+          "message"
+        ],
+        "strict": false,
+        "invalid_args": {
+          "accepted": false,
+          "risk": "invalid",
+          "error": "arguments do not match the capability: date is required"
+        },
+        "permission": null
+      },
+      {
+        "id": "tool.action.routines",
+        "registered": true,
+        "category": "actions",
+        "permissions": [
+          "read",
+          "write",
+          "system",
+          "network",
+          "execute"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [
+          "action"
+        ],
+        "strict": false,
+        "invalid_args": {
+          "accepted": false,
+          "risk": "invalid",
+          "error": "arguments do not match the capability: action is required"
+        },
+        "permission": null
+      },
+      {
+        "id": "tool.action.send_message",
+        "registered": true,
+        "category": "actions",
+        "permissions": [
+          "read",
+          "write",
+          "system"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [
+          "receiver",
+          "message_text",
+          "platform"
+        ],
+        "strict": false,
+        "invalid_args": {
+          "accepted": false,
+          "risk": "invalid",
+          "error": "arguments do not match the capability: receiver is required"
+        },
+        "permission": null
+      },
+      {
+        "id": "tool.action.video_player",
+        "registered": true,
+        "category": "actions",
+        "permissions": [
+          "read",
+          "write",
+          "system",
+          "network",
+          "execute"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [
+          "action"
+        ],
+        "strict": false,
+        "invalid_args": {
+          "accepted": false,
+          "risk": "invalid",
+          "error": "arguments do not match the capability: action is required"
+        },
+        "permission": null
+      },
+      {
+        "id": "tool.action.web_search",
+        "registered": true,
+        "category": "actions",
+        "permissions": [
+          "read",
+          "network"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [
+          "query"
+        ],
+        "strict": false,
+        "invalid_args": {
+          "accepted": false,
+          "risk": "invalid",
+          "error": "arguments do not match the capability: query is required"
+        },
+        "permission": null
+      },
+      {
+        "id": "tool.action.youtube_video",
+        "registered": true,
+        "category": "actions",
+        "permissions": [
+          "read",
+          "network"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [],
+        "strict": false,
+        "invalid_args": null,
+        "permission": null
+      },
+      {
+        "id": "agent.general",
+        "registered": true,
+        "category": "agents",
+        "permissions": [
+          "execute"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [
+          "task"
+        ],
+        "strict": false,
+        "invalid_args": {
+          "accepted": false,
+          "risk": "invalid",
+          "error": "arguments do not match the capability: task is required"
+        },
+        "permission": null
+      },
+      {
+        "id": "agent.researcher",
+        "registered": true,
+        "category": "agents",
+        "permissions": [
+          "execute"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [
+          "task"
+        ],
+        "strict": false,
+        "invalid_args": {
+          "accepted": false,
+          "risk": "invalid",
+          "error": "arguments do not match the capability: task is required"
+        },
+        "permission": null
+      },
+      {
+        "id": "agent.task.cancel",
+        "registered": true,
+        "category": "agents",
+        "permissions": [
+          "write",
+          "execute"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [
+          "task_id"
+        ],
+        "strict": false,
+        "invalid_args": {
+          "accepted": false,
+          "risk": "invalid",
+          "error": "arguments do not match the capability: task_id is required"
+        },
+        "permission": null
+      },
+      {
+        "id": "agent.task.status",
+        "registered": true,
+        "category": "agents",
+        "permissions": [
+          "read"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [
+          "task_id"
+        ],
+        "strict": false,
+        "invalid_args": {
+          "accepted": false,
+          "risk": "invalid",
+          "error": "arguments do not match the capability: task_id is required"
+        },
+        "permission": null
+      },
+      {
+        "id": "agent.tasks",
+        "registered": true,
+        "category": "agents",
+        "permissions": [
+          "read"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [],
+        "strict": false,
+        "invalid_args": null,
+        "permission": null
+      },
+      {
+        "id": "automation.routines",
+        "registered": true,
+        "category": "automation",
+        "permissions": [
+          "read"
+        ],
+        "ready": false,
+        "schema": true,
+        "required": [],
+        "strict": false,
+        "invalid_args": null,
+        "permission": null
+      },
+      {
+        "id": "backup.create",
+        "registered": true,
+        "category": "backup",
+        "permissions": [
+          "admin",
+          "write"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [
+          "sources"
+        ],
+        "strict": false,
+        "invalid_args": {
+          "accepted": false,
+          "risk": "invalid",
+          "error": "arguments do not match the capability: sources is required"
+        },
+        "permission": {
+          "denied": true,
+          "risk": "admin",
+          "needs_confirmation": true,
+          "error": "backup.create is an administrative capability; it needs the user's explicit approval, and model output cannot grant that"
+        }
+      },
+      {
+        "id": "backup.list",
+        "registered": true,
+        "category": "backup",
+        "permissions": [
+          "read"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [],
+        "strict": false,
+        "invalid_args": null,
+        "permission": null
+      },
+      {
+        "id": "backup.status",
+        "registered": true,
+        "category": "backup",
+        "permissions": [
+          "read"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [],
+        "strict": false,
+        "invalid_args": null,
+        "permission": null
+      },
+      {
+        "id": "op.calendar.upcoming",
+        "registered": true,
+        "category": "calendar",
+        "permissions": [
+          "read"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [],
+        "strict": true,
+        "invalid_args": {
+          "accepted": false,
+          "risk": "invalid",
+          "error": "arguments do not match the capability: __phaseh_unknown__ is not an argument of this capability"
+        },
+        "permission": null
+      },
+      {
+        "id": "op.docs.pdf",
+        "registered": true,
+        "category": "documents",
+        "permissions": [
+          "write"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [
+          "title"
+        ],
+        "strict": true,
+        "invalid_args": {
+          "accepted": false,
+          "risk": "invalid",
+          "error": "arguments do not match the capability: title is required"
+        },
+        "permission": {
+          "denied": true,
+          "risk": "confirm",
+          "needs_confirmation": true,
+          "error": "op.docs.pdf changes something that is not trivially undone and needs the user's confirmation"
+        }
+      },
+      {
+        "id": "op.docs.presentation",
+        "registered": true,
+        "category": "documents",
+        "permissions": [
+          "write"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [
+          "title"
+        ],
+        "strict": true,
+        "invalid_args": {
+          "accepted": false,
+          "risk": "invalid",
+          "error": "arguments do not match the capability: title is required"
+        },
+        "permission": {
+          "denied": true,
+          "risk": "confirm",
+          "needs_confirmation": true,
+          "error": "op.docs.presentation changes something that is not trivially undone and needs the user's confirmation"
+        }
+      },
+      {
+        "id": "op.docs.spreadsheet",
+        "registered": true,
+        "category": "documents",
+        "permissions": [
+          "write"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [
+          "title"
+        ],
+        "strict": true,
+        "invalid_args": {
+          "accepted": false,
+          "risk": "invalid",
+          "error": "arguments do not match the capability: title is required"
+        },
+        "permission": {
+          "denied": true,
+          "risk": "confirm",
+          "needs_confirmation": true,
+          "error": "op.docs.spreadsheet changes something that is not trivially undone and needs the user's confirmation"
+        }
+      },
+      {
+        "id": "op.docs.word",
+        "registered": true,
+        "category": "documents",
+        "permissions": [
+          "write"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [
+          "title"
+        ],
+        "strict": true,
+        "invalid_args": {
+          "accepted": false,
+          "risk": "invalid",
+          "error": "arguments do not match the capability: title is required"
+        },
+        "permission": {
+          "denied": true,
+          "risk": "confirm",
+          "needs_confirmation": true,
+          "error": "op.docs.word changes something that is not trivially undone and needs the user's confirmation"
+        }
+      },
+      {
+        "id": "feature.ascii_banner",
+        "registered": true,
+        "category": "features",
+        "permissions": [
+          "read"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [
+          "text"
+        ],
+        "strict": false,
+        "invalid_args": {
+          "accepted": false,
+          "risk": "invalid",
+          "error": "arguments do not match the capability: text is required"
+        },
+        "permission": null
+      },
+      {
+        "id": "feature.check_current_stock_prices",
+        "registered": true,
+        "category": "features",
+        "permissions": [
+          "read",
+          "network"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [
+          "symbol"
+        ],
+        "strict": false,
+        "invalid_args": {
+          "accepted": false,
+          "risk": "invalid",
+          "error": "arguments do not match the capability: symbol is required"
+        },
+        "permission": null
+      },
+      {
+        "id": "feature.circuit_schematic",
+        "registered": true,
+        "category": "features",
+        "permissions": [
+          "read",
+          "system"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [],
+        "strict": false,
+        "invalid_args": null,
+        "permission": null
+      },
+      {
+        "id": "feature.crypto_live_price",
+        "registered": true,
+        "category": "features",
+        "permissions": [
+          "read",
+          "network"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [],
+        "strict": false,
+        "invalid_args": null,
+        "permission": null
+      },
+      {
+        "id": "feature.flights_specific_area",
+        "registered": true,
+        "category": "features",
+        "permissions": [
+          "read",
+          "network"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [],
+        "strict": false,
+        "invalid_args": null,
+        "permission": null
+      },
+      {
+        "id": "feature.flowstate",
+        "registered": true,
+        "category": "features",
+        "permissions": [
+          "read",
+          "system",
+          "network",
+          "admin"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [
+          "action"
+        ],
+        "strict": false,
+        "invalid_args": {
+          "accepted": false,
+          "risk": "invalid",
+          "error": "arguments do not match the capability: action is required"
+        },
+        "permission": {
+          "denied": true,
+          "risk": "admin",
+          "needs_confirmation": true,
+          "error": "feature.flowstate is an administrative capability; it needs the user's explicit approval, and model output cannot grant "
+        }
+      },
+      {
+        "id": "feature.game_sentinel",
+        "registered": true,
+        "category": "features",
+        "permissions": [
+          "read",
+          "system"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [
+          "action"
+        ],
+        "strict": false,
+        "invalid_args": {
+          "accepted": false,
+          "risk": "invalid",
+          "error": "arguments do not match the capability: action is required"
+        },
+        "permission": null
+      },
+      {
+        "id": "feature.internet_speed_test",
+        "registered": true,
+        "category": "features",
+        "permissions": [
+          "read",
+          "write",
+          "system",
+          "network"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [],
+        "strict": false,
+        "invalid_args": null,
+        "permission": null
+      },
+      {
+        "id": "feature.live_cricket_scores",
+        "registered": true,
+        "category": "features",
+        "permissions": [
+          "read",
+          "network"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [],
+        "strict": false,
+        "invalid_args": null,
+        "permission": null
+      },
+      {
+        "id": "feature.make_stickman_dance_when",
+        "registered": true,
+        "category": "features",
+        "permissions": [
+          "read",
+          "write"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [],
+        "strict": false,
+        "invalid_args": null,
+        "permission": null
+      },
+      {
+        "id": "feature.market_analysis",
+        "registered": true,
+        "category": "features",
+        "permissions": [
+          "read",
+          "network"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [],
+        "strict": false,
+        "invalid_args": null,
+        "permission": null
+      },
+      {
+        "id": "feature.net_sentinel",
+        "registered": true,
+        "category": "features",
+        "permissions": [
+          "read",
+          "system",
+          "network"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [
+          "action"
+        ],
+        "strict": false,
+        "invalid_args": {
+          "accepted": false,
+          "risk": "invalid",
+          "error": "arguments do not match the capability: action is required"
+        },
+        "permission": null
+      },
+      {
+        "id": "feature.shopping_agent",
+        "registered": true,
+        "category": "features",
+        "permissions": [
+          "read",
+          "network",
+          "execute"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [
+          "query"
+        ],
+        "strict": false,
+        "invalid_args": {
+          "accepted": false,
+          "risk": "invalid",
+          "error": "arguments do not match the capability: query is required"
+        },
+        "permission": null
+      },
+      {
+        "id": "feature.show_gif",
+        "registered": true,
+        "category": "features",
+        "permissions": [
+          "read",
+          "system",
+          "network"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [
+          "query"
+        ],
+        "strict": false,
+        "invalid_args": {
+          "accepted": false,
+          "risk": "invalid",
+          "error": "arguments do not match the capability: query is required"
+        },
+        "permission": null
+      },
+      {
+        "id": "feature.show_headphones_image",
+        "registered": true,
+        "category": "features",
+        "permissions": [
+          "read",
+          "system"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [],
+        "strict": false,
+        "invalid_args": null,
+        "permission": null
+      },
+      {
+        "id": "feature.spotify_mcp",
+        "registered": true,
+        "category": "features",
+        "permissions": [
+          "read",
+          "system",
+          "network"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [],
+        "strict": false,
+        "invalid_args": null,
+        "permission": null
+      },
+      {
+        "id": "feature.study_guard",
+        "registered": true,
+        "category": "features",
+        "permissions": [
+          "read",
+          "system",
+          "network"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [
+          "action"
+        ],
+        "strict": false,
+        "invalid_args": {
+          "accepted": false,
+          "risk": "invalid",
+          "error": "arguments do not match the capability: action is required"
+        },
+        "permission": null
+      },
+      {
+        "id": "feature.system_monitor_ascii",
+        "registered": true,
+        "category": "features",
+        "permissions": [
+          "read",
+          "system"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [],
+        "strict": false,
+        "invalid_args": null,
+        "permission": null
+      },
+      {
+        "id": "feature.tests_my_internet_speed",
+        "registered": true,
+        "category": "features",
+        "permissions": [
+          "read",
+          "write",
+          "system",
+          "network"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [],
+        "strict": false,
+        "invalid_args": null,
+        "permission": null
+      },
+      {
+        "id": "feature.tracks_international_space_station",
+        "registered": true,
+        "category": "features",
+        "permissions": [
+          "read"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [],
+        "strict": false,
+        "invalid_args": null,
+        "permission": null
+      },
+      {
+        "id": "op.geo.earthquakes",
+        "registered": true,
+        "category": "geospatial",
+        "permissions": [
+          "read",
+          "network"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [],
+        "strict": true,
+        "invalid_args": {
+          "accepted": false,
+          "risk": "invalid",
+          "error": "arguments do not match the capability: __phaseh_unknown__ is not an argument of this capability"
+        },
+        "permission": null
+      },
+      {
+        "id": "op.geo.geocode",
+        "registered": true,
+        "category": "geospatial",
+        "permissions": [
+          "read",
+          "network"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [
+          "location"
+        ],
+        "strict": true,
+        "invalid_args": {
+          "accepted": false,
+          "risk": "invalid",
+          "error": "arguments do not match the capability: location is required"
+        },
+        "permission": null
+      },
+      {
+        "id": "op.geo.iss",
+        "registered": true,
+        "category": "geospatial",
+        "permissions": [
+          "read",
+          "network"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [],
+        "strict": true,
+        "invalid_args": {
+          "accepted": false,
+          "risk": "invalid",
+          "error": "arguments do not match the capability: __phaseh_unknown__ is not an argument of this capability"
+        },
+        "permission": null
+      },
+      {
+        "id": "op.geo.nearby",
+        "registered": true,
+        "category": "geospatial",
+        "permissions": [
+          "read",
+          "network"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [
+          "query"
+        ],
+        "strict": true,
+        "invalid_args": {
+          "accepted": false,
+          "risk": "invalid",
+          "error": "arguments do not match the capability: query is required"
+        },
+        "permission": null
+      },
+      {
+        "id": "op.geo.weather",
+        "registered": true,
+        "category": "geospatial",
+        "permissions": [
+          "read",
+          "network"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [
+          "latitude",
+          "longitude"
+        ],
+        "strict": true,
+        "invalid_args": {
+          "accepted": false,
+          "risk": "invalid",
+          "error": "arguments do not match the capability: latitude is required"
+        },
+        "permission": null
+      },
+      {
+        "id": "ai.capabilities",
+        "registered": true,
+        "category": "intelligence",
+        "permissions": [
+          "read"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [],
+        "strict": false,
+        "invalid_args": null,
+        "permission": null
+      },
+      {
+        "id": "ai.routing",
+        "registered": true,
+        "category": "intelligence",
+        "permissions": [
+          "read"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [],
+        "strict": false,
+        "invalid_args": null,
+        "permission": null
+      },
+      {
+        "id": "ai.status",
+        "registered": true,
+        "category": "intelligence",
+        "permissions": [
+          "read"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [],
+        "strict": false,
+        "invalid_args": null,
+        "permission": null
+      },
+      {
+        "id": "models.local",
+        "registered": true,
+        "category": "intelligence",
+        "permissions": [
+          "read"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [],
+        "strict": false,
+        "invalid_args": null,
+        "permission": null
+      },
+      {
+        "id": "op.spotify.control",
+        "registered": true,
+        "category": "media",
+        "permissions": [
+          "read",
+          "network",
+          "write"
+        ],
+        "ready": false,
+        "schema": true,
+        "required": [
+          "action"
+        ],
+        "strict": true,
+        "invalid_args": {
+          "accepted": false,
+          "risk": "unavailable",
+          "error": "Spotify client id/secret are not configured"
+        },
+        "permission": {
+          "denied": true,
+          "risk": "unavailable",
+          "needs_confirmation": false,
+          "error": "Spotify client id/secret are not configured"
+        }
+      },
+      {
+        "id": "memory.forget",
+        "registered": true,
+        "category": "memory",
+        "permissions": [
+          "write"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [
+          "key"
+        ],
+        "strict": false,
+        "invalid_args": {
+          "accepted": false,
+          "risk": "invalid",
+          "error": "arguments do not match the capability: key is required"
+        },
+        "permission": {
+          "denied": true,
+          "risk": "confirm",
+          "needs_confirmation": true,
+          "error": "memory.forget changes something that is not trivially undone and needs the user's confirmation"
+        }
+      },
+      {
+        "id": "memory.list",
+        "registered": true,
+        "category": "memory",
+        "permissions": [
+          "read"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [],
+        "strict": false,
+        "invalid_args": null,
+        "permission": null
+      },
+      {
+        "id": "memory.recall",
+        "registered": true,
+        "category": "memory",
+        "permissions": [
+          "read"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [
+          "query"
+        ],
+        "strict": false,
+        "invalid_args": {
+          "accepted": false,
+          "risk": "invalid",
+          "error": "arguments do not match the capability: query is required"
+        },
+        "permission": null
+      },
+      {
+        "id": "memory.remember",
+        "registered": true,
+        "category": "memory",
+        "permissions": [
+          "write"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [
+          "key",
+          "value"
+        ],
+        "strict": false,
+        "invalid_args": {
+          "accepted": false,
+          "risk": "invalid",
+          "error": "arguments do not match the capability: key is required"
+        },
+        "permission": null
+      },
+      {
+        "id": "op.monitor.add",
+        "registered": true,
+        "category": "monitors",
+        "permissions": [
+          "write"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [
+          "topic"
+        ],
+        "strict": true,
+        "invalid_args": {
+          "accepted": false,
+          "risk": "invalid",
+          "error": "arguments do not match the capability: topic is required"
+        },
+        "permission": {
+          "denied": true,
+          "risk": "confirm",
+          "needs_confirmation": true,
+          "error": "op.monitor.add changes something that is not trivially undone and needs the user's confirmation"
+        }
+      },
+      {
+        "id": "op.monitor.list",
+        "registered": true,
+        "category": "monitors",
+        "permissions": [
+          "read"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [],
+        "strict": true,
+        "invalid_args": {
+          "accepted": false,
+          "risk": "invalid",
+          "error": "arguments do not match the capability: __phaseh_unknown__ is not an argument of this capability"
+        },
+        "permission": null
+      },
+      {
+        "id": "op.monitor.remove",
+        "registered": true,
+        "category": "monitors",
+        "permissions": [
+          "write"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [
+          "topic"
+        ],
+        "strict": true,
+        "invalid_args": {
+          "accepted": false,
+          "risk": "invalid",
+          "error": "arguments do not match the capability: topic is required"
+        },
+        "permission": {
+          "denied": true,
+          "risk": "confirm",
+          "needs_confirmation": true,
+          "error": "op.monitor.remove changes something that is not trivially undone and needs the user's confirmation"
+        }
+      },
+      {
+        "id": "op.notion.control",
+        "registered": true,
+        "category": "notes",
+        "permissions": [
+          "read",
+          "write",
+          "network"
+        ],
+        "ready": false,
+        "schema": true,
+        "required": [
+          "action"
+        ],
+        "strict": true,
+        "invalid_args": {
+          "accepted": false,
+          "risk": "unavailable",
+          "error": "Notion is not configured: Notion token missing — Settings me daalo."
+        },
+        "permission": {
+          "denied": true,
+          "risk": "unavailable",
+          "needs_confirmation": false,
+          "error": "Notion is not configured: Notion token missing — Settings me daalo."
+        }
+      },
+      {
+        "id": "tool.plugin.bangla",
+        "registered": true,
+        "category": "plugins",
+        "permissions": [
+          "read"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [],
+        "strict": false,
+        "invalid_args": null,
+        "permission": null
+      },
+      {
+        "id": "security.audit",
+        "registered": true,
+        "category": "security",
+        "permissions": [
+          "read"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [],
+        "strict": false,
+        "invalid_args": null,
+        "permission": null
+      },
+      {
+        "id": "security.audit.verify",
+        "registered": true,
+        "category": "security",
+        "permissions": [
+          "read"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [],
+        "strict": false,
+        "invalid_args": null,
+        "permission": null
+      },
+      {
+        "id": "security.status",
+        "registered": true,
+        "category": "security",
+        "permissions": [
+          "read"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [],
+        "strict": false,
+        "invalid_args": null,
+        "permission": null
+      },
+      {
+        "id": "skill.api_mock_engine",
+        "registered": true,
+        "category": "skills",
+        "permissions": [
+          "read"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [],
+        "strict": false,
+        "invalid_args": null,
+        "permission": null
+      },
+      {
+        "id": "skill.browser_automation",
+        "registered": true,
+        "category": "skills",
+        "permissions": [
+          "read"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [],
+        "strict": false,
+        "invalid_args": null,
+        "permission": null
+      },
+      {
+        "id": "skill.code_review",
+        "registered": true,
+        "category": "skills",
+        "permissions": [
+          "read"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [],
+        "strict": false,
+        "invalid_args": null,
+        "permission": null
+      },
+      {
+        "id": "skill.database_architect",
+        "registered": true,
+        "category": "skills",
+        "permissions": [
+          "read"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [],
+        "strict": false,
+        "invalid_args": null,
+        "permission": null
+      },
+      {
+        "id": "skill.docker_devops",
+        "registered": true,
+        "category": "skills",
+        "permissions": [
+          "read"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [],
+        "strict": false,
+        "invalid_args": null,
+        "permission": null
+      },
+      {
+        "id": "skill.fullstack_scaffolder",
+        "registered": true,
+        "category": "skills",
+        "permissions": [
+          "read"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [],
+        "strict": false,
+        "invalid_args": null,
+        "permission": null
+      },
+      {
+        "id": "skill.git_workflow",
+        "registered": true,
+        "category": "skills",
+        "permissions": [
+          "read"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [],
+        "strict": false,
+        "invalid_args": null,
+        "permission": null
+      },
+      {
+        "id": "skill.github_automation",
+        "registered": true,
+        "category": "skills",
+        "permissions": [
+          "read"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [],
+        "strict": false,
+        "invalid_args": null,
+        "permission": null
+      },
+      {
+        "id": "skill.performance_profiler",
+        "registered": true,
+        "category": "skills",
+        "permissions": [
+          "read"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [],
+        "strict": false,
+        "invalid_args": null,
+        "permission": null
+      },
+      {
+        "id": "skill.security_auditor",
+        "registered": true,
+        "category": "skills",
+        "permissions": [
+          "read"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [],
+        "strict": false,
+        "invalid_args": null,
+        "permission": null
+      },
+      {
+        "id": "skill.test_driven_development",
+        "registered": true,
+        "category": "skills",
+        "permissions": [
+          "read"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [],
+        "strict": false,
+        "invalid_args": null,
+        "permission": null
+      },
+      {
+        "id": "skill.web_scraper_stealth",
+        "registered": true,
+        "category": "skills",
+        "permissions": [
+          "read"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [],
+        "strict": false,
+        "invalid_args": null,
+        "permission": null
+      },
+      {
+        "id": "skills.list",
+        "registered": true,
+        "category": "skills",
+        "permissions": [
+          "read"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [],
+        "strict": false,
+        "invalid_args": null,
+        "permission": null
+      },
+      {
+        "id": "op.system.battery",
+        "registered": true,
+        "category": "system",
+        "permissions": [
+          "read",
+          "system"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [],
+        "strict": true,
+        "invalid_args": {
+          "accepted": false,
+          "risk": "invalid",
+          "error": "arguments do not match the capability: __phaseh_unknown__ is not an argument of this capability"
+        },
+        "permission": null
+      },
+      {
+        "id": "op.system.diagnostics",
+        "registered": true,
+        "category": "system",
+        "permissions": [
+          "read",
+          "system"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [],
+        "strict": true,
+        "invalid_args": {
+          "accepted": false,
+          "risk": "invalid",
+          "error": "arguments do not match the capability: __phaseh_unknown__ is not an argument of this capability"
+        },
+        "permission": null
+      },
+      {
+        "id": "op.system.health",
+        "registered": true,
+        "category": "system",
+        "permissions": [
+          "read",
+          "system"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [],
+        "strict": true,
+        "invalid_args": {
+          "accepted": false,
+          "risk": "invalid",
+          "error": "arguments do not match the capability: __phaseh_unknown__ is not an argument of this capability"
+        },
+        "permission": null
+      },
+      {
+        "id": "op.system.metrics",
+        "registered": true,
+        "category": "system",
+        "permissions": [
+          "read",
+          "system"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [],
+        "strict": true,
+        "invalid_args": {
+          "accepted": false,
+          "risk": "invalid",
+          "error": "arguments do not match the capability: __phaseh_unknown__ is not an argument of this capability"
+        },
+        "permission": null
+      },
+      {
+        "id": "op.system.storage",
+        "registered": true,
+        "category": "system",
+        "permissions": [
+          "read",
+          "system"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [],
+        "strict": true,
+        "invalid_args": {
+          "accepted": false,
+          "risk": "invalid",
+          "error": "arguments do not match the capability: __phaseh_unknown__ is not an argument of this capability"
+        },
+        "permission": null
+      },
+      {
+        "id": "op.system.top_processes",
+        "registered": true,
+        "category": "system",
+        "permissions": [
+          "read",
+          "system"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [],
+        "strict": true,
+        "invalid_args": {
+          "accepted": false,
+          "risk": "invalid",
+          "error": "arguments do not match the capability: __phaseh_unknown__ is not an argument of this capability"
+        },
+        "permission": null
+      },
+      {
+        "id": "op.weather.current",
+        "registered": true,
+        "category": "weather",
+        "permissions": [
+          "read",
+          "network"
+        ],
+        "ready": true,
+        "schema": true,
+        "required": [],
+        "strict": true,
+        "invalid_args": {
+          "accepted": false,
+          "risk": "invalid",
+          "error": "arguments do not match the capability: __phaseh_unknown__ is not an argument of this capability"
+        },
+        "permission": null
+      },
+      {
+        "id": "op.google.workspace",
+        "registered": true,
+        "category": "workspace",
+        "permissions": [
+          "read",
+          "network"
+        ],
+        "ready": false,
+        "schema": true,
+        "required": [
+          "service",
+          "action"
+        ],
+        "strict": true,
+        "invalid_args": {
+          "accepted": false,
+          "risk": "unavailable",
+          "error": "Google Workspace is not signed in"
+        },
+        "permission": null
+      }
+    ]
+  },
+  "executions": [
+    {
+      "id": "ai.status",
+      "args": {},
+      "seconds": 0.23,
+      "ok": true,
+      "verified": true,
+      "verification": "",
+      "latency": 0.228,
+      "risk": "safe",
+      "shape": "dict:agents,capabilities,capability_registry,contexts,engine,health,permissions,provider_failures",
+      "error": ""
+    },
+    {
+      "id": "security.status",
+      "args": {},
+      "seconds": 0.17,
+      "ok": true,
+      "verified": true,
+      "verification": "",
+      "latency": 0.165,
+      "risk": "safe",
+      "shape": "dict:audit,fail_closed,production_integration,sandbox,security",
+      "error": ""
+    },
+    {
+      "id": "security.audit",
+      "args": {
+        "limit": 5
+      },
+      "seconds": 0.01,
+      "ok": true,
+      "verified": true,
+      "verification": "",
+      "latency": 0.005,
+      "risk": "safe",
+      "shape": "list[5]",
+      "error": ""
+    },
+    {
+      "id": "security.audit.verify",
+      "args": {},
+      "seconds": 0.09,
+      "ok": true,
+      "verified": true,
+      "verification": "",
+      "latency": 0.087,
+      "risk": "safe",
+      "shape": "dict:ok,reason,records,segments",
+      "error": ""
+    },
+    {
+      "id": "backup.status",
+      "args": {},
+      "seconds": 0.01,
+      "ok": true,
+      "verified": true,
+      "verification": "",
+      "latency": 0.013,
+      "risk": "safe",
+      "shape": "dict:age_seconds,count,free_bytes,max_backups,newest,root,total_bytes",
+      "error": ""
+    },
+    {
+      "id": "backup.list",
+      "args": {
+        "limit": 5
+      },
+      "seconds": 0.0,
+      "ok": true,
+      "verified": true,
+      "verification": "",
+      "latency": 0.002,
+      "risk": "safe",
+      "shape": "list[0]",
+      "error": ""
+    },
+    {
+      "id": "models.local",
+      "args": {},
+      "seconds": 4.07,
+      "ok": true,
+      "verified": true,
+      "verification": "",
+      "latency": 4.067,
+      "risk": "safe",
+      "shape": "dict:active_model,installed,offline_mode,online",
+      "error": ""
+    },
+    {
+      "id": "agent.tasks",
+      "args": {},
+      "seconds": 0.01,
+      "ok": true,
+      "verified": true,
+      "verification": "",
+      "latency": 0.008,
+      "risk": "safe",
+      "shape": "list[0]",
+      "error": ""
+    },
+    {
+      "id": "agent.task.status",
+      "args": {
+        "task_id": "no-such-phaseh-task"
+      },
+      "seconds": 0.0,
+      "ok": false,
+      "verified": false,
+      "verification": "there is no task with that id",
+      "latency": 0.001,
+      "risk": "safe",
+      "shape": "dict:error,ok",
+      "error": "there is no task with that id"
+    },
+    {
+      "id": "skills.list",
+      "args": {},
+      "seconds": 0.0,
+      "ok": false,
+      "verified": false,
+      "verification": "",
+      "latency": 0.0,
+      "risk": "confirm",
+      "shape": "NoneType",
+      "error": "List skills can make a change that is not trivially undone"
+    },
+    {
+      "id": "skill.code_review",
+      "args": {
+        "query": "Review a 3-line Python function that returns a constant."
+      },
+      "seconds": 0.0,
+      "ok": false,
+      "verified": false,
+      "verification": "",
+      "latency": 0.0,
+      "risk": "confirm",
+      "shape": "NoneType",
+      "error": "code-review skill can make a change that is not trivially undone"
+    },
+    {
+      "id": "tool.plugin.bangla",
+      "args": {},
+      "seconds": 0.0,
+      "ok": true,
+      "verified": true,
+      "verification": "",
+      "latency": 0.003,
+      "risk": "safe",
+      "shape": "str",
+      "error": ""
+    },
+    {
+      "id": "memory.remember",
+      "args": {
+        "key": "phaseh_acceptance_probe",
+        "value": "phase-h-ok",
+        "category": "notes"
+      },
+      "seconds": 0.01,
+      "ok": true,
+      "verified": true,
+      "verification": "",
+      "latency": 0.006,
+      "risk": "safe",
+      "shape": "str",
+      "error": ""
+    },
+    {
+      "id": "memory.recall",
+      "args": {
+        "query": "phaseh_acceptance_probe"
+      },
+      "seconds": 0.05,
+      "ok": true,
+      "verified": true,
+      "verification": "",
+      "latency": 0.051,
+      "risk": "safe",
+      "shape": "str",
+      "error": ""
+    },
+    {
+      "id": "memory.list",
+      "args": {
+        "limit": 20
+      },
+      "seconds": 0.0,
+      "ok": true,
+      "verified": true,
+      "verification": "",
+      "latency": 0.003,
+      "risk": "safe",
+      "shape": "list[2]",
+      "error": ""
+    },
+    {
+      "id": "tool.action.file_controller",
+      "args": {
+        "action": "list",
+        "path": "C:\\Users\\Enan\\AppData\\Local\\Temp\\phaseh_yaqnx6yf"
+      },
+      "seconds": 0.01,
+      "ok": true,
+      "verified": true,
+      "verification": "",
+      "latency": 0.005,
+      "risk": "safe",
+      "shape": "str",
+      "error": ""
+    },
+    {
+      "id": "tool.action.file_controller",
+      "args": {
+        "action": "read",
+        "path": "C:\\Users\\Enan\\AppData\\Local\\Temp\\phaseh_yaqnx6yf\\notes.txt"
+      },
+      "seconds": 0.04,
+      "ok": true,
+      "verified": true,
+      "verification": "",
+      "latency": 0.04,
+      "risk": "safe",
+      "shape": "str",
+      "error": ""
+    },
+    {
+      "id": "op.system.metrics",
+      "args": {},
+      "seconds": 0.22,
+      "ok": true,
+      "verified": true,
+      "verification": "",
+      "latency": 0.219,
+      "risk": "safe",
+      "shape": "dict:cpu_percent,cpu_temp_c,gpu_percent,process_count,ram_percent,ram_total_gb,ram_used_gb,uptime",
+      "error": ""
+    },
+    {
+      "id": "op.system.health",
+      "args": {},
+      "seconds": 1.93,
+      "ok": true,
+      "verified": true,
+      "verification": "",
+      "latency": 1.932,
+      "risk": "safe",
+      "shape": "dict:battery,cpu_usage_percent,disk_usage_percent,ram_total_gb,ram_usage_percent,ram_used_gb,top_processes_by_cpu,top_processes_by_ram",
+      "error": ""
+    },
+    {
+      "id": "op.system.diagnostics",
+      "args": {},
+      "seconds": 6.54,
+      "ok": true,
+      "verified": true,
+      "verification": "",
+      "latency": 6.539,
+      "risk": "safe",
+      "shape": "dict:battery,cpu,display,ram,running_processes_count,storage,uptime",
+      "error": ""
+    },
+    {
+      "id": "op.system.top_processes",
+      "args": {},
+      "seconds": 1.23,
+      "ok": true,
+      "verified": true,
+      "verification": "",
+      "latency": 1.229,
+      "risk": "safe",
+      "shape": "list[5]",
+      "error": ""
+    },
+    {
+      "id": "op.system.battery",
+      "args": {},
+      "seconds": 0.0,
+      "ok": true,
+      "verified": true,
+      "verification": "",
+      "latency": 0.001,
+      "risk": "safe",
+      "shape": "dict:has_battery,percent,power_plugged,secs_left,status_text",
+      "error": ""
+    },
+    {
+      "id": "op.system.storage",
+      "args": {},
+      "seconds": 0.03,
+      "ok": true,
+      "verified": true,
+      "verification": "",
+      "latency": 0.026,
+      "risk": "safe",
+      "shape": "list[2]",
+      "error": ""
+    },
+    {
+      "id": "op.monitor.list",
+      "args": {},
+      "seconds": 0.0,
+      "ok": true,
+      "verified": true,
+      "verification": "",
+      "latency": 0.003,
+      "risk": "safe",
+      "shape": "list[0]",
+      "error": ""
+    },
+    {
+      "id": "op.calendar.upcoming",
+      "args": {},
+      "seconds": 0.0,
+      "ok": true,
+      "verified": true,
+      "verification": "",
+      "latency": 0.002,
+      "risk": "safe",
+      "shape": "str",
+      "error": ""
+    },
+    {
+      "id": "op.geo.geocode",
+      "args": {
+        "location": "Dhaka"
+      },
+      "seconds": 0.91,
+      "ok": true,
+      "verified": true,
+      "verification": "",
+      "latency": 0.914,
+      "risk": "safe",
+      "shape": "list[3]",
+      "error": ""
+    },
+    {
+      "id": "op.geo.iss",
+      "args": {},
+      "seconds": 3.2,
+      "ok": true,
+      "verified": true,
+      "verification": "",
+      "latency": 3.2,
+      "risk": "safe",
+      "shape": "dict:altitude_km,altitude_miles,lat,lon,name,timestamp,velocity_kmh,velocity_mph",
+      "error": ""
+    },
+    {
+      "id": "op.geo.earthquakes",
+      "args": {
+        "min_magnitude": 4.0
+      },
+      "seconds": 0.97,
+      "ok": true,
+      "verified": true,
+      "verification": "",
+      "latency": 0.965,
+      "risk": "safe",
+      "shape": "list[43]",
+      "error": ""
+    },
+    {
+      "id": "op.geo.weather",
+      "args": {
+        "latitude": 23.81,
+        "longitude": 90.41
+      },
+      "seconds": 0.54,
+      "ok": true,
+      "verified": true,
+      "verification": "",
+      "latency": 0.54,
+      "risk": "safe",
+      "shape": "dict:condition,humidity,icon,temperature_c,temperature_f,wind_kmh",
+      "error": ""
+    },
+    {
+      "id": "op.geo.nearby",
+      "args": {
+        "query": "hospital",
+        "location": "Dhaka"
+      },
+      "seconds": 2.55,
+      "ok": true,
+      "verified": true,
+      "verification": "",
+      "latency": 2.547,
+      "risk": "safe",
+      "shape": "list[12]",
+      "error": ""
+    },
+    {
+      "id": "op.weather.current",
+      "args": {
+        "city": "Dhaka"
+      },
+      "seconds": 0.9,
+      "ok": true,
+      "verified": true,
+      "verification": "",
+      "latency": 0.898,
+      "risk": "safe",
+      "shape": "dict:city,condition,feels_like,humidity,status,summary,temp_c,wind",
+      "error": ""
+    }
+  ],
+  "execution_summary": {
+    "tested": 31,
+    "handler_ok": 28,
+    "verified": 28,
+    "failed": [
+      "agent.task.status",
+      "skills.list",
+      "skill.code_review"
+    ],
+    "memory_cleanup": {
+      "ok": true,
+      "verified": true,
+      "verification": "",
+      "latency": 0.003,
+      "risk": "safe",
+      "shape": "str",
+      "error": ""
+    },
+    "memory_after_cleanup_ok": {
+      "ok": true,
+      "verified": true,
+      "verification": "",
+      "latency": 0.006,
+      "risk": "safe",
+      "shape": "str",
+      "error": ""
+    }
+  },
+  "workflow_file": {
+    "created": true,
+    "listed": {
+      "id": "tool.action.file_controller",
+      "args": {
+        "action": "list",
+        "path": "C:\\Users\\Enan\\AppData\\Local\\Temp\\phaseh_yaqnx6yf"
+      },
+      "seconds": 0.01,
+      "ok": true,
+      "verified": true,
+      "verification": "",
+      "latency": 0.005,
+      "risk": "safe",
+      "shape": "str",
+      "error": ""
+    },
+    "read_before": {
+      "ok": true,
+      "verified": true,
+      "verification": "",
+      "latency": 0.005,
+      "risk": "safe",
+      "shape": "str",
+      "error": ""
+    },
+    "read_after": {
+      "ok": true,
+      "verified": true,
+      "verification": "",
+      "latency": 0.023,
+      "risk": "safe",
+      "shape": "str",
+      "error": ""
+    },
+    "content_changed": true
+  },
+  "workflow_security": {
+    "model_write_denied": true,
+    "denial": {
+      "ok": false,
+      "verified": false,
+      "verification": "",
+      "latency": 0.0,
+      "risk": "admin",
+      "shape": "NoneType",
+      "error": "backup.create is an administrative capability; it needs the user's explicit approval, and model output cannot grant that"
+    },
+    "audit_contains_denial": false,
+    "audit_verify": {
+      "ok": true,
+      "verified": true,
+      "verification": "",
+      "latency": 0.055,
+      "risk": "safe",
+      "shape": "dict:ok,reason,records,segments",
+      "error": ""
+    }
+  },
+  "workflow_backup": {
+    "created": "20261130T084237Z-bdb1202e",
+    "integrity_ok": true,
+    "restore_success": true,
+    "files_compared": 2,
+    "all_hashes_match": true,
+    "target": "C:\\Users\\Enan\\AppData\\Local\\Temp\\phaseh_restore_6_j2onuf"
+  },
+  "agents": {
+    "profiles": [
+      "agent.general",
+      "agent.researcher",
+      "agent.task.cancel",
+      "agent.task.status",
+      "agent.tasks"
+    ],
+    "task_engine_tasks": "list[0]",
+    "delegation": "BLOCKED_MISSING_CREDENTIALS (provider key refused)"
+  },
+  "plugins": [
+    "tool.plugin.bangla"
+  ],
+  "skills": [
+    "skill.api_mock_engine",
+    "skill.browser_automation",
+    "skill.code_review",
+    "skill.database_architect",
+    "skill.docker_devops",
+    "skill.fullstack_scaffolder",
+    "skill.git_workflow",
+    "skill.github_automation",
+    "skill.performance_profiler",
+    "skill.security_auditor",
+    "skill.test_driven_development",
+    "skill.web_scraper_stealth"
+  ]
+}

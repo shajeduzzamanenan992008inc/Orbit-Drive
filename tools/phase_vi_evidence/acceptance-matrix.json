@@ -1,0 +1,422 @@
+{
+  "phase_vi": {
+    "summary": {
+      "met": 11,
+      "total": 19,
+      "partial": 8,
+      "not_met": 0,
+      "percentage": 57.9,
+      "method": "Only criteria with complete supporting evidence count as met; partial criteria count as zero."
+    },
+    "criteria": [
+      {
+        "id": "VI-01",
+        "description": "One authoritative intelligence core exists",
+        "status": "yes",
+        "evidence": [
+          "core/intelligence/orchestrator.py",
+          "docs/reference/phase-vi-intelligence-core.md"
+        ],
+        "note": ""
+      },
+      {
+        "id": "VI-02",
+        "description": "All relevant components have documented integration paths",
+        "status": "partial",
+        "evidence": [
+          "tools/phase_vi_evidence/component-inventory.json",
+          "tools/phase_vi_evidence/dependency-graph.json"
+        ],
+        "note": "Inventory and local edges are present, but dynamic/platform edges remain unresolved."
+      },
+      {
+        "id": "VI-03",
+        "description": "All ordinary AI requests use canonical routing",
+        "status": "partial",
+        "evidence": [
+          "core/intelligence/transport.py",
+          "core/tasks/brain.py"
+        ],
+        "note": "Live streaming and provider choice remain specialized; tool calls now use the capability registry."
+      },
+      {
+        "id": "VI-04",
+        "description": "No competing active decision path remains",
+        "status": "partial",
+        "evidence": [
+          "core/cloud.py",
+          "core/intelligence/orchestrator.py"
+        ],
+        "note": "Cloud loop was consolidated; desktop Live Voice still has its own session loop."
+      },
+      {
+        "id": "VI-05",
+        "description": "One authoritative capability registry exists",
+        "status": "yes",
+        "evidence": [
+          "core/intelligence/registry.py"
+        ],
+        "note": ""
+      },
+      {
+        "id": "VI-06",
+        "description": "Capabilities have schema and permission declarations",
+        "status": "yes",
+        "evidence": [
+          "tools/phase_v_evidence/final_validation.json",
+          "tests/test_phase_vi_governance.py"
+        ],
+        "note": ""
+      },
+      {
+        "id": "VI-07",
+        "description": "Planning and task execution work end to end",
+        "status": "partial",
+        "evidence": [
+          "core/tasks/engine.py",
+          "tests/test_phase_vi_governance.py"
+        ],
+        "note": "Local governed path tested; live provider workflow not verified."
+      },
+      {
+        "id": "VI-08",
+        "description": "Memory works through one unified architecture",
+        "status": "yes",
+        "evidence": [
+          "core/intelligence/context.py",
+          "memory/memory_manager.py"
+        ],
+        "note": "One bridge federates the provenance-aware JSON store and non-destructively retained legacy SQLite rows."
+      },
+      {
+        "id": "VI-09",
+        "description": "Self-evaluation produces measurable evidence",
+        "status": "yes",
+        "evidence": [
+          "core/intelligence/evaluation.py",
+          "tests/test_phase_vi_evaluation.py",
+          "tools/phase_vi_evidence/runtime-validation.json"
+        ],
+        "note": "Routed model-only and completed desktop voice answers record content-free, unverified outcomes."
+      },
+      {
+        "id": "VI-10",
+        "description": "Autonomous execution respects authorization",
+        "status": "partial",
+        "evidence": [
+          "core/tasks/tools.py",
+          "core/intelligence/registry.py"
+        ],
+        "note": "Central task/cloud and Live tool paths are governed; not every platform path was runtime-validated."
+      },
+      {
+        "id": "VI-11",
+        "description": "Self-improvement uses isolated reviewable changes",
+        "status": "yes",
+        "evidence": [
+          "core/evolution/lab.py",
+          "tests/test_evolution_lab.py"
+        ],
+        "note": ""
+      },
+      {
+        "id": "VI-12",
+        "description": "Implemented multimodal capabilities are integrated and tested",
+        "status": "partial",
+        "evidence": [
+          "core/live_voice_engine.py",
+          "actions/screen_processor.py"
+        ],
+        "note": "No hardware/live modality validation in this run."
+      },
+      {
+        "id": "VI-13",
+        "description": "Assets are inventoried and used appropriately",
+        "status": "partial",
+        "evidence": [
+          "tools/phase_v_evidence/asset_validation.json",
+          "core/resources.py"
+        ],
+        "note": "Phase V static validation exists; fresh cross-platform visual validation does not."
+      },
+      {
+        "id": "VI-14",
+        "description": "All interfaces share security and task management",
+        "status": "partial",
+        "evidence": [
+          "tools/phase_vi_evidence/platform-validation.json"
+        ],
+        "note": "Android and Live Voice paths remain unverified."
+      },
+      {
+        "id": "VI-15",
+        "description": "Python 3.15.2 suite passes",
+        "status": "yes",
+        "evidence": [
+          "tools/phase_vii_evidence/test_results/pytest_py315_full.log"
+        ],
+        "note": ""
+      },
+      {
+        "id": "VI-16",
+        "description": "Python 3.12.3 compatibility suite passes",
+        "status": "yes",
+        "evidence": [
+          "tools/phase_vii_evidence/test_results/pytest_py312_full.log"
+        ],
+        "note": ""
+      },
+      {
+        "id": "VI-17",
+        "description": "Platform limits are accurately reported",
+        "status": "yes",
+        "evidence": [
+          "tools/phase_vi_evidence/platform-validation.json"
+        ],
+        "note": ""
+      },
+      {
+        "id": "VI-18",
+        "description": "Documentation and machine evidence are complete",
+        "status": "yes",
+        "evidence": [
+          "docs/reference/phase-vi-engineering-report.md",
+          "tools/phase_vi_evidence/"
+        ],
+        "note": ""
+      },
+      {
+        "id": "VI-19",
+        "description": "No prior user work or assets were lost",
+        "status": "yes",
+        "evidence": [
+          "tools/phase_vi_evidence/preservation_baseline.json",
+          "tools/phase_vii_evidence/preservation-validation.json"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  "phase_vii": {
+    "summary": {
+      "met": 10,
+      "total": 21,
+      "partial": 10,
+      "not_met": 1,
+      "percentage": 47.6,
+      "method": "Only criteria with complete supporting evidence count as met; partial criteria count as zero."
+    },
+    "criteria": [
+      {
+        "id": "VII-01",
+        "description": "Existing repository audited",
+        "status": "yes",
+        "evidence": [
+          "tools/phase_vii_evidence/current_inventory/dependency-graph.json",
+          "tools/phase_vii_evidence/current_inventory/initial-audit.json"
+        ],
+        "note": ""
+      },
+      {
+        "id": "VII-02",
+        "description": "Phase VI assessed from actual implementation",
+        "status": "yes",
+        "evidence": [
+          "tools/phase_vii_evidence/initial_audit.json"
+        ],
+        "note": ""
+      },
+      {
+        "id": "VII-03",
+        "description": "One authoritative intelligence core maintained",
+        "status": "yes",
+        "evidence": [
+          "core/intelligence/orchestrator.py"
+        ],
+        "note": ""
+      },
+      {
+        "id": "VII-04",
+        "description": "All relevant subsystems have explicit integration paths",
+        "status": "partial",
+        "evidence": [
+          "tools/phase_vi_evidence/component-inventory.json"
+        ],
+        "note": "Dynamic and client paths remain unresolved."
+      },
+      {
+        "id": "VII-05",
+        "description": "Reasoning framework implemented and tested",
+        "status": "partial",
+        "evidence": [
+          "core/intelligence/evaluation.py",
+          "core/intelligence/benchmark.py",
+          "tests/test_phase_vii_benchmark.py"
+        ],
+        "note": "Benchmark validation/runner infrastructure is tested; no approved held-out dataset or reasoning score exists."
+      },
+      {
+        "id": "VII-06",
+        "description": "Knowledge provenance implemented",
+        "status": "partial",
+        "evidence": [
+          "memory/memory_manager.py",
+          "tests/test_phase_vii_knowledge.py"
+        ],
+        "note": "New JSON entries support provenance, version lineage and conflict status; legacy migration and cross-store conflict resolution remain."
+      },
+      {
+        "id": "VII-07",
+        "description": "Memory consistency verified",
+        "status": "partial",
+        "evidence": [
+          "tests/test_phase_vi_evaluation.py"
+        ],
+        "note": "Local expiration/provenance behavior tested, not all stores."
+      },
+      {
+        "id": "VII-08",
+        "description": "Learning experiments reproducible",
+        "status": "no",
+        "evidence": [
+          "tools/phase_vii_evidence/learning-experiment.json"
+        ],
+        "note": "No approved dataset or training run."
+      },
+      {
+        "id": "VII-09",
+        "description": "Self-evaluation produces measurable evidence",
+        "status": "yes",
+        "evidence": [
+          "core/intelligence/evaluation.py",
+          "tests/test_phase_vi_evaluation.py",
+          "tests/test_phase_vii_live_evaluation.py",
+          "tools/phase_vi_evidence/runtime-validation.json"
+        ],
+        "note": "Live tool-only outcomes and confirmation states are recorded without arguments or results; independent accuracy scoring remains absent."
+      },
+      {
+        "id": "VII-10",
+        "description": "Planning and task execution validated",
+        "status": "partial",
+        "evidence": [
+          "core/tasks/engine.py",
+          "tests/test_phase_vi_governance.py"
+        ],
+        "note": "Live multi-stage provider workflow not run."
+      },
+      {
+        "id": "VII-11",
+        "description": "Self-improvement isolated and reviewable",
+        "status": "yes",
+        "evidence": [
+          "core/evolution/lab.py",
+          "tests/test_evolution_lab.py"
+        ],
+        "note": ""
+      },
+      {
+        "id": "VII-12",
+        "description": "Scientific research workflows reproducible",
+        "status": "partial",
+        "evidence": [
+          "core/tasks/research.py",
+          "agents/researcher.md"
+        ],
+        "note": "No experiment or reproduction run."
+      },
+      {
+        "id": "VII-13",
+        "description": "Multimodal capabilities accurately validated",
+        "status": "partial",
+        "evidence": [
+          "docs/reference/phase-vii-platform-integration.md"
+        ],
+        "note": "Live modality tests unavailable."
+      },
+      {
+        "id": "VII-14",
+        "description": "One authoritative capability registry maintained",
+        "status": "yes",
+        "evidence": [
+          "core/intelligence/registry.py"
+        ],
+        "note": ""
+      },
+      {
+        "id": "VII-15",
+        "description": "Autonomy respects authorization",
+        "status": "partial",
+        "evidence": [
+          "tests/test_phase_vi_governance.py",
+          "tests/test_phase_vii_async_governance.py",
+          "tests/test_phase_vii_live_tools.py"
+        ],
+        "note": "Live and dynamic skill calls use registry/HUD approval; platform-wide runtime verification remains incomplete."
+      },
+      {
+        "id": "VII-16",
+        "description": "Security boundaries independently tested",
+        "status": "partial",
+        "evidence": [
+          "tests/test_phase_iv_security.py",
+          "tests/test_phase_vi_governance.py"
+        ],
+        "note": "No independent external audit."
+      },
+      {
+        "id": "VII-17",
+        "description": "Assets integrated into actual interfaces",
+        "status": "partial",
+        "evidence": [
+          "tools/phase_v_evidence/asset_validation.json"
+        ],
+        "note": "Visual device verification remains unavailable."
+      },
+      {
+        "id": "VII-18",
+        "description": "Python 3.15.2 regression tests executed",
+        "status": "yes",
+        "evidence": [
+          "tools/phase_vii_evidence/test_results/pytest_py315_full.log"
+        ],
+        "note": ""
+      },
+      {
+        "id": "VII-19",
+        "description": "Python 3.12.3 compatibility tests executed",
+        "status": "yes",
+        "evidence": [
+          "tools/phase_vii_evidence/test_results/pytest_py312_full.log"
+        ],
+        "note": ""
+      },
+      {
+        "id": "VII-20",
+        "description": "Evidence and documentation completed",
+        "status": "yes",
+        "evidence": [
+          "docs/reference/phase-vii-engineering-report.md",
+          "tools/phase_vii_evidence/"
+        ],
+        "note": ""
+      },
+      {
+        "id": "VII-21",
+        "description": "No user work or assets lost",
+        "status": "yes",
+        "evidence": [
+          "tools/phase_vi_evidence/preservation_baseline.json",
+          "tools/phase_vii_evidence/preservation-validation.json"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  "combined": {
+    "met": 21,
+    "total": 40,
+    "percentage": 52.5,
+    "method": "Binary sum of both acceptance lists; partial criteria count as zero."
+  }
+}

@@ -1,0 +1,514 @@
+{
+  "initial_head": "849c04e44c4e34878b117f947e4886879e8dd8dd161f37de9bc8489be16a962d",
+  "current_head": "849c04e44c4e34878b117f947e4886879e8dd8dd161f37de9bc8489be16a962d",
+  "checked_prior_paths": 72,
+  "preservation_checks_passed": 72,
+  "preservation_ok": true,
+  "paths": [
+    {
+      "path": "README.md",
+      "initial_state": "modified",
+      "present": true,
+      "still_absent": null,
+      "preserved": true
+    },
+    {
+      "path": "actions/call_assistant.py",
+      "initial_state": "modified",
+      "present": true,
+      "still_absent": null,
+      "preserved": true
+    },
+    {
+      "path": "actions/computer_control.py",
+      "initial_state": "modified",
+      "present": true,
+      "still_absent": null,
+      "preserved": true
+    },
+    {
+      "path": "actions/flight_finder.py",
+      "initial_state": "modified",
+      "present": true,
+      "still_absent": null,
+      "preserved": true
+    },
+    {
+      "path": "actions/meeting_assistant.py",
+      "initial_state": "modified",
+      "present": true,
+      "still_absent": null,
+      "preserved": true
+    },
+    {
+      "path": "actions/screen_processor.py",
+      "initial_state": "modified",
+      "present": true,
+      "still_absent": null,
+      "preserved": true
+    },
+    {
+      "path": "agents/error_handler.py",
+      "initial_state": "modified",
+      "present": true,
+      "still_absent": null,
+      "preserved": true
+    },
+    {
+      "path": "agents/executor.py",
+      "initial_state": "modified",
+      "present": true,
+      "still_absent": null,
+      "preserved": true
+    },
+    {
+      "path": "agents/planner.py",
+      "initial_state": "modified",
+      "present": true,
+      "still_absent": null,
+      "preserved": true
+    },
+    {
+      "path": "core/gemini.py",
+      "initial_state": "modified",
+      "present": true,
+      "still_absent": null,
+      "preserved": true
+    },
+    {
+      "path": "core/globe_window.py",
+      "initial_state": "modified",
+      "present": true,
+      "still_absent": null,
+      "preserved": true
+    },
+    {
+      "path": "core/intelligence/transport.py",
+      "initial_state": "modified",
+      "present": true,
+      "still_absent": null,
+      "preserved": true
+    },
+    {
+      "path": "core/live_voice_engine.py",
+      "initial_state": "modified",
+      "present": true,
+      "still_absent": null,
+      "preserved": true
+    },
+    {
+      "path": "core/radar_hud.py",
+      "initial_state": "modified",
+      "present": true,
+      "still_absent": null,
+      "preserved": true
+    },
+    {
+      "path": "core/space_cleaner_hud.py",
+      "initial_state": "modified",
+      "present": true,
+      "still_absent": null,
+      "preserved": true
+    },
+    {
+      "path": "dashboard/server.py",
+      "initial_state": "modified",
+      "present": true,
+      "still_absent": null,
+      "preserved": true
+    },
+    {
+      "path": "discord_bot.py",
+      "initial_state": "modified",
+      "present": true,
+      "still_absent": null,
+      "preserved": true
+    },
+    {
+      "path": "engine/dual_ai.py",
+      "initial_state": "modified",
+      "present": true,
+      "still_absent": null,
+      "preserved": true
+    },
+    {
+      "path": "engine/gemini_advanced_vision.py",
+      "initial_state": "modified",
+      "present": true,
+      "still_absent": null,
+      "preserved": true
+    },
+    {
+      "path": "engine/voice_advanced_ai.py",
+      "initial_state": "modified",
+      "present": true,
+      "still_absent": null,
+      "preserved": true
+    },
+    {
+      "path": "gui/window.py",
+      "initial_state": "modified",
+      "present": true,
+      "still_absent": null,
+      "preserved": true
+    },
+    {
+      "path": "main.py",
+      "initial_state": "modified",
+      "present": true,
+      "still_absent": null,
+      "preserved": true
+    },
+    {
+      "path": "memory/config_manager.py",
+      "initial_state": "modified",
+      "present": true,
+      "still_absent": null,
+      "preserved": true
+    },
+    {
+      "path": "memory/memory_manager.py",
+      "initial_state": "modified",
+      "present": true,
+      "still_absent": null,
+      "preserved": true
+    },
+    {
+      "path": "omega-connect-android/app/build.gradle.kts",
+      "initial_state": "modified",
+      "present": true,
+      "still_absent": null,
+      "preserved": true
+    },
+    {
+      "path": "smart_home_page_new.py",
+      "initial_state": "modified",
+      "present": true,
+      "still_absent": null,
+      "preserved": true
+    },
+    {
+      "path": "sound_manager.py",
+      "initial_state": "modified",
+      "present": true,
+      "still_absent": null,
+      "preserved": true
+    },
+    {
+      "path": "tests/test_action_operations.py",
+      "initial_state": "modified",
+      "present": true,
+      "still_absent": null,
+      "preserved": true
+    },
+    {
+      "path": "tests/test_phase_iv_security.py",
+      "initial_state": "modified",
+      "present": true,
+      "still_absent": null,
+      "preserved": true
+    },
+    {
+      "path": "tools/phase_iv_architecture.py",
+      "initial_state": "modified",
+      "present": true,
+      "still_absent": null,
+      "preserved": true
+    },
+    {
+      "path": "ui.py",
+      "initial_state": "modified",
+      "present": true,
+      "still_absent": null,
+      "preserved": true
+    },
+    {
+      "path": "www/chatbot-template.html",
+      "initial_state": "modified",
+      "present": true,
+      "still_absent": null,
+      "preserved": true
+    },
+    {
+      "path": "www/index.html",
+      "initial_state": "modified",
+      "present": true,
+      "still_absent": null,
+      "preserved": true
+    },
+    {
+      "path": "features/ascii_banner/manifest.json",
+      "initial_state": "deleted",
+      "present": false,
+      "still_absent": true,
+      "preserved": true
+    },
+    {
+      "path": "features/ascii_banner/skill.py",
+      "initial_state": "deleted",
+      "present": false,
+      "still_absent": true,
+      "preserved": true
+    },
+    {
+      "path": "features/ascii_banner/test_cases.json",
+      "initial_state": "deleted",
+      "present": false,
+      "still_absent": true,
+      "preserved": true
+    },
+    {
+      "path": "features/show_gif/manifest.json",
+      "initial_state": "deleted",
+      "present": false,
+      "still_absent": true,
+      "preserved": true
+    },
+    {
+      "path": "features/show_gif/skill.py",
+      "initial_state": "deleted",
+      "present": false,
+      "still_absent": true,
+      "preserved": true
+    },
+    {
+      "path": "features/show_gif/test_cases.json",
+      "initial_state": "deleted",
+      "present": false,
+      "still_absent": true,
+      "preserved": true
+    },
+    {
+      "path": "features/show_headphones_image/manifest.json",
+      "initial_state": "deleted",
+      "present": false,
+      "still_absent": true,
+      "preserved": true
+    },
+    {
+      "path": "features/show_headphones_image/skill.py",
+      "initial_state": "deleted",
+      "present": false,
+      "still_absent": true,
+      "preserved": true
+    },
+    {
+      "path": "features/show_headphones_image/test_cases.json",
+      "initial_state": "deleted",
+      "present": false,
+      "still_absent": true,
+      "preserved": true
+    },
+    {
+      "path": "features/system_monitor_ascii/manifest.json",
+      "initial_state": "deleted",
+      "present": false,
+      "still_absent": true,
+      "preserved": true
+    },
+    {
+      "path": "features/system_monitor_ascii/skill.py",
+      "initial_state": "deleted",
+      "present": false,
+      "still_absent": true,
+      "preserved": true
+    },
+    {
+      "path": "features/system_monitor_ascii/test_cases.json",
+      "initial_state": "deleted",
+      "present": false,
+      "still_absent": true,
+      "preserved": true
+    },
+    {
+      "path": "OMEGA-NEXUS-PRIME-README-VALIDATION.json",
+      "initial_state": "untracked",
+      "present": true,
+      "still_absent": null,
+      "preserved": true
+    },
+    {
+      "path": "assets/globe/",
+      "initial_state": "untracked",
+      "present": true,
+      "still_absent": null,
+      "preserved": true
+    },
+    {
+      "path": "assets/icon.ico",
+      "initial_state": "untracked",
+      "present": true,
+      "still_absent": null,
+      "preserved": true
+    },
+    {
+      "path": "assets/radar/",
+      "initial_state": "untracked",
+      "present": true,
+      "still_absent": null,
+      "preserved": true
+    },
+    {
+      "path": "assets/space_cleaner/",
+      "initial_state": "untracked",
+      "present": true,
+      "still_absent": null,
+      "preserved": true
+    },
+    {
+      "path": "assets/web_background/",
+      "initial_state": "untracked",
+      "present": true,
+      "still_absent": null,
+      "preserved": true
+    },
+    {
+      "path": "core/intelligence/schema_audit.py",
+      "initial_state": "untracked",
+      "present": true,
+      "still_absent": null,
+      "preserved": true
+    },
+    {
+      "path": "core/resources.py",
+      "initial_state": "untracked",
+      "present": true,
+      "still_absent": null,
+      "preserved": true
+    },
+    {
+      "path": "core/webengine_flags.py",
+      "initial_state": "untracked",
+      "present": true,
+      "still_absent": null,
+      "preserved": true
+    },
+    {
+      "path": "docs/reference/phase-v-ai-architecture-report.md",
+      "initial_state": "untracked",
+      "present": true,
+      "still_absent": null,
+      "preserved": true
+    },
+    {
+      "path": "docs/reference/phase-v-asset-integration-report.md",
+      "initial_state": "untracked",
+      "present": true,
+      "still_absent": null,
+      "preserved": true
+    },
+    {
+      "path": "docs/reference/phase-v-asset-inventory.md",
+      "initial_state": "untracked",
+      "present": true,
+      "still_absent": null,
+      "preserved": true
+    },
+    {
+      "path": "docs/reference/phase-v-capability-audit.md",
+      "initial_state": "untracked",
+      "present": true,
+      "still_absent": null,
+      "preserved": true
+    },
+    {
+      "path": "docs/reference/phase-v-duplicate-cleanup.md",
+      "initial_state": "untracked",
+      "present": true,
+      "still_absent": null,
+      "preserved": true
+    },
+    {
+      "path": "docs/reference/phase-v-engineering-report.md",
+      "initial_state": "untracked",
+      "present": true,
+      "still_absent": null,
+      "preserved": true
+    },
+    {
+      "path": "docs/reference/phase-v-platform-validation.md",
+      "initial_state": "untracked",
+      "present": true,
+      "still_absent": null,
+      "preserved": true
+    },
+    {
+      "path": "tests/test_phase_v_duplicate_resolution.py",
+      "initial_state": "untracked",
+      "present": true,
+      "still_absent": null,
+      "preserved": true
+    },
+    {
+      "path": "tests/test_resources.py",
+      "initial_state": "untracked",
+      "present": true,
+      "still_absent": null,
+      "preserved": true
+    },
+    {
+      "path": "tests/test_schema_audit.py",
+      "initial_state": "untracked",
+      "present": true,
+      "still_absent": null,
+      "preserved": true
+    },
+    {
+      "path": "tests/test_webengine_flags.py",
+      "initial_state": "untracked",
+      "present": true,
+      "still_absent": null,
+      "preserved": true
+    },
+    {
+      "path": "tools/phase_v_architecture.py",
+      "initial_state": "untracked",
+      "present": true,
+      "still_absent": null,
+      "preserved": true
+    },
+    {
+      "path": "tools/phase_v_assets.py",
+      "initial_state": "untracked",
+      "present": true,
+      "still_absent": null,
+      "preserved": true
+    },
+    {
+      "path": "tools/phase_v_evidence/",
+      "initial_state": "untracked",
+      "present": true,
+      "still_absent": null,
+      "preserved": true
+    },
+    {
+      "path": "tools/phase_v_js_validation.py",
+      "initial_state": "untracked",
+      "present": true,
+      "still_absent": null,
+      "preserved": true
+    },
+    {
+      "path": "tools/phase_v_platform.py",
+      "initial_state": "untracked",
+      "present": true,
+      "still_absent": null,
+      "preserved": true
+    },
+    {
+      "path": "tools/phase_v_readme_links.py",
+      "initial_state": "untracked",
+      "present": true,
+      "still_absent": null,
+      "preserved": true
+    },
+    {
+      "path": "tools/phase_v_runtime.py",
+      "initial_state": "untracked",
+      "present": true,
+      "still_absent": null,
+      "preserved": true
+    }
+  ],
+  "note": "The original Phase VI preservation baseline is retained unchanged; this file records a later presence check."
+}

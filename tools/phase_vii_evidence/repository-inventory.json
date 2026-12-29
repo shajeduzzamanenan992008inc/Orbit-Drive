@@ -1,0 +1,8 @@
+{
+  "file_count": 1271,
+  "edge_count": 1318,
+  "generated_evidence_files_excluded": 31,
+  "component_inventory": "tools/phase_vii_evidence/current_inventory/component-inventory.json",
+  "graph": "tools/phase_vii_evidence/current_inventory/dependency-graph.json",
+  "graph_sha256": "e30fff07673c78d32ee48b392704ce7f088ce13216dfeb39457e4e8b8c0db1f4"
+}

@@ -1,0 +1,28 @@
+{
+  "status": "measured for bounded structured tasks",
+  "source_reports": [
+    "research-tests-3.15.2.json",
+    "research-tests-3.12.3.json",
+    "numerical-study-input.json",
+    "numerical-study-result.json",
+    "scientific-examples.json",
+    "knowledge-retrieval.json"
+  ],
+  "python_versions": {
+    "3.15.2": {"research_test_count": 75, "failures": 0},
+    "3.12.3": {"research_test_count": 75, "failures": 0}
+  },
+  "tested_capabilities": [
+    "Bounded exact arithmetic with a calculation certificate",
+    "Propositional inference with evidence source and verification status",
+    "Dependency planning with explicit verification gates",
+    "Paired-study bootstrap analysis on synthetic paired measurements",
+    "Textbook SI calculations with stated assumptions and equation checks",
+    "Lexical knowledge retrieval against a synthetic baseline"
+  ],
+  "limitations": [
+    "These tests measure specific algorithms, not generalization to arbitrary or unseen tasks.",
+    "The numerical study uses synthetic inputs and is not a physical experiment.",
+    "No independent held-out intelligence benchmark or scientific discovery result is claimed."
+  ]
+}

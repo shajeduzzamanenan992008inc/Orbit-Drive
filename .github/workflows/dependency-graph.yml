@@ -1,0 +1,45 @@
+name: Dependency Graph
+
+# GitHub's static Gradle analysis walks the POMs of the Android/Kotlin plugins and
+# reports vulnerabilities for build-tool artifacts that Gradle never puts on this
+# project's classpath. Submitting the real resolved graph keeps Dependabot alerts in
+# sync with what the build actually resolves instead of third-party POM metadata.
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tarms-depgraph-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  submit-dependencies:
+    name: Submit resolved Gradle dependency graph
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Make Gradle Wrapper executable
+        run: chmod +x ./gradlew
+
+      - name: Submit dependency graph
+        uses: gradle/actions/dependency-submission@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0

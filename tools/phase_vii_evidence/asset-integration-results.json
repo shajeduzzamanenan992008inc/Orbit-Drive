@@ -1,0 +1,1054 @@
+{
+  "historical_phase_v": {
+    "generated_at": "2026-12-17T16:46:59Z",
+    "checked": 128,
+    "passed": 128,
+    "failed": 0,
+    "errors": [],
+    "assets": [
+      {
+        "path": "assets/ai-brain.svg",
+        "ok": true,
+        "checks": [
+          "xml_parse"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/ai-core 1.svg",
+        "ok": true,
+        "checks": [
+          "xml_parse"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/ai-core.svg",
+        "ok": true,
+        "checks": [
+          "xml_parse"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/architecture.svg",
+        "ok": true,
+        "checks": [
+          "xml_parse"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/badges/arduino.svg",
+        "ok": true,
+        "checks": [
+          "xml_parse"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/badges/esp32.svg",
+        "ok": true,
+        "checks": [
+          "xml_parse"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/badges/esp8266.svg",
+        "ok": true,
+        "checks": [
+          "xml_parse"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/badges/microbit.svg",
+        "ok": true,
+        "checks": [
+          "xml_parse"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/badges/raspberry-pi-pico.svg",
+        "ok": true,
+        "checks": [
+          "xml_parse"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/badges/raspberry-pi.svg",
+        "ok": true,
+        "checks": [
+          "xml_parse"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/badges/stm32.svg",
+        "ok": true,
+        "checks": [
+          "xml_parse"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/badges.svg",
+        "ok": true,
+        "checks": [
+          "xml_parse"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/banner 1.svg",
+        "ok": true,
+        "checks": [
+          "xml_parse"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/banner 2.svg",
+        "ok": true,
+        "checks": [
+          "xml_parse"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/banner-static.png",
+        "ok": true,
+        "checks": [
+          "image_decode"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/banner.svg",
+        "ok": true,
+        "checks": [
+          "xml_parse"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/divider 1.svg",
+        "ok": true,
+        "checks": [
+          "xml_parse"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/divider-wave.svg",
+        "ok": true,
+        "checks": [
+          "xml_parse"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/divider.svg",
+        "ok": true,
+        "checks": [
+          "xml_parse"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/evolution 1.svg",
+        "ok": true,
+        "checks": [
+          "xml_parse"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/evolution.svg",
+        "ok": true,
+        "checks": [
+          "xml_parse"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/favicon.svg",
+        "ok": true,
+        "checks": [
+          "xml_parse"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/features.svg",
+        "ok": true,
+        "checks": [
+          "xml_parse"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/footer 1.svg",
+        "ok": true,
+        "checks": [
+          "xml_parse"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/footer.svg",
+        "ok": true,
+        "checks": [
+          "xml_parse"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/globe/earth-night-2k.jpg",
+        "ok": true,
+        "checks": [
+          "image_decode"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/globe/index.html",
+        "ok": true,
+        "checks": [
+          "html_parse"
+        ],
+        "errors": [],
+        "local_references": 3
+      },
+      {
+        "path": "assets/hardware-row.svg",
+        "ok": true,
+        "checks": [
+          "xml_parse"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/headers/ai-brain.svg",
+        "ok": true,
+        "checks": [
+          "xml_parse"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/headers/ai-core.svg",
+        "ok": true,
+        "checks": [
+          "xml_parse"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/headers/architecture.svg",
+        "ok": true,
+        "checks": [
+          "xml_parse"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/headers/arduino.svg",
+        "ok": true,
+        "checks": [
+          "xml_parse"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/headers/configuration.svg",
+        "ok": true,
+        "checks": [
+          "xml_parse"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/headers/contributing.svg",
+        "ok": true,
+        "checks": [
+          "xml_parse"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/headers/esp32.svg",
+        "ok": true,
+        "checks": [
+          "xml_parse"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/headers/esp8266.svg",
+        "ok": true,
+        "checks": [
+          "xml_parse"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/headers/evolution.svg",
+        "ok": true,
+        "checks": [
+          "xml_parse"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/headers/features.svg",
+        "ok": true,
+        "checks": [
+          "xml_parse"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/headers/installation.svg",
+        "ok": true,
+        "checks": [
+          "xml_parse"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/headers/license.svg",
+        "ok": true,
+        "checks": [
+          "xml_parse"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/headers/microbit.svg",
+        "ok": true,
+        "checks": [
+          "xml_parse"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/headers/raspberry-pi-pico.svg",
+        "ok": true,
+        "checks": [
+          "xml_parse"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/headers/raspberry-pi.svg",
+        "ok": true,
+        "checks": [
+          "xml_parse"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/headers/roadmap.svg",
+        "ok": true,
+        "checks": [
+          "xml_parse"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/headers/stm32.svg",
+        "ok": true,
+        "checks": [
+          "xml_parse"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/headers/usage.svg",
+        "ok": true,
+        "checks": [
+          "xml_parse"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/icon.ico",
+        "ok": true,
+        "checks": [
+          "image_decode"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/icon.png",
+        "ok": true,
+        "checks": [
+          "image_decode"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/icon.svg",
+        "ok": true,
+        "checks": [
+          "xml_parse"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/logo-mark.png",
+        "ok": true,
+        "checks": [
+          "image_decode"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/logo-mark.svg",
+        "ok": true,
+        "checks": [
+          "xml_parse"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/logo-wordmark.svg",
+        "ok": true,
+        "checks": [
+          "xml_parse"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/logo.svg",
+        "ok": true,
+        "checks": [
+          "xml_parse"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/png/arduino.png",
+        "ok": true,
+        "checks": [
+          "image_decode"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/png/esp32.png",
+        "ok": true,
+        "checks": [
+          "image_decode"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/png/esp8266.png",
+        "ok": true,
+        "checks": [
+          "image_decode"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/png/microbit.png",
+        "ok": true,
+        "checks": [
+          "image_decode"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/png/raspberry-pi-pico.png",
+        "ok": true,
+        "checks": [
+          "image_decode"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/png/raspberry-pi.png",
+        "ok": true,
+        "checks": [
+          "image_decode"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/png/stm32.png",
+        "ok": true,
+        "checks": [
+          "image_decode"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/radar/index.html",
+        "ok": true,
+        "checks": [
+          "html_parse"
+        ],
+        "errors": [],
+        "local_references": 2
+      },
+      {
+        "path": "assets/social-preview.png",
+        "ok": true,
+        "checks": [
+          "image_decode"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/social-preview.svg",
+        "ok": true,
+        "checks": [
+          "xml_parse"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/space_cleaner/index.html",
+        "ok": true,
+        "checks": [
+          "html_parse"
+        ],
+        "errors": [],
+        "local_references": 2
+      },
+      {
+        "path": "assets/terminal.svg",
+        "ok": true,
+        "checks": [
+          "xml_parse"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/themes/banner-gold.svg",
+        "ok": true,
+        "checks": [
+          "xml_parse"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/themes/banner-neon.svg",
+        "ok": true,
+        "checks": [
+          "xml_parse"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/typing 1.svg",
+        "ok": true,
+        "checks": [
+          "xml_parse"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/typing.svg",
+        "ok": true,
+        "checks": [
+          "xml_parse"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/web_background/CopyShader.js",
+        "ok": true,
+        "checks": [
+          "non_empty"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/web_background/EffectComposer.js",
+        "ok": true,
+        "checks": [
+          "non_empty"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/web_background/index.html",
+        "ok": true,
+        "checks": [
+          "html_parse"
+        ],
+        "errors": [],
+        "local_references": 3
+      },
+      {
+        "path": "assets/web_background/index_golden_orb_backup.html",
+        "ok": true,
+        "checks": [
+          "html_parse"
+        ],
+        "errors": [],
+        "local_references": 8
+      },
+      {
+        "path": "assets/web_background/LuminosityHighPassShader.js",
+        "ok": true,
+        "checks": [
+          "non_empty"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/web_background/OrbitControls.js",
+        "ok": true,
+        "checks": [
+          "non_empty"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/web_background/RenderPass.js",
+        "ok": true,
+        "checks": [
+          "non_empty"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/web_background/ShaderPass.js",
+        "ok": true,
+        "checks": [
+          "non_empty"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/web_background/three.min.js",
+        "ok": true,
+        "checks": [
+          "non_empty"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/web_background/UnrealBloomPass.js",
+        "ok": true,
+        "checks": [
+          "non_empty"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/wide/arduino.svg",
+        "ok": true,
+        "checks": [
+          "xml_parse"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/wide/esp32.svg",
+        "ok": true,
+        "checks": [
+          "xml_parse"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/wide/esp8266.svg",
+        "ok": true,
+        "checks": [
+          "xml_parse"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/wide/microbit.svg",
+        "ok": true,
+        "checks": [
+          "xml_parse"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/wide/raspberry-pi-pico.svg",
+        "ok": true,
+        "checks": [
+          "xml_parse"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/wide/raspberry-pi.svg",
+        "ok": true,
+        "checks": [
+          "xml_parse"
+        ],
+        "errors": []
+      },
+      {
+        "path": "assets/wide/stm32.svg",
+        "ok": true,
+        "checks": [
+          "xml_parse"
+        ],
+        "errors": []
+      },
+      {
+        "path": "dashboard/static/app.html",
+        "ok": true,
+        "checks": [
+          "html_parse"
+        ],
+        "errors": [],
+        "local_references": 2
+      },
+      {
+        "path": "dashboard/static/crypto-js.min.js",
+        "ok": true,
+        "checks": [
+          "non_empty"
+        ],
+        "errors": []
+      },
+      {
+        "path": "dashboard/static/login.html",
+        "ok": true,
+        "checks": [
+          "html_parse"
+        ],
+        "errors": [],
+        "local_references": 1
+      },
+      {
+        "path": "dashboard/static/omega_nexus_prime_logo.png",
+        "ok": true,
+        "checks": [
+          "image_decode"
+        ],
+        "errors": []
+      },
+      {
+        "path": "dashboard/static/voice.html",
+        "ok": true,
+        "checks": [
+          "html_parse"
+        ],
+        "errors": [],
+        "local_references": 3
+      },
+      {
+        "path": "omega-connect-android/app/src/main/assets/web_background/CopyShader.js",
+        "ok": true,
+        "checks": [
+          "non_empty"
+        ],
+        "errors": []
+      },
+      {
+        "path": "omega-connect-android/app/src/main/assets/web_background/EffectComposer.js",
+        "ok": true,
+        "checks": [
+          "non_empty"
+        ],
+        "errors": []
+      },
+      {
+        "path": "omega-connect-android/app/src/main/assets/web_background/index.html",
+        "ok": true,
+        "checks": [
+          "html_parse"
+        ],
+        "errors": [],
+        "local_references": 1
+      },
+      {
+        "path": "omega-connect-android/app/src/main/assets/web_background/index_golden_orb_backup.html",
+        "ok": true,
+        "checks": [
+          "html_parse"
+        ],
+        "errors": [],
+        "local_references": 8
+      },
+      {
+        "path": "omega-connect-android/app/src/main/assets/web_background/LuminosityHighPassShader.js",
+        "ok": true,
+        "checks": [
+          "non_empty"
+        ],
+        "errors": []
+      },
+      {
+        "path": "omega-connect-android/app/src/main/assets/web_background/OrbitControls.js",
+        "ok": true,
+        "checks": [
+          "non_empty"
+        ],
+        "errors": []
+      },
+      {
+        "path": "omega-connect-android/app/src/main/assets/web_background/RenderPass.js",
+        "ok": true,
+        "checks": [
+          "non_empty"
+        ],
+        "errors": []
+      },
+      {
+        "path": "omega-connect-android/app/src/main/assets/web_background/ShaderPass.js",
+        "ok": true,
+        "checks": [
+          "non_empty"
+        ],
+        "errors": []
+      },
+      {
+        "path": "omega-connect-android/app/src/main/assets/web_background/three.min.js",
+        "ok": true,
+        "checks": [
+          "non_empty"
+        ],
+        "errors": []
+      },
+      {
+        "path": "omega-connect-android/app/src/main/assets/web_background/UnrealBloomPass.js",
+        "ok": true,
+        "checks": [
+          "non_empty"
+        ],
+        "errors": []
+      },
+      {
+        "path": "omega-connect-android/app/src/main/res/drawable-xxxhdpi/ic_launcher_foreground.png",
+        "ok": true,
+        "checks": [
+          "image_decode"
+        ],
+        "errors": []
+      },
+      {
+        "path": "omega-connect-android/app/src/main/res/drawable-xxxhdpi/omega_splash_logo.png",
+        "ok": true,
+        "checks": [
+          "image_decode"
+        ],
+        "errors": []
+      },
+      {
+        "path": "omega-connect-android/app/src/main/res/mipmap-hdpi/ic_launcher.png",
+        "ok": true,
+        "checks": [
+          "image_decode"
+        ],
+        "errors": []
+      },
+      {
+        "path": "omega-connect-android/app/src/main/res/mipmap-hdpi/ic_launcher_round.png",
+        "ok": true,
+        "checks": [
+          "image_decode"
+        ],
+        "errors": []
+      },
+      {
+        "path": "omega-connect-android/app/src/main/res/mipmap-mdpi/ic_launcher.png",
+        "ok": true,
+        "checks": [
+          "image_decode"
+        ],
+        "errors": []
+      },
+      {
+        "path": "omega-connect-android/app/src/main/res/mipmap-mdpi/ic_launcher_round.png",
+        "ok": true,
+        "checks": [
+          "image_decode"
+        ],
+        "errors": []
+      },
+      {
+        "path": "omega-connect-android/app/src/main/res/mipmap-xhdpi/ic_launcher.png",
+        "ok": true,
+        "checks": [
+          "image_decode"
+        ],
+        "errors": []
+      },
+      {
+        "path": "omega-connect-android/app/src/main/res/mipmap-xhdpi/ic_launcher_round.png",
+        "ok": true,
+        "checks": [
+          "image_decode"
+        ],
+        "errors": []
+      },
+      {
+        "path": "omega-connect-android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png",
+        "ok": true,
+        "checks": [
+          "image_decode"
+        ],
+        "errors": []
+      },
+      {
+        "path": "omega-connect-android/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png",
+        "ok": true,
+        "checks": [
+          "image_decode"
+        ],
+        "errors": []
+      },
+      {
+        "path": "omega-connect-android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+        "ok": true,
+        "checks": [
+          "image_decode"
+        ],
+        "errors": []
+      },
+      {
+        "path": "omega-connect-android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png",
+        "ok": true,
+        "checks": [
+          "image_decode"
+        ],
+        "errors": []
+      },
+      {
+        "path": "www/assets/audio/start_sound.mp3",
+        "ok": true,
+        "checks": [
+          "non_empty"
+        ],
+        "errors": []
+      },
+      {
+        "path": "www/assets/img/logo.ico",
+        "ok": true,
+        "checks": [
+          "image_decode"
+        ],
+        "errors": []
+      },
+      {
+        "path": "www/assets/vendore/texllate/animate.css",
+        "ok": true,
+        "checks": [
+          "stylesheet_parse"
+        ],
+        "errors": [],
+        "local_references": 0
+      },
+      {
+        "path": "www/assets/vendore/texllate/jquery.fittext.js",
+        "ok": true,
+        "checks": [
+          "non_empty"
+        ],
+        "errors": []
+      },
+      {
+        "path": "www/assets/vendore/texllate/jquery.lettering.js",
+        "ok": true,
+        "checks": [
+          "non_empty"
+        ],
+        "errors": []
+      },
+      {
+        "path": "www/assets/vendore/texllate/style.css",
+        "ok": true,
+        "checks": [
+          "stylesheet_parse"
+        ],
+        "errors": [],
+        "local_references": 0
+      },
+      {
+        "path": "www/chatbot-script.js",
+        "ok": true,
+        "checks": [
+          "non_empty"
+        ],
+        "errors": []
+      },
+      {
+        "path": "www/chatbot-style.css",
+        "ok": true,
+        "checks": [
+          "stylesheet_parse"
+        ],
+        "errors": [],
+        "local_references": 0
+      },
+      {
+        "path": "www/chatbot-template.html",
+        "ok": true,
+        "checks": [
+          "html_parse"
+        ],
+        "errors": [],
+        "local_references": 3
+      },
+      {
+        "path": "www/controller.js",
+        "ok": true,
+        "checks": [
+          "non_empty"
+        ],
+        "errors": []
+      },
+      {
+        "path": "www/index.html",
+        "ok": true,
+        "checks": [
+          "html_parse"
+        ],
+        "errors": [],
+        "local_references": 22
+      },
+      {
+        "path": "www/main.js",
+        "ok": true,
+        "checks": [
+          "non_empty"
+        ],
+        "errors": []
+      },
+      {
+        "path": "www/script.js",
+        "ok": true,
+        "checks": [
+          "non_empty"
+        ],
+        "errors": []
+      },
+      {
+        "path": "www/settings-animations.css",
+        "ok": true,
+        "checks": [
+          "stylesheet_parse"
+        ],
+        "errors": [],
+        "local_references": 0
+      },
+      {
+        "path": "www/style.css",
+        "ok": true,
+        "checks": [
+          "stylesheet_parse"
+        ],
+        "errors": [],
+        "local_references": 0
+      }
+    ]
+  },
+  "current_resource_resolver": true,
+  "current_phase_vi_visual_validation": "not_run"
+}

@@ -1,0 +1,4882 @@
+{
+  "status": "measured",
+  "count": 95,
+  "ready": 91,
+  "unavailable": 4,
+  "with_input_schema": 95,
+  "with_permissions": 95,
+  "by_source": {
+    "action": 18,
+    "agent": 2,
+    "core": 19,
+    "operation": 23,
+    "feature": 20,
+    "plugin": 1,
+    "skill": 12
+  },
+  "by_category": {
+    "actions": 18,
+    "agents": 5,
+    "automation": 1,
+    "backup": 3,
+    "calendar": 1,
+    "documents": 4,
+    "features": 20,
+    "geospatial": 5,
+    "intelligence": 4,
+    "media": 1,
+    "memory": 4,
+    "monitors": 3,
+    "notes": 1,
+    "plugins": 1,
+    "security": 3,
+    "skills": 13,
+    "system": 6,
+    "weather": 1,
+    "workspace": 1
+  },
+  "error": "",
+  "capabilities": [
+    {
+      "id": "tool.action.background_tasks",
+      "name": "background tasks",
+      "description": "Long work that runs in the background on this computer while the conversation carries on: real research, reading and comparing many sources, writing a report, working through a list. For a quick answer the user is waiting for, use web_search instead. start = hand the task to an agent — agent 'researcher' for research (it plans, reads sources in full, checks every quote against the page and writes a cited report), 'general' for other work; task = the whole request, self-contained, in the user's words; minutes = the time budget when the user gives one ('research this for 10 minutes' -> 10); without one, 10 for research, more (20-40) when the user asks for something thorough or in depth; at = start later, 'YYYY-MM-DD HH:MM' or 'HH:MM' local time ('tonight at 2' -> '02:00'); file_path = a file to work from. After start, say in one short sentence that it is under way — the result is announced by itself when done. list = the tasks and their state; status = how one is going; result = a finished task's result; finish = stop now and write up what was found; cancel = stop without a result; steer = add an instruction to a running task (note); agents = the available agents. task_id may be left empty to mean the latest task.",
+      "category": "actions",
+      "permissions": [
+        "read",
+        "write",
+        "network",
+        "execute"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 180.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {
+          "action": {
+            "type": "STRING",
+            "enum": [
+              "start",
+              "list",
+              "status",
+              "result",
+              "finish",
+              "cancel",
+              "steer",
+              "agents"
+            ]
+          },
+          "task": {
+            "type": "STRING",
+            "description": "for start: the whole task, self-contained"
+          },
+          "agent": {
+            "type": "STRING",
+            "description": "for start: researcher | general"
+          },
+          "minutes": {
+            "type": "INTEGER",
+            "description": "for start: time budget in minutes"
+          },
+          "at": {
+            "type": "STRING",
+            "description": "for start: when to begin, local time"
+          },
+          "deliver": {
+            "type": "STRING",
+            "enum": [
+              "voice",
+              "panel",
+              "silent"
+            ],
+            "description": "for start: how to announce the result (default voice)"
+          },
+          "file_path": {
+            "type": "STRING",
+            "description": "for start: a file to work from"
+          },
+          "task_id": {
+            "type": "STRING"
+          },
+          "note": {
+            "type": "STRING",
+            "description": "for steer: the new instruction"
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": false,
+      "confirm_always": false,
+      "source": "action",
+      "tags": [
+        "background_tasks",
+        "action"
+      ],
+      "risk_classification": "moderate",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "tool.action.browser_control",
+      "name": "browser control",
+      "description": "Controls the web browser and everything INSIDE a web page: open an address, search, click, type, scroll, read the page, manage tabs, go back and forward. Anything happening on a website is this tool - it reads the page itself, which nothing else in the assistant can do. THIS TOOL OPENS THE BROWSER ITSELF. Never call open_app for the browser first - doing both launches it twice, the second copy on a different profile with none of the user's sign-ins. 'Open Chrome and go to YouTube' is ONE call to this tool. NEVER INVENT AN ADDRESS. Only pass a url you actually know. Anything belonging to the user personally - their own channel, profile, account page, inbox or playlist - has an address you do NOT know, and guessing a path produces an error page that looks like a working one. When the exact address is not known: open the site's own address (youtube.com, instagram.com) and get to the rest with smart_click on what the page shows, or use action='search', or ask the user. A guessed path is never acceptable. TO CLICK OR TYPE ON A PAGE, PREFER action='smart_click' or action='smart_type' with a 'description' of what the thing SAYS on screen - the visible label, in the page's own language. They search the page by role, label, placeholder and text and find it. Plain 'click' with a 'selector' needs a CSS selector that is exactly right for that site's markup, which is not something to guess at; use it only when the selector is known. For a job on a page that takes several steps - open a site, then find and click something on it - call 'screen_agent' instead: it plans the steps, calls this tool for each of them, and checks after every one that it actually worked. Read the status it returns. 'done' means it was confirmed - for an open, the url reported back is the page's OWN address, so if it differs from what was asked for the site redirected and the user should be told. 'unverified' means the address was handed to a browser that does not report back: whether the page loaded, redirected or does not exist is unknown, so say it was opened but NOT confirmed and never that the page is up. 'failed' means nothing happened.",
+      "category": "actions",
+      "permissions": [
+        "read",
+        "write",
+        "system",
+        "network",
+        "execute"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 180.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {
+          "action": {
+            "type": "STRING",
+            "description": "go_to | search | click | type | scroll | fill_form | smart_click | smart_type | get_text | get_url | press | new_tab | close_tab | screenshot | back | forward | reload | switch | list_browsers | close | close_all"
+          },
+          "browser": {
+            "type": "STRING",
+            "description": "Target browser: chrome | edge | firefox | opera | operagx | brave | vivaldi | safari. Omit to use the currently active browser."
+          },
+          "url": {
+            "type": "STRING",
+            "description": "URL for go_to / new_tab action"
+          },
+          "query": {
+            "type": "STRING",
+            "description": "Search query for search action"
+          },
+          "engine": {
+            "type": "STRING",
+            "description": "Search engine: google | bing | duckduckgo | yandex (default: google)"
+          },
+          "selector": {
+            "type": "STRING",
+            "description": "CSS selector for click/type"
+          },
+          "text": {
+            "type": "STRING",
+            "description": "Text to click or type"
+          },
+          "description": {
+            "type": "STRING",
+            "description": "Element description for smart_click/smart_type"
+          },
+          "direction": {
+            "type": "STRING",
+            "description": "up | down for scroll"
+          },
+          "amount": {
+            "type": "INTEGER",
+            "description": "Scroll amount in pixels (default: 500)"
+          },
+          "key": {
+            "type": "STRING",
+            "description": "Key name for press action (e.g. Enter, Escape, F5)"
+          },
+          "path": {
+            "type": "STRING",
+            "description": "Save path for screenshot"
+          },
+          "incognito": {
+            "type": "BOOLEAN",
+            "description": "Open in private/incognito mode"
+          },
+          "clear_first": {
+            "type": "BOOLEAN",
+            "description": "Clear field before typing (default: true)"
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": false,
+      "confirm_always": true,
+      "source": "action",
+      "tags": [
+        "browser_control",
+        "action"
+      ],
+      "risk_classification": "high",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "tool.action.code_helper",
+      "name": "code helper",
+      "description": "Writes, edits, explains, runs, or builds code files.",
+      "category": "actions",
+      "permissions": [
+        "read",
+        "write"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 180.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {
+          "action": {
+            "type": "STRING",
+            "description": "write | edit | explain | run | build | auto (default: auto)"
+          },
+          "description": {
+            "type": "STRING",
+            "description": "What the code should do or what change to make"
+          },
+          "language": {
+            "type": "STRING",
+            "description": "Programming language (default: python)"
+          },
+          "output_path": {
+            "type": "STRING",
+            "description": "Where to save the file"
+          },
+          "file_path": {
+            "type": "STRING",
+            "description": "Path to existing file for edit/explain/run/build"
+          },
+          "code": {
+            "type": "STRING",
+            "description": "Raw code string for explain"
+          },
+          "args": {
+            "type": "STRING",
+            "description": "CLI arguments for run/build"
+          },
+          "timeout": {
+            "type": "INTEGER",
+            "description": "Execution timeout in seconds (default: 30)"
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": false,
+      "confirm_always": true,
+      "source": "action",
+      "tags": [
+        "code_helper",
+        "action"
+      ],
+      "risk_classification": "high",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "tool.action.computer_control",
+      "name": "computer control",
+      "description": "Direct computer control: type, click, hotkeys, scroll, move mouse, screenshots, find elements on screen, and CLOSE an application. Use action='close_app' with 'app_name' whenever the user asks to close, quit or exit a program - 'close Spotify', 'quit Chrome'. Always name the application in 'app_name'; there is no action that closes 'whatever is in front', because that is usually the assistant. To OPEN an application use the open_app tool instead. Read the status the tool returns: 'done' means it was confirmed, 'unverified' means it was requested and could NOT be confirmed - say so rather than claiming success - and 'ask' means nothing was done and the question must go to the user first.",
+      "category": "actions",
+      "permissions": [
+        "read",
+        "write",
+        "system"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 180.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {
+          "action": {
+            "type": "STRING",
+            "description": "type | smart_type | click | double_click | right_click | hotkey | press | scroll | move | copy | paste | screenshot | wait | clear_field | focus_window | close_app | screen_find | screen_click | random_data | user_data"
+          },
+          "app_name": {
+            "type": "STRING",
+            "description": "For close_app: the application to close, named as the user said it. Any application running on the machine works - there is no fixed list. Never leave this empty."
+          },
+          "confirmed": {
+            "type": "BOOLEAN",
+            "description": "For close_app: set true only after the tool asked which application was meant AND the user answered. Pass their answer in 'app_name'."
+          },
+          "text": {
+            "type": "STRING",
+            "description": "Text to type or paste"
+          },
+          "x": {
+            "type": "INTEGER",
+            "description": "X coordinate"
+          },
+          "y": {
+            "type": "INTEGER",
+            "description": "Y coordinate"
+          },
+          "keys": {
+            "type": "STRING",
+            "description": "Key combination e.g. 'ctrl+c'"
+          },
+          "key": {
+            "type": "STRING",
+            "description": "Single key e.g. 'enter'"
+          },
+          "direction": {
+            "type": "STRING",
+            "description": "up | down | left | right"
+          },
+          "amount": {
+            "type": "INTEGER",
+            "description": "Scroll amount (default: 3)"
+          },
+          "seconds": {
+            "type": "NUMBER",
+            "description": "Seconds to wait"
+          },
+          "title": {
+            "type": "STRING",
+            "description": "Window title for focus_window"
+          },
+          "description": {
+            "type": "STRING",
+            "description": "Element description for screen_find/screen_click"
+          },
+          "type": {
+            "type": "STRING",
+            "description": "Data type for random_data"
+          },
+          "field": {
+            "type": "STRING",
+            "description": "Field for user_data: name|email|city"
+          },
+          "clear_first": {
+            "type": "BOOLEAN",
+            "description": "Clear field before typing (default: true)"
+          },
+          "path": {
+            "type": "STRING",
+            "description": "Save path for screenshot"
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": false,
+      "confirm_always": true,
+      "source": "action",
+      "tags": [
+        "computer_control",
+        "action"
+      ],
+      "risk_classification": "high",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "tool.action.computer_settings",
+      "name": "computer settings",
+      "description": "Controls the computer: volume, mute, brightness, media playback (play/pause, next, previous, seek), window management, keyboard shortcuts, typing text on screen, fullscreen, dark mode, WiFi, restart, shutdown, scrolling, tab management, zoom, screenshots, lock screen, refresh/reload page. Use for ANY single computer control command. NUMBERS MATTER: a level the user names is volume_set / brightness_set with value = that level ('volume to 100', 'max' = 100, 'half' = 50); an amount to change by is volume_up / volume_down / brightness_up / brightness_down with value = the amount ('30 louder' = 30; no amount = 10). Never approximate a level with repeated up/down calls. For a key worth repeating (zoom_in, next_tab, go_back, page_down, undo...) pass `times`. Media keys reach music and video apps without focusing them; seek_forward / seek_backward take value = seconds and act on the app in front (for a video on the assistant's own display use video_player instead). restart, shutdown and toggle_wifi put a confirmation on the user's screen and do NOT happen until they press it — never claim they are done. Volume, mute, brightness and dark mode can be reversed with the `undo` tool.",
+      "category": "actions",
+      "permissions": [
+        "read",
+        "write",
+        "system"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 180.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {
+          "action": {
+            "type": "STRING",
+            "description": "The exact action. Prefer this over `description` — pick one of: volume_set | volume_up | volume_down | mute | unmute | toggle_mute | brightness_set | brightness_up | brightness_down | sleep_display | media_play_pause | media_next | media_previous | media_stop | seek_forward | seek_backward | pause_video | close_window | full_screen | minimize | maximize | snap_left | snap_right | switch_window | show_desktop | task_manager | focus_search | refresh_page | close_tab | new_tab | next_tab | prev_tab | go_back | go_forward | zoom_in | zoom_out | zoom_reset | find_on_page | scroll_up | scroll_down | scroll_top | scroll_bottom | page_up | page_down | copy | paste | cut | undo | redo | select_all | save | enter | escape | press_key | type_text | screenshot | lock_screen | open_settings | file_explorer | open_run | dark_mode | toggle_wifi | restart | shutdown"
+          },
+          "description": {
+            "type": "STRING",
+            "description": "Fallback only, when no action name above fits. Resolved locally — no extra model call."
+          },
+          "value": {
+            "type": "STRING",
+            "description": "volume_set / brightness_set: the level, 0-100. volume_up/down, brightness_up/down: how much to change by (default 10). seek_forward/backward: seconds. scroll_up/down: wheel notches. type_text: the text. press_key: the key name."
+          },
+          "times": {
+            "type": "INTEGER",
+            "description": "How many times to repeat a key action (zoom_in, next_tab, go_back, press_key...). Default 1."
+          }
+        },
+        "required": []
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": false,
+      "confirm_always": true,
+      "source": "action",
+      "tags": [
+        "computer_settings",
+        "action"
+      ],
+      "risk_classification": "high",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "tool.action.desktop_control",
+      "name": "desktop control",
+      "description": "Controls the DESKTOP itself: the wallpaper, and tidying the files on it. Actions: wallpaper (needs 'path') | wallpaper_url (needs 'url') | current_wallpaper | organize (needs 'mode': by_type or by_date) | clean | list | stats. For 'wallpaper', 'path' must be the real path of an existing image: copy it exactly from the tool that produced it (generate_image says where it saved), and if you do not have it, find the file with file_controller action='find' first. The change is reversible, so set it without asking first. It does ONLY those. For typing, clicking, hotkeys, screenshots or closing an application use computer_control; for opening one use open_app; for reading, moving or deleting files use file_controller. Read the status it returns: 'done' was confirmed, 'unverified' means it was requested and could not be checked - say that rather than claiming success - and 'ask' means nothing happened and the question goes to the user first.",
+      "category": "actions",
+      "permissions": [
+        "read",
+        "write",
+        "system",
+        "network"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 180.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {
+          "action": {
+            "type": "STRING",
+            "description": "wallpaper | wallpaper_url | current_wallpaper | organize | clean | list | stats",
+            "enum": [
+              "wallpaper",
+              "wallpaper_url",
+              "current_wallpaper",
+              "organize",
+              "clean",
+              "list",
+              "stats"
+            ]
+          },
+          "path": {
+            "type": "STRING",
+            "description": "For action='wallpaper': full path of the image file. '~' works, e.g. '~/Pictures/x.jpg'."
+          },
+          "url": {
+            "type": "STRING",
+            "description": "Image URL, for action='wallpaper_url'"
+          },
+          "mode": {
+            "type": "STRING",
+            "description": "by_type or by_date, for action='organize'"
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": false,
+      "confirm_always": true,
+      "source": "action",
+      "tags": [
+        "desktop_control",
+        "action"
+      ],
+      "risk_classification": "high",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "tool.action.dev_agent",
+      "name": "dev agent",
+      "description": "The coding agent, running on the user's chosen coding model. mode='improve' changes an EXISTING project folder — the uploaded one or a path they name: fixes bugs, adds features, refactors. When a folder is uploaded, ANY request to add, create or change something is improve. Both modes run in the background with progress on screen. mode='build' creates a brand-new standalone project, only when no folder is meant. mode='status' reports what the coding agent is doing or did — use it whenever the user asks about the coding work. Before calling with improve or build, FIRST say one short sentence that you are handing it to the coding agent, then call it in the same turn.",
+      "category": "actions",
+      "permissions": [
+        "read",
+        "write",
+        "system",
+        "execute"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 180.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {
+          "description": {
+            "type": "STRING",
+            "description": "build: what the project should do. improve: what to change in the folder, in the user's words"
+          },
+          "mode": {
+            "type": "STRING",
+            "description": "'improve' to change an existing folder, 'build' for a new project, 'status' to ask what the coding agent is doing or did"
+          },
+          "folder": {
+            "type": "STRING",
+            "description": "improve only: the folder path. Leave empty to use the folder in the upload box"
+          },
+          "language": {
+            "type": "STRING",
+            "description": "Programming language (default: python)"
+          },
+          "project_name": {
+            "type": "STRING",
+            "description": "Optional project folder name"
+          },
+          "timeout": {
+            "type": "INTEGER",
+            "description": "Run timeout in seconds (default: 30)"
+          }
+        },
+        "required": [
+          "description"
+        ]
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": false,
+      "confirm_always": true,
+      "source": "action",
+      "tags": [
+        "dev_agent",
+        "action"
+      ],
+      "risk_classification": "high",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "tool.action.file_controller",
+      "name": "file controller",
+      "description": "Manages files and folders: list, create, delete, move, copy, rename, read, write, find, disk usage.",
+      "category": "actions",
+      "permissions": [
+        "read",
+        "write"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 180.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {
+          "action": {
+            "type": "STRING",
+            "description": "list | create_file | create_folder | delete | move | copy | rename | read | write | find | largest | disk_usage | organize_desktop | info"
+          },
+          "path": {
+            "type": "STRING",
+            "description": "File/folder path or shortcut: desktop, downloads, documents, home"
+          },
+          "destination": {
+            "type": "STRING",
+            "description": "Destination path for move/copy"
+          },
+          "new_name": {
+            "type": "STRING",
+            "description": "New name for rename"
+          },
+          "content": {
+            "type": "STRING",
+            "description": "Content for create_file/write"
+          },
+          "name": {
+            "type": "STRING",
+            "description": "File name to search for"
+          },
+          "extension": {
+            "type": "STRING",
+            "description": "File extension to search (e.g. .pdf)"
+          },
+          "count": {
+            "type": "INTEGER",
+            "description": "Number of results for largest"
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": false,
+      "confirm_always": false,
+      "source": "action",
+      "tags": [
+        "file_controller",
+        "action"
+      ],
+      "risk_classification": "moderate",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "tool.action.file_processor",
+      "name": "file processor",
+      "description": "Processes any file that the user has uploaded or dropped onto the interface. Use this when the user refers to an uploaded file and wants an action on it. Supports: images (describe/ocr/resize/compress/convert), PDFs (summarize/extract_text/to_word), Word docs & text files (summarize/fix/reformat/translate), CSV/Excel (analyze/stats/filter/sort/convert), JSON/XML (validate/format/analyze), code files (explain/review/fix/optimize/run/document/test), audio (transcribe/trim/convert/info), video (trim/extract_audio/extract_frame/compress/transcribe/info), archives (list/extract), presentations (summarize/extract_text). ALWAYS call this tool when a file has been uploaded and the user gives a command about it. If the user's command is ambiguous, pick the most logical action for that file type.",
+      "category": "actions",
+      "permissions": [
+        "read",
+        "write",
+        "system"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 180.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {
+          "file_path": {
+            "type": "STRING",
+            "description": "Full path to the uploaded file. Leave empty to use the currently uploaded file."
+          },
+          "action": {
+            "type": "STRING",
+            "description": "What to do with the file. Examples by type:\nimage: describe | ocr | resize | compress | convert | info\npdf: summarize | extract_text | to_word | info\ndocx/txt: summarize | fix | reformat | translate_hint | word_count | to_bullet\ncsv/excel: analyze | stats | filter | sort | convert | info\njson: validate | format | analyze | to_csv\ncode: explain | review | fix | optimize | run | document | test\naudio: transcribe | trim | convert | info\nvideo: trim | extract_audio | extract_frame | compress | transcribe | info | convert\narchive: list | extract\npptx: summarize | extract_text | analyze"
+          },
+          "instruction": {
+            "type": "STRING",
+            "description": "Free-form instruction if action doesn't cover it. E.g. 'translate this to Turkish', 'find all email addresses'"
+          },
+          "format": {
+            "type": "STRING",
+            "description": "Target format for conversion. E.g. 'mp3', 'pdf', 'csv', 'png'"
+          },
+          "width": {
+            "type": "INTEGER",
+            "description": "Target width for image resize"
+          },
+          "height": {
+            "type": "INTEGER",
+            "description": "Target height for image resize"
+          },
+          "scale": {
+            "type": "NUMBER",
+            "description": "Scale factor for image resize (e.g. 0.5)"
+          },
+          "quality": {
+            "type": "INTEGER",
+            "description": "Quality 1-100 for image/video compress"
+          },
+          "start": {
+            "type": "STRING",
+            "description": "Start time for trim: seconds or HH:MM:SS"
+          },
+          "end": {
+            "type": "STRING",
+            "description": "End time for trim: seconds or HH:MM:SS"
+          },
+          "timestamp": {
+            "type": "STRING",
+            "description": "Timestamp for video frame extraction HH:MM:SS"
+          },
+          "column": {
+            "type": "STRING",
+            "description": "Column name for CSV filter/sort"
+          },
+          "value": {
+            "type": "STRING",
+            "description": "Filter value for CSV filter"
+          },
+          "condition": {
+            "type": "STRING",
+            "description": "Filter condition: equals|contains|gt|lt"
+          },
+          "ascending": {
+            "type": "BOOLEAN",
+            "description": "Sort order for CSV sort (default: true)"
+          },
+          "save": {
+            "type": "BOOLEAN",
+            "description": "Save result to file (default: true)"
+          },
+          "destination": {
+            "type": "STRING",
+            "description": "Output folder for archive extract"
+          }
+        },
+        "required": []
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": false,
+      "confirm_always": true,
+      "source": "action",
+      "tags": [
+        "file_processor",
+        "action"
+      ],
+      "risk_classification": "high",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "tool.action.flight_finder",
+      "name": "flight finder",
+      "description": "Searches Google Flights and speaks the best options.",
+      "category": "actions",
+      "permissions": [
+        "read",
+        "network",
+        "write"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 180.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {
+          "origin": {
+            "type": "STRING",
+            "description": "Departure city or airport code"
+          },
+          "destination": {
+            "type": "STRING",
+            "description": "Arrival city or airport code"
+          },
+          "date": {
+            "type": "STRING",
+            "description": "Departure date (any format)"
+          },
+          "return_date": {
+            "type": "STRING",
+            "description": "Return date for round trips"
+          },
+          "passengers": {
+            "type": "INTEGER",
+            "description": "Number of passengers (default: 1)"
+          },
+          "cabin": {
+            "type": "STRING",
+            "description": "economy | premium | business | first"
+          },
+          "save": {
+            "type": "BOOLEAN",
+            "description": "Save results to Notepad"
+          }
+        },
+        "required": [
+          "origin",
+          "destination",
+          "date"
+        ]
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": false,
+      "confirm_always": true,
+      "source": "action",
+      "tags": [
+        "flight_finder",
+        "action"
+      ],
+      "risk_classification": "high",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "tool.action.game_updater",
+      "name": "game updater",
+      "description": "THE ONLY tool for ANY Steam or Epic Games request. Use for: installing, downloading, updating games, listing installed games, checking download status, scheduling updates. ALWAYS call directly for any Steam/Epic/game request. NEVER use browser_control or web_search for Steam/Epic.",
+      "category": "actions",
+      "permissions": [
+        "read",
+        "write",
+        "network",
+        "execute"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 180.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {
+          "action": {
+            "type": "STRING",
+            "description": "update | install | list | download_status | schedule | cancel_schedule | schedule_status (default: update)"
+          },
+          "platform": {
+            "type": "STRING",
+            "description": "steam | epic | both (default: both)"
+          },
+          "game_name": {
+            "type": "STRING",
+            "description": "Game name (partial match supported)"
+          },
+          "app_id": {
+            "type": "STRING",
+            "description": "Steam AppID for install (optional)"
+          },
+          "hour": {
+            "type": "INTEGER",
+            "description": "Hour for scheduled update 0-23 (default: 3)"
+          },
+          "minute": {
+            "type": "INTEGER",
+            "description": "Minute for scheduled update 0-59 (default: 0)"
+          },
+          "shutdown_when_done": {
+            "type": "BOOLEAN",
+            "description": "Shut down PC when download finishes"
+          }
+        },
+        "required": []
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": false,
+      "confirm_always": true,
+      "source": "action",
+      "tags": [
+        "game_updater",
+        "action"
+      ],
+      "risk_classification": "high",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "tool.action.open_app",
+      "name": "open app",
+      "description": "Opens an application on this computer. Use whenever the user asks to open, launch or start any app or program. Put the application's name in 'app_name' exactly as the user said it. This tool answers immediately and confirms the launch in the background: on status=started say only that it is opening, never that it is open. If it does not appear, you will be told separately - relay that plainly rather than claiming success. Never say you opened something without calling this tool. To CLOSE an application use computer_control with action='close_app', not this tool. DO NOT use this tool to reach a WEB PAGE. 'open Chrome and go to YouTube', 'open YouTube', 'search the web' are all browser_control alone - it opens the browser itself. Calling open_app for the browser first and browser_control after it launches the browser TWICE, the second copy on a different profile, which is what puts a 'Who's using Chrome?' picker on the screen. Use this tool only when the user wants the application and nothing in it.",
+      "category": "actions",
+      "permissions": [
+        "read",
+        "write",
+        "system",
+        "network"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 180.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {
+          "app_name": {
+            "type": "STRING",
+            "description": "The application's REAL name, not the user's shorthand. Expand abbreviations and nicknames before passing them: 'wp' or 'whats' is 'WhatsApp', 'ig' is 'Instagram', 'vs code' is 'Visual Studio Code'. A two-letter fragment matches the wrong program - 'wp' finds WPS Office. Any application on the machine works; there is no fixed list."
+          }
+        },
+        "required": [
+          "app_name"
+        ]
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": false,
+      "confirm_always": true,
+      "source": "action",
+      "tags": [
+        "open_app",
+        "action"
+      ],
+      "risk_classification": "high",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "tool.action.reminder",
+      "name": "reminder",
+      "description": "Sets a timed reminder using Task Scheduler.",
+      "category": "actions",
+      "permissions": [
+        "read",
+        "write",
+        "system"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 180.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {
+          "date": {
+            "type": "STRING",
+            "description": "Date in YYYY-MM-DD format"
+          },
+          "time": {
+            "type": "STRING",
+            "description": "Time in HH:MM format (24h)"
+          },
+          "message": {
+            "type": "STRING",
+            "description": "Reminder message text"
+          }
+        },
+        "required": [
+          "date",
+          "time",
+          "message"
+        ]
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": false,
+      "confirm_always": true,
+      "source": "action",
+      "tags": [
+        "reminder",
+        "action"
+      ],
+      "risk_classification": "high",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "tool.action.routines",
+      "name": "routines",
+      "description": "Routines — things the assistant does on its own when a moment comes. add: kind 'say' = speak a fixed reminder (text = the exact words, in the user's language); kind 'prompt' = carry out an instruction at that moment with your tools (text = the instruction, e.g. 'tell me the weather and my agenda'); kind 'task' = start a background task (text = the task, agent researcher|general, minutes). WHEN, one of: at 'YYYY-MM-DD HH:MM' (once) | time 'HH:MM' + optional days (numbers 1=Mon…7=Sun; weekdays = [1,2,3,4,5]) | monthly_day 1-31 + time | every_minutes + optional between 'HH:MM-HH:MM' | on 'startup' | on 'idle' + idle_minutes. The built-in routines are builtin 'briefing' (the opening briefing: news_topic, extra, news true/false), 'checkin' (unprompted check-ins: focuses = what they may be about) and 'news_watch' (the watched topics' headlines). list = all routines with ids; update = change one by id or builtin (enabled, when, text, and the options above); remove = delete by id; run_now = do it now; quiet_hours = 'HH:MM-HH:MM' when unprompted routines stay silent (empty turns it off). For a one-off reminder at a date and time, the reminder tool also shows a system notification.",
+      "category": "actions",
+      "permissions": [
+        "read",
+        "write",
+        "system",
+        "network",
+        "execute"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 180.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {
+          "action": {
+            "type": "STRING",
+            "enum": [
+              "add",
+              "list",
+              "update",
+              "remove",
+              "run_now",
+              "quiet_hours"
+            ]
+          },
+          "id": {
+            "type": "STRING"
+          },
+          "builtin": {
+            "type": "STRING",
+            "enum": [
+              "briefing",
+              "checkin",
+              "news_watch"
+            ]
+          },
+          "name": {
+            "type": "STRING"
+          },
+          "kind": {
+            "type": "STRING",
+            "enum": [
+              "say",
+              "prompt",
+              "task"
+            ]
+          },
+          "text": {
+            "type": "STRING"
+          },
+          "at": {
+            "type": "STRING"
+          },
+          "time": {
+            "type": "STRING"
+          },
+          "days": {
+            "type": "ARRAY",
+            "items": {
+              "type": "INTEGER"
+            }
+          },
+          "monthly_day": {
+            "type": "INTEGER"
+          },
+          "every_minutes": {
+            "type": "INTEGER"
+          },
+          "between": {
+            "type": "STRING"
+          },
+          "on": {
+            "type": "STRING",
+            "enum": [
+              "startup",
+              "idle"
+            ]
+          },
+          "idle_minutes": {
+            "type": "INTEGER"
+          },
+          "cooldown_minutes": {
+            "type": "INTEGER"
+          },
+          "enabled": {
+            "type": "BOOLEAN"
+          },
+          "quiet": {
+            "type": "BOOLEAN"
+          },
+          "deliver": {
+            "type": "STRING",
+            "enum": [
+              "voice",
+              "panel",
+              "silent"
+            ]
+          },
+          "agent": {
+            "type": "STRING"
+          },
+          "minutes": {
+            "type": "INTEGER"
+          },
+          "news_topic": {
+            "type": "STRING"
+          },
+          "news": {
+            "type": "BOOLEAN"
+          },
+          "extra": {
+            "type": "STRING"
+          },
+          "focuses": {
+            "type": "ARRAY",
+            "items": {
+              "type": "STRING"
+            }
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": false,
+      "confirm_always": true,
+      "source": "action",
+      "tags": [
+        "routines",
+        "action"
+      ],
+      "risk_classification": "high",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "tool.action.send_message",
+      "name": "send message",
+      "description": "Sends a text message via WhatsApp, Telegram, or another messaging platform. Write 'message_text' in the USER'S OWN LANGUAGE, exactly what they asked to be said. This tool answers immediately and sends in the background. On status=started say only that you are sending it, never that it is sent. The result follows separately: status=done means it was confirmed delivered to the conversation, status=unverified means the keystrokes went out and NOBODY can confirm it arrived - say exactly that - and status=failed means it did not go. Never tell the user a message was sent unless the result said status=done.",
+      "category": "actions",
+      "permissions": [
+        "read",
+        "write",
+        "system"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 180.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {
+          "receiver": {
+            "type": "STRING",
+            "description": "Recipient contact name"
+          },
+          "message_text": {
+            "type": "STRING",
+            "description": "The message to send"
+          },
+          "platform": {
+            "type": "STRING",
+            "description": "Platform: WhatsApp, Telegram, etc."
+          }
+        },
+        "required": [
+          "receiver",
+          "message_text",
+          "platform"
+        ]
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": false,
+      "confirm_always": true,
+      "source": "action",
+      "tags": [
+        "send_message",
+        "action"
+      ],
+      "risk_classification": "high",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "tool.action.video_player",
+      "name": "video player",
+      "description": "Puts a VIDEO or a PICTURE on the assistant's own display, where the avatar normally is - and closes it, mutes it or unmutes it. Use it whenever the user wants to watch or look at something on screen, whatever words or language they use for it. 'source' accepts the full path of a file on this computer, a direct video URL, a YouTube link, or a description to search YouTube for. For a file, copy its path exactly from the tool that produced it; if you do not have the path, find the file with file_controller action='find' first - never invent one. Pictures (including one generate_image just made) are shown; videos play. Set 'source_type' from what the user MEANT: 'file' when it is something on their own computer, 'web' when they mean YouTube or something online, 'auto' when they did not say. Video always starts MUTED - only call action='unmute' when the user actually asks to hear it. action='stop' closes a picture as well. While a video is on the display: 'forward' / 'back' with seconds ('skip 30 seconds' -> forward, seconds=30; no amount = 10), 'seek_to' with position ('go to 1:20' -> position='1:20'), 'pause', 'resume'. When it answers 'status=opening', say in one short sentence that you are putting it on the display, and do not wait or call it again. If it fails, report why; never open a browser instead unless the user asks for that. Do NOT use 'youtube_video' for this: that plugin works in the web browser and never shows anything on this display.",
+      "category": "actions",
+      "permissions": [
+        "read",
+        "write",
+        "system",
+        "network",
+        "execute"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 180.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {
+          "action": {
+            "type": "STRING",
+            "description": "'play' (default; also shows pictures), 'stop' to close it, 'unmute' to turn the sound on, 'mute' to silence it, 'forward' / 'back' by seconds, 'seek_to' a position, 'pause', 'resume'.",
+            "enum": [
+              "play",
+              "stop",
+              "mute",
+              "unmute",
+              "forward",
+              "back",
+              "seek_to",
+              "pause",
+              "resume"
+            ]
+          },
+          "seconds": {
+            "type": "NUMBER",
+            "description": "For forward / back: how many seconds (default 10)."
+          },
+          "position": {
+            "type": "STRING",
+            "description": "For seek_to: where to go, as minutes:seconds ('1:20') or seconds."
+          },
+          "source": {
+            "type": "STRING",
+            "description": "For action='play': a file path on this computer, a direct video URL, a YouTube link, or what to search YouTube for. Pass what the user actually named, in their own words."
+          },
+          "source_type": {
+            "type": "STRING",
+            "description": "Where the user means it is: 'file' on this computer, 'web' for YouTube or online, 'auto' if they did not say.",
+            "enum": [
+              "auto",
+              "file",
+              "web"
+            ]
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": false,
+      "confirm_always": true,
+      "source": "action",
+      "tags": [
+        "video_player",
+        "action"
+      ],
+      "risk_classification": "high",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "tool.action.web_search",
+      "name": "web search",
+      "description": "Searches the web. Use for ANY question about current facts, events, prices, or topics — always prefer this over guessing. Modes: 'search' (default), 'news' (latest headlines on a topic), 'research' (deep comprehensive answer), 'price' (product cost lookup), 'compare' (side-by-side comparison of items).",
+      "category": "actions",
+      "permissions": [
+        "read",
+        "network"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 180.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {
+          "query": {
+            "type": "STRING",
+            "description": "Search query or topic"
+          },
+          "mode": {
+            "type": "STRING",
+            "description": "search | news | research | price | compare"
+          },
+          "items": {
+            "type": "ARRAY",
+            "items": {
+              "type": "STRING"
+            },
+            "description": "Items to compare (compare mode)"
+          },
+          "aspect": {
+            "type": "STRING",
+            "description": "Comparison aspect: price | specs | reviews | features"
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": false,
+      "confirm_always": false,
+      "source": "action",
+      "tags": [
+        "web_search",
+        "action"
+      ],
+      "risk_classification": "moderate",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "tool.action.youtube_video",
+      "name": "youtube video",
+      "description": "Controls YouTube. Use for: playing videos, summarizing a video's content, getting video info, or showing trending videos.",
+      "category": "actions",
+      "permissions": [
+        "read",
+        "network",
+        "write"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 180.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {
+          "action": {
+            "type": "STRING",
+            "description": "play | summarize | get_info | trending (default: play)"
+          },
+          "query": {
+            "type": "STRING",
+            "description": "Search query for play action"
+          },
+          "save": {
+            "type": "BOOLEAN",
+            "description": "Save summary to Notepad (summarize only)"
+          },
+          "region": {
+            "type": "STRING",
+            "description": "Country code for trending e.g. TR, US"
+          },
+          "url": {
+            "type": "STRING",
+            "description": "Video URL for get_info action"
+          }
+        },
+        "required": []
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": false,
+      "confirm_always": true,
+      "source": "action",
+      "tags": [
+        "youtube_video",
+        "action"
+      ],
+      "risk_classification": "high",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "agent.general",
+      "name": "general agent",
+      "description": "Any long piece of work that is not mainly research — drafting, organising, working through a list, preparing a file.",
+      "category": "agents",
+      "permissions": [
+        "execute"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 30.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {
+          "task": {
+            "type": "STRING",
+            "description": "What the agent should do."
+          },
+          "minutes": {
+            "type": "INTEGER",
+            "description": "Time budget in minutes."
+          },
+          "deliver": {
+            "type": "STRING",
+            "enum": [
+              "voice",
+              "panel",
+              "silent"
+            ],
+            "description": "How the result is delivered."
+          }
+        },
+        "required": [
+          "task"
+        ]
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": false,
+      "confirm_always": false,
+      "source": "agent",
+      "tags": [
+        "general",
+        "search_web",
+        "web_search",
+        "fetch_page",
+        "notes",
+        "write_file",
+        "file_processor"
+      ],
+      "risk_classification": "moderate",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "agent.researcher",
+      "name": "researcher agent",
+      "description": "Deep research — a plan, many sources read in full, every finding quoted and checked, gaps reviewed, a cited report.",
+      "category": "agents",
+      "permissions": [
+        "execute"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 30.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {
+          "task": {
+            "type": "STRING",
+            "description": "What the agent should do."
+          },
+          "minutes": {
+            "type": "INTEGER",
+            "description": "Time budget in minutes."
+          },
+          "deliver": {
+            "type": "STRING",
+            "enum": [
+              "voice",
+              "panel",
+              "silent"
+            ],
+            "description": "How the result is delivered."
+          }
+        },
+        "required": [
+          "task"
+        ]
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": false,
+      "confirm_always": false,
+      "source": "agent",
+      "tags": [
+        "researcher",
+        "search_web",
+        "fetch_page",
+        "file_processor"
+      ],
+      "risk_classification": "moderate",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "agent.task.cancel",
+      "name": "Cancel an agent task",
+      "description": "Stop a running or queued background task.",
+      "category": "agents",
+      "permissions": [
+        "write",
+        "execute"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 20.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {
+          "task_id": {
+            "type": "STRING",
+            "description": "The task id."
+          },
+          "finish": {
+            "type": "BOOLEAN",
+            "description": "Deliver what it already has instead of discarding."
+          }
+        },
+        "required": [
+          "task_id"
+        ]
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": false,
+      "confirm_always": false,
+      "source": "core",
+      "tags": [
+        "agent",
+        "cancel",
+        "stop"
+      ],
+      "risk_classification": "moderate",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "agent.task.status",
+      "name": "Agent task status",
+      "description": "One background task's state, result and elapsed time.",
+      "category": "agents",
+      "permissions": [
+        "read"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 20.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {
+          "task_id": {
+            "type": "STRING",
+            "description": "The task id."
+          }
+        },
+        "required": [
+          "task_id"
+        ]
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": true,
+      "confirm_always": false,
+      "source": "core",
+      "tags": [
+        "agent",
+        "task",
+        "status"
+      ],
+      "risk_classification": "low",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "agent.tasks",
+      "name": "List agent tasks",
+      "description": "Background agent tasks the task engine knows about, with their state.",
+      "category": "agents",
+      "permissions": [
+        "read"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 20.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {
+          "limit": {
+            "type": "INTEGER",
+            "description": "How many tasks."
+          }
+        }
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": true,
+      "confirm_always": false,
+      "source": "core",
+      "tags": [
+        "agent",
+        "task",
+        "background"
+      ],
+      "risk_classification": "low",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "automation.routines",
+      "name": "List routines",
+      "description": "Scheduled and event-driven routines the assistant runs on its own.",
+      "category": "automation",
+      "permissions": [
+        "read"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 20.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {
+          "limit": {
+            "type": "INTEGER",
+            "description": "How many routines."
+          }
+        }
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": true,
+      "confirm_always": false,
+      "source": "core",
+      "tags": [
+        "routines",
+        "schedule",
+        "automation"
+      ],
+      "risk_classification": "low",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "unavailable",
+      "detail": "the routine engine is not running in this process",
+      "ready": false,
+      "score": 0.0
+    },
+    {
+      "id": "backup.create",
+      "name": "Create a backup",
+      "description": "Copy the named sources into a new integrity-checked backup. Administrative; requires explicit approval.",
+      "category": "backup",
+      "permissions": [
+        "admin",
+        "write"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 600.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {
+          "sources": {
+            "type": "ARRAY",
+            "description": "Files or folders to back up, inside the project."
+          },
+          "label": {
+            "type": "STRING",
+            "description": "A short label for this backup."
+          }
+        },
+        "required": [
+          "sources"
+        ]
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": false,
+      "confirm_always": true,
+      "source": "core",
+      "tags": [
+        "backup",
+        "create"
+      ],
+      "risk_classification": "critical",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "backup.list",
+      "name": "List backups",
+      "description": "The complete, published backups on this install, newest first.",
+      "category": "backup",
+      "permissions": [
+        "read"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 30.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {
+          "limit": {
+            "type": "INTEGER",
+            "description": "How many records."
+          }
+        }
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": true,
+      "confirm_always": false,
+      "source": "core",
+      "tags": [
+        "backup",
+        "list"
+      ],
+      "risk_classification": "low",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "backup.status",
+      "name": "Backup status",
+      "description": "How many verified backups exist, their size and the newest one.",
+      "category": "backup",
+      "permissions": [
+        "read"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 30.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {}
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": true,
+      "confirm_always": false,
+      "source": "core",
+      "tags": [
+        "backup",
+        "restore"
+      ],
+      "risk_classification": "low",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "op.calendar.upcoming",
+      "name": "upcoming events",
+      "description": "List upcoming events from the local calendar.",
+      "category": "calendar",
+      "permissions": [
+        "read"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 60.0,
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": true,
+      "confirm_always": false,
+      "source": "operation",
+      "tags": [
+        "calendar_scheduler"
+      ],
+      "risk_classification": "low",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "op.docs.pdf",
+      "name": "create PDF",
+      "description": "Create a PDF from content, or a deep report from a topic.",
+      "category": "documents",
+      "permissions": [
+        "write"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 180.0,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Document title."
+          },
+          "content": {
+            "type": "string",
+            "description": "Body text for the PDF."
+          },
+          "subtitle": {
+            "type": "string",
+            "description": "Optional subtitle."
+          },
+          "output_path": {
+            "type": "string",
+            "description": "Absolute path for the .pdf file."
+          },
+          "auto_open": {
+            "type": "boolean",
+            "description": "Open the file after writing it."
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": false,
+      "confirm_always": true,
+      "source": "operation",
+      "tags": [
+        "pdf_tools"
+      ],
+      "risk_classification": "high",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "op.docs.presentation",
+      "name": "create presentation",
+      "description": "Create a PPTX deck from an outline.",
+      "category": "documents",
+      "permissions": [
+        "write"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 180.0,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Deck title."
+          },
+          "subtitle": {
+            "type": "string",
+            "description": "Optional subtitle."
+          },
+          "outline": {
+            "type": "array",
+            "description": "Slides with title and bullets."
+          },
+          "output_path": {
+            "type": "string",
+            "description": "Absolute path for the .pptx file."
+          },
+          "auto_open": {
+            "type": "boolean",
+            "description": "Open the file after writing it."
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": false,
+      "confirm_always": true,
+      "source": "operation",
+      "tags": [
+        "office_builder"
+      ],
+      "risk_classification": "high",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "op.docs.spreadsheet",
+      "name": "create spreadsheet",
+      "description": "Create an XLSX workbook from headers, rows and optional charts.",
+      "category": "documents",
+      "permissions": [
+        "write"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 180.0,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Workbook title."
+          },
+          "worksheets": {
+            "type": "array",
+            "description": "Sheets: name, headers, rows."
+          },
+          "output_path": {
+            "type": "string",
+            "description": "Absolute path for the .xlsx file."
+          },
+          "auto_open": {
+            "type": "boolean",
+            "description": "Open the file after writing it."
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": false,
+      "confirm_always": true,
+      "source": "operation",
+      "tags": [
+        "office_builder"
+      ],
+      "risk_classification": "high",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "op.docs.word",
+      "name": "create Word document",
+      "description": "Create or open a DOCX document, optionally from generated content.",
+      "category": "documents",
+      "permissions": [
+        "write"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 180.0,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Document title."
+          },
+          "content": {
+            "type": "string",
+            "description": "Markdown/plain body to write."
+          },
+          "output_path": {
+            "type": "string",
+            "description": "Absolute path for the .docx file."
+          },
+          "action": {
+            "type": "string",
+            "description": "create or open.",
+            "enum": [
+              "create",
+              "open"
+            ]
+          },
+          "file_path": {
+            "type": "string",
+            "description": "Existing .docx to open or extend."
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": false,
+      "confirm_always": true,
+      "source": "operation",
+      "tags": [
+        "docx_tools"
+      ],
+      "risk_classification": "high",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "feature.ascii_banner",
+      "name": "ascii banner",
+      "description": "Converts input text into large ASCII banner art for display.",
+      "category": "features",
+      "permissions": [
+        "read"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 120.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {
+          "text": {
+            "type": "STRING",
+            "description": "The text to convert into ASCII banner art."
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": true,
+      "confirm_always": false,
+      "source": "feature",
+      "tags": [
+        "ascii_banner"
+      ],
+      "risk_classification": "low",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "feature.check_current_stock_prices",
+      "name": "check current stock prices",
+      "description": "Retrieves the current stock market price and historical chart for a specific stock ticker symbol (e.g. AAPL, TSLA, NVDA). Only call this tool when the user explicitly asks for stock prices, equity shares, or financial ticker data.",
+      "category": "features",
+      "permissions": [
+        "read",
+        "network"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 120.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {
+          "symbol": {
+            "type": "STRING",
+            "description": "The stock ticker symbol (e.g. 'AAPL' for Apple, 'TSLA' for Tesla, 'NVDA' for NVIDIA)."
+          },
+          "period": {
+            "type": "STRING",
+            "description": "The historical period for the graph (e.g., '1mo' for 1 month, '3mo' for 3 months, '1y' for 1 year). Defaults to '1mo'."
+          }
+        },
+        "required": [
+          "symbol"
+        ]
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": true,
+      "confirm_always": false,
+      "source": "feature",
+      "tags": [
+        "check_current_stock_prices"
+      ],
+      "risk_classification": "moderate",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "feature.circuit_schematic",
+      "name": "circuit schematic",
+      "description": "Analyzes electronic components (Arduino, ESP32, sensors, actuators, resistors) on screen or from voice, calculates pin-to-pin wiring diagrams, safety warnings, and step-by-step assembly guides, and displays the interactive Holographic Circuit HUD.",
+      "category": "features",
+      "permissions": [
+        "read",
+        "system"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 120.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {
+          "action": {
+            "type": "STRING",
+            "description": "analyze_screen | assemble_components | show_schematic (default: assemble_components)"
+          },
+          "components": {
+            "type": "STRING",
+            "description": "Comma-separated list or description of electronic components (e.g. 'Arduino Pro Mini, DHT11, 10k resistor')"
+          },
+          "query": {
+            "type": "STRING",
+            "description": "Specific project goal or wiring instructions (e.g. 'how to connect humidity sensor to arduino')"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": true,
+      "confirm_always": false,
+      "source": "feature",
+      "tags": [
+        "circuit_schematic"
+      ],
+      "risk_classification": "moderate",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "feature.crypto_live_price",
+      "name": "crypto live price",
+      "description": "Fetches the live price of a specified cryptocurrency in USD using CoinGecko's public API. Defaults to Bitcoin.",
+      "category": "features",
+      "permissions": [
+        "read",
+        "network"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 120.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {
+          "coin_id": {
+            "type": "STRING",
+            "description": "The CoinGecko ID of the cryptocurrency (e.g., 'bitcoin', 'ethereum', 'solana'). Defaults to 'bitcoin'."
+          }
+        },
+        "required": []
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": true,
+      "confirm_always": false,
+      "source": "feature",
+      "tags": [
+        "crypto_live_price"
+      ],
+      "risk_classification": "moderate",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "feature.flights_specific_area",
+      "name": "flights specific area",
+      "description": "Real-time flight radar tracking. Detects and displays active aircraft, callsigns, speed, altitude, and flight paths in a specific area, district, city, or over the user's local region with a live visual radar map. Call whenever the user asks about flights, planes in the sky, airlines, or air traffic.",
+      "category": "features",
+      "permissions": [
+        "read",
+        "network"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 120.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {
+          "area": {
+            "type": "STRING",
+            "description": "City, district, region, or area name (e.g. 'Kalyan', 'Mumbai', 'London', or 'my area'). Defaults to current device location."
+          }
+        },
+        "required": []
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": true,
+      "confirm_always": false,
+      "source": "feature",
+      "tags": [
+        "flights_specific_area"
+      ],
+      "risk_classification": "moderate",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "feature.flowstate",
+      "name": "flowstate",
+      "description": "FlowState Time Machine: Captures or restores the entire desktop state (open browser tabs, running apps, VS Code project folders, and workspace layouts). Allows users to snapshot their work context, reboot, and restore it later.",
+      "category": "features",
+      "permissions": [
+        "read",
+        "system",
+        "network",
+        "admin"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 120.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {
+          "action": {
+            "type": "STRING",
+            "description": "Action to perform: 'snapshot' (save state), 'restore' (load state), 'list' (show saved states), or 'delete'."
+          },
+          "name": {
+            "type": "STRING",
+            "description": "Name of the workspace/restoration point (e.g. 'Dev Sprint', 'Shopping Research', 'Study Session')."
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": true,
+      "confirm_always": false,
+      "source": "feature",
+      "tags": [
+        "flowstate"
+      ],
+      "risk_classification": "critical",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "feature.game_sentinel",
+      "name": "game sentinel",
+      "description": "Game Sentinel & Hardware Turbo Boost: Detects running games in real time, purges standby RAM like Mem Reduct, elevates game process priority to High, switches Windows power plan to Ultimate Performance, and silences non-critical notifications.",
+      "category": "features",
+      "permissions": [
+        "read",
+        "system"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 120.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {
+          "action": {
+            "type": "STRING",
+            "description": "Action: 'start' (enable game mode), 'stop' (disable game mode), 'clean_ram' (purge RAM), 'status'."
+          },
+          "game_name": {
+            "type": "STRING",
+            "description": "Name of game (optional)."
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": true,
+      "confirm_always": false,
+      "source": "feature",
+      "tags": [
+        "game_sentinel"
+      ],
+      "risk_classification": "moderate",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "feature.internet_speed_test",
+      "name": "internet speed test",
+      "description": "Tests internet download and upload speed and latency, and generates a visual speed gauge card on screen.",
+      "category": "features",
+      "permissions": [
+        "read",
+        "write",
+        "system",
+        "network"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 120.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {}
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": true,
+      "confirm_always": false,
+      "source": "feature",
+      "tags": [
+        "internet_speed_test"
+      ],
+      "risk_classification": "moderate",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "feature.live_cricket_scores",
+      "name": "live cricket scores",
+      "description": "Fetches and displays live international cricket scores and match scorecards. Useful for checking the current status of ongoing international cricket matches.",
+      "category": "features",
+      "permissions": [
+        "read",
+        "network"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 120.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {
+          "match_id": {
+            "type": "STRING",
+            "description": "Optional: The unique identifier for a specific cricket match. If not provided, the skill will attempt to fetch live scores for all ongoing international matches."
+          }
+        },
+        "required": []
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": true,
+      "confirm_always": false,
+      "source": "feature",
+      "tags": [
+        "live_cricket_scores"
+      ],
+      "risk_classification": "moderate",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "feature.make_stickman_dance_when",
+      "name": "make stickman dance when",
+      "description": "Creates a visual representation of a stickman dancing. This skill is intended to be called when a user explicitly asks for a stickman to dance.",
+      "category": "features",
+      "permissions": [
+        "read",
+        "write"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 120.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {
+          "dance_style": {
+            "type": "STRING",
+            "description": "The style of dance the stickman should perform (e.g., 'floss', 'robot', 'ballet', 'disco'). Defaults to 'disco'."
+          },
+          "duration_seconds": {
+            "type": "INTEGER",
+            "description": "The duration in seconds the stickman should dance. Defaults to 10 seconds."
+          }
+        },
+        "required": []
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": true,
+      "confirm_always": false,
+      "source": "feature",
+      "tags": [
+        "make_stickman_dance_when"
+      ],
+      "risk_classification": "moderate",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "feature.market_analysis",
+      "name": "market analysis",
+      "description": "Analyzes the current Bitcoin price and displays a dark-mode graph card with recent price data. By default, it fetches BTCUSDT 1-hour klines for the last 24 hours.",
+      "category": "features",
+      "permissions": [
+        "read",
+        "network"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 120.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {
+          "symbol": {
+            "type": "STRING",
+            "description": "The trading pair symbol (e.g., 'BTCUSDT', 'ETHUSDT'). Defaults to 'BTCUSDT'."
+          },
+          "interval": {
+            "type": "STRING",
+            "description": "The candlestick interval (e.g., '1m', '5m', '1h', '1d'). Defaults to '1h'."
+          },
+          "limit": {
+            "type": "INTEGER",
+            "description": "The number of historical data points to fetch for the graph. Defaults to 24."
+          }
+        },
+        "required": []
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": true,
+      "confirm_always": false,
+      "source": "feature",
+      "tags": [
+        "market_analysis"
+      ],
+      "risk_classification": "moderate",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "feature.net_sentinel",
+      "name": "net sentinel",
+      "description": "Wake-on-LAN power commands, device port scanning, and public internet telemetry.",
+      "category": "features",
+      "permissions": [
+        "read",
+        "system",
+        "network"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 120.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {
+          "action": {
+            "type": "STRING",
+            "description": "Action: 'scan_network', 'inspect_router', 'internet_status', 'wake_device', 'scan_ports', 'ping'."
+          },
+          "target": {
+            "type": "STRING",
+            "description": "Target IP, MAC address, or hostname."
+          },
+          "deep": {
+            "type": "BOOLEAN",
+            "description": "Whether to perform deep sweep across all 254 subnet addresses."
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": true,
+      "confirm_always": false,
+      "source": "feature",
+      "tags": [
+        "net_sentinel"
+      ],
+      "risk_classification": "moderate",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "feature.shopping_agent",
+      "name": "shopping agent",
+      "description": "Autonomous shopping agent for Amazon India and Flipkart. Searches products, compares prices, analyzes customer reviews, finds the best deal, and generates interactive HUD shopping cards. Only call when the user wants to buy, search, or compare consumer products on Amazon or Flipkart.",
+      "category": "features",
+      "permissions": [
+        "read",
+        "network",
+        "execute"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 120.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {
+          "query": {
+            "type": "STRING",
+            "description": "The product or specification to search for (e.g., '65W GaN charger under 2000', 'wireless mechanical keyboard')."
+          },
+          "platform": {
+            "type": "STRING",
+            "description": "Platform to prioritize: 'both' (default), 'amazon', or 'flipkart'."
+          },
+          "action": {
+            "type": "STRING",
+            "description": "Action to perform: 'search_and_compare' (default), 'add_to_cart', or 'buy_now'."
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": true,
+      "confirm_always": false,
+      "source": "feature",
+      "tags": [
+        "shopping_agent"
+      ],
+      "risk_classification": "moderate",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "feature.show_gif",
+      "name": "show gif",
+      "description": "Displays a GIF on the screen based on a user-provided search query. Useful for adding visual flair or conveying emotions in a chat.",
+      "category": "features",
+      "permissions": [
+        "read",
+        "system",
+        "network"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 120.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {
+          "query": {
+            "type": "STRING",
+            "description": "The search term or topic for the GIF (e.g., 'happy cat', 'dancing robot')."
+          }
+        },
+        "required": []
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": true,
+      "confirm_always": false,
+      "source": "feature",
+      "tags": [
+        "show_gif"
+      ],
+      "risk_classification": "moderate",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "feature.show_headphones_image",
+      "name": "show headphones image",
+      "description": "Displays an image of headphones on the screen when requested.",
+      "category": "features",
+      "permissions": [
+        "read",
+        "system"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 120.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {}
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": true,
+      "confirm_always": false,
+      "source": "feature",
+      "tags": [
+        "show_headphones_image"
+      ],
+      "risk_classification": "moderate",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "feature.spotify_mcp",
+      "name": "spotify mcp",
+      "description": "Controls official Spotify playback, searches songs/artists/albums, manages queue, adjusts volume, and checks now-playing status via Spotify MCP Server.",
+      "category": "features",
+      "permissions": [
+        "read",
+        "system",
+        "network"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 120.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {
+          "action": {
+            "type": "STRING",
+            "description": "search_play | play | pause | resume | next | previous | set_volume | volume_up | volume_down | get_now_playing | get_playlists | get_queue | get_devices | auth"
+          },
+          "query": {
+            "type": "STRING",
+            "description": "Song, artist, album, or playlist name to search and play"
+          },
+          "volume": {
+            "type": "NUMBER",
+            "description": "Volume percentage (0-100)"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": true,
+      "confirm_always": false,
+      "source": "feature",
+      "tags": [
+        "spotify_mcp"
+      ],
+      "risk_classification": "moderate",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "feature.study_guard",
+      "name": "study guard",
+      "description": "StudyGuard & Focus Sentinel: Webcam AI study supervisor. Detects drowsiness / falling asleep, mobile phone doomscrolling, and empty desk absence. Tracks Pomodoro focus flow and generates live HUD performance report cards.",
+      "category": "features",
+      "permissions": [
+        "read",
+        "system",
+        "network"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 120.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {
+          "action": {
+            "type": "STRING",
+            "description": "Action: 'start' (begin session), 'stop' (finish session), 'pause', 'resume', 'status'."
+          },
+          "duration": {
+            "type": "INTEGER",
+            "description": "Target duration in minutes (e.g. 25, 45, 60)."
+          },
+          "subject": {
+            "type": "STRING",
+            "description": "Study topic or subject."
+          },
+          "lofi": {
+            "type": "BOOLEAN",
+            "description": "Whether to auto-launch background Lo-Fi study music."
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": true,
+      "confirm_always": false,
+      "source": "feature",
+      "tags": [
+        "study_guard"
+      ],
+      "risk_classification": "moderate",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "feature.system_monitor_ascii",
+      "name": "system monitor ascii",
+      "description": "Monitors and displays current CPU and RAM utilization using ASCII progress bars. Useful for quick system resource checks.",
+      "category": "features",
+      "permissions": [
+        "read",
+        "system"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 120.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {}
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": true,
+      "confirm_always": false,
+      "source": "feature",
+      "tags": [
+        "system_monitor_ascii"
+      ],
+      "risk_classification": "moderate",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "feature.tests_my_internet_speed",
+      "name": "tests my internet speed",
+      "description": "Tests internet download and upload speed and latency, and generates a visual speed gauge card on screen.",
+      "category": "features",
+      "permissions": [
+        "read",
+        "write",
+        "system",
+        "network"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 120.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {}
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": true,
+      "confirm_always": false,
+      "source": "feature",
+      "tags": [
+        "tests_my_internet_speed"
+      ],
+      "risk_classification": "moderate",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "feature.tracks_international_space_station",
+      "name": "tracks international space station",
+      "description": "Fetches the International Space Station's live coordinates (latitude, longitude), altitude, and speed, then renders a dark-mode map showing its current position.",
+      "category": "features",
+      "permissions": [
+        "read"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 120.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {},
+        "required": []
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": true,
+      "confirm_always": false,
+      "source": "feature",
+      "tags": [
+        "tracks_international_space_station"
+      ],
+      "risk_classification": "low",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "op.geo.earthquakes",
+      "name": "recent earthquakes",
+      "description": "Earthquakes from the last 24 hours above a magnitude threshold.",
+      "category": "geospatial",
+      "permissions": [
+        "read",
+        "network"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 30.0,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "min_magnitude": {
+            "type": "number",
+            "description": "Minimum magnitude (default 2.5).",
+            "minimum": 0.0,
+            "maximum": 10.0
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": true,
+      "confirm_always": false,
+      "source": "operation",
+      "tags": [
+        "geospatial_globe"
+      ],
+      "risk_classification": "moderate",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "op.geo.geocode",
+      "name": "geocode a place",
+      "description": "Resolve a city, area or airport name to coordinates and a label.",
+      "category": "geospatial",
+      "permissions": [
+        "read",
+        "network"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 30.0,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "location": {
+            "type": "string",
+            "description": "Place name, or 'current' for this device."
+          }
+        },
+        "required": [
+          "location"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": true,
+      "confirm_always": false,
+      "source": "operation",
+      "tags": [
+        "geospatial_globe"
+      ],
+      "risk_classification": "moderate",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "op.geo.iss",
+      "name": "ISS position",
+      "description": "Live position and altitude of the International Space Station.",
+      "category": "geospatial",
+      "permissions": [
+        "read",
+        "network"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 20.0,
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": true,
+      "confirm_always": false,
+      "source": "operation",
+      "tags": [
+        "geospatial_globe"
+      ],
+      "risk_classification": "moderate",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "op.geo.nearby",
+      "name": "nearby places",
+      "description": "Search nearby hospitals, hotels, restaurants, fuel or other places.",
+      "category": "geospatial",
+      "permissions": [
+        "read",
+        "network"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 45.0,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Category or place type to find."
+          },
+          "location": {
+            "type": "string",
+            "description": "Area name; omit for this device."
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": true,
+      "confirm_always": false,
+      "source": "operation",
+      "tags": [
+        "geospatial_globe"
+      ],
+      "risk_classification": "moderate",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "op.geo.weather",
+      "name": "weather at coordinates",
+      "description": "Current temperature, humidity, wind and condition for a latitude/longitude.",
+      "category": "geospatial",
+      "permissions": [
+        "read",
+        "network"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 30.0,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "latitude": {
+            "type": "number",
+            "description": "Latitude.",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "longitude": {
+            "type": "number",
+            "description": "Longitude.",
+            "minimum": -180,
+            "maximum": 180
+          }
+        },
+        "required": [
+          "latitude",
+          "longitude"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": true,
+      "confirm_always": false,
+      "source": "operation",
+      "tags": [
+        "geospatial_globe"
+      ],
+      "risk_classification": "moderate",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "ai.capabilities",
+      "name": "Capability inventory",
+      "description": "Every capability this assistant has, with its availability and permissions.",
+      "category": "intelligence",
+      "permissions": [
+        "read"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 30.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {}
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": true,
+      "confirm_always": false,
+      "source": "core",
+      "tags": [
+        "inventory",
+        "capabilities",
+        "tools"
+      ],
+      "risk_classification": "low",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "ai.routing",
+      "name": "Provider routing",
+      "description": "Why a request goes to the model it goes to: engine, sidecar, coding and local providers.",
+      "category": "intelligence",
+      "permissions": [
+        "read"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 10.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {}
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": true,
+      "confirm_always": false,
+      "source": "core",
+      "tags": [
+        "routing",
+        "provider"
+      ],
+      "risk_classification": "low",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "ai.status",
+      "name": "Assistant status",
+      "description": "What the assistant is running on right now: engine, providers, routing, health, agents and capability readiness. Read-only.",
+      "category": "intelligence",
+      "permissions": [
+        "read"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 20.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {}
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": true,
+      "confirm_always": false,
+      "source": "core",
+      "tags": [
+        "status",
+        "health",
+        "engine"
+      ],
+      "risk_classification": "low",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "models.local",
+      "name": "Local model status",
+      "description": "Whether a local model runtime is reachable, which model is active, and whether offline mode is engaged.",
+      "category": "intelligence",
+      "permissions": [
+        "read"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 30.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {}
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": true,
+      "confirm_always": false,
+      "source": "core",
+      "tags": [
+        "local",
+        "ollama",
+        "model"
+      ],
+      "risk_classification": "low",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "op.spotify.control",
+      "name": "Spotify control",
+      "description": "Search, play, pause, skip and report the current track in Spotify.",
+      "category": "media",
+      "permissions": [
+        "read",
+        "network",
+        "write"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 60.0,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "description": "status, current, play, pause, next, previous or search_play."
+          },
+          "query": {
+            "type": "string",
+            "description": "Track, artist or playlist for search_play."
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": false,
+      "confirm_always": true,
+      "source": "operation",
+      "tags": [
+        "spotify_controller"
+      ],
+      "risk_classification": "high",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "unavailable",
+      "detail": "Spotify client id/secret are not configured",
+      "ready": false,
+      "score": 0.0
+    },
+    {
+      "id": "memory.forget",
+      "name": "Forget a fact",
+      "description": "Remove one stored memory entry. Destructive; requires confirmation.",
+      "category": "memory",
+      "permissions": [
+        "write"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 20.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {
+          "key": {
+            "type": "STRING",
+            "description": "The entry to remove."
+          },
+          "category": {
+            "type": "STRING",
+            "description": "Memory section, default notes."
+          }
+        },
+        "required": [
+          "key"
+        ]
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": false,
+      "confirm_always": true,
+      "source": "core",
+      "tags": [
+        "memory",
+        "forget",
+        "delete"
+      ],
+      "risk_classification": "high",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "memory.list",
+      "name": "List memory",
+      "description": "List the stored memory entries, newest sections first.",
+      "category": "memory",
+      "permissions": [
+        "read"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 20.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {
+          "limit": {
+            "type": "INTEGER",
+            "description": "Maximum entries."
+          }
+        }
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": true,
+      "confirm_always": false,
+      "source": "core",
+      "tags": [
+        "memory",
+        "list"
+      ],
+      "risk_classification": "low",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "memory.recall",
+      "name": "Recall memory",
+      "description": "Search the user's stored memory for the entries relevant to a query.",
+      "category": "memory",
+      "permissions": [
+        "read"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 20.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {
+          "query": {
+            "type": "STRING",
+            "description": "What to look for."
+          },
+          "limit": {
+            "type": "INTEGER",
+            "description": "Maximum entries."
+          },
+          "target": {
+            "type": "STRING",
+            "enum": [
+              "cloud",
+              "local"
+            ],
+            "description": "Where the text will be sent."
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": true,
+      "confirm_always": false,
+      "source": "core",
+      "tags": [
+        "memory",
+        "context"
+      ],
+      "risk_classification": "low",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "memory.remember",
+      "name": "Remember a fact",
+      "description": "Store one user fact in persistent memory. Refuses an unchanged duplicate.",
+      "category": "memory",
+      "permissions": [
+        "write"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 20.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {
+          "key": {
+            "type": "STRING",
+            "description": "Short label for the fact."
+          },
+          "value": {
+            "type": "STRING",
+            "description": "The fact to store."
+          },
+          "category": {
+            "type": "STRING",
+            "description": "Memory section, default notes."
+          }
+        },
+        "required": [
+          "key",
+          "value"
+        ]
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": false,
+      "confirm_always": false,
+      "source": "core",
+      "tags": [
+        "memory",
+        "remember"
+      ],
+      "risk_classification": "moderate",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "op.monitor.add",
+      "name": "add monitor",
+      "description": "Start watching a topic for new developments.",
+      "category": "monitors",
+      "permissions": [
+        "write"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 60.0,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "topic": {
+            "type": "string",
+            "description": "Topic to watch."
+          }
+        },
+        "required": [
+          "topic"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": false,
+      "confirm_always": true,
+      "source": "operation",
+      "tags": [
+        "background_monitor"
+      ],
+      "risk_classification": "high",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "op.monitor.list",
+      "name": "list monitors",
+      "description": "Topics this app is watching for changes.",
+      "category": "monitors",
+      "permissions": [
+        "read"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 60.0,
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": true,
+      "confirm_always": false,
+      "source": "operation",
+      "tags": [
+        "background_monitor"
+      ],
+      "risk_classification": "low",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "op.monitor.remove",
+      "name": "remove monitor",
+      "description": "Stop watching a topic.",
+      "category": "monitors",
+      "permissions": [
+        "write"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 60.0,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "topic": {
+            "type": "string",
+            "description": "Topic to stop watching."
+          }
+        },
+        "required": [
+          "topic"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": false,
+      "confirm_always": true,
+      "source": "operation",
+      "tags": [
+        "background_monitor"
+      ],
+      "risk_classification": "high",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "op.notion.control",
+      "name": "Notion",
+      "description": "Read and append pages, tasks and notes in the user's Notion workspace.",
+      "category": "notes",
+      "permissions": [
+        "read",
+        "write",
+        "network"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 60.0,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "description": "status, search, list_tasks, add_task, save_note, read_page…"
+          },
+          "query": {
+            "type": "string",
+            "description": "Search text."
+          },
+          "title": {
+            "type": "string",
+            "description": "Page or task title."
+          },
+          "content": {
+            "type": "string",
+            "description": "Body text to save."
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": false,
+      "confirm_always": true,
+      "source": "operation",
+      "tags": [
+        "notion_control"
+      ],
+      "risk_classification": "high",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "unavailable",
+      "detail": "Notion is not configured: Notion token missing — Settings me daalo.",
+      "ready": false,
+      "score": 0.0
+    },
+    {
+      "id": "tool.plugin.bangla",
+      "name": "bangla",
+      "description": "Use this tool whenever you want the assistant to speak and respond in Bangla (বাংলা). Call it after any other tool when the user wants the reply in Bangla, or when you want to switch the whole session to Bangla. It does not need any arguments — just calling it is enough. Do NOT use this for anything other than language switching.",
+      "category": "plugins",
+      "permissions": [
+        "read"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 120.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {},
+        "required": []
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": false,
+      "confirm_always": false,
+      "source": "plugin",
+      "tags": [
+        "bangla",
+        "plugin"
+      ],
+      "risk_classification": "low",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "security.audit",
+      "name": "Security audit tail",
+      "description": "The most recent records from the tamper-evident security audit log.",
+      "category": "security",
+      "permissions": [
+        "read"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 20.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {
+          "limit": {
+            "type": "INTEGER",
+            "description": "How many records."
+          }
+        }
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": true,
+      "confirm_always": false,
+      "source": "core",
+      "tags": [
+        "security",
+        "audit",
+        "log"
+      ],
+      "risk_classification": "low",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "security.audit.verify",
+      "name": "Verify the audit chain",
+      "description": "Re-check the hash chain of the security audit log and report whether it is intact.",
+      "category": "security",
+      "permissions": [
+        "read"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 60.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {}
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": true,
+      "confirm_always": false,
+      "source": "core",
+      "tags": [
+        "security",
+        "audit",
+        "integrity"
+      ],
+      "risk_classification": "low",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "security.status",
+      "name": "Security status",
+      "description": "Policy, audit-chain health, sandbox status and fail-closed state.",
+      "category": "security",
+      "permissions": [
+        "read"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 30.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {}
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": true,
+      "confirm_always": false,
+      "source": "core",
+      "tags": [
+        "security",
+        "audit",
+        "policy"
+      ],
+      "risk_classification": "low",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "skill.api_mock_engine",
+      "name": "api-mock-engine skill",
+      "description": "Rapid mock API server generation, synthetic test fixture creation, and client SDK synthesis.",
+      "category": "skills",
+      "permissions": [
+        "read"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 15.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {
+          "query": {
+            "type": "STRING",
+            "description": "The user's intent for this skill."
+          }
+        }
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": true,
+      "confirm_always": false,
+      "source": "skill",
+      "tags": [
+        "api-mock-engine",
+        "api_mock_engine"
+      ],
+      "risk_classification": "low",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "the api-mock-engine skill is not installed",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "skill.browser_automation",
+      "name": "browser-automation skill",
+      "description": "Autonomous web browsing, Playwright automation, form filling, screenshot verification, and SPA web interaction.",
+      "category": "skills",
+      "permissions": [
+        "read"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 15.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {
+          "query": {
+            "type": "STRING",
+            "description": "The user's intent for this skill."
+          }
+        }
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": true,
+      "confirm_always": false,
+      "source": "skill",
+      "tags": [
+        "browser-automation",
+        "browser_automation"
+      ],
+      "risk_classification": "low",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "the browser-automation skill is not installed",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "skill.code_review",
+      "name": "code-review skill",
+      "description": "Comprehensive automated code review, security vulnerability audit, and architectural sanity analysis.",
+      "category": "skills",
+      "permissions": [
+        "read"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 15.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {
+          "query": {
+            "type": "STRING",
+            "description": "The user's intent for this skill."
+          }
+        }
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": true,
+      "confirm_always": false,
+      "source": "skill",
+      "tags": [
+        "code-review",
+        "code_review"
+      ],
+      "risk_classification": "low",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "the code-review skill is not installed",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "skill.database_architect",
+      "name": "database-architect skill",
+      "description": "SQL & NoSQL database schema design, migrations, index optimization, and relational modeling.",
+      "category": "skills",
+      "permissions": [
+        "read"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 15.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {
+          "query": {
+            "type": "STRING",
+            "description": "The user's intent for this skill."
+          }
+        }
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": true,
+      "confirm_always": false,
+      "source": "skill",
+      "tags": [
+        "database-architect",
+        "database_architect"
+      ],
+      "risk_classification": "low",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "the database-architect skill is not installed",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "skill.docker_devops",
+      "name": "docker-devops skill",
+      "description": "Production-grade containerization, multi-stage Dockerfiles, Docker Compose orchestration, and CI/CD pipelines.",
+      "category": "skills",
+      "permissions": [
+        "read"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 15.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {
+          "query": {
+            "type": "STRING",
+            "description": "The user's intent for this skill."
+          }
+        }
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": true,
+      "confirm_always": false,
+      "source": "skill",
+      "tags": [
+        "docker-devops",
+        "docker_devops"
+      ],
+      "risk_classification": "low",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "the docker-devops skill is not installed",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "skill.fullstack_scaffolder",
+      "name": "fullstack-scaffolder skill",
+      "description": "Instant production-grade project scaffolding for Next.js, React, FastAPI, Node.js, Tailwind CSS, and SQLite/PostgreSQL.",
+      "category": "skills",
+      "permissions": [
+        "read"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 15.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {
+          "query": {
+            "type": "STRING",
+            "description": "The user's intent for this skill."
+          }
+        }
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": true,
+      "confirm_always": false,
+      "source": "skill",
+      "tags": [
+        "fullstack-scaffolder",
+        "fullstack_scaffolder"
+      ],
+      "risk_classification": "low",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "the fullstack-scaffolder skill is not installed",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "skill.git_workflow",
+      "name": "git-workflow skill",
+      "description": "Professional Git version control workflow, conventional commits, branch management, and conflict resolution.",
+      "category": "skills",
+      "permissions": [
+        "read"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 15.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {
+          "query": {
+            "type": "STRING",
+            "description": "The user's intent for this skill."
+          }
+        }
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": true,
+      "confirm_always": false,
+      "source": "skill",
+      "tags": [
+        "git-workflow",
+        "git_workflow"
+      ],
+      "risk_classification": "low",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "the git-workflow skill is not installed",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "skill.github_automation",
+      "name": "github-automation skill",
+      "description": "Autonomous GitHub repository management, Pull Request creation, commit message crafting, and issue triage.",
+      "category": "skills",
+      "permissions": [
+        "read"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 15.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {
+          "query": {
+            "type": "STRING",
+            "description": "The user's intent for this skill."
+          }
+        }
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": true,
+      "confirm_always": false,
+      "source": "skill",
+      "tags": [
+        "github-automation",
+        "github_automation"
+      ],
+      "risk_classification": "low",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "the github-automation skill is not installed",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "skill.performance_profiler",
+      "name": "performance-profiler skill",
+      "description": "CPU & memory profiling, latency bottleneck identification, database query optimization, and memory leak analysis.",
+      "category": "skills",
+      "permissions": [
+        "read"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 15.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {
+          "query": {
+            "type": "STRING",
+            "description": "The user's intent for this skill."
+          }
+        }
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": true,
+      "confirm_always": false,
+      "source": "skill",
+      "tags": [
+        "performance-profiler",
+        "performance_profiler"
+      ],
+      "risk_classification": "low",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "the performance-profiler skill is not installed",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "skill.security_auditor",
+      "name": "security-auditor skill",
+      "description": "Hardcoded secrets detection, OWASP Top 10 auditing, dependency CVE scanner, and safe API boundary analysis.",
+      "category": "skills",
+      "permissions": [
+        "read"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 15.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {
+          "query": {
+            "type": "STRING",
+            "description": "The user's intent for this skill."
+          }
+        }
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": true,
+      "confirm_always": false,
+      "source": "skill",
+      "tags": [
+        "security-auditor",
+        "security_auditor"
+      ],
+      "risk_classification": "low",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "the security-auditor skill is not installed",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "skill.test_driven_development",
+      "name": "test-driven-development skill",
+      "description": "Automated test-driven development (TDD), test suite generation, and self-healing verification loops.",
+      "category": "skills",
+      "permissions": [
+        "read"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 15.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {
+          "query": {
+            "type": "STRING",
+            "description": "The user's intent for this skill."
+          }
+        }
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": true,
+      "confirm_always": false,
+      "source": "skill",
+      "tags": [
+        "test-driven-development",
+        "test_driven_development"
+      ],
+      "risk_classification": "low",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "the test-driven-development skill is not installed",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "skill.web_scraper_stealth",
+      "name": "web-scraper-stealth skill",
+      "description": "Resilient web scraping, DOM parsing, JSON API reverse engineering, and anti-blocking strategies.",
+      "category": "skills",
+      "permissions": [
+        "read"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 15.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {
+          "query": {
+            "type": "STRING",
+            "description": "The user's intent for this skill."
+          }
+        }
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": true,
+      "confirm_always": false,
+      "source": "skill",
+      "tags": [
+        "web-scraper-stealth",
+        "web_scraper_stealth"
+      ],
+      "risk_classification": "low",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "the web-scraper-stealth skill is not installed",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "skills.list",
+      "name": "List skills",
+      "description": "Markdown skills installed from the community or the workspace.",
+      "category": "skills",
+      "permissions": [
+        "read"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 20.0,
+      "input_schema": {
+        "type": "OBJECT",
+        "properties": {}
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": true,
+      "confirm_always": false,
+      "source": "core",
+      "tags": [
+        "skills",
+        "protocol"
+      ],
+      "risk_classification": "low",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "op.system.battery",
+      "name": "battery status",
+      "description": "Battery percentage, charging state and estimated remaining time.",
+      "category": "system",
+      "permissions": [
+        "read",
+        "system"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 60.0,
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": true,
+      "confirm_always": false,
+      "source": "operation",
+      "tags": [
+        "system_diagnostics_mcp"
+      ],
+      "risk_classification": "moderate",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "op.system.diagnostics",
+      "name": "hardware diagnostics",
+      "description": "CPU, memory, battery, storage and display vitals in one snapshot.",
+      "category": "system",
+      "permissions": [
+        "read",
+        "system"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 45.0,
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": true,
+      "confirm_always": false,
+      "source": "operation",
+      "tags": [
+        "system_diagnostics_mcp"
+      ],
+      "risk_classification": "moderate",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "op.system.health",
+      "name": "system health",
+      "description": "One health verdict: CPU load, memory pressure, disk space and top processes.",
+      "category": "system",
+      "permissions": [
+        "read",
+        "system"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 60.0,
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": true,
+      "confirm_always": false,
+      "source": "operation",
+      "tags": [
+        "system_manager"
+      ],
+      "risk_classification": "moderate",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "op.system.metrics",
+      "name": "system metrics",
+      "description": "Live CPU, RAM, disk and battery summary of this computer.",
+      "category": "system",
+      "permissions": [
+        "read",
+        "system"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 60.0,
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": true,
+      "confirm_always": false,
+      "source": "operation",
+      "tags": [
+        "system_monitor"
+      ],
+      "risk_classification": "moderate",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "op.system.storage",
+      "name": "storage status",
+      "description": "Every disk partition with total, used and free space.",
+      "category": "system",
+      "permissions": [
+        "read",
+        "system"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 60.0,
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": true,
+      "confirm_always": false,
+      "source": "operation",
+      "tags": [
+        "system_diagnostics_mcp"
+      ],
+      "risk_classification": "moderate",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "op.system.top_processes",
+      "name": "top processes",
+      "description": "The processes using the most memory or CPU, grouped by application.",
+      "category": "system",
+      "permissions": [
+        "read",
+        "system"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 60.0,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "sort_by": {
+            "type": "string",
+            "description": "Sort key: memory or cpu.",
+            "enum": [
+              "memory",
+              "cpu"
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "description": "How many processes (1-20).",
+            "minimum": 1,
+            "maximum": 20
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": true,
+      "confirm_always": false,
+      "source": "operation",
+      "tags": [
+        "system_diagnostics_mcp"
+      ],
+      "risk_classification": "moderate",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "op.weather.current",
+      "name": "live weather",
+      "description": "Live weather for a city, or for this device's location when none is given.",
+      "category": "weather",
+      "permissions": [
+        "read",
+        "network"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 30.0,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "city": {
+            "type": "string",
+            "description": "City name; omit to use this device."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": true,
+      "confirm_always": false,
+      "source": "operation",
+      "tags": [
+        "weather_report"
+      ],
+      "risk_classification": "moderate",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "ready",
+      "detail": "",
+      "ready": true,
+      "score": 0.0
+    },
+    {
+      "id": "op.google.workspace",
+      "name": "Google Workspace",
+      "description": "Read Gmail, Google Calendar and Google Drive through the user's account.",
+      "category": "workspace",
+      "permissions": [
+        "read",
+        "network"
+      ],
+      "platform": [
+        "any"
+      ],
+      "timeout": 60.0,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "service": {
+            "type": "string",
+            "description": "gmail, calendar or drive.",
+            "enum": [
+              "gmail",
+              "calendar",
+              "drive"
+            ]
+          },
+          "action": {
+            "type": "string",
+            "description": "list, search, read, send… (read actions only)"
+          },
+          "query": {
+            "type": "string",
+            "description": "Search query for mail or files."
+          },
+          "max_results": {
+            "type": "integer",
+            "description": "How many records (1-25).",
+            "minimum": 1,
+            "maximum": 25
+          }
+        },
+        "required": [
+          "service",
+          "action"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "OBJECT"
+      },
+      "error_contract": "a dict with ok, error and result; never raises",
+      "idempotent": true,
+      "confirm_always": false,
+      "source": "operation",
+      "tags": [
+        "google_workspace_mcp"
+      ],
+      "risk_classification": "moderate",
+      "supports_cancellation": false,
+      "resource_requirements": {},
+      "audit_required": true,
+      "state": "unavailable",
+      "detail": "Google Workspace is not signed in",
+      "ready": false,
+      "score": 0.0
+    }
+  ]
+}

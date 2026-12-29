@@ -1,0 +1,208 @@
+{
+  "schema_version": 1,
+  "scope": "Latest Python 3.15.2 and Python 3.12.3 full suites include emergency-stop, service-specific provider discovery, local-only routing and a local registered-provider tool-call runtime smoke test.",
+  "runs": [
+    {
+      "python": "3.15.2",
+      "status": "passed after local inference routing and service-specific provider discovery changes",
+      "command": "python -m pytest -q --junitxml=tools/asi_research_evidence/pytest-py315-local-brain-final.xml",
+      "exit_code": 0,
+      "total": 891,
+      "passed": 891,
+      "failed": 0,
+      "skipped": 0,
+      "warnings": 13,
+      "elapsed_seconds": 284.61,
+      "environment": "LOCALAPPDATA=tools/asi_research_evidence/local-brain-final-py315-userdata",
+      "junit_report": "pytest-py315-local-brain-final.xml",
+      "log": "pytest-py315-local-brain-final.log"
+    },
+    {
+      "python": "3.12.3",
+      "status": "passed after local inference routing and service-specific provider discovery changes",
+      "command": "C:\\Users\\Enan\\AppData\\Local\\Temp\\omega-nexus-py312-fulltest\\Scripts\\python.exe -m pytest -q --junitxml=tools/asi_research_evidence/pytest-py312-local-brain-final.xml",
+      "exit_code": 0,
+      "total": 891,
+      "passed": 891,
+      "failed": 0,
+      "skipped": 0,
+      "warnings": 12,
+      "elapsed_seconds": 380.33,
+      "environment": "LOCALAPPDATA=tools/asi_research_evidence/local-brain-final-py312-userdata",
+      "environment_repairs": [
+        "Reused the repaired isolated Python 3.12.3 venv documented in the preceding final run."
+      ],
+      "junit_report": "pytest-py312-local-brain-final.xml",
+      "log": "pytest-py312-local-brain-final.log"
+    },
+    {
+      "python": "3.15.2",
+      "status": "passed final tree",
+      "command": "python -m pytest -q --junitxml=tools/asi_research_evidence/pytest-py315-final.xml",
+      "exit_code": 0,
+      "total": 887,
+      "passed": 887,
+      "failed": 0,
+      "skipped": 0,
+      "warnings": 13,
+      "elapsed_seconds": 545.31,
+      "environment": "LOCALAPPDATA=tools/asi_research_evidence/provider-routing-final-py315-userdata",
+      "junit_report": "pytest-py315-final.xml",
+      "log": "pytest-py315-final.log"
+    },
+    {
+      "python": "3.12.3",
+      "status": "passed final tree after repairing the isolated test venv's missing pure-Python HTTP package files",
+      "command": "C:\\Users\\Enan\\AppData\\Local\\Temp\\omega-nexus-py312-fulltest\\Scripts\\python.exe -m pytest -q --junitxml=tools/asi_research_evidence/pytest-py312-final.xml",
+      "exit_code": 0,
+      "total": 887,
+      "passed": 887,
+      "failed": 0,
+      "skipped": 0,
+      "warnings": 12,
+      "elapsed_seconds": 513.65,
+      "environment": "LOCALAPPDATA=tools/asi_research_evidence/provider-routing-final-py312-userdata",
+      "environment_repairs": [
+        "Reinstalled certifi 2026.11.20 with uv because the venv's CA bundle file was missing.",
+        "Restored httpcore 1.0.9 and h11 0.16.0 pure-Python package files from the matching installed Python 3.15 packages because the venv directories were empty despite their dist-info records."
+      ],
+      "junit_report": "pytest-py312-final.xml",
+      "log": "pytest-py312-final.log"
+    },
+    {
+      "python": "3.15.2",
+      "status": "passed after provider conversation routing change; before local provider smoke test",
+      "command": "python -m pytest -q --junitxml=tools/asi_research_evidence/pytest-py315-provider-routing.xml",
+      "exit_code": 0,
+      "total": 886,
+      "passed": 886,
+      "failed": 0,
+      "skipped": 0,
+      "warnings": 14,
+      "elapsed_seconds": 433.38,
+      "environment": "LOCALAPPDATA=tools/asi_research_evidence/provider-routing-py315-userdata",
+      "junit_report": "pytest-py315-provider-routing.xml",
+      "log": "pytest-py315-provider-routing.log"
+    },
+    {
+      "python": "3.12.3",
+      "status": "passed after emergency-stop and provider conversation routing changes; before local provider smoke test",
+      "command": "C:\\Users\\Enan\\AppData\\Local\\Temp\\omega-nexus-py312-fulltest\\Scripts\\python.exe -m pytest -q --junitxml=tools/asi_research_evidence/pytest-py312-provider-routing.xml",
+      "exit_code": 0,
+      "total": 886,
+      "passed": 886,
+      "failed": 0,
+      "skipped": 0,
+      "warnings": 11,
+      "elapsed_seconds": 590.1,
+      "environment": "LOCALAPPDATA=tools/asi_research_evidence/provider-routing-py312-userdata",
+      "junit_report": "pytest-py312-provider-routing.xml",
+      "log": "pytest-py312-provider-routing.log"
+    },
+    {
+      "python": "3.15.2",
+      "status": "passed after emergency-stop integration; before provider conversation routing change",
+      "command": "python -m pytest -q --tb=short --junitxml=tools/asi_research_evidence/pytest-py315-emergency-stop.xml",
+      "exit_code": 0,
+      "total": 884,
+      "passed": 884,
+      "failed": 0,
+      "skipped": 0,
+      "warnings": 14,
+      "elapsed_seconds": 470.49,
+      "environment": "LOCALAPPDATA=tools/asi_research_evidence/emergency-stop-py315-userdata",
+      "junit_report": "pytest-py315-emergency-stop.xml",
+      "log": "pytest-py315-emergency-stop.log"
+    },
+    {
+      "python": "3.12.3",
+      "status": "passed (preceding pre-emergency-stop snapshot)",
+      "command": "python -m pytest -q --tb=short --junitxml=pytest-py312-full-final.xml",
+      "exit_code": 0,
+      "total": 879,
+      "passed": 879,
+      "failed": 0,
+      "skipped": 0,
+      "warnings": 16,
+      "elapsed_seconds": 1615.71,
+      "junit_report": "pytest-py312-full-final.xml",
+      "log": "pytest-py312-full-final.log"
+    }
+  ],
+  "previous_python_3_15_snapshot": {
+    "status": "passed before emergency-stop integration",
+    "total": 879,
+    "passed": 879,
+    "junit_report": "pytest-py315-full-final-rerun.xml",
+    "log": "pytest-py315-full-final-rerun.log"
+  },
+  "contention_attempt": {
+    "python": "3.15.2",
+    "status": "one timing assertion failed during concurrent full-suite runs",
+    "test": "tests/test_daily_briefing.py::test_daily_briefing_returns_when_one_source_times_out",
+    "observed_seconds": 1.07,
+    "asserted_max_seconds": 0.5,
+    "log": "pytest-py315-full-final.log",
+    "junit_report": "pytest-py315-full-final.xml"
+  },
+  "focused_rechecks": [
+    {
+      "python_versions": [
+        "3.15.2",
+        "3.12.3"
+      ],
+      "scope": "local-brain routed tool-call loopback smoke",
+      "result_each": "passed in the final full suite",
+      "test": "tests/test_action_operations.py::test_local_brain_tool_call_uses_registered_provider_over_loopback",
+      "purpose": "LocalBrain compatibility call -> core.tasks.brain.ask -> local-only intelligence router -> providers.registry -> OpenAI-compatible adapter -> loopback HTTP server; no cloud fallback or external endpoint."
+    },
+    {
+      "python_versions": [
+        "3.15.2",
+        "3.12.3"
+      ],
+      "scope": "tests/test_action_operations.py::test_central_provider_route_sends_chat_to_local_registered_adapter",
+      "result_each": "1 passed",
+      "purpose": "End-to-end core.gemini -> providers.registry -> OpenAI-compatible adapter -> loopback HTTP server. No external provider or network service was contacted."
+    },
+    {
+      "python_versions": [
+        "3.15.2",
+        "3.12.3"
+      ],
+      "scope": "tests/test_daily_briefing.py::test_daily_briefing_returns_when_one_source_times_out",
+      "result_each": "1 passed",
+      "reason": "The first concurrent full-run attempt exceeded this test's 0.5 second wall-clock assertion under load. The isolated test passed on both versions, and the final Python 3.15.2 full rerun passed. No test threshold was changed."
+    },
+    {
+      "python_versions": [
+        "3.15.2",
+        "3.12.3"
+      ],
+      "scope": [
+        "tests/test_evolution_lab.py",
+        "tests/test_research_capability_integration.py"
+      ],
+      "result_each": "18 passed",
+      "purpose": "Development-lab workspace retention regression"
+    },
+    {
+      "python_versions": [
+        "3.15.2",
+        "3.12.3"
+      ],
+      "scope": [
+        "tests/test_research_capability_integration.py",
+        "tests/test_action_operations.py",
+        "tests/test_capability_registry.py",
+        "tests/test_intent_dispatcher.py"
+      ],
+      "result_each": "82 passed",
+      "purpose": "Registry-governed fast-intent routing regression"
+    }
+  ],
+  "limitations": [
+    "The latest Python 3.12.3 full suite used the existing isolated venv after its missing certifi, httpcore and h11 package files were repaired.",
+    "Passing tests do not establish live provider, desktop voice, dashboard, Android, Termux or multimodal integration."
+  ]
+}

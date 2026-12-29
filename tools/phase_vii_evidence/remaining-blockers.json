@@ -1,0 +1,14 @@
+{
+  "blockers": [
+    "Desktop Live Voice tool calls now use the async capability registry, but live audio/provider end-to-end behavior was not exercised.",
+    "Live provider choice remains specialized; platform-wide provider and task routing still needs validation.",
+    "Legacy SQLite rows remain a compatibility adapter with unknown provenance; cross-store conflict resolution and backup validation are incomplete.",
+    "No live external provider, Android device/build, or physical voice workflow was verified.",
+    "Multimodal behavior was not validated on every platform/device.",
+    "No held-out ASI benchmark or scientific experiment was run.",
+    "Evaluation records are outcome observations, not independent answer-accuracy scores; Live legacy tool results have no independent verifier.",
+    "The repository contains disconnected legacy/package-mirror provider code and build metadata patterns."
+  ],
+  "phase_vi_complete": false,
+  "phase_vii_complete": false
+}

@@ -1,0 +1,21 @@
+{
+  "status": "partial",
+  "metadata": [
+    "provenance",
+    "verified",
+    "source_ref",
+    "confidence",
+    "expires_at",
+    "version",
+    "record_id",
+    "supersedes",
+    "conflict_status",
+    "conflicts_with"
+  ],
+  "hypothesis_auto_promotion": false,
+  "legacy_records": "legacy_unclassified",
+  "supersedes_value": "opaque random record ID; old value not retained or hashed",
+  "conflicted_retrieval": "excluded from prompt context and normal recall",
+  "sqlite_migration": "not performed; legacy adapter retained",
+  "retrieval_expiration_test": "covered by Phase VI tests; lineage and conflict behavior covered by Phase VII tests"
+}

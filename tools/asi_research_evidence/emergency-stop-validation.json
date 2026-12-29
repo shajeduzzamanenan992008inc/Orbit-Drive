@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "status": "partial",
+  "implementation": {
+    "state_file": "user data/security/emergency_stop.json",
+    "persistence": "atomic replace; malformed or unreadable state fails closed",
+    "release_authorities": [
+      "desktop UI confirmation",
+      "authenticated dashboard with CSRF and explicit release confirmation"
+    ],
+    "audit": "engage/release and approval invalidation use the existing HMAC audit chain",
+    "gates": [
+      "core security operations",
+      "unified model and capability entry points",
+      "Gemini side calls",
+      "task creation, scheduling and task tools",
+      "routine scheduling and dispatch",
+      "desktop live voice input, output and commands",
+      "LiveVoiceEngine input, text turns, output and tools",
+      "cloud command ingress",
+      "authenticated dashboard control endpoint"
+    ]
+  },
+  "focused_tests": {
+    "python": "3.15.2",
+    "command": "python -m pytest -q tests/test_security_gateway.py tests/test_dashboard_security_api.py tests/test_intelligence_core.py tests/test_task_dependencies.py tests/test_auto_heal_guard.py tests/test_phase_ii_cross_platform.py",
+    "total": 88,
+    "passed": 88,
+    "failed": 0,
+    "skipped": 0,
+    "warning": "Starlette reports that installed httpx is deprecated for TestClient; tests still pass."
+  },
+  "static_validation": {
+    "python_compile": "passed for modified Python modules",
+    "git_diff_check": "passed"
+  },
+  "full_suite": {
+    "python": "3.15.2",
+    "total": 891,
+    "passed": 891,
+    "failed": 0,
+    "skipped": 0,
+    "warnings": 13,
+    "elapsed_seconds": 284.61,
+    "junit_report": "pytest-py315-local-brain-final.xml",
+    "log": "pytest-py315-local-brain-final.log",
+    "scope": "Latest full suite includes emergency-stop, local-only provider routing and the registered local tool-call smoke test.",
+    "python_3_12": {
+      "version": "3.12.3",
+      "total": 891,
+      "passed": 891,
+      "failed": 0,
+      "skipped": 0,
+      "warnings": 12,
+      "elapsed_seconds": 380.33,
+      "junit_report": "pytest-py312-local-brain-final.xml",
+      "log": "pytest-py312-local-brain-final.log"
+    }
+  },
+  "limitations": [
+    "This evidence is source and test validation, not an independent security review.",
+    "A native handler or provider request already running cannot be forcibly killed; the latch blocks new dispatch and cancels cooperative workers.",
+    "Full-suite coverage on both Python versions still does not verify live desktop, dashboard, Android or Termux operation.",
+    "Desktop voice, remote dashboard, Android, Termux and multimodal live workflows still require integration validation."
+  ]
+}

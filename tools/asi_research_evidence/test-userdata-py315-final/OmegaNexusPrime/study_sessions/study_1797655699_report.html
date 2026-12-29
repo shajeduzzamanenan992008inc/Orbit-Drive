@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>StudyGuard Session Report</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: #0a0e17; color: #e2e8f0; padding: 24px; }
+  .container { max-width: 650px; margin: 0 auto; background: rgba(15, 23, 42, 0.85); border: 1px solid #1e293b; border-radius: 16px; padding: 28px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); backdrop-filter: blur(12px); }
+  .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; padding-bottom: 16px; margin-bottom: 24px; }
+  .badge { background: #0ea5e9; color: #fff; font-size: 11px; font-weight: 700; text-transform: uppercase; padding: 4px 10px; border-radius: 20px; letter-spacing: 0.05em; }
+  .title { font-size: 24px; font-weight: 700; color: #f8fafc; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 24px; }
+  .stat-card { background: rgba(30, 41, 59, 0.6); border: 1px solid #334155; border-radius: 12px; padding: 16px; text-align: center; }
+  .stat-val { font-size: 26px; font-weight: 800; color: #38bdf8; margin-top: 4px; }
+  .stat-label { font-size: 12px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em; }
+  .score-card { background: linear-gradient(135deg, rgba(14, 165, 233, 0.15), rgba(99, 102, 241, 0.15)); border: 1px solid #0ea5e9; border-radius: 12px; padding: 20px; text-align: center; margin-bottom: 24px; }
+  .score-val { font-size: 48px; font-weight: 900; color: #38bdf8; text-shadow: 0 0 20px rgba(56, 189, 248, 0.4); }
+  .events-box { background: rgba(30, 41, 59, 0.4); border-radius: 12px; padding: 16px; border: 1px solid #1e293b; }
+  .event-item { font-size: 13px; color: #cbd5e1; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div>
+      <div class="title">🧠 StudyGuard Focus Report</div>
+      <div style="font-size: 13px; color: #94a3b8; margin-top: 4px;">Subject: Reading • 2026-12-19 10:48:19</div>
+    </div>
+    <div class="badge">Session Complete</div>
+  </div>
+
+  <div class="score-card">
+    <div class="stat-label">Focus Efficiency Score</div>
+    <div class="score-val">0.0%</div>
+    <div style="font-size: 13px; color: #cbd5e1; margin-top: 6px;">Deep Flow State Maintained</div>
+  </div>
+
+  <div class="grid">
+    <div class="stat-card">
+      <div class="stat-label">Total Time</div>
+      <div class="stat-val">0m 0s</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Active Focus</div>
+      <div class="stat-val">0m 0s</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Alerts</div>
+      <div class="stat-val" style="color: #22c55e;">0</div>
+    </div>
+  </div>
+
+  <div class="events-box">
+    <div style="font-size: 13px; font-weight: 700; color: #94a3b8; margin-bottom: 8px; text-transform: uppercase;">Sentinel Interventions</div>
+    <div class="event-item"><span>😴 Drowsiness / Sleep Warnings</span><span style="font-weight: 700;">0</span></div>
+    <div class="event-item"><span>📱 Phone / Doomscroll Alerts</span><span style="font-weight: 700;">0</span></div>
+    <div class="event-item"><span>🙈 Desk Absence Events</span><span style="font-weight: 700;">0</span></div>
+  </div>
+</div>
+</body>
+</html>

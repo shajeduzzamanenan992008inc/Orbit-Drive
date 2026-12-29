@@ -1,0 +1,106 @@
+{
+  "documents_checked": 22,
+  "links_checked": 14,
+  "missing_paths": [],
+  "invalid_anchors": [],
+  "links": [
+    {
+      "source": "docs/reference/phase-vi-capability-integration.md",
+      "line": 3,
+      "target": "../../tools/phase_vi_evidence/capability-inventory.json",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "source": "docs/reference/phase-vi-engineering-report.md",
+      "line": 22,
+      "target": "phase-vi-master-architecture.md",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "source": "docs/reference/phase-vi-master-architecture.md",
+      "line": 34,
+      "target": "../../tools/phase_vi_evidence/",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "source": "docs/reference/phase-vi-master-architecture.md",
+      "line": 34,
+      "target": "../../tools/phase_vii_evidence/initial_audit.json",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "source": "docs/reference/phase-vi-platform-validation.md",
+      "line": 7,
+      "target": "../../tools/phase_vi_evidence/platform-validation.json",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "source": "docs/reference/phase-vi-platform-validation.md",
+      "line": 7,
+      "target": "../../tools/phase_vii_evidence/platform-test-results.json",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "source": "docs/reference/phase-vi-repository-integration.md",
+      "line": 17,
+      "target": "../../tools/phase_vi_evidence/dependency-graph.json",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "source": "docs/reference/phase-vi-repository-integration.md",
+      "line": 17,
+      "target": "../../tools/phase_vi_evidence/component-inventory.json",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "source": "docs/reference/phase-vi-repository-integration.md",
+      "line": 17,
+      "target": "../../tools/phase_vi_evidence/initial-audit.json",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "source": "docs/reference/phase-vii-asi-benchmarks.md",
+      "line": 7,
+      "target": "../../tools/phase_vii_evidence/asi-benchmarks.json",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "source": "docs/reference/phase-vii-asset-integration.md",
+      "line": 7,
+      "target": "../../tools/phase_vii_evidence/asset-integration-results.json",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "source": "docs/reference/phase-vii-initial-audit.md",
+      "line": 3,
+      "target": "../../tools/phase_vii_evidence/initial_audit.json",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "source": "docs/reference/phase-vii-reasoning-engine.md",
+      "line": 7,
+      "target": "../../tools/phase_vii_evidence/reasoning-benchmark-results.json",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "source": "docs/reference/phase-vii-scientific-research.md",
+      "line": 7,
+      "target": "../../tools/phase_vii_evidence/research-reproducibility.json",
+      "path_exists": true,
+      "anchor_valid": true
+    }
+  ]
+}

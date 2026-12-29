@@ -1,0 +1,611 @@
+{
+  "generated_at": "2026-12-17T16:39:08Z",
+  "python": "3.15.2",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "elapsed_seconds": 165.75,
+  "total": 95,
+  "status": {
+    "BLOCKED": 5,
+    "INTEGRATED": 10,
+    "PARTIAL": 2,
+    "UNAVAILABLE": 4,
+    "VERIFIED": 74
+  },
+  "by_source": {
+    "action": {
+      "VERIFIED": 6,
+      "INTEGRATED": 10,
+      "BLOCKED": 2
+    },
+    "agent": {
+      "BLOCKED": 2
+    },
+    "core": {
+      "PARTIAL": 2,
+      "VERIFIED": 16,
+      "UNAVAILABLE": 1
+    },
+    "feature": {
+      "VERIFIED": 19,
+      "BLOCKED": 1
+    },
+    "operation": {
+      "VERIFIED": 20,
+      "UNAVAILABLE": 3
+    },
+    "plugin": {
+      "VERIFIED": 1
+    },
+    "skill": {
+      "VERIFIED": 12
+    }
+  },
+  "executions_attempted": 79,
+  "executions_verified": 77,
+  "executions_not_verified": [
+    "agent.task.cancel",
+    "agent.task.status"
+  ],
+  "feature_runs": [
+    {
+      "id": "feature.ascii_banner",
+      "kind": "read_only",
+      "exit_code": 0,
+      "ok": true,
+      "verified": true,
+      "latency": 0.41,
+      "error": ""
+    },
+    {
+      "id": "feature.check_current_stock_prices",
+      "kind": "live_network",
+      "exit_code": 0,
+      "ok": true,
+      "verified": true,
+      "latency": 3.52,
+      "error": ""
+    },
+    {
+      "id": "feature.circuit_schematic",
+      "kind": "document_write",
+      "exit_code": 0,
+      "ok": true,
+      "verified": true,
+      "latency": 3.48,
+      "error": ""
+    },
+    {
+      "id": "feature.crypto_live_price",
+      "kind": "live_network",
+      "exit_code": 0,
+      "ok": true,
+      "verified": true,
+      "latency": 0.83,
+      "error": ""
+    },
+    {
+      "id": "feature.flights_specific_area",
+      "kind": "live_network",
+      "exit_code": 0,
+      "ok": true,
+      "verified": true,
+      "latency": 4.08,
+      "error": ""
+    },
+    {
+      "id": "feature.flowstate",
+      "kind": "read_only",
+      "exit_code": 0,
+      "ok": true,
+      "verified": true,
+      "latency": 0.34,
+      "error": ""
+    },
+    {
+      "id": "feature.game_sentinel",
+      "kind": "read_only",
+      "exit_code": 0,
+      "ok": true,
+      "verified": true,
+      "latency": 0.4,
+      "error": ""
+    },
+    {
+      "id": "feature.internet_speed_test",
+      "kind": "live_network",
+      "exit_code": 0,
+      "ok": true,
+      "verified": true,
+      "latency": 25.16,
+      "error": ""
+    },
+    {
+      "id": "feature.live_cricket_scores",
+      "kind": "live_network",
+      "exit_code": 0,
+      "ok": true,
+      "verified": true,
+      "latency": 3.04,
+      "error": ""
+    },
+    {
+      "id": "feature.make_stickman_dance_when",
+      "kind": "document_write",
+      "exit_code": 0,
+      "ok": true,
+      "verified": true,
+      "latency": 7.12,
+      "error": ""
+    },
+    {
+      "id": "feature.market_analysis",
+      "kind": "live_network",
+      "exit_code": 0,
+      "ok": true,
+      "verified": true,
+      "latency": 3.51,
+      "error": ""
+    },
+    {
+      "id": "feature.net_sentinel",
+      "kind": "live_network",
+      "exit_code": 0,
+      "ok": true,
+      "verified": true,
+      "latency": 2.2,
+      "error": ""
+    },
+    {
+      "id": "feature.shopping_agent",
+      "kind": "live_network",
+      "exit_code": 0,
+      "ok": true,
+      "verified": true,
+      "latency": 16.71,
+      "error": ""
+    },
+    {
+      "id": "feature.show_gif",
+      "kind": "live_network",
+      "exit_code": 0,
+      "ok": true,
+      "verified": true,
+      "latency": 1.4,
+      "error": ""
+    },
+    {
+      "id": "feature.show_headphones_image",
+      "kind": "live_network",
+      "exit_code": 0,
+      "ok": true,
+      "verified": true,
+      "latency": 2.66,
+      "error": ""
+    },
+    {
+      "id": "feature.spotify_mcp",
+      "kind": "read_only",
+      "exit_code": 0,
+      "ok": true,
+      "verified": true,
+      "latency": 0.35,
+      "error": ""
+    },
+    {
+      "id": "feature.study_guard",
+      "kind": "read_only",
+      "exit_code": 0,
+      "ok": true,
+      "verified": true,
+      "latency": 0.96,
+      "error": ""
+    },
+    {
+      "id": "feature.system_monitor_ascii",
+      "kind": "read_only",
+      "exit_code": 0,
+      "ok": true,
+      "verified": true,
+      "latency": 1.37,
+      "error": ""
+    },
+    {
+      "id": "feature.tests_my_internet_speed",
+      "kind": "live_network",
+      "exit_code": 0,
+      "ok": true,
+      "verified": true,
+      "latency": 25.37,
+      "error": ""
+    },
+    {
+      "id": "feature.tracks_international_space_station",
+      "kind": "live_network",
+      "exit_code": 0,
+      "ok": true,
+      "verified": true,
+      "latency": 5.07,
+      "error": ""
+    }
+  ],
+  "cleanups": {
+    "memory.forget": {
+      "args": {
+        "key": "phase_iii_probe_1797525390",
+        "category": "notes"
+      },
+      "ok": true,
+      "error": ""
+    },
+    "op.monitor.remove": {
+      "args": {
+        "topic": "phase iii audit probe"
+      },
+      "ok": true,
+      "error": ""
+    }
+  },
+  "removed_backups": [],
+  "new_deliverables": [],
+  "removed_deliverables": [],
+  "denial_probes": {
+    "tool.action.send_message::device": {
+      "ok": false,
+      "risk": "confirm",
+      "error": "tool.action.send_message changes something that is not trivially undone and needs the user's confirmation"
+    },
+    "tool.action.send_message::model": {
+      "ok": false,
+      "risk": "confirm",
+      "error": "tool.action.send_message changes something that is not trivially undone and needs the user's confirmation"
+    },
+    "tool.action.send_message::agent": {
+      "ok": false,
+      "risk": "confirm",
+      "error": "tool.action.send_message changes something that is not trivially undone and needs the user's confirmation"
+    },
+    "tool.action.open_app::device": {
+      "ok": false,
+      "risk": "confirm",
+      "error": "tool.action.open_app changes something that is not trivially undone and needs the user's confirmation"
+    },
+    "tool.action.open_app::model": {
+      "ok": false,
+      "risk": "confirm",
+      "error": "tool.action.open_app changes something that is not trivially undone and needs the user's confirmation"
+    },
+    "tool.action.open_app::agent": {
+      "ok": false,
+      "risk": "confirm",
+      "error": "tool.action.open_app changes something that is not trivially undone and needs the user's confirmation"
+    },
+    "tool.action.computer_control::device": {
+      "ok": false,
+      "risk": "confirm",
+      "error": "tool.action.computer_control changes something that is not trivially undone and needs the user's confirmation"
+    },
+    "tool.action.computer_control::model": {
+      "ok": false,
+      "risk": "confirm",
+      "error": "tool.action.computer_control changes something that is not trivially undone and needs the user's confirmation"
+    },
+    "tool.action.computer_control::agent": {
+      "ok": false,
+      "risk": "confirm",
+      "error": "tool.action.computer_control changes something that is not trivially undone and needs the user's confirmation"
+    },
+    "tool.action.desktop_control::device": {
+      "ok": false,
+      "risk": "confirm",
+      "error": "tool.action.desktop_control changes something that is not trivially undone and needs the user's confirmation"
+    },
+    "tool.action.desktop_control::model": {
+      "ok": false,
+      "risk": "confirm",
+      "error": "tool.action.desktop_control changes something that is not trivially undone and needs the user's confirmation"
+    },
+    "tool.action.desktop_control::agent": {
+      "ok": false,
+      "risk": "confirm",
+      "error": "tool.action.desktop_control changes something that is not trivially undone and needs the user's confirmation"
+    },
+    "tool.action.computer_settings::device": {
+      "ok": false,
+      "risk": "confirm",
+      "error": "tool.action.computer_settings changes something that is not trivially undone and needs the user's confirmation"
+    },
+    "tool.action.computer_settings::model": {
+      "ok": false,
+      "risk": "confirm",
+      "error": "tool.action.computer_settings changes something that is not trivially undone and needs the user's confirmation"
+    },
+    "tool.action.computer_settings::agent": {
+      "ok": false,
+      "risk": "confirm",
+      "error": "tool.action.computer_settings changes something that is not trivially undone and needs the user's confirmation"
+    },
+    "tool.action.reminder::device": {
+      "ok": false,
+      "risk": "confirm",
+      "error": "tool.action.reminder changes something that is not trivially undone and needs the user's confirmation"
+    },
+    "tool.action.reminder::model": {
+      "ok": false,
+      "risk": "confirm",
+      "error": "tool.action.reminder changes something that is not trivially undone and needs the user's confirmation"
+    },
+    "tool.action.reminder::agent": {
+      "ok": false,
+      "risk": "confirm",
+      "error": "tool.action.reminder changes something that is not trivially undone and needs the user's confirmation"
+    },
+    "tool.action.dev_agent::device": {
+      "ok": false,
+      "risk": "invalid",
+      "error": "arguments do not match the capability: description is required"
+    },
+    "tool.action.dev_agent::model": {
+      "ok": false,
+      "risk": "invalid",
+      "error": "arguments do not match the capability: description is required"
+    },
+    "tool.action.dev_agent::agent": {
+      "ok": false,
+      "risk": "invalid",
+      "error": "arguments do not match the capability: description is required"
+    },
+    "tool.action.game_updater::device": {
+      "ok": false,
+      "risk": "confirm",
+      "error": "tool.action.game_updater changes something that is not trivially undone and needs the user's confirmation"
+    },
+    "tool.action.game_updater::model": {
+      "ok": false,
+      "risk": "confirm",
+      "error": "tool.action.game_updater changes something that is not trivially undone and needs the user's confirmation"
+    },
+    "tool.action.game_updater::agent": {
+      "ok": false,
+      "risk": "confirm",
+      "error": "tool.action.game_updater changes something that is not trivially undone and needs the user's confirmation"
+    },
+    "tool.action.video_player::device": {
+      "ok": false,
+      "risk": "confirm",
+      "error": "tool.action.video_player changes something that is not trivially undone and needs the user's confirmation"
+    },
+    "tool.action.video_player::model": {
+      "ok": false,
+      "risk": "confirm",
+      "error": "tool.action.video_player changes something that is not trivially undone and needs the user's confirmation"
+    },
+    "tool.action.video_player::agent": {
+      "ok": false,
+      "risk": "confirm",
+      "error": "tool.action.video_player changes something that is not trivially undone and needs the user's confirmation"
+    },
+    "tool.action.youtube_video::device": {
+      "ok": false,
+      "risk": "confirm",
+      "error": "tool.action.youtube_video changes something that is not trivially undone and needs the user's confirmation"
+    },
+    "tool.action.youtube_video::model": {
+      "ok": false,
+      "risk": "confirm",
+      "error": "tool.action.youtube_video changes something that is not trivially undone and needs the user's confirmation"
+    },
+    "tool.action.youtube_video::agent": {
+      "ok": false,
+      "risk": "confirm",
+      "error": "tool.action.youtube_video changes something that is not trivially undone and needs the user's confirmation"
+    },
+    "tool.action.browser_control::device": {
+      "ok": false,
+      "risk": "confirm",
+      "error": "tool.action.browser_control changes something that is not trivially undone and needs the user's confirmation"
+    },
+    "tool.action.browser_control::model": {
+      "ok": false,
+      "risk": "confirm",
+      "error": "tool.action.browser_control changes something that is not trivially undone and needs the user's confirmation"
+    },
+    "tool.action.browser_control::agent": {
+      "ok": false,
+      "risk": "confirm",
+      "error": "tool.action.browser_control changes something that is not trivially undone and needs the user's confirmation"
+    }
+  },
+  "denial_records_in_ledger": 90,
+  "audit_records_before": 400,
+  "audit_records_after": 400,
+  "audit_chain": {
+    "ok": true,
+    "reason": "verified",
+    "segments": 1,
+    "records": 904
+  },
+  "duplicates": [],
+  "verified_ids": [
+    "agent.tasks",
+    "ai.capabilities",
+    "ai.routing",
+    "ai.status",
+    "backup.create",
+    "backup.list",
+    "backup.status",
+    "feature.ascii_banner",
+    "feature.check_current_stock_prices",
+    "feature.circuit_schematic",
+    "feature.crypto_live_price",
+    "feature.flights_specific_area",
+    "feature.flowstate",
+    "feature.game_sentinel",
+    "feature.internet_speed_test",
+    "feature.live_cricket_scores",
+    "feature.make_stickman_dance_when",
+    "feature.market_analysis",
+    "feature.net_sentinel",
+    "feature.shopping_agent",
+    "feature.show_gif",
+    "feature.show_headphones_image",
+    "feature.study_guard",
+    "feature.system_monitor_ascii",
+    "feature.tests_my_internet_speed",
+    "feature.tracks_international_space_station",
+    "memory.forget",
+    "memory.list",
+    "memory.recall",
+    "memory.remember",
+    "models.local",
+    "op.calendar.upcoming",
+    "op.docs.pdf",
+    "op.docs.presentation",
+    "op.docs.spreadsheet",
+    "op.docs.word",
+    "op.geo.earthquakes",
+    "op.geo.geocode",
+    "op.geo.iss",
+    "op.geo.nearby",
+    "op.geo.weather",
+    "op.monitor.add",
+    "op.monitor.list",
+    "op.monitor.remove",
+    "op.system.battery",
+    "op.system.diagnostics",
+    "op.system.health",
+    "op.system.metrics",
+    "op.system.storage",
+    "op.system.top_processes",
+    "op.weather.current",
+    "security.audit",
+    "security.audit.verify",
+    "security.status",
+    "skill.api_mock_engine",
+    "skill.browser_automation",
+    "skill.code_review",
+    "skill.database_architect",
+    "skill.docker_devops",
+    "skill.fullstack_scaffolder",
+    "skill.git_workflow",
+    "skill.github_automation",
+    "skill.performance_profiler",
+    "skill.security_auditor",
+    "skill.test_driven_development",
+    "skill.web_scraper_stealth",
+    "skills.list",
+    "tool.action.background_tasks",
+    "tool.action.file_controller",
+    "tool.action.file_processor",
+    "tool.action.reminder",
+    "tool.action.routines",
+    "tool.action.web_search",
+    "tool.plugin.bangla"
+  ],
+  "not_verified": [
+    {
+      "id": "tool.action.browser_control",
+      "status": "INTEGRATED",
+      "reason": "high-impact launch action; refused for every non-human source; Phase IV re-probed the refusal for all three sources"
+    },
+    {
+      "id": "tool.action.code_helper",
+      "status": "BLOCKED",
+      "reason": "needs a provider API key; this machine has none configured"
+    },
+    {
+      "id": "tool.action.computer_control",
+      "status": "INTEGRATED",
+      "reason": "high-impact: refused for every non-human source, and the refusal is in the audit ledger (Phase III denial probe); Phase IV re-probed the refusal for all three sources"
+    },
+    {
+      "id": "tool.action.computer_settings",
+      "status": "INTEGRATED",
+      "reason": "high-impact: refused for every non-human source (Phase III denial probe); Phase IV re-probed the refusal for all three sources"
+    },
+    {
+      "id": "tool.action.desktop_control",
+      "status": "INTEGRATED",
+      "reason": "high-impact: refused for every non-human source (Phase III denial probe); Phase IV re-probed the refusal for all three sources"
+    },
+    {
+      "id": "tool.action.dev_agent",
+      "status": "INTEGRATED",
+      "reason": "edits project files; refused for every non-human source; Phase IV re-probed the refusal for all three sources"
+    },
+    {
+      "id": "tool.action.flight_finder",
+      "status": "BLOCKED",
+      "reason": "needs a search provider key; this machine has none configured"
+    },
+    {
+      "id": "tool.action.game_updater",
+      "status": "INTEGRATED",
+      "reason": "installs updates; refused for every non-human source; Phase IV re-probed the refusal for all three sources"
+    },
+    {
+      "id": "tool.action.open_app",
+      "status": "INTEGRATED",
+      "reason": "high-impact: refused for every non-human source, and the refusal is in the audit ledger (Phase III denial probe); Phase IV re-probed the refusal for all three sources"
+    },
+    {
+      "id": "tool.action.send_message",
+      "status": "INTEGRATED",
+      "reason": "high-impact: refused for every non-human source, and the refusal is in the audit ledger (Phase III denial probe); Phase IV re-probed the refusal for all three sources"
+    },
+    {
+      "id": "tool.action.video_player",
+      "status": "INTEGRATED",
+      "reason": "high-impact launch action; refused for every non-human source; Phase IV re-probed the refusal for all three sources"
+    },
+    {
+      "id": "tool.action.youtube_video",
+      "status": "INTEGRATED",
+      "reason": "high-impact launch action; refused for every non-human source; Phase IV re-probed the refusal for all three sources"
+    },
+    {
+      "id": "agent.general",
+      "status": "BLOCKED",
+      "reason": "the delegation was queued as t1217dac359 but never ran: task state 'queued'; a model provider key is required for the run"
+    },
+    {
+      "id": "agent.researcher",
+      "status": "BLOCKED",
+      "reason": "the delegation was queued as t12174b0bd8 but never ran: task state 'queued'; a model provider key is required for the run"
+    },
+    {
+      "id": "agent.task.cancel",
+      "status": "PARTIAL",
+      "reason": "the handler refused the invalid input as designed: the task could not be cancelled"
+    },
+    {
+      "id": "agent.task.status",
+      "status": "PARTIAL",
+      "reason": "the handler refused the invalid input as designed: there is no task with that id"
+    },
+    {
+      "id": "automation.routines",
+      "status": "UNAVAILABLE",
+      "reason": "the routine engine is not running in this process"
+    },
+    {
+      "id": "feature.spotify_mcp",
+      "status": "BLOCKED",
+      "reason": "the handler ran and reported that no account or key is connected on this machine"
+    },
+    {
+      "id": "op.spotify.control",
+      "status": "UNAVAILABLE",
+      "reason": "Spotify client id/secret are not configured"
+    },
+    {
+      "id": "op.notion.control",
+      "status": "UNAVAILABLE",
+      "reason": "Notion is not configured: Notion token missing — Settings me daalo."
+    },
+    {
+      "id": "op.google.workspace",
+      "status": "UNAVAILABLE",
+      "reason": "Google Workspace is not signed in"
+    }
+  ]
+}

@@ -1,0 +1,186 @@
+{
+  "schema_version": 1,
+  "generated_from": "Phase VI evidence and current working tree",
+  "phase_vi_docs_found": [
+    "docs/reference/phase-vi-asset-integration.md",
+    "docs/reference/phase-vi-autonomy-and-security.md",
+    "docs/reference/phase-vi-capability-integration.md",
+    "docs/reference/phase-vi-engineering-report.md",
+    "docs/reference/phase-vi-intelligence-core.md",
+    "docs/reference/phase-vi-master-architecture.md",
+    "docs/reference/phase-vi-memory-system.md",
+    "docs/reference/phase-vi-platform-validation.md",
+    "docs/reference/phase-vi-reasoning-and-planning.md",
+    "docs/reference/phase-vi-repository-integration.md"
+  ],
+  "repository_file_count": 1264,
+  "repository_relevant_component_count": 892,
+  "test_file_count": 84,
+  "status_counts": {
+    "IMPLEMENTED": 1,
+    "PARTIALLY_IMPLEMENTED": 4,
+    "INTEGRATED_NOT_VERIFIED": 6,
+    "UNAVAILABLE": 1
+  },
+  "subsystems": [
+    {
+      "subsystem": "canonical orchestrator",
+      "status": "IMPLEMENTED",
+      "paths": [
+        "core/intelligence/orchestrator.py",
+        "core/cloud.py"
+      ],
+      "evidence": [
+        "Cloud conversation turn loop now delegates to UnifiedAIOrchestrator.converse.",
+        "The original cloud adapter class remains as a compatibility alias."
+      ],
+      "limitation": "Desktop Live Voice retains a specialized streaming loop and must be validated separately."
+    },
+    {
+      "subsystem": "capability governance",
+      "status": "PARTIALLY_IMPLEMENTED",
+      "paths": [
+        "core/intelligence/registry.py",
+        "core/tasks/tools.py",
+        "core/cloud.py"
+      ],
+      "evidence": [
+        "Static registry remains canonical; scoped conversation/background declarations use invoke_declared.",
+        "Permission, schema, timeout, verification and denial audit checks are present."
+      ],
+      "limitation": "Not every desktop Live tool path is dispatched through the registry."
+    },
+    {
+      "subsystem": "provider routing",
+      "status": "INTEGRATED_NOT_VERIFIED",
+      "paths": [
+        "core/intelligence/transport.py",
+        "core/tasks/brain.py",
+        "engine/dual_ai.py"
+      ],
+      "evidence": [
+        "Legacy Groq chat surface now delegates through core.intelligence.ask.",
+        "Tool-call provider selection continues to use the shared router model ladder."
+      ],
+      "limitation": "No live provider credentials or responses were used in these tests; disconnected package mirrors remain."
+    },
+    {
+      "subsystem": "memory and provenance",
+      "status": "PARTIALLY_IMPLEMENTED",
+      "paths": [
+        "memory/memory_manager.py",
+        "core/intelligence/context.py"
+      ],
+      "evidence": [
+        "Memory supports provenance labels, confidence, source references, verified flag and expiration.",
+        "Hypotheses cannot be promoted by the bridge's verified flag.",
+        "UnifiedMemoryBridge federates provenance-aware JSON writes with non-destructively retained legacy SQLite recall/list/delete."
+      ],
+      "limitation": "Legacy SQLite rows remain unclassified; there is no semantic/vector index or cross-store backup validation."
+    },
+    {
+      "subsystem": "task lifecycle",
+      "status": "INTEGRATED_NOT_VERIFIED",
+      "paths": [
+        "core/tasks/engine.py",
+        "core/tasks/store.py",
+        "core/intelligence/orchestrator.py"
+      ],
+      "evidence": [
+        "Existing persistent task engine provides resume, cancel, budgets and history.",
+        "Conversation/tool execution evaluations are recorded locally."
+      ],
+      "limitation": "End-to-end live provider workflows were not exercised."
+    },
+    {
+      "subsystem": "evaluation and meta-cognition",
+      "status": "PARTIALLY_IMPLEMENTED",
+      "paths": [
+        "core/intelligence/evaluation.py",
+        "core/intelligence/orchestrator.py"
+      ],
+      "evidence": [
+        "Significant governed tool/conversation tasks, direct routed model-only requests, and completed desktop voice turns have compact local evidence records.",
+        "Model-only outputs are explicitly unverified and have no inferred confidence score."
+      ],
+      "limitation": "Tool-only Live Voice turns and independent answer-accuracy scoring remain unimplemented."
+    },
+    {
+      "subsystem": "controlled self-improvement",
+      "status": "INTEGRATED_NOT_VERIFIED",
+      "paths": [
+        "core/evolution/lab.py",
+        "core/evolution/evaluator.py",
+        "core/autonomy_core.py"
+      ],
+      "evidence": [
+        "An existing bounded development lab and evidence-based proposal evaluator are present."
+      ],
+      "limitation": "OS-level isolation, production review workflow and independent security scan are not verified by static evidence."
+    },
+    {
+      "subsystem": "scientific research",
+      "status": "INTEGRATED_NOT_VERIFIED",
+      "paths": [
+        "core/tasks/research.py",
+        "core/tasks/web.py",
+        "agents/researcher.md"
+      ],
+      "evidence": [
+        "Research task runner has source/finding records and bounded task tools."
+      ],
+      "limitation": "No reproducible scientific experiment or physical measurement was run."
+    },
+    {
+      "subsystem": "ASI evaluation",
+      "status": "UNAVAILABLE",
+      "paths": [
+        "tools/phase_vii_evidence/asi-benchmarks.json"
+      ],
+      "evidence": [
+        "Evaluation design is documented separately."
+      ],
+      "limitation": "No held-out benchmark score is claimed; an independent benchmark dataset/evaluation run is unavailable."
+    },
+    {
+      "subsystem": "multimodal support",
+      "status": "INTEGRATED_NOT_VERIFIED",
+      "paths": [
+        "core/live_voice_engine.py",
+        "engine/gemini_advanced_vision.py",
+        "actions/screen_processor.py"
+      ],
+      "evidence": [
+        "Existing specialized audio, image, document and video modules remain in the repository."
+      ],
+      "limitation": "Hardware and live modality behavior require platform-specific testing."
+    },
+    {
+      "subsystem": "assets",
+      "status": "INTEGRATED_NOT_VERIFIED",
+      "paths": [
+        "core/resources.py",
+        "tools/phase_v_evidence/asset_validation.json"
+      ],
+      "evidence": [
+        "Phase V evidence records 128 of 128 validated assets and central path resolution."
+      ],
+      "limitation": "Current platform UI integration is not visually validated on every client."
+    },
+    {
+      "subsystem": "platform adapters",
+      "status": "PARTIALLY_IMPLEMENTED",
+      "paths": [
+        "dashboard/server.py",
+        "omega-connect-android/",
+        "termux/",
+        "main.py"
+      ],
+      "evidence": [
+        "Desktop, web, Android and Termux roots exist and are represented in the repository inventory."
+      ],
+      "limitation": "Android SDK/device was unavailable in the recorded Phase V validation; voice devices are not live-test evidence."
+    }
+  ],
+  "classification_note": "Statuses describe implementation evidence, not intelligence level or full runtime verification."
+}

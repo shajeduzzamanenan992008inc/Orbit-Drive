@@ -1,0 +1,70 @@
+{
+  "generated_at": "2026-12-17T16:42:01Z",
+  "python": "3.15.2",
+  "orchestrator_cold_start": {
+    "seconds": 1.517,
+    "exit_code": 0,
+    "stderr_tail": "[optional editable-install path warning omitted]"
+  },
+  "registry_inventory": {
+    "count": 5,
+    "min_ms": 0.93,
+    "median_ms": 1.02,
+    "p95_ms": 1.39,
+    "max_ms": 1.39,
+    "rows": 95
+  },
+  "registry_discover": {
+    "count": 5,
+    "min_ms": 4.26,
+    "median_ms": 5.6,
+    "p95_ms": 14.74,
+    "max_ms": 14.74
+  },
+  "capability_local_metrics": {
+    "count": 5,
+    "min_ms": 298.89,
+    "median_ms": 324.19,
+    "p95_ms": 437.02,
+    "max_ms": 437.02
+  },
+  "capability_document_write": {
+    "count": 3,
+    "min_ms": 76.48,
+    "median_ms": 98.28,
+    "p95_ms": 326.28,
+    "max_ms": 326.28
+  },
+  "provider_ask_without_key": {
+    "seconds": 0.001,
+    "ok": false,
+    "provider": "",
+    "error": "no model on the ladder answered"
+  },
+  "memory_recall": {
+    "count": 5,
+    "min_ms": 1.86,
+    "median_ms": 1.93,
+    "p95_ms": 27.54,
+    "max_ms": 27.54
+  },
+  "concurrent_8_writes": {
+    "seconds": 0.104,
+    "all_ok": true
+  },
+  "timeout_cancel": {
+    "seconds": 0.427,
+    "ok": false,
+    "error": "timed out after 0.4s; the handler may still be finishing"
+  },
+  "memory_growth_50_invocations": {
+    "kib": 1709.0
+  },
+  "audit_chain": {
+    "ok": true,
+    "reason": "verified",
+    "segments": 1,
+    "records": 909
+  },
+  "threads_alive_end": 1
+}

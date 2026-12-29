@@ -1,0 +1,107 @@
+{
+  "generated_at": "2026-12-11T09:55:33Z",
+  "platform": "Linux-4.19.0-gvisor-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "python": "3.15.2",
+  "desktop": {
+    "window_server": "",
+    "qt_offscreen": "offscreen",
+    "headless": true
+  },
+  "android": {
+    "toolchain": {
+      "java": "",
+      "javac": "",
+      "gradle": "",
+      "adb": "",
+      "sdkmanager": "",
+      "aapt": "",
+      "apksigner": ""
+    },
+    "environment": {
+      "ANDROID_HOME": "",
+      "ANDROID_SDK_ROOT": "",
+      "JAVA_HOME": ""
+    },
+    "missing_for_build": [
+      "java",
+      "javac",
+      "gradle"
+    ],
+    "project_files": {
+      "wrapper": true,
+      "root_build": true,
+      "app_build": true,
+      "manifest": true,
+      "settings": true
+    },
+    "manifest_permissions": [
+      "android.permission.ACCESS_NETWORK_STATE",
+      "android.permission.CAMERA",
+      "android.permission.CHANGE_NETWORK_STATE",
+      "android.permission.FOREGROUND_SERVICE",
+      "android.permission.FOREGROUND_SERVICE_DATA_SYNC",
+      "android.permission.INTERNET",
+      "android.permission.MODIFY_AUDIO_SETTINGS",
+      "android.permission.POST_NOTIFICATIONS",
+      "android.permission.WAKE_LOCK"
+    ],
+    "cleartext_traffic_allowed": true,
+    "gradle_wrapper_present": true,
+    "build": {
+      "attempted": false,
+      "ok": false,
+      "exit_code": null,
+      "output": "no Android toolchain on this machine: java missing, javac missing, gradle missing"
+    },
+    "apk_files": [],
+    "apk_built": false,
+    "status": "BLOCKED (no JDK/Android SDK/Gradle)"
+  },
+  "termux": {
+    "client_file": true,
+    "remote_module": true,
+    "link_status": {
+      "exit_code": 0,
+      "stdout": "Standalone mode — koi desktop link set nahi hai.",
+      "stderr": ""
+    },
+    "own_provider_client_in_remote": false,
+    "offline_ask": {
+      "raised": true,
+      "error": "desktop link set nahi hai"
+    },
+    "status": "client real, desktop link absent, runtime is Linux not Termux"
+  },
+  "voice": {
+    "python": "3.15.2",
+    "audio": {
+      "portaudio": true,
+      "hostapis": [
+        "ALSA",
+        "OSS"
+      ],
+      "device_count": 1,
+      "input_devices": 1,
+      "output_devices": 1,
+      "device_names": [
+        "default"
+      ]
+    },
+    "modules": {
+      "core.live_voice_engine": "import ok",
+      "core.tts": "import ok",
+      "core.stt": "import ok",
+      "core.voice_engine": "ModuleNotFoundError: No module named 'core.voice_engine'"
+    },
+    "provider_key_present": false,
+    "tts_engine": "TTSPlayer",
+    "tts_no_device": {
+      "ok": false,
+      "returned": "None"
+    },
+    "live_voice_possible": false,
+    "status": "BLOCKED: no microphone and no provider key"
+  },
+  "elapsed_seconds": 0.59
+}

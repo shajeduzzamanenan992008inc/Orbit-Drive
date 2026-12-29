@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "status": "partial",
+  "method": "Source inspection of the central security gateway, capability registry, and task cancellation paths, plus the repository test suite. This is not an independent penetration test or full threat model.",
+  "observed_controls": [
+    {
+      "control": "Capability permission checks and input schemas",
+      "status": "implemented; registry-level behavior covered by tests",
+      "evidence": ["core/intelligence/registry.py", "tests/test_capability_registry.py", "tests/test_research_capability_integration.py"]
+    },
+    {
+      "control": "Central fail-closed security policy and tamper-evident HMAC audit chain",
+      "status": "implemented; broader operational validation remains",
+      "evidence": ["core/security_gateway.py"]
+    },
+    {
+      "control": "Approval tokens and human confirmation boundaries",
+      "status": "implemented in registry/security paths; end-to-end platform coverage remains",
+      "evidence": ["core/intelligence/registry.py", "core/security_gateway.py"]
+    },
+    {
+      "control": "Code execution through a pinned Docker sandbox",
+      "status": "disabled unless deliberately configured; otherwise the development lab reports static-analysis-only",
+      "evidence": ["core/security_gateway.py", "core/evolution/lab.py", "tests/test_evolution_lab.py"]
+    },
+    {
+      "control": "Persistent task cancellation and stop handling",
+      "status": "durable global emergency stop implemented across model, capability, task, routine, desktop voice and authenticated dashboard entry points; 88 focused tests and the current 884-test Python 3.15.2 full suite pass, while live platform behavior remains unverified",
+      "evidence": ["core/security_gateway.py", "core/intelligence/orchestrator.py", "core/intelligence/registry.py", "core/tasks/engine.py", "core/routines/engine.py", "core/live_voice_engine.py", "dashboard/server.py", "main.py", "tests/test_security_gateway.py", "tests/test_dashboard_security_api.py", "tests/test_task_dependencies.py", "tools/asi_research_evidence/pytest-py315-emergency-stop.xml"]
+    },
+    {
+      "control": "Fast app-launch and media intents",
+      "status": "routed through registered capabilities with human-origin authorization; remaining fast-intent branches are still under review",
+      "evidence": ["core/intelligence/__init__.py", "main.py", "dashboard/server.py", "tests/test_research_capability_integration.py"]
+    }
+  ],
+  "unverified_or_missing": [
+    "A native handler or provider request already in flight cannot be forcibly terminated; cooperative work stops at its next cancellation boundary.",
+    "Emergency-stop live operation was not verified on desktop voice, remote dashboard, Android or Termux.",
+    "Authentication and role-based access were not verified consistently across desktop, dashboard, Android, Termux, and API entry points.",
+    "Rate limiting and resource quotas were not proven to cover all capability and provider entry points.",
+    "Prompt-injection resistance, data-exfiltration controls, and malicious-plugin isolation need a dedicated adversarial review.",
+    "No independent penetration test or live cross-platform security exercise was run."
+  ]
+}

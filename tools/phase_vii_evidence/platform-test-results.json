@@ -1,0 +1,11 @@
+{
+  "desktop_source_present": true,
+  "dashboard_source_present": true,
+  "web_source_present": true,
+  "android_source_present": true,
+  "termux_source_present": true,
+  "android_sdk_or_adb_available": false,
+  "android_device_build_validation": "unavailable: Android SDK/adb not detected",
+  "live_provider_validation": "not_run",
+  "live_voice_device_validation": "not_run"
+}

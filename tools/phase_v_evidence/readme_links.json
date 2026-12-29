@@ -1,0 +1,525 @@
+{
+  "generated_at": "2026-12-17T16:53:17Z",
+  "source": "README.md",
+  "checked": 86,
+  "missing_paths": 0,
+  "invalid_anchors": 0,
+  "links": [
+    {
+      "line": 21,
+      "target": "#1-product-overview",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 22,
+      "target": "#2-audited-repository-snapshot",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 23,
+      "target": "#3-capability-areas",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 24,
+      "target": "#4-runtime-architecture",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 25,
+      "target": "#5-animated-flowchart-atlas",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 26,
+      "target": "#6-security-and-execution-boundaries",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 27,
+      "target": "#7-installation-and-launch",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 28,
+      "target": "#8-provider-configuration-and-local-data",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 29,
+      "target": "#9-companion-and-platform-components",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 30,
+      "target": "#10-testing-and-verification-evidence",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 31,
+      "target": "#11-repository-map",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 32,
+      "target": "#12-brand-and-board-illustration-assets",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 33,
+      "target": "#13-known-limitations-and-release-gates",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 34,
+      "target": "#14-contributing-security-and-legal",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 87,
+      "target": "tools/phase_iv_evidence/audit_summary.json",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 87,
+      "target": "tools/phase_iv_evidence/capability_execution.md",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 104,
+      "target": "docs/getting-started/ai-providers.md",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 104,
+      "target": "docs/architecture/ai-orchestration.md",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 141,
+      "target": "docs/overview/architecture.md",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 141,
+      "target": "docs/architecture/ai-orchestration.md",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 141,
+      "target": "docs/architecture/capability-registry.md",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 468,
+      "target": "SECURITY.md",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 468,
+      "target": "docs/security/permissions.md",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 468,
+      "target": ".github/SECURITY-HARDENING-GUIDE.md",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 512,
+      "target": "docs/getting-started/installation.md",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 557,
+      "target": "docs/reference/phase-v-asset-inventory.md",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 557,
+      "target": "docs/reference/phase-v-asset-integration-report.md",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 558,
+      "target": "docs/reference/phase-v-ai-architecture-report.md",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 558,
+      "target": "docs/reference/phase-v-capability-audit.md",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 559,
+      "target": "docs/reference/phase-v-duplicate-cleanup.md",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 559,
+      "target": "docs/reference/phase-v-security-report.md",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 560,
+      "target": "docs/reference/phase-v-platform-validation.md",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 560,
+      "target": "docs/reference/phase-v-engineering-report.md",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 561,
+      "target": "tools/phase_v_evidence/README.md",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 598,
+      "target": "assets/badges/arduino.svg",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 598,
+      "target": "assets/wide/arduino.svg",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 598,
+      "target": "assets/png/arduino.png",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 599,
+      "target": "assets/badges/esp32.svg",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 599,
+      "target": "assets/wide/esp32.svg",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 599,
+      "target": "assets/png/esp32.png",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 600,
+      "target": "assets/badges/esp8266.svg",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 600,
+      "target": "assets/wide/esp8266.svg",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 600,
+      "target": "assets/png/esp8266.png",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 601,
+      "target": "assets/badges/raspberry-pi.svg",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 601,
+      "target": "assets/wide/raspberry-pi.svg",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 601,
+      "target": "assets/png/raspberry-pi.png",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 602,
+      "target": "assets/badges/raspberry-pi-pico.svg",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 602,
+      "target": "assets/wide/raspberry-pi-pico.svg",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 602,
+      "target": "assets/png/raspberry-pi-pico.png",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 603,
+      "target": "assets/badges/stm32.svg",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 603,
+      "target": "assets/wide/stm32.svg",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 603,
+      "target": "assets/png/stm32.png",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 604,
+      "target": "assets/badges/microbit.svg",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 604,
+      "target": "assets/wide/microbit.svg",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 604,
+      "target": "assets/png/microbit.png",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 608,
+      "target": "assets/README-usage.md",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 627,
+      "target": "tools/phase_iv_evidence/audit_summary.json",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 627,
+      "target": "tools/phase_iv_evidence/capability_execution.md",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 633,
+      "target": "AGENTS.md",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 634,
+      "target": "CONTRIBUTING.md",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 634,
+      "target": "docs/development/testing.md",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 635,
+      "target": "SECURITY.md",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 636,
+      "target": "PRIVACY_POLICY.md",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 636,
+      "target": "TRADEMARK.md",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 636,
+      "target": "CODE_OF_CONDUCT.md",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 2,
+      "target": "assets/banner.svg",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 4,
+      "target": "assets/typing.svg",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 6,
+      "target": "assets/badges.svg",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 12,
+      "target": "assets/divider-wave.svg",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 40,
+      "target": "assets/headers/features.svg",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 41,
+      "target": "assets/features.svg",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 97,
+      "target": "assets/headers/ai-brain.svg",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 98,
+      "target": "assets/ai-brain.svg",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 106,
+      "target": "assets/headers/ai-core.svg",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 107,
+      "target": "assets/ai-core.svg",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 119,
+      "target": "assets/headers/architecture.svg",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 120,
+      "target": "assets/architecture.svg",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 452,
+      "target": "assets/headers/configuration.svg",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 472,
+      "target": "assets/headers/installation.svg",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 590,
+      "target": "assets/headers/arduino.svg",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 594,
+      "target": "assets/hardware-row.svg",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 610,
+      "target": "assets/evolution.svg",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 614,
+      "target": "assets/headers/roadmap.svg",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 631,
+      "target": "assets/headers/contributing.svg",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 639,
+      "target": "assets/headers/license.svg",
+      "path_exists": true,
+      "anchor_valid": true
+    },
+    {
+      "line": 641,
+      "target": "assets/footer.svg",
+      "path_exists": true,
+      "anchor_valid": true
+    }
+  ]
+}

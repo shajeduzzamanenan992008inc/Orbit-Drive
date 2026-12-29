@@ -1,0 +1,77 @@
+{
+  "generated_at": "2026-12-17T16:53:20Z",
+  "checks": {
+    "assets": true,
+    "readme_links": true,
+    "markdown_links": true,
+    "architecture": true,
+    "capabilities": true,
+    "end_to_end": true,
+    "platform": true,
+    "tests_security": true,
+    "performance": true,
+    "preservation": true
+  },
+  "all_checks_passed": true,
+  "counts": {
+    "assets": 128,
+    "validated_assets": 128,
+    "root_assets": 86,
+    "static_integrations": 9,
+    "readme_local_links": 86,
+    "phase_v_provider_matches": 90,
+    "capabilities": 95,
+    "e2e_passed": 10
+  },
+  "test_suites": [
+    {
+      "python": "3.12.3",
+      "tests": 758,
+      "failures": 0,
+      "warnings": 13,
+      "seconds": 397.75
+    },
+    {
+      "python": "3.15.2",
+      "tests": 758,
+      "failures": 0,
+      "warnings": 13,
+      "seconds": 287.54
+    }
+  ],
+  "architecture_verdict": {
+    "single_orchestrator": true,
+    "single_registry": true,
+    "no_second_brain": false,
+    "no_unrouted_provider": false,
+    "all_capabilities_complete": true,
+    "local_only_honoured": true,
+    "duplicates_known": true
+  },
+  "phase_v_status_counts": {
+    "BLOCKED": 5,
+    "INTEGRATED": 10,
+    "PARTIAL": 2,
+    "UNAVAILABLE": 4,
+    "VERIFIED": 74
+  },
+  "platform_status": {
+    "main_check": 0,
+    "launcher_check": 0,
+    "android_sdk": false,
+    "voice_devices_enumerated": 17
+  },
+  "preservation": {
+    "head": "849c04e44c4e34878b117f947e4886879e8dd8dd161f37de9bc8489be16a962d",
+    "branch": "main",
+    "test_side_effects_restored": {
+      "config/app_index.json": true,
+      "tests/avatar_qt_test.png": true
+    },
+    "phase_iv_evidence_untouched": true
+  },
+  "new_markdown_local_links": {
+    "checked": 31,
+    "missing": []
+  }
+}

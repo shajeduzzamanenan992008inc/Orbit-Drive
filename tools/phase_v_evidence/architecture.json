@@ -1,0 +1,513 @@
+{
+  "generated_at": "2026-12-17T16:40:00Z",
+  "elapsed_seconds": 19.03,
+  "python": "3.15.2",
+  "orchestrator_classes": [
+    {
+      "file": "core/intelligence/orchestrator.py",
+      "line": 98,
+      "symbol": "UnifiedAIOrchestrator"
+    },
+    {
+      "file": "core/subagent_orchestrator.py",
+      "line": 127,
+      "symbol": "SubagentOrchestrator"
+    }
+  ],
+  "orchestrator_instance": "UnifiedAIOrchestrator",
+  "canonical_orchestrator": "core.intelligence.orchestrator.UnifiedAIOrchestrator",
+  "registry_classes": [
+    {
+      "file": "actions/browser_control.py",
+      "line": 1058,
+      "symbol": "_SessionRegistry"
+    },
+    {
+      "file": "core/action_loader.py",
+      "line": 121,
+      "symbol": "ActionRegistry"
+    },
+    {
+      "file": "core/dynamic_registry.py",
+      "line": 100,
+      "symbol": "DynamicToolRegistry"
+    },
+    {
+      "file": "core/evolution/gaps.py",
+      "line": 124,
+      "symbol": "CapabilityRegistry"
+    },
+    {
+      "file": "core/intelligence/agents.py",
+      "line": 85,
+      "symbol": "AgentRegistry"
+    },
+    {
+      "file": "core/intelligence/capabilities.py",
+      "line": 139,
+      "symbol": "CapabilityRegistry"
+    },
+    {
+      "file": "core/intelligence/providers.py",
+      "line": 55,
+      "symbol": "ModelProviderRegistry"
+    },
+    {
+      "file": "core/intelligence/registry.py",
+      "line": 176,
+      "symbol": "RegistryError"
+    },
+    {
+      "file": "core/intelligence/registry.py",
+      "line": 194,
+      "symbol": "UniversalCapabilityRegistry"
+    },
+    {
+      "file": "core/plugin_loader.py",
+      "line": 74,
+      "symbol": "PluginRegistry"
+    },
+    {
+      "file": "smart_home/service.py",
+      "line": 24,
+      "symbol": "ProviderRegistry"
+    }
+  ],
+  "registry_instance": "UniversalCapabilityRegistry",
+  "canonical_registry": "core.intelligence.registry.UniversalCapabilityRegistry",
+  "other_brain_classes": [
+    {
+      "file": "core/cloud.py",
+      "line": 960,
+      "symbol": "Brain"
+    }
+  ],
+  "provider_calls_outside_adapters": [
+    {
+      "file": "engine/ai_fallback_system.py",
+      "line": 8
+    },
+    {
+      "file": "engine/command.py",
+      "line": 63
+    },
+    {
+      "file": "engine/command.py",
+      "line": 66
+    },
+    {
+      "file": "engine/command.py",
+      "line": 145
+    },
+    {
+      "file": "engine/command.py",
+      "line": 148
+    },
+    {
+      "file": "engine/command.py",
+      "line": 195
+    },
+    {
+      "file": "engine/command.py",
+      "line": 198
+    },
+    {
+      "file": "engine/command.py",
+      "line": 224
+    },
+    {
+      "file": "engine/command.py",
+      "line": 227
+    },
+    {
+      "file": "engine/dual_ai.py",
+      "line": 677
+    },
+    {
+      "file": "engine/dual_ai.py",
+      "line": 679
+    },
+    {
+      "file": "engine/dual_ai.py",
+      "line": 685
+    },
+    {
+      "file": "engine/dual_ai.py",
+      "line": 2062
+    },
+    {
+      "file": "engine/dual_ai.py",
+      "line": 2082
+    },
+    {
+      "file": "engine/dual_ai.py",
+      "line": 2135
+    },
+    {
+      "file": "engine/dual_ai.py",
+      "line": 2150
+    },
+    {
+      "file": "engine/dual_ai.py",
+      "line": 5117
+    },
+    {
+      "file": "engine/dual_ai.py",
+      "line": 5166
+    },
+    {
+      "file": "engine/dual_ai.py",
+      "line": 5189
+    },
+    {
+      "file": "engine/dual_ai.py",
+      "line": 5394
+    },
+    {
+      "file": "engine/dual_ai.py",
+      "line": 5469
+    },
+    {
+      "file": "engine/dual_ai.py",
+      "line": 5521
+    },
+    {
+      "file": "engine/dual_ai.py",
+      "line": 8129
+    },
+    {
+      "file": "engine/dual_ai.py",
+      "line": 8243
+    },
+    {
+      "file": "engine/dual_ai_broken.py",
+      "line": 600
+    },
+    {
+      "file": "engine/dual_ai_broken.py",
+      "line": 602
+    },
+    {
+      "file": "engine/dual_ai_broken.py",
+      "line": 604
+    },
+    {
+      "file": "engine/dual_ai_broken.py",
+      "line": 618
+    },
+    {
+      "file": "engine/dual_ai_broken.py",
+      "line": 621
+    },
+    {
+      "file": "engine/dual_ai_broken.py",
+      "line": 1574
+    },
+    {
+      "file": "engine/dual_ai_broken.py",
+      "line": 3476
+    },
+    {
+      "file": "engine/dual_ai_broken.py",
+      "line": 3525
+    },
+    {
+      "file": "engine/dual_ai_broken.py",
+      "line": 3548
+    },
+    {
+      "file": "engine/dual_ai_broken.py",
+      "line": 3810
+    },
+    {
+      "file": "engine/new_features.py",
+      "line": 1588
+    },
+    {
+      "file": "engine/new_features.py",
+      "line": 2203
+    },
+    {
+      "file": "engine/new_features.py",
+      "line": 2346
+    },
+    {
+      "file": "engine/new_features.py",
+      "line": 2479
+    },
+    {
+      "file": "engine/new_features.py",
+      "line": 2609
+    },
+    {
+      "file": "engine/new_features.py",
+      "line": 2769
+    },
+    {
+      "file": "engine/new_features.py",
+      "line": 2924
+    },
+    {
+      "file": "engine/new_features.py",
+      "line": 3424
+    },
+    {
+      "file": "engine/new_features.py",
+      "line": 3522
+    },
+    {
+      "file": "engine/new_features.py",
+      "line": 3674
+    },
+    {
+      "file": "engine/new_features.py",
+      "line": 3744
+    },
+    {
+      "file": "engine/new_features.py",
+      "line": 3911
+    },
+    {
+      "file": "engine/new_features.py",
+      "line": 3984
+    },
+    {
+      "file": "engine/new_features.py",
+      "line": 4059
+    },
+    {
+      "file": "engine/new_features.py",
+      "line": 4118
+    },
+    {
+      "file": "engine/new_features.py",
+      "line": 4184
+    },
+    {
+      "file": "engine/new_features.py",
+      "line": 4244
+    },
+    {
+      "file": "engine/new_features.py",
+      "line": 4304
+    },
+    {
+      "file": "engine/new_features.py",
+      "line": 4373
+    },
+    {
+      "file": "engine/new_features.py",
+      "line": 4915
+    },
+    {
+      "file": "engine/new_features.py",
+      "line": 5349
+    },
+    {
+      "file": "engine/new_features.py",
+      "line": 5616
+    },
+    {
+      "file": "engine/new_features.py",
+      "line": 5797
+    },
+    {
+      "file": "engine/new_features.py",
+      "line": 5933
+    },
+    {
+      "file": "engine/new_features.py",
+      "line": 6030
+    },
+    {
+      "file": "engine/new_features.py",
+      "line": 6051
+    },
+    {
+      "file": "engine/new_features.py",
+      "line": 7174
+    },
+    {
+      "file": "engine/new_features.py",
+      "line": 7286
+    },
+    {
+      "file": "engine/personality_manager.py",
+      "line": 145
+    },
+    {
+      "file": "engine/personality_manager.py",
+      "line": 148
+    },
+    {
+      "file": "engine/ultimate_ai_executor.py",
+      "line": 638
+    },
+    {
+      "file": "engine/ultimate_ai_executor.py",
+      "line": 640
+    },
+    {
+      "file": "engine/ultimate_ai_executor.py",
+      "line": 642
+    },
+    {
+      "file": "engine/ultimate_ai_executor_simple.py",
+      "line": 48
+    },
+    {
+      "file": "engine/ultimate_ai_executor_simple.py",
+      "line": 50
+    },
+    {
+      "file": "engine/ultimate_ai_executor_simple.py",
+      "line": 52
+    },
+    {
+      "file": "engine/voice_advanced_ai.py",
+      "line": 191
+    },
+    {
+      "file": "engine/voice_advanced_ai.py",
+      "line": 193
+    },
+    {
+      "file": "engine/voice_advanced_ai.py",
+      "line": 253
+    },
+    {
+      "file": "engine/voice_advanced_ai.py",
+      "line": 277
+    },
+    {
+      "file": "engine/voice_advanced_ai.py",
+      "line": 337
+    },
+    {
+      "file": "engine/voice_advanced_ai.py",
+      "line": 866
+    },
+    {
+      "file": "engine/voice_advanced_ai.py",
+      "line": 890
+    },
+    {
+      "file": "engine/voice_advanced_ai.py",
+      "line": 948
+    },
+    {
+      "file": "linux/stage/website_builder/agents/content_agent.py",
+      "line": 10
+    },
+    {
+      "file": "linux/stage/website_builder/agents/content_agent.py",
+      "line": 12
+    },
+    {
+      "file": "linux/stage/website_builder/agents/generator_agent.py",
+      "line": 10
+    },
+    {
+      "file": "linux/stage/website_builder/agents/generator_agent.py",
+      "line": 12
+    },
+    {
+      "file": "linux/stage/website_builder/agents/planner_agent.py",
+      "line": 11
+    },
+    {
+      "file": "linux/stage/website_builder/agents/planner_agent.py",
+      "line": 13
+    }
+  ],
+  "provider_calls_in_packaging_mirror": [
+    {
+      "file": "OMEGA_NEXUS_PRIME_DESKTOP/website_builder/agents/content_agent.py",
+      "line": 10
+    },
+    {
+      "file": "OMEGA_NEXUS_PRIME_DESKTOP/website_builder/agents/content_agent.py",
+      "line": 12
+    },
+    {
+      "file": "OMEGA_NEXUS_PRIME_DESKTOP/website_builder/agents/generator_agent.py",
+      "line": 10
+    },
+    {
+      "file": "OMEGA_NEXUS_PRIME_DESKTOP/website_builder/agents/generator_agent.py",
+      "line": 12
+    },
+    {
+      "file": "OMEGA_NEXUS_PRIME_DESKTOP/website_builder/agents/planner_agent.py",
+      "line": 11
+    },
+    {
+      "file": "OMEGA_NEXUS_PRIME_DESKTOP/website_builder/agents/planner_agent.py",
+      "line": 13
+    }
+  ],
+  "direct_provider_reference_count": 90,
+  "provider_router": {
+    "engine": {
+      "kind": "gemini",
+      "label": "Gemini Live",
+      "detail": "the Live API holds the conversation"
+    },
+    "settings": {
+      "mode": "gemini",
+      "pipeline": {},
+      "sidecar": "",
+      "coding": "",
+      "gemini_key": false,
+      "error": ""
+    },
+    "sidecar": "",
+    "coding": "",
+    "local_available": [
+      {
+        "id": "openai_compat",
+        "kind": "llm",
+        "label": "OpenAI-compatible",
+        "note": "",
+        "local": true,
+        "available": true,
+        "configured": false,
+        "missing": [
+          "Address",
+          "Model"
+        ],
+        "selected_for": [],
+        "active": false,
+        "error": ""
+      }
+    ],
+    "reasons": [
+      "conversation → Gemini Live"
+    ]
+  },
+  "capabilities_registered": 95,
+  "capabilities_without_handler": [],
+  "capabilities_with_bad_schema": [],
+  "capability_schema_issues": {},
+  "capabilities_without_permissions": [],
+  "duplicate_features": [],
+  "local_only_request": {
+    "ok": false,
+    "provider": "",
+    "error": "local-only request, but no local provider is configured or installed — nothing will be sent to a cloud provider"
+  },
+  "local_only_stayed_local": true,
+  "discover_sample": [
+    "op.docs.word",
+    "tool.action.file_processor"
+  ],
+  "verdict": {
+    "single_orchestrator": true,
+    "single_registry": true,
+    "no_second_brain": false,
+    "no_unrouted_provider": false,
+    "all_capabilities_complete": true,
+    "local_only_honoured": true,
+    "duplicates_known": true
+  }
+}

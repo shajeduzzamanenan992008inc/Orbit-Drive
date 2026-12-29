@@ -1,0 +1,439 @@
+{
+  "start_head": "849c04e44c4e34878b117f947e4886879e8dd8dd161f37de9bc8489be16a962d",
+  "end_head": "849c04e44c4e34878b117f947e4886879e8dd8dd161f37de9bc8489be16a962d",
+  "branch": "main",
+  "start_staged_changes": 0,
+  "start_user_worktree_items": [
+    {
+      "path": "README.md",
+      "status_at_start": "modified"
+    },
+    {
+      "path": "OMEGA-NEXUS-PRIME-README-VALIDATION.json",
+      "status_at_start": "untracked"
+    }
+  ],
+  "end_staged_paths": [],
+  "end_status": [
+    {
+      "status": "M",
+      "path": "EADME.md"
+    },
+    {
+      "status": "M",
+      "path": "actions/call_assistant.py"
+    },
+    {
+      "status": "M",
+      "path": "actions/computer_control.py"
+    },
+    {
+      "status": "M",
+      "path": "actions/flight_finder.py"
+    },
+    {
+      "status": "M",
+      "path": "actions/meeting_assistant.py"
+    },
+    {
+      "status": "M",
+      "path": "actions/screen_processor.py"
+    },
+    {
+      "status": "M",
+      "path": "agents/error_handler.py"
+    },
+    {
+      "status": "M",
+      "path": "agents/executor.py"
+    },
+    {
+      "status": "M",
+      "path": "agents/planner.py"
+    },
+    {
+      "status": "M",
+      "path": "core/gemini.py"
+    },
+    {
+      "status": "M",
+      "path": "core/globe_window.py"
+    },
+    {
+      "status": "M",
+      "path": "core/intelligence/transport.py"
+    },
+    {
+      "status": "M",
+      "path": "core/live_voice_engine.py"
+    },
+    {
+      "status": "M",
+      "path": "core/radar_hud.py"
+    },
+    {
+      "status": "M",
+      "path": "core/space_cleaner_hud.py"
+    },
+    {
+      "status": "M",
+      "path": "dashboard/server.py"
+    },
+    {
+      "status": "M",
+      "path": "discord_bot.py"
+    },
+    {
+      "status": "M",
+      "path": "engine/dual_ai.py"
+    },
+    {
+      "status": "M",
+      "path": "engine/gemini_advanced_vision.py"
+    },
+    {
+      "status": "M",
+      "path": "engine/voice_advanced_ai.py"
+    },
+    {
+      "status": "D",
+      "path": "features/ascii_banner/manifest.json"
+    },
+    {
+      "status": "D",
+      "path": "features/ascii_banner/skill.py"
+    },
+    {
+      "status": "D",
+      "path": "features/ascii_banner/test_cases.json"
+    },
+    {
+      "status": "D",
+      "path": "features/show_gif/manifest.json"
+    },
+    {
+      "status": "D",
+      "path": "features/show_gif/skill.py"
+    },
+    {
+      "status": "D",
+      "path": "features/show_gif/test_cases.json"
+    },
+    {
+      "status": "D",
+      "path": "features/show_headphones_image/manifest.json"
+    },
+    {
+      "status": "D",
+      "path": "features/show_headphones_image/skill.py"
+    },
+    {
+      "status": "D",
+      "path": "features/show_headphones_image/test_cases.json"
+    },
+    {
+      "status": "D",
+      "path": "features/system_monitor_ascii/manifest.json"
+    },
+    {
+      "status": "D",
+      "path": "features/system_monitor_ascii/skill.py"
+    },
+    {
+      "status": "D",
+      "path": "features/system_monitor_ascii/test_cases.json"
+    },
+    {
+      "status": "M",
+      "path": "gui/window.py"
+    },
+    {
+      "status": "M",
+      "path": "main.py"
+    },
+    {
+      "status": "M",
+      "path": "memory/config_manager.py"
+    },
+    {
+      "status": "M",
+      "path": "memory/memory_manager.py"
+    },
+    {
+      "status": "M",
+      "path": "omega-connect-android/app/build.gradle.kts"
+    },
+    {
+      "status": "M",
+      "path": "smart_home_page_new.py"
+    },
+    {
+      "status": "M",
+      "path": "sound_manager.py"
+    },
+    {
+      "status": "M",
+      "path": "tests/test_action_operations.py"
+    },
+    {
+      "status": "M",
+      "path": "tests/test_phase_iv_security.py"
+    },
+    {
+      "status": "M",
+      "path": "tools/phase_iv_architecture.py"
+    },
+    {
+      "status": "M",
+      "path": "ui.py"
+    },
+    {
+      "status": "M",
+      "path": "www/chatbot-template.html"
+    },
+    {
+      "status": "M",
+      "path": "www/index.html"
+    },
+    {
+      "status": "??",
+      "path": "OMEGA-NEXUS-PRIME-README-VALIDATION.json"
+    },
+    {
+      "status": "??",
+      "path": "assets/globe/earth-night-2k.jpg"
+    },
+    {
+      "status": "??",
+      "path": "assets/globe/index.html"
+    },
+    {
+      "status": "??",
+      "path": "assets/icon.ico"
+    },
+    {
+      "status": "??",
+      "path": "assets/radar/index.html"
+    },
+    {
+      "status": "??",
+      "path": "assets/space_cleaner/index.html"
+    },
+    {
+      "status": "??",
+      "path": "assets/web_background/CopyShader.js"
+    },
+    {
+      "status": "??",
+      "path": "assets/web_background/EffectComposer.js"
+    },
+    {
+      "status": "??",
+      "path": "assets/web_background/LuminosityHighPassShader.js"
+    },
+    {
+      "status": "??",
+      "path": "assets/web_background/OrbitControls.js"
+    },
+    {
+      "status": "??",
+      "path": "assets/web_background/RenderPass.js"
+    },
+    {
+      "status": "??",
+      "path": "assets/web_background/ShaderPass.js"
+    },
+    {
+      "status": "??",
+      "path": "assets/web_background/UnrealBloomPass.js"
+    },
+    {
+      "status": "??",
+      "path": "assets/web_background/index.html"
+    },
+    {
+      "status": "??",
+      "path": "assets/web_background/index_golden_orb_backup.html"
+    },
+    {
+      "status": "??",
+      "path": "assets/web_background/three.min.js"
+    },
+    {
+      "status": "??",
+      "path": "core/intelligence/schema_audit.py"
+    },
+    {
+      "status": "??",
+      "path": "core/resources.py"
+    },
+    {
+      "status": "??",
+      "path": "core/webengine_flags.py"
+    },
+    {
+      "status": "??",
+      "path": "docs/reference/phase-v-ai-architecture-report.md"
+    },
+    {
+      "status": "??",
+      "path": "docs/reference/phase-v-asset-integration-report.md"
+    },
+    {
+      "status": "??",
+      "path": "docs/reference/phase-v-asset-inventory.md"
+    },
+    {
+      "status": "??",
+      "path": "docs/reference/phase-v-capability-audit.md"
+    },
+    {
+      "status": "??",
+      "path": "docs/reference/phase-v-duplicate-cleanup.md"
+    },
+    {
+      "status": "??",
+      "path": "docs/reference/phase-v-engineering-report.md"
+    },
+    {
+      "status": "??",
+      "path": "docs/reference/phase-v-platform-validation.md"
+    },
+    {
+      "status": "??",
+      "path": "docs/reference/phase-v-security-report.md"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_phase_v_duplicate_resolution.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_resources.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_schema_audit.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_webengine_flags.py"
+    },
+    {
+      "status": "??",
+      "path": "tools/phase_v_architecture.py"
+    },
+    {
+      "status": "??",
+      "path": "tools/phase_v_assets.py"
+    },
+    {
+      "status": "??",
+      "path": "tools/phase_v_evidence/README.md"
+    },
+    {
+      "status": "??",
+      "path": "tools/phase_v_evidence/architecture.json"
+    },
+    {
+      "status": "??",
+      "path": "tools/phase_v_evidence/asset_inventory.json"
+    },
+    {
+      "status": "??",
+      "path": "tools/phase_v_evidence/asset_validation.json"
+    },
+    {
+      "status": "??",
+      "path": "tools/phase_v_evidence/audit_summary.json"
+    },
+    {
+      "status": "??",
+      "path": "tools/phase_v_evidence/capabilities.json"
+    },
+    {
+      "status": "??",
+      "path": "tools/phase_v_evidence/capability_execution.json"
+    },
+    {
+      "status": "??",
+      "path": "tools/phase_v_evidence/capability_execution.md"
+    },
+    {
+      "status": "??",
+      "path": "tools/phase_v_evidence/end_to_end.json"
+    },
+    {
+      "status": "??",
+      "path": "tools/phase_v_evidence/final_validation.json"
+    },
+    {
+      "status": "??",
+      "path": "tools/phase_v_evidence/git_state.json"
+    },
+    {
+      "status": "??",
+      "path": "tools/phase_v_evidence/javascript_syntax.json"
+    },
+    {
+      "status": "??",
+      "path": "tools/phase_v_evidence/performance.json"
+    },
+    {
+      "status": "??",
+      "path": "tools/phase_v_evidence/platform.json"
+    },
+    {
+      "status": "??",
+      "path": "tools/phase_v_evidence/readme_links.json"
+    },
+    {
+      "status": "??",
+      "path": "tools/phase_v_evidence/security.json"
+    },
+    {
+      "status": "??",
+      "path": "tools/phase_v_evidence/test_results/pytest_py312_final.xml"
+    },
+    {
+      "status": "??",
+      "path": "tools/phase_v_evidence/test_results/pytest_py312_initial.xml"
+    },
+    {
+      "status": "??",
+      "path": "tools/phase_v_evidence/test_results/pytest_py315_final.xml"
+    },
+    {
+      "status": "??",
+      "path": "tools/phase_v_js_validation.py"
+    },
+    {
+      "status": "??",
+      "path": "tools/phase_v_platform.py"
+    },
+    {
+      "status": "??",
+      "path": "tools/phase_v_readme_links.py"
+    },
+    {
+      "status": "??",
+      "path": "tools/phase_v_runtime.py"
+    }
+  ],
+  "counts": {
+    "tracked_modified": 33,
+    "tracked_deleted": 12,
+    "untracked_paths": 56
+  },
+  "head_unchanged": true,
+  "phase_iv_evidence_matches_head": true,
+  "test_side_effects_restored_to_head": true,
+  "preserved_readme_validation_artifact": {
+    "path": "OMEGA-NEXUS-PRIME-README-VALIDATION.json",
+    "exists": true,
+    "sha256": "e4aaa010baa80ea185d615222892fbda86e63041ca4459f47d86faf488bb04d9"
+  },
+  "git_mutations": [
+    "none: no commit, push, branch switch, reset, or clean"
+  ]
+}

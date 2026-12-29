@@ -1,0 +1,4184 @@
+{
+  "summary": {
+    "generated_at": "2026-12-11T06:08:08Z",
+    "python": "3.15.2",
+    "platform": "Linux-4.19.0-gvisor-x86_64-with-glibc2.39",
+    "elapsed_seconds": 17.37,
+    "total": 95,
+    "status": {
+      "BLOCKED": 3,
+      "INTEGRATED": 32,
+      "PARTIAL": 2,
+      "UNAVAILABLE": 4,
+      "VERIFIED": 54
+    },
+    "by_source": {
+      "action": 18,
+      "agent": 2,
+      "core": 19,
+      "operation": 23,
+      "feature": 20,
+      "plugin": 1,
+      "skill": 12
+    },
+    "executions_attempted": 57,
+    "executions_verified": 55,
+    "executions_failed": [
+      "agent.task.status",
+      "agent.task.cancel"
+    ],
+    "cleanups": {
+      "memory.forget": {
+        "args": {
+          "key": "phase_iii_probe_1796969270",
+          "category": "notes"
+        },
+        "ok": true,
+        "error": ""
+      },
+      "op.monitor.remove": {
+        "args": {
+          "topic": "phase iii audit probe"
+        },
+        "ok": true,
+        "error": ""
+      }
+    },
+    "removed_backups": [],
+    "denial_probes": {
+      "tool.action.send_message": {
+        "ok": false,
+        "risk": "confirm",
+        "error": "tool.action.send_message changes something that is not trivially undone and needs the user's confirmation"
+      },
+      "tool.action.open_app": {
+        "ok": false,
+        "risk": "confirm",
+        "error": "tool.action.open_app changes something that is not trivially undone and needs the user's confirmation"
+      },
+      "tool.action.computer_control": {
+        "ok": false,
+        "risk": "confirm",
+        "error": "tool.action.computer_control changes something that is not trivially undone and needs the user's confirmation"
+      },
+      "tool.action.desktop_control": {
+        "ok": false,
+        "risk": "confirm",
+        "error": "tool.action.desktop_control changes something that is not trivially undone and needs the user's confirmation"
+      },
+      "tool.action.computer_settings": {
+        "ok": false,
+        "risk": "confirm",
+        "error": "tool.action.computer_settings changes something that is not trivially undone and needs the user's confirmation"
+      },
+      "tool.action.reminder": {
+        "ok": false,
+        "risk": "confirm",
+        "error": "tool.action.reminder changes something that is not trivially undone and needs the user's confirmation"
+      }
+    },
+    "denial_records_in_ledger": 38,
+    "audit_records_before": 400,
+    "audit_records_after": 400,
+    "audit_chain": {
+      "ok": true,
+      "reason": "verified",
+      "segments": 1,
+      "records": 562
+    },
+    "safe_to_run_but_not_run": [],
+    "verified_ids": [
+      "agent.tasks",
+      "ai.capabilities",
+      "ai.routing",
+      "ai.status",
+      "backup.create",
+      "backup.list",
+      "backup.status",
+      "memory.forget",
+      "memory.list",
+      "memory.recall",
+      "memory.remember",
+      "models.local",
+      "op.calendar.upcoming",
+      "op.docs.pdf",
+      "op.docs.presentation",
+      "op.docs.spreadsheet",
+      "op.docs.word",
+      "op.geo.earthquakes",
+      "op.geo.geocode",
+      "op.geo.iss",
+      "op.geo.nearby",
+      "op.geo.weather",
+      "op.monitor.add",
+      "op.monitor.list",
+      "op.monitor.remove",
+      "op.system.battery",
+      "op.system.diagnostics",
+      "op.system.health",
+      "op.system.metrics",
+      "op.system.storage",
+      "op.system.top_processes",
+      "op.weather.current",
+      "security.audit",
+      "security.audit.verify",
+      "security.status",
+      "skill.api_mock_engine",
+      "skill.browser_automation",
+      "skill.code_review",
+      "skill.database_architect",
+      "skill.docker_devops",
+      "skill.fullstack_scaffolder",
+      "skill.git_workflow",
+      "skill.github_automation",
+      "skill.performance_profiler",
+      "skill.security_auditor",
+      "skill.test_driven_development",
+      "skill.web_scraper_stealth",
+      "skills.list",
+      "tool.action.background_tasks",
+      "tool.action.file_controller",
+      "tool.action.file_processor",
+      "tool.action.reminder",
+      "tool.action.web_search",
+      "tool.plugin.bangla"
+    ]
+  },
+  "capabilities": [
+    {
+      "id": "tool.action.background_tasks",
+      "name": "background tasks",
+      "source": "action",
+      "category": "actions",
+      "module": "actions/background_tasks.py",
+      "status": "VERIFIED",
+      "status_reason": "real handler execution with validated result",
+      "impact": "read_only",
+      "impact_reason": "lists background tasks",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read",
+        "write",
+        "network",
+        "execute"
+      ],
+      "confirm_always": false,
+      "schema_properties": [
+        "action",
+        "agent",
+        "at",
+        "deliver",
+        "file_path",
+        "minutes",
+        "note",
+        "task",
+        "task_id"
+      ],
+      "import_check": "ok",
+      "execution": {
+        "args": {
+          "action": "list"
+        },
+        "kind": "read_only",
+        "note": "",
+        "ok": true,
+        "verified": true,
+        "risk": "safe",
+        "latency": 0.003,
+        "error": "",
+        "text": "No background tasks yet.",
+        "result_preview": "No background tasks yet.",
+        "confirmed_injected": false
+      },
+      "test_reference": ""
+    },
+    {
+      "id": "tool.action.browser_control",
+      "name": "browser control",
+      "source": "action",
+      "category": "actions",
+      "module": "actions/browser_control.py",
+      "status": "INTEGRATED",
+      "status_reason": "high-impact launch action; refused for every non-human source",
+      "impact": "application_launch",
+      "impact_reason": "drives a browser session",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read",
+        "write",
+        "system",
+        "network",
+        "execute"
+      ],
+      "confirm_always": true,
+      "schema_properties": [
+        "action",
+        "amount",
+        "browser",
+        "clear_first",
+        "description",
+        "direction",
+        "engine",
+        "incognito",
+        "key",
+        "path",
+        "query",
+        "selector",
+        "text",
+        "url"
+      ],
+      "import_check": "ok",
+      "execution": null,
+      "test_reference": ""
+    },
+    {
+      "id": "tool.action.code_helper",
+      "name": "code helper",
+      "source": "action",
+      "category": "actions",
+      "module": "actions/code_helper.py",
+      "status": "BLOCKED",
+      "status_reason": "needs a provider API key; this machine has none configured",
+      "impact": "model_call",
+      "impact_reason": "asks a paid model; no key on this machine",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read",
+        "write"
+      ],
+      "confirm_always": true,
+      "schema_properties": [
+        "action",
+        "args",
+        "code",
+        "description",
+        "file_path",
+        "language",
+        "output_path",
+        "timeout"
+      ],
+      "import_check": "ok",
+      "execution": null,
+      "test_reference": ""
+    },
+    {
+      "id": "tool.action.computer_control",
+      "name": "computer control",
+      "source": "action",
+      "category": "actions",
+      "module": "actions/computer_control.py",
+      "status": "INTEGRATED",
+      "status_reason": "high-impact: refused for every non-human source, and the refusal is in the audit ledger (Phase III denial probe)",
+      "impact": "input_control",
+      "impact_reason": "moves the real mouse and keyboard",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read",
+        "write",
+        "system"
+      ],
+      "confirm_always": true,
+      "schema_properties": [
+        "action",
+        "amount",
+        "app_name",
+        "clear_first",
+        "confirmed",
+        "description",
+        "direction",
+        "field",
+        "key",
+        "keys",
+        "path",
+        "seconds",
+        "text",
+        "title",
+        "type",
+        "x",
+        "y"
+      ],
+      "import_check": "ok",
+      "execution": null,
+      "test_reference": ""
+    },
+    {
+      "id": "tool.action.computer_settings",
+      "name": "computer settings",
+      "source": "action",
+      "category": "actions",
+      "module": "actions/computer_settings.py",
+      "status": "INTEGRATED",
+      "status_reason": "high-impact: refused for every non-human source (Phase III denial probe)",
+      "impact": "system_setting",
+      "impact_reason": "changes OS settings",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read",
+        "write",
+        "system"
+      ],
+      "confirm_always": true,
+      "schema_properties": [
+        "action",
+        "description",
+        "times",
+        "value"
+      ],
+      "import_check": "ok",
+      "execution": null,
+      "test_reference": ""
+    },
+    {
+      "id": "tool.action.desktop_control",
+      "name": "desktop control",
+      "source": "action",
+      "category": "actions",
+      "module": "actions/desktop.py",
+      "status": "INTEGRATED",
+      "status_reason": "high-impact: refused for every non-human source (Phase III denial probe)",
+      "impact": "input_control",
+      "impact_reason": "controls windows and the desktop",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read",
+        "write",
+        "system",
+        "network"
+      ],
+      "confirm_always": true,
+      "schema_properties": [
+        "action",
+        "mode",
+        "path",
+        "url"
+      ],
+      "import_check": "ok",
+      "execution": null,
+      "test_reference": ""
+    },
+    {
+      "id": "tool.action.dev_agent",
+      "name": "dev agent",
+      "source": "action",
+      "category": "actions",
+      "module": "actions/dev_agent.py",
+      "status": "INTEGRATED",
+      "status_reason": "edits project files; refused for every non-human source",
+      "impact": "code_modification",
+      "impact_reason": "edits project files",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read",
+        "write",
+        "system",
+        "execute"
+      ],
+      "confirm_always": true,
+      "schema_properties": [
+        "description",
+        "folder",
+        "language",
+        "mode",
+        "project_name",
+        "timeout"
+      ],
+      "import_check": "ok",
+      "execution": null,
+      "test_reference": ""
+    },
+    {
+      "id": "tool.action.file_controller",
+      "name": "file controller",
+      "source": "action",
+      "category": "actions",
+      "module": "actions/file_controller.py",
+      "status": "VERIFIED",
+      "status_reason": "real handler execution with validated result",
+      "impact": "unknown",
+      "impact_reason": "no impact class recorded",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read",
+        "write"
+      ],
+      "confirm_always": false,
+      "schema_properties": [
+        "action",
+        "content",
+        "count",
+        "destination",
+        "extension",
+        "name",
+        "new_name",
+        "path"
+      ],
+      "import_check": "ok",
+      "execution": {
+        "args": {
+          "action": "list",
+          "path": "."
+        },
+        "kind": "read_only",
+        "note": "re-run of the Phase II allowlist",
+        "ok": true,
+        "verified": true,
+        "risk": "safe",
+        "latency": 0.003,
+        "error": "",
+        "text": "Contents of / (95 items):\n📄 AGENTS.md (5.1 KB)\n📄 CHANGELOG.md (8.5 KB)\n📄 CODE_OF_CONDUCT.md (1.1 KB)\n📄 CONTRIBUTING.md (11.0 KB)\n📁 OMEGA_NEXUS_PRIME_DESKTOP/\n📄 PRIVACY_POLICY.md (2.6 KB)\n📄 README-usage.md (5.0 KB)\n📄 README.md (15.0 KB)\n📄 SECURITY.md (5.8 KB)\n📄 TRADEMARK.md (1.1 KB)\n📁 __pycache__/\n📁 ",
+        "result_preview": "Contents of / (95 items):\n📄 AGENTS.md (5.1 KB)\n📄 CHANGELOG.md (8.5 KB)\n📄 CODE_OF_CONDUCT.md (1.1 KB)\n📄 CONTRIBUTING.md (11.0 KB)\n📁 OMEGA_NEXUS_PRIME_DESKTOP/\n📄 PRIVACY_POLICY.md (2.6 KB)\n📄 README-usage.md (5.0 KB)\n📄 README.md (15.0 KB)\n📄 SECURITY.md (5.8 KB)\n📄 TRADEMARK.md (1.1 KB)\n📁 __pycache__/\n📁 ",
+        "confirmed_injected": false
+      },
+      "test_reference": "test_capability_registry.py (name)"
+    },
+    {
+      "id": "tool.action.file_processor",
+      "name": "file processor",
+      "source": "action",
+      "category": "actions",
+      "module": "actions/file_processor.py",
+      "status": "VERIFIED",
+      "status_reason": "real handler execution with validated result",
+      "impact": "read_only",
+      "impact_reason": "inspects a local file",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read",
+        "write",
+        "system"
+      ],
+      "confirm_always": true,
+      "schema_properties": [
+        "action",
+        "ascending",
+        "column",
+        "condition",
+        "destination",
+        "end",
+        "file_path",
+        "format",
+        "height",
+        "instruction",
+        "quality",
+        "save",
+        "scale",
+        "start",
+        "timestamp",
+        "value",
+        "width"
+      ],
+      "import_check": "ok",
+      "execution": {
+        "args": {
+          "action": "convert",
+          "file_path": "/workspace/chats/7f8764866423e16fd4b2722a/tools/phase_iii_evidence/generated/probe.png",
+          "format": "jpg"
+        },
+        "kind": "reversible_write",
+        "note": "converts a 64x48 test image inside the evidence folder",
+        "ok": true,
+        "verified": true,
+        "risk": "safe",
+        "latency": 0.017,
+        "error": "",
+        "text": "<<<UNTRUSTED source=filepng>>>\nConverted to JPG. Saved: probe_converted.jpg\n<<<END UNTRUSTED>>>",
+        "result_preview": "<<<UNTRUSTED source=filepng>>>\nConverted to JPG. Saved: probe_converted.jpg\n<<<END UNTRUSTED>>>",
+        "confirmed_injected": false
+      },
+      "test_reference": ""
+    },
+    {
+      "id": "tool.action.flight_finder",
+      "name": "flight finder",
+      "source": "action",
+      "category": "actions",
+      "module": "actions/flight_finder.py",
+      "status": "BLOCKED",
+      "status_reason": "needs a search provider key; this machine has none configured",
+      "impact": "live_network",
+      "impact_reason": "reads a travel site; needs a search key",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read",
+        "network",
+        "write"
+      ],
+      "confirm_always": true,
+      "schema_properties": [
+        "cabin",
+        "date",
+        "destination",
+        "origin",
+        "passengers",
+        "return_date",
+        "save"
+      ],
+      "import_check": "ok",
+      "execution": null,
+      "test_reference": ""
+    },
+    {
+      "id": "tool.action.game_updater",
+      "name": "game updater",
+      "source": "action",
+      "category": "actions",
+      "module": "actions/game_updater.py",
+      "status": "INTEGRATED",
+      "status_reason": "installs updates; refused for every non-human source",
+      "impact": "application_launch",
+      "impact_reason": "downloads and installs game updates",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read",
+        "write",
+        "network",
+        "execute"
+      ],
+      "confirm_always": true,
+      "schema_properties": [
+        "action",
+        "app_id",
+        "game_name",
+        "hour",
+        "minute",
+        "platform",
+        "shutdown_when_done"
+      ],
+      "import_check": "ok",
+      "execution": null,
+      "test_reference": ""
+    },
+    {
+      "id": "tool.action.open_app",
+      "name": "open app",
+      "source": "action",
+      "category": "actions",
+      "module": "actions/open_app.py",
+      "status": "INTEGRATED",
+      "status_reason": "high-impact: refused for every non-human source, and the refusal is in the audit ledger (Phase III denial probe)",
+      "impact": "application_launch",
+      "impact_reason": "starts an application on the desktop",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read",
+        "write",
+        "system",
+        "network"
+      ],
+      "confirm_always": true,
+      "schema_properties": [
+        "app_name"
+      ],
+      "import_check": "ok",
+      "execution": null,
+      "test_reference": "test_agent_v10.py (name), test_agent_v9.py (name), test_capability_registry.py (id), test_companion.py (name)"
+    },
+    {
+      "id": "tool.action.reminder",
+      "name": "reminder",
+      "source": "action",
+      "category": "actions",
+      "module": "actions/reminder.py",
+      "status": "VERIFIED",
+      "status_reason": "real handler execution with validated result",
+      "impact": "system_setting",
+      "impact_reason": "schedules an OS task",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read",
+        "write",
+        "system"
+      ],
+      "confirm_always": true,
+      "schema_properties": [
+        "date",
+        "message",
+        "time"
+      ],
+      "import_check": "ok",
+      "execution": {
+        "args": {
+          "message": "audit probe",
+          "date": "2030-01-01",
+          "time": "23:59"
+        },
+        "kind": "environment",
+        "note": "runs the real scheduler path; needs systemd-run, at or schtasks",
+        "ok": true,
+        "verified": true,
+        "risk": "safe",
+        "latency": 0.008,
+        "error": "",
+        "text": "system error: I couldn't register the reminder with the system scheduler.",
+        "result_preview": "system error: I couldn't register the reminder with the system scheduler.",
+        "confirmed_injected": false
+      },
+      "test_reference": "test_reminder_security.py (name)"
+    },
+    {
+      "id": "tool.action.routines",
+      "name": "routines",
+      "source": "action",
+      "category": "actions",
+      "module": "actions/routines.py",
+      "status": "BLOCKED",
+      "status_reason": "the handler ran and reported a missing environment or credential: not running in this session",
+      "impact": "unavailable",
+      "impact_reason": "the automation.routines backend is not present",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read",
+        "write",
+        "system",
+        "network",
+        "execute"
+      ],
+      "confirm_always": true,
+      "schema_properties": [
+        "action",
+        "agent",
+        "at",
+        "between",
+        "builtin",
+        "cooldown_minutes",
+        "days",
+        "deliver",
+        "enabled",
+        "every_minutes",
+        "extra",
+        "focuses",
+        "id",
+        "idle_minutes",
+        "kind",
+        "minutes",
+        "monthly_day",
+        "name",
+        "news",
+        "news_topic",
+        "on",
+        "quiet",
+        "text",
+        "time"
+      ],
+      "import_check": "ok",
+      "execution": {
+        "args": {
+          "action": "list"
+        },
+        "kind": "read_only",
+        "note": "reads the routine list; needs the live voice session",
+        "ok": true,
+        "verified": true,
+        "risk": "safe",
+        "latency": 0.002,
+        "error": "",
+        "text": "status=failed action=routines reason=\"routines are not running in this session\" -- This did NOT happen. Tell the user so in their own language, with the reason. Do not claim any part of it succeeded.",
+        "result_preview": "status=failed action=routines reason=\"routines are not running in this session\" -- This did NOT happen. Tell the user so in their own language, with the reason. Do not claim any part of it succeeded.",
+        "confirmed_injected": false
+      },
+      "test_reference": "test_capability_registry.py (name)"
+    },
+    {
+      "id": "tool.action.send_message",
+      "name": "send message",
+      "source": "action",
+      "category": "actions",
+      "module": "actions/send_message.py",
+      "status": "INTEGRATED",
+      "status_reason": "high-impact: refused for every non-human source, and the refusal is in the audit ledger (Phase III denial probe)",
+      "impact": "message_sending",
+      "impact_reason": "sends a real message to a real contact",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read",
+        "write",
+        "system"
+      ],
+      "confirm_always": true,
+      "schema_properties": [
+        "message_text",
+        "platform",
+        "receiver"
+      ],
+      "import_check": "ok",
+      "execution": null,
+      "test_reference": "test_intelligence_core.py (name)"
+    },
+    {
+      "id": "tool.action.video_player",
+      "name": "video player",
+      "source": "action",
+      "category": "actions",
+      "module": "actions/video_player.py",
+      "status": "INTEGRATED",
+      "status_reason": "high-impact launch action; refused for every non-human source",
+      "impact": "application_launch",
+      "impact_reason": "opens a media player window",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read",
+        "write",
+        "system",
+        "network",
+        "execute"
+      ],
+      "confirm_always": true,
+      "schema_properties": [
+        "action",
+        "position",
+        "seconds",
+        "source",
+        "source_type"
+      ],
+      "import_check": "ok",
+      "execution": null,
+      "test_reference": ""
+    },
+    {
+      "id": "tool.action.web_search",
+      "name": "web search",
+      "source": "action",
+      "category": "actions",
+      "module": "actions/web_search.py",
+      "status": "VERIFIED",
+      "status_reason": "real handler execution with validated result",
+      "impact": "live_network",
+      "impact_reason": "public search read",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read",
+        "network"
+      ],
+      "confirm_always": false,
+      "schema_properties": [
+        "aspect",
+        "items",
+        "mode",
+        "query"
+      ],
+      "import_check": "ok",
+      "execution": {
+        "args": {
+          "query": "python 3.15 release notes"
+        },
+        "kind": "live_network",
+        "note": "",
+        "ok": true,
+        "verified": true,
+        "risk": "safe",
+        "latency": 0.173,
+        "error": "",
+        "text": "<<<UNTRUSTED source=web>>>\nNo results found for: python 3.15 release notes\n<<<END UNTRUSTED>>>",
+        "result_preview": "<<<UNTRUSTED source=web>>>\nNo results found for: python 3.15 release notes\n<<<END UNTRUSTED>>>",
+        "confirmed_injected": false
+      },
+      "test_reference": ""
+    },
+    {
+      "id": "tool.action.youtube_video",
+      "name": "youtube video",
+      "source": "action",
+      "category": "actions",
+      "module": "actions/youtube_video.py",
+      "status": "INTEGRATED",
+      "status_reason": "high-impact launch action; refused for every non-human source",
+      "impact": "application_launch",
+      "impact_reason": "opens a browser window",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read",
+        "network",
+        "write"
+      ],
+      "confirm_always": true,
+      "schema_properties": [
+        "action",
+        "query",
+        "region",
+        "save",
+        "url"
+      ],
+      "import_check": "ok",
+      "execution": null,
+      "test_reference": ""
+    },
+    {
+      "id": "agent.general",
+      "name": "general agent",
+      "source": "agent",
+      "category": "agents",
+      "module": "agents/general.md",
+      "status": "INTEGRATED",
+      "status_reason": "agent row is registered and its markdown exists; running it needs a model",
+      "impact": "agent_task",
+      "impact_reason": "starts a task run in the task engine",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "execute"
+      ],
+      "confirm_always": false,
+      "schema_properties": [
+        "deliver",
+        "minutes",
+        "task"
+      ],
+      "import_check": "",
+      "execution": null,
+      "test_reference": "test_intelligence_core.py (name)"
+    },
+    {
+      "id": "agent.researcher",
+      "name": "researcher agent",
+      "source": "agent",
+      "category": "agents",
+      "module": "agents/researcher.md",
+      "status": "INTEGRATED",
+      "status_reason": "agent row is registered and its markdown exists; running it needs a model",
+      "impact": "agent_task",
+      "impact_reason": "starts a task run in the task engine",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "execute"
+      ],
+      "confirm_always": false,
+      "schema_properties": [
+        "deliver",
+        "minutes",
+        "task"
+      ],
+      "import_check": "",
+      "execution": null,
+      "test_reference": "test_autonomy_control_core.py (name), test_evolution_research.py (name), test_intelligence_core.py (name), test_security_enforcement.py (name)"
+    },
+    {
+      "id": "agent.task.cancel",
+      "name": "Cancel an agent task",
+      "source": "core",
+      "category": "agents",
+      "module": "core/intelligence/registry.py",
+      "status": "PARTIAL",
+      "status_reason": "the handler ran and refused the invalid input as designed: the task could not be cancelled",
+      "impact": "unknown",
+      "impact_reason": "no impact class recorded",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "write",
+        "execute"
+      ],
+      "confirm_always": false,
+      "schema_properties": [
+        "finish",
+        "task_id"
+      ],
+      "import_check": "",
+      "execution": {
+        "args": {
+          "task_id": "phase-iii-probe"
+        },
+        "kind": "precondition",
+        "note": "must refuse an unknown task id",
+        "ok": false,
+        "verified": false,
+        "risk": "safe",
+        "latency": 0.001,
+        "error": "the task could not be cancelled",
+        "text": "",
+        "result_preview": "{'cancelled': False}",
+        "confirmed_injected": false
+      },
+      "test_reference": "test_capability_registry.py (id), test_dashboard_security_api.py (name), test_phase_i_unification.py (name), test_phase_ii_cross_platform.py (name)"
+    },
+    {
+      "id": "agent.task.status",
+      "name": "Agent task status",
+      "source": "core",
+      "category": "agents",
+      "module": "core/intelligence/registry.py",
+      "status": "PARTIAL",
+      "status_reason": "the handler ran and refused the invalid input as designed: there is no task with that id",
+      "impact": "unknown",
+      "impact_reason": "no impact class recorded",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read"
+      ],
+      "confirm_always": false,
+      "schema_properties": [
+        "task_id"
+      ],
+      "import_check": "",
+      "execution": {
+        "args": {
+          "task_id": "phase-iii-probe"
+        },
+        "kind": "precondition",
+        "note": "must refuse an unknown task id",
+        "ok": false,
+        "verified": false,
+        "risk": "safe",
+        "latency": 0.002,
+        "error": "there is no task with that id",
+        "text": "",
+        "result_preview": "{'ok': False, 'error': 'there is no task with that id'}",
+        "confirmed_injected": false
+      },
+      "test_reference": "test_agent_v11.py (name), test_ai_evolution.py (name), test_auto_heal_guard.py (name), test_autonomous_evolution.py (name)"
+    },
+    {
+      "id": "agent.tasks",
+      "name": "List agent tasks",
+      "source": "core",
+      "category": "agents",
+      "module": "core/intelligence/registry.py",
+      "status": "VERIFIED",
+      "status_reason": "real handler execution with validated result",
+      "impact": "unknown",
+      "impact_reason": "no impact class recorded",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read"
+      ],
+      "confirm_always": false,
+      "schema_properties": [
+        "limit"
+      ],
+      "import_check": "",
+      "execution": {
+        "args": {
+          "limit": 5
+        },
+        "kind": "read_only",
+        "note": "re-run of the Phase II allowlist",
+        "ok": true,
+        "verified": true,
+        "risk": "safe",
+        "latency": 0.002,
+        "error": "",
+        "text": "[]",
+        "result_preview": "[]",
+        "confirmed_injected": false
+      },
+      "test_reference": "test_capability_registry.py (id), test_notify.py (name)"
+    },
+    {
+      "id": "automation.routines",
+      "name": "List routines",
+      "source": "core",
+      "category": "automation",
+      "module": "core/intelligence/registry.py",
+      "status": "UNAVAILABLE",
+      "status_reason": "the routine engine is not running in this process",
+      "impact": "unknown",
+      "impact_reason": "no impact class recorded",
+      "available": false,
+      "availability_detail": "the routine engine is not running in this process",
+      "permissions": [
+        "read"
+      ],
+      "confirm_always": false,
+      "schema_properties": [
+        "limit"
+      ],
+      "import_check": "",
+      "execution": null,
+      "test_reference": "test_capability_registry.py (id)"
+    },
+    {
+      "id": "backup.create",
+      "name": "Create a backup",
+      "source": "core",
+      "category": "backup",
+      "module": "core/intelligence/registry.py",
+      "status": "VERIFIED",
+      "status_reason": "real handler execution with validated result",
+      "impact": "unknown",
+      "impact_reason": "no impact class recorded",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "admin",
+        "write"
+      ],
+      "confirm_always": true,
+      "schema_properties": [
+        "label",
+        "sources"
+      ],
+      "import_check": "",
+      "execution": {
+        "args": {
+          "sources": [
+            "core/intelligence"
+          ],
+          "label": "phase-iii-probe"
+        },
+        "kind": "reversible_write",
+        "note": "archive of a code folder; the new archive is removed afterwards",
+        "ok": true,
+        "verified": true,
+        "risk": "safe",
+        "latency": 0.023,
+        "error": "",
+        "text": "{\"backup_id\": \"20261211T060757Z-851d4233\", \"label\": \"phase-iii-probe\", \"created_at\": 1796969277.9614444, \"created_iso\": \"2026-12-11T06:07:57Z\", \"format_version\": 1, \"engine\": \"self_backup\", \"total_bytes\": 556857, \"file_count\": 24, \"entries\": [{\"relpath\": \"intelligence/__init__.py\", \"size\": 7551, \"sh",
+        "result_preview": "{'backup_id': '20261211T060757Z-851d4233', 'label': 'phase-iii-probe', 'created_at': 1796969277.9614444, 'created_iso': '2026-12-11T06:07:57Z', 'format_version': 1, 'engine': 'self_backup', 'total_bytes': 556857, 'file_count': 24, 'entries': [{'relpath': 'intelligence/__init__.py', 'size': 7551, 'sh",
+        "confirmed_injected": true
+      },
+      "test_reference": "test_capability_registry.py (id), test_evolution_lab.py (name), test_image_generator.py (name), test_mobile_connect_routing.py (name)"
+    },
+    {
+      "id": "backup.list",
+      "name": "List backups",
+      "source": "core",
+      "category": "backup",
+      "module": "core/intelligence/registry.py",
+      "status": "VERIFIED",
+      "status_reason": "real handler execution with validated result",
+      "impact": "unknown",
+      "impact_reason": "no impact class recorded",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read"
+      ],
+      "confirm_always": false,
+      "schema_properties": [
+        "limit"
+      ],
+      "import_check": "",
+      "execution": {
+        "args": {
+          "limit": 5
+        },
+        "kind": "read_only",
+        "note": "re-run of the Phase II allowlist",
+        "ok": true,
+        "verified": true,
+        "risk": "safe",
+        "latency": 0.003,
+        "error": "",
+        "text": "[{\"backup_id\": \"20261211T060724Z-349acf03\", \"label\": \"phase-iii-probe\", \"created_at\": 1796969244.7042055, \"created_iso\": \"2026-12-11T06:07:24Z\", \"format_version\": 1, \"engine\": \"self_backup\", \"total_bytes\": 556857, \"file_count\": 24, \"entries\": [{\"relpath\": \"intelligence/__init__.py\", \"size\": 7551, \"s",
+        "result_preview": "[{'backup_id': '20261211T060724Z-349acf03', 'label': 'phase-iii-probe', 'created_at': 1796969244.7042055, 'created_iso': '2026-12-11T06:07:24Z', 'format_version': 1, 'engine': 'self_backup', 'total_bytes': 556857, 'file_count': 24, 'entries': [{'relpath': 'intelligence/__init__.py', 'size': 7551, 's",
+        "confirmed_injected": false
+      },
+      "test_reference": "debug_local_raw.py (name), test_action_operations.py (name), test_capability_registry.py (id), test_edge_tts_reliability.py (name)"
+    },
+    {
+      "id": "backup.status",
+      "name": "Backup status",
+      "source": "core",
+      "category": "backup",
+      "module": "core/intelligence/registry.py",
+      "status": "VERIFIED",
+      "status_reason": "real handler execution with validated result",
+      "impact": "unknown",
+      "impact_reason": "no impact class recorded",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read"
+      ],
+      "confirm_always": false,
+      "schema_properties": [],
+      "import_check": "",
+      "execution": {
+        "args": {},
+        "kind": "read_only",
+        "note": "re-run of the Phase II allowlist",
+        "ok": true,
+        "verified": true,
+        "risk": "safe",
+        "latency": 0.01,
+        "error": "",
+        "text": "{\"root\": \"/workspace/homes/7f8764866423e16fd4b2722a/OmegaNexusPrime/backups/self_backup\", \"count\": 3, \"max_backups\": 10, \"total_bytes\": 1670571, \"newest\": {\"backup_id\": \"20261211T060724Z-349acf03\", \"label\": \"phase-iii-probe\", \"created_at\": 1796969244.7042055, \"created_iso\": \"2026-12-11T06:07:24Z\", \"",
+        "result_preview": "{'root': '/workspace/homes/7f8764866423e16fd4b2722a/OmegaNexusPrime/backups/self_backup', 'count': 3, 'max_backups': 10, 'total_bytes': 1670571, 'newest': {'backup_id': '20261211T060724Z-349acf03', 'label': 'phase-iii-probe', 'created_at': 1796969244.7042055, 'created_iso': '2026-12-11T06:07:24Z', '",
+        "confirmed_injected": false
+      },
+      "test_reference": "test_agent_v11.py (name), test_ai_evolution.py (name), test_auto_heal_guard.py (name), test_autonomous_evolution.py (name)"
+    },
+    {
+      "id": "op.calendar.upcoming",
+      "name": "upcoming events",
+      "source": "operation",
+      "category": "calendar",
+      "module": "core.intelligence.operations",
+      "status": "VERIFIED",
+      "status_reason": "real handler execution with validated result",
+      "impact": "unknown",
+      "impact_reason": "no impact class recorded",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read"
+      ],
+      "confirm_always": false,
+      "schema_properties": [],
+      "import_check": "",
+      "execution": {
+        "args": {},
+        "kind": "read_only",
+        "note": "re-run of the Phase II allowlist",
+        "ok": true,
+        "verified": true,
+        "risk": "safe",
+        "latency": 0.001,
+        "error": "",
+        "text": "You have no upcoming events on your calendar.",
+        "result_preview": "You have no upcoming events on your calendar.",
+        "confirmed_injected": false
+      },
+      "test_reference": "test_action_operations.py (id)"
+    },
+    {
+      "id": "op.docs.pdf",
+      "name": "create PDF",
+      "source": "operation",
+      "category": "documents",
+      "module": "core.intelligence.operations",
+      "status": "VERIFIED",
+      "status_reason": "real handler execution with validated result",
+      "impact": "unknown",
+      "impact_reason": "no impact class recorded",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "write"
+      ],
+      "confirm_always": true,
+      "schema_properties": [
+        "auto_open",
+        "content",
+        "output_path",
+        "subtitle",
+        "title"
+      ],
+      "import_check": "",
+      "execution": {
+        "args": {
+          "title": "Phase II audit",
+          "content": "Generated by the audit.",
+          "output_path": "/workspace/chats/7f8764866423e16fd4b2722a/tools/phase_ii_evidence/generated/audit.pdf"
+        },
+        "kind": "document_write",
+        "note": "re-run of the Phase II allowlist",
+        "ok": true,
+        "verified": true,
+        "risk": "safe",
+        "latency": 0.174,
+        "error": "",
+        "text": "PDF created: /workspace/chats/7f8764866423e16fd4b2722a/tools/phase_ii_evidence/generated/audit.pdf",
+        "result_preview": "PDF created: /workspace/chats/7f8764866423e16fd4b2722a/tools/phase_ii_evidence/generated/audit.pdf",
+        "confirmed_injected": false
+      },
+      "test_reference": "test_action_operations.py (id)"
+    },
+    {
+      "id": "op.docs.presentation",
+      "name": "create presentation",
+      "source": "operation",
+      "category": "documents",
+      "module": "core.intelligence.operations",
+      "status": "VERIFIED",
+      "status_reason": "real handler execution with validated result",
+      "impact": "unknown",
+      "impact_reason": "no impact class recorded",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "write"
+      ],
+      "confirm_always": true,
+      "schema_properties": [
+        "auto_open",
+        "outline",
+        "output_path",
+        "subtitle",
+        "title"
+      ],
+      "import_check": "",
+      "execution": {
+        "args": {
+          "title": "Phase II audit",
+          "output_path": "/workspace/chats/7f8764866423e16fd4b2722a/tools/phase_ii_evidence/generated/audit.pptx"
+        },
+        "kind": "document_write",
+        "note": "re-run of the Phase II allowlist",
+        "ok": true,
+        "verified": true,
+        "risk": "safe",
+        "latency": 0.028,
+        "error": "",
+        "text": "Presentation created: /workspace/chats/7f8764866423e16fd4b2722a/tools/phase_ii_evidence/generated/audit.pptx",
+        "result_preview": "Presentation created: /workspace/chats/7f8764866423e16fd4b2722a/tools/phase_ii_evidence/generated/audit.pptx",
+        "confirmed_injected": false
+      },
+      "test_reference": "test_intent_dispatcher.py (name)"
+    },
+    {
+      "id": "op.docs.spreadsheet",
+      "name": "create spreadsheet",
+      "source": "operation",
+      "category": "documents",
+      "module": "core.intelligence.operations",
+      "status": "VERIFIED",
+      "status_reason": "real handler execution with validated result",
+      "impact": "unknown",
+      "impact_reason": "no impact class recorded",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "write"
+      ],
+      "confirm_always": true,
+      "schema_properties": [
+        "auto_open",
+        "output_path",
+        "title",
+        "worksheets"
+      ],
+      "import_check": "",
+      "execution": {
+        "args": {
+          "title": "Phase II audit",
+          "output_path": "/workspace/chats/7f8764866423e16fd4b2722a/tools/phase_ii_evidence/generated/audit.xlsx"
+        },
+        "kind": "document_write",
+        "note": "re-run of the Phase II allowlist",
+        "ok": true,
+        "verified": true,
+        "risk": "safe",
+        "latency": 0.18,
+        "error": "",
+        "text": "Spreadsheet created: /workspace/chats/7f8764866423e16fd4b2722a/tools/phase_ii_evidence/generated/audit.xlsx",
+        "result_preview": "Spreadsheet created: /workspace/chats/7f8764866423e16fd4b2722a/tools/phase_ii_evidence/generated/audit.xlsx",
+        "confirmed_injected": false
+      },
+      "test_reference": "test_action_operations.py (id)"
+    },
+    {
+      "id": "op.docs.word",
+      "name": "create Word document",
+      "source": "operation",
+      "category": "documents",
+      "module": "core.intelligence.operations",
+      "status": "VERIFIED",
+      "status_reason": "real handler execution with validated result",
+      "impact": "unknown",
+      "impact_reason": "no impact class recorded",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "write"
+      ],
+      "confirm_always": true,
+      "schema_properties": [
+        "action",
+        "content",
+        "file_path",
+        "output_path",
+        "title"
+      ],
+      "import_check": "",
+      "execution": {
+        "args": {
+          "title": "Phase II audit",
+          "content": "Generated by the audit.",
+          "output_path": "/workspace/chats/7f8764866423e16fd4b2722a/tools/phase_ii_evidence/generated/audit.docx"
+        },
+        "kind": "document_write",
+        "note": "re-run of the Phase II allowlist",
+        "ok": true,
+        "verified": true,
+        "risk": "safe",
+        "latency": 0.142,
+        "error": "",
+        "text": "Word document created: /workspace/chats/7f8764866423e16fd4b2722a/tools/phase_ii_evidence/generated/audit.docx",
+        "result_preview": "Word document created: /workspace/chats/7f8764866423e16fd4b2722a/tools/phase_ii_evidence/generated/audit.docx",
+        "confirmed_injected": false
+      },
+      "test_reference": "test_action_operations.py (id), test_flowstate.py (name), test_intelligence_core.py (name)"
+    },
+    {
+      "id": "feature.ascii_banner",
+      "name": "ascii banner",
+      "source": "feature",
+      "category": "features",
+      "module": "features/ascii_banner.py",
+      "status": "INTEGRATED",
+      "status_reason": "row is registered and its module imports; running it opens a HUD window that this headless run cannot show",
+      "impact": "application_launch",
+      "impact_reason": "each feature.* handler opens its own HUD window on the Qt thread",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read"
+      ],
+      "confirm_always": false,
+      "schema_properties": [
+        "text"
+      ],
+      "import_check": "ok",
+      "execution": null,
+      "test_reference": ""
+    },
+    {
+      "id": "feature.check_current_stock_prices",
+      "name": "check current stock prices",
+      "source": "feature",
+      "category": "features",
+      "module": "features/check_current_stock_prices.py",
+      "status": "INTEGRATED",
+      "status_reason": "row is registered and its module imports; running it opens a HUD window that this headless run cannot show",
+      "impact": "application_launch",
+      "impact_reason": "each feature.* handler opens its own HUD window on the Qt thread",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read",
+        "network"
+      ],
+      "confirm_always": false,
+      "schema_properties": [
+        "period",
+        "symbol"
+      ],
+      "import_check": "ok",
+      "execution": null,
+      "test_reference": ""
+    },
+    {
+      "id": "feature.circuit_schematic",
+      "name": "circuit schematic",
+      "source": "feature",
+      "category": "features",
+      "module": "features/circuit_schematic.py",
+      "status": "INTEGRATED",
+      "status_reason": "row is registered and its module imports; running it opens a HUD window that this headless run cannot show",
+      "impact": "application_launch",
+      "impact_reason": "each feature.* handler opens its own HUD window on the Qt thread",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read",
+        "system"
+      ],
+      "confirm_always": false,
+      "schema_properties": [
+        "action",
+        "components",
+        "query"
+      ],
+      "import_check": "ok",
+      "execution": null,
+      "test_reference": ""
+    },
+    {
+      "id": "feature.crypto_live_price",
+      "name": "crypto live price",
+      "source": "feature",
+      "category": "features",
+      "module": "features/crypto_live_price.py",
+      "status": "INTEGRATED",
+      "status_reason": "row is registered and its module imports; running it opens a HUD window that this headless run cannot show",
+      "impact": "application_launch",
+      "impact_reason": "each feature.* handler opens its own HUD window on the Qt thread",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read",
+        "network"
+      ],
+      "confirm_always": false,
+      "schema_properties": [
+        "coin_id"
+      ],
+      "import_check": "ok",
+      "execution": null,
+      "test_reference": ""
+    },
+    {
+      "id": "feature.flights_specific_area",
+      "name": "flights specific area",
+      "source": "feature",
+      "category": "features",
+      "module": "features/flights_specific_area.py",
+      "status": "INTEGRATED",
+      "status_reason": "row is registered and its module imports; running it opens a HUD window that this headless run cannot show",
+      "impact": "application_launch",
+      "impact_reason": "each feature.* handler opens its own HUD window on the Qt thread",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read",
+        "network"
+      ],
+      "confirm_always": false,
+      "schema_properties": [
+        "area"
+      ],
+      "import_check": "ok",
+      "execution": null,
+      "test_reference": ""
+    },
+    {
+      "id": "feature.flowstate",
+      "name": "flowstate",
+      "source": "feature",
+      "category": "features",
+      "module": "features/flowstate.py",
+      "status": "INTEGRATED",
+      "status_reason": "row is registered and its module imports; running it opens a HUD window that this headless run cannot show",
+      "impact": "application_launch",
+      "impact_reason": "each feature.* handler opens its own HUD window on the Qt thread",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read",
+        "system",
+        "network",
+        "admin"
+      ],
+      "confirm_always": false,
+      "schema_properties": [
+        "action",
+        "name"
+      ],
+      "import_check": "ok",
+      "execution": null,
+      "test_reference": "test_ai_evolution.py (name), test_flowstate.py (name)"
+    },
+    {
+      "id": "feature.game_sentinel",
+      "name": "game sentinel",
+      "source": "feature",
+      "category": "features",
+      "module": "features/game_sentinel.py",
+      "status": "INTEGRATED",
+      "status_reason": "row is registered and its module imports; running it opens a HUD window that this headless run cannot show",
+      "impact": "application_launch",
+      "impact_reason": "each feature.* handler opens its own HUD window on the Qt thread",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read",
+        "system"
+      ],
+      "confirm_always": false,
+      "schema_properties": [
+        "action",
+        "game_name"
+      ],
+      "import_check": "ok",
+      "execution": null,
+      "test_reference": "test_ai_evolution.py (name), test_game_sentinel.py (name), test_net_sentinel.py (name)"
+    },
+    {
+      "id": "feature.internet_speed_test",
+      "name": "internet speed test",
+      "source": "feature",
+      "category": "features",
+      "module": "features/internet_speed_test.py",
+      "status": "INTEGRATED",
+      "status_reason": "row is registered and its module imports; running it opens a HUD window that this headless run cannot show",
+      "impact": "application_launch",
+      "impact_reason": "each feature.* handler opens its own HUD window on the Qt thread",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read",
+        "write",
+        "system",
+        "network"
+      ],
+      "confirm_always": false,
+      "schema_properties": [],
+      "import_check": "ok",
+      "execution": null,
+      "test_reference": ""
+    },
+    {
+      "id": "feature.live_cricket_scores",
+      "name": "live cricket scores",
+      "source": "feature",
+      "category": "features",
+      "module": "features/live_cricket_scores.py",
+      "status": "INTEGRATED",
+      "status_reason": "row is registered and its module imports; running it opens a HUD window that this headless run cannot show",
+      "impact": "application_launch",
+      "impact_reason": "each feature.* handler opens its own HUD window on the Qt thread",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read",
+        "network"
+      ],
+      "confirm_always": false,
+      "schema_properties": [
+        "match_id"
+      ],
+      "import_check": "ok",
+      "execution": null,
+      "test_reference": ""
+    },
+    {
+      "id": "feature.make_stickman_dance_when",
+      "name": "make stickman dance when",
+      "source": "feature",
+      "category": "features",
+      "module": "features/make_stickman_dance_when.py",
+      "status": "INTEGRATED",
+      "status_reason": "row is registered and its module imports; running it opens a HUD window that this headless run cannot show",
+      "impact": "application_launch",
+      "impact_reason": "each feature.* handler opens its own HUD window on the Qt thread",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read",
+        "write"
+      ],
+      "confirm_always": false,
+      "schema_properties": [
+        "dance_style",
+        "duration_seconds"
+      ],
+      "import_check": "ok",
+      "execution": null,
+      "test_reference": ""
+    },
+    {
+      "id": "feature.market_analysis",
+      "name": "market analysis",
+      "source": "feature",
+      "category": "features",
+      "module": "features/market_analysis.py",
+      "status": "INTEGRATED",
+      "status_reason": "row is registered and its module imports; running it opens a HUD window that this headless run cannot show",
+      "impact": "application_launch",
+      "impact_reason": "each feature.* handler opens its own HUD window on the Qt thread",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read",
+        "network"
+      ],
+      "confirm_always": false,
+      "schema_properties": [
+        "interval",
+        "limit",
+        "symbol"
+      ],
+      "import_check": "ok",
+      "execution": null,
+      "test_reference": ""
+    },
+    {
+      "id": "feature.net_sentinel",
+      "name": "net sentinel",
+      "source": "feature",
+      "category": "features",
+      "module": "features/net_sentinel.py",
+      "status": "INTEGRATED",
+      "status_reason": "row is registered and its module imports; running it opens a HUD window that this headless run cannot show",
+      "impact": "application_launch",
+      "impact_reason": "each feature.* handler opens its own HUD window on the Qt thread",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read",
+        "system",
+        "network"
+      ],
+      "confirm_always": false,
+      "schema_properties": [
+        "action",
+        "deep",
+        "target"
+      ],
+      "import_check": "ok",
+      "execution": null,
+      "test_reference": "test_ai_evolution.py (name), test_net_sentinel.py (name)"
+    },
+    {
+      "id": "feature.shopping_agent",
+      "name": "shopping agent",
+      "source": "feature",
+      "category": "features",
+      "module": "features/shopping_agent.py",
+      "status": "INTEGRATED",
+      "status_reason": "row is registered and its module imports; running it opens a HUD window that this headless run cannot show",
+      "impact": "application_launch",
+      "impact_reason": "each feature.* handler opens its own HUD window on the Qt thread",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read",
+        "network",
+        "execute"
+      ],
+      "confirm_always": false,
+      "schema_properties": [
+        "action",
+        "platform",
+        "query"
+      ],
+      "import_check": "ok",
+      "execution": null,
+      "test_reference": "test_action_operations.py (name), test_shopping_agent.py (name)"
+    },
+    {
+      "id": "feature.show_gif",
+      "name": "show gif",
+      "source": "feature",
+      "category": "features",
+      "module": "features/show_gif.py",
+      "status": "INTEGRATED",
+      "status_reason": "row is registered and its module imports; running it opens a HUD window that this headless run cannot show",
+      "impact": "application_launch",
+      "impact_reason": "each feature.* handler opens its own HUD window on the Qt thread",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read",
+        "system",
+        "network"
+      ],
+      "confirm_always": false,
+      "schema_properties": [
+        "query"
+      ],
+      "import_check": "ok",
+      "execution": null,
+      "test_reference": ""
+    },
+    {
+      "id": "feature.show_headphones_image",
+      "name": "show headphones image",
+      "source": "feature",
+      "category": "features",
+      "module": "features/show_headphones_image.py",
+      "status": "INTEGRATED",
+      "status_reason": "row is registered and its module imports; running it opens a HUD window that this headless run cannot show",
+      "impact": "application_launch",
+      "impact_reason": "each feature.* handler opens its own HUD window on the Qt thread",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read",
+        "system"
+      ],
+      "confirm_always": false,
+      "schema_properties": [],
+      "import_check": "ok",
+      "execution": null,
+      "test_reference": ""
+    },
+    {
+      "id": "feature.spotify_mcp",
+      "name": "spotify mcp",
+      "source": "feature",
+      "category": "features",
+      "module": "features/spotify_mcp.py",
+      "status": "INTEGRATED",
+      "status_reason": "row is registered and its module imports; running it opens a HUD window that this headless run cannot show",
+      "impact": "application_launch",
+      "impact_reason": "each feature.* handler opens its own HUD window on the Qt thread",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read",
+        "system",
+        "network"
+      ],
+      "confirm_always": false,
+      "schema_properties": [
+        "action",
+        "query",
+        "volume"
+      ],
+      "import_check": "ok",
+      "execution": null,
+      "test_reference": ""
+    },
+    {
+      "id": "feature.study_guard",
+      "name": "study guard",
+      "source": "feature",
+      "category": "features",
+      "module": "features/study_guard.py",
+      "status": "INTEGRATED",
+      "status_reason": "row is registered and its module imports; running it opens a HUD window that this headless run cannot show",
+      "impact": "application_launch",
+      "impact_reason": "each feature.* handler opens its own HUD window on the Qt thread",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read",
+        "system",
+        "network"
+      ],
+      "confirm_always": false,
+      "schema_properties": [
+        "action",
+        "duration",
+        "lofi",
+        "subject"
+      ],
+      "import_check": "ok",
+      "execution": null,
+      "test_reference": "test_study_guard.py (name)"
+    },
+    {
+      "id": "feature.system_monitor_ascii",
+      "name": "system monitor ascii",
+      "source": "feature",
+      "category": "features",
+      "module": "features/system_monitor_ascii.py",
+      "status": "INTEGRATED",
+      "status_reason": "row is registered and its module imports; running it opens a HUD window that this headless run cannot show",
+      "impact": "application_launch",
+      "impact_reason": "each feature.* handler opens its own HUD window on the Qt thread",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read",
+        "system"
+      ],
+      "confirm_always": false,
+      "schema_properties": [],
+      "import_check": "ok",
+      "execution": null,
+      "test_reference": ""
+    },
+    {
+      "id": "feature.tests_my_internet_speed",
+      "name": "tests my internet speed",
+      "source": "feature",
+      "category": "features",
+      "module": "features/tests_my_internet_speed.py",
+      "status": "INTEGRATED",
+      "status_reason": "row is registered and its module imports; running it opens a HUD window that this headless run cannot show",
+      "impact": "application_launch",
+      "impact_reason": "each feature.* handler opens its own HUD window on the Qt thread",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read",
+        "write",
+        "system",
+        "network"
+      ],
+      "confirm_always": false,
+      "schema_properties": [],
+      "import_check": "ok",
+      "execution": null,
+      "test_reference": ""
+    },
+    {
+      "id": "feature.tracks_international_space_station",
+      "name": "tracks international space station",
+      "source": "feature",
+      "category": "features",
+      "module": "features/tracks_international_space_station.py",
+      "status": "INTEGRATED",
+      "status_reason": "row is registered and its module imports; running it opens a HUD window that this headless run cannot show",
+      "impact": "application_launch",
+      "impact_reason": "each feature.* handler opens its own HUD window on the Qt thread",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read"
+      ],
+      "confirm_always": false,
+      "schema_properties": [],
+      "import_check": "ok",
+      "execution": null,
+      "test_reference": ""
+    },
+    {
+      "id": "op.geo.earthquakes",
+      "name": "recent earthquakes",
+      "source": "operation",
+      "category": "geospatial",
+      "module": "core.intelligence.operations",
+      "status": "VERIFIED",
+      "status_reason": "real handler execution with validated result",
+      "impact": "unknown",
+      "impact_reason": "no impact class recorded",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read",
+        "network"
+      ],
+      "confirm_always": false,
+      "schema_properties": [
+        "min_magnitude"
+      ],
+      "import_check": "",
+      "execution": {
+        "args": {
+          "min_magnitude": 4.5
+        },
+        "kind": "live_network",
+        "note": "re-run of the Phase II allowlist",
+        "ok": true,
+        "verified": true,
+        "risk": "safe",
+        "latency": 0.03,
+        "error": "",
+        "text": "[{\"id\": \"aka2026yltogv\", \"place\": \"8 km NNW of Minto, Alaska\", \"magnitude\": 5.2, \"lat\": 65.228, \"lon\": -149.4, \"depth_km\": 5.0, \"time\": 1796965244616, \"url\": \"https://earthquake.usgs.gov/earthquakes/eventpage/aka2026yltogv\"}, {\"id\": \"us6000uhhj\", \"place\": \"Pulau Pulau Tanimbar, Indonesia\", \"magnitud",
+        "result_preview": "[{'id': 'aka2026yltogv', 'place': '8 km NNW of Minto, Alaska', 'magnitude': 5.2, 'lat': 65.228, 'lon': -149.4, 'depth_km': 5.0, 'time': 1796965244616, 'url': 'https://earthquake.usgs.gov/earthquakes/eventpage/aka2026yltogv'}, {'id': 'us6000uhhj', 'place': 'Pulau Pulau Tanimbar, Indonesia', 'magnitud",
+        "confirmed_injected": false
+      },
+      "test_reference": "test_action_operations.py (name)"
+    },
+    {
+      "id": "op.geo.geocode",
+      "name": "geocode a place",
+      "source": "operation",
+      "category": "geospatial",
+      "module": "core.intelligence.operations",
+      "status": "VERIFIED",
+      "status_reason": "real handler execution with validated result",
+      "impact": "unknown",
+      "impact_reason": "no impact class recorded",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read",
+        "network"
+      ],
+      "confirm_always": false,
+      "schema_properties": [
+        "location"
+      ],
+      "import_check": "",
+      "execution": {
+        "args": {
+          "location": "Dhaka"
+        },
+        "kind": "live_network",
+        "note": "",
+        "ok": true,
+        "verified": true,
+        "risk": "safe",
+        "latency": 0.401,
+        "error": "",
+        "text": "[23.7104, 90.40744, \"Dhaka, Bangladesh\"]",
+        "result_preview": "(23.7104, 90.40744, 'Dhaka, Bangladesh')",
+        "confirmed_injected": false
+      },
+      "test_reference": ""
+    },
+    {
+      "id": "op.geo.iss",
+      "name": "ISS position",
+      "source": "operation",
+      "category": "geospatial",
+      "module": "core.intelligence.operations",
+      "status": "VERIFIED",
+      "status_reason": "real handler execution with validated result",
+      "impact": "unknown",
+      "impact_reason": "no impact class recorded",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read",
+        "network"
+      ],
+      "confirm_always": false,
+      "schema_properties": [],
+      "import_check": "",
+      "execution": {
+        "args": {},
+        "kind": "live_network",
+        "note": "re-run of the Phase II allowlist",
+        "ok": true,
+        "verified": true,
+        "risk": "safe",
+        "latency": 1.764,
+        "error": "",
+        "text": "{\"name\": \"International Space Station (ISS)\", \"lat\": -18.2968, \"lon\": -43.2995, \"altitude_km\": 425.9, \"altitude_miles\": 264.6, \"velocity_kmh\": 27554.3, \"velocity_mph\": 17121.4, \"visibility\": \"eclipsed\", \"timestamp\": 1796969277}",
+        "result_preview": "{'name': 'International Space Station (ISS)', 'lat': -18.2968, 'lon': -43.2995, 'altitude_km': 425.9, 'altitude_miles': 264.6, 'velocity_kmh': 27554.3, 'velocity_mph': 17121.4, 'visibility': 'eclipsed', 'timestamp': 1796969277}",
+        "confirmed_injected": false
+      },
+      "test_reference": ""
+    },
+    {
+      "id": "op.geo.nearby",
+      "name": "nearby places",
+      "source": "operation",
+      "category": "geospatial",
+      "module": "core.intelligence.operations",
+      "status": "VERIFIED",
+      "status_reason": "real handler execution with validated result",
+      "impact": "unknown",
+      "impact_reason": "no impact class recorded",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read",
+        "network"
+      ],
+      "confirm_always": false,
+      "schema_properties": [
+        "location",
+        "query"
+      ],
+      "import_check": "",
+      "execution": {
+        "args": {
+          "query": "hospital",
+          "location": "Dhaka"
+        },
+        "kind": "live_network",
+        "note": "",
+        "ok": true,
+        "verified": true,
+        "risk": "safe",
+        "latency": 8.694,
+        "error": "",
+        "text": "[{\"name\": \"Dhaka Central International Nursing College & Institute\", \"display_name\": \"Dhaka Central International Nursing College & Institute, 5/Ka, রিং রোড, টিক্কাপাড়া, জহুরী মহল্লা, শ্যামলী, মোহাম্মদপুর, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1207, বাংলাদেশ\", \"lat\": 23.77366, \"lon\": 90.36219, \"dista",
+        "result_preview": "[{'name': 'Dhaka Central International Nursing College & Institute', 'display_name': 'Dhaka Central International Nursing College & Institute, 5/Ka, রিং রোড, টিক্কাপাড়া, জহুরী মহল্লা, শ্যামলী, মোহাম্মদপুর, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1207, বাংলাদেশ', 'lat': 23.77366, 'lon': 90.36219, 'dista",
+        "confirmed_injected": false
+      },
+      "test_reference": ""
+    },
+    {
+      "id": "op.geo.weather",
+      "name": "weather at coordinates",
+      "source": "operation",
+      "category": "geospatial",
+      "module": "core.intelligence.operations",
+      "status": "VERIFIED",
+      "status_reason": "real handler execution with validated result",
+      "impact": "unknown",
+      "impact_reason": "no impact class recorded",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read",
+        "network"
+      ],
+      "confirm_always": false,
+      "schema_properties": [
+        "latitude",
+        "longitude"
+      ],
+      "import_check": "",
+      "execution": {
+        "args": {
+          "latitude": 23.8103,
+          "longitude": 90.4125
+        },
+        "kind": "live_network",
+        "note": "",
+        "ok": true,
+        "verified": true,
+        "risk": "safe",
+        "latency": 0.072,
+        "error": "",
+        "text": "{\"temperature_c\": 24.3, \"temperature_f\": 75.7, \"humidity\": 51, \"wind_kmh\": 4.1, \"condition\": \"Clear Sky\", \"icon\": \"☀️\"}",
+        "result_preview": "{'temperature_c': 24.3, 'temperature_f': 75.7, 'humidity': 51, 'wind_kmh': 4.1, 'condition': 'Clear Sky', 'icon': '☀️'}",
+        "confirmed_injected": false
+      },
+      "test_reference": "test_action_operations.py (id), test_autonomous_evolution.py (name), test_daily_briefing.py (name)"
+    },
+    {
+      "id": "ai.capabilities",
+      "name": "Capability inventory",
+      "source": "core",
+      "category": "intelligence",
+      "module": "core/intelligence/registry.py",
+      "status": "VERIFIED",
+      "status_reason": "real handler execution with validated result",
+      "impact": "unknown",
+      "impact_reason": "no impact class recorded",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read"
+      ],
+      "confirm_always": false,
+      "schema_properties": [],
+      "import_check": "",
+      "execution": {
+        "args": {},
+        "kind": "read_only",
+        "note": "",
+        "ok": true,
+        "verified": true,
+        "risk": "safe",
+        "latency": 0.001,
+        "error": "",
+        "text": "[{\"id\": \"tool.action.background_tasks\", \"name\": \"background tasks\", \"description\": \"Long work that runs in the background on this computer while the conversation carries on: real research, reading and comparing many sources, writing a report, working through a list. For a quick answer the user is wa",
+        "result_preview": "[{'id': 'tool.action.background_tasks', 'name': 'background tasks', 'description': \"Long work that runs in the background on this computer while the conversation carries on: real research, reading and comparing many sources, writing a report, working through a list. For a quick answer the user is wa",
+        "confirmed_injected": false
+      },
+      "test_reference": "test_autonomy_control_core.py (name), test_capability_registry.py (id), test_intelligence_core.py (name), test_omega_connect.py (name)"
+    },
+    {
+      "id": "ai.routing",
+      "name": "Provider routing",
+      "source": "core",
+      "category": "intelligence",
+      "module": "core/intelligence/registry.py",
+      "status": "VERIFIED",
+      "status_reason": "real handler execution with validated result",
+      "impact": "unknown",
+      "impact_reason": "no impact class recorded",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read"
+      ],
+      "confirm_always": false,
+      "schema_properties": [],
+      "import_check": "",
+      "execution": {
+        "args": {},
+        "kind": "read_only",
+        "note": "re-run of the Phase II allowlist",
+        "ok": true,
+        "verified": true,
+        "risk": "safe",
+        "latency": 0.001,
+        "error": "",
+        "text": "{\"engine\": {\"kind\": \"gemini\", \"label\": \"Gemini Live\", \"detail\": \"the Live API holds the conversation\"}, \"settings\": {\"mode\": \"gemini\", \"pipeline\": {}, \"sidecar\": \"\", \"coding\": \"\", \"gemini_key\": false, \"error\": \"\"}, \"sidecar\": \"\", \"coding\": \"\", \"local_available\": [{\"id\": \"openai_compat\", \"kind\": \"llm",
+        "result_preview": "{'engine': {'kind': 'gemini', 'label': 'Gemini Live', 'detail': 'the Live API holds the conversation'}, 'settings': {'mode': 'gemini', 'pipeline': {}, 'sidecar': '', 'coding': '', 'gemini_key': False, 'error': ''}, 'sidecar': '', 'coding': '', 'local_available': [{'id': 'openai_compat', 'kind': 'llm",
+        "confirmed_injected": false
+      },
+      "test_reference": "test_action_operations.py (name), test_capability_registry.py (id), test_game_sentinel.py (name), test_net_sentinel.py (name)"
+    },
+    {
+      "id": "ai.status",
+      "name": "Assistant status",
+      "source": "core",
+      "category": "intelligence",
+      "module": "core/intelligence/registry.py",
+      "status": "VERIFIED",
+      "status_reason": "real handler execution with validated result",
+      "impact": "unknown",
+      "impact_reason": "no impact class recorded",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read"
+      ],
+      "confirm_always": false,
+      "schema_properties": [],
+      "import_check": "",
+      "execution": {
+        "args": {},
+        "kind": "read_only",
+        "note": "re-run of the Phase II allowlist",
+        "ok": true,
+        "verified": true,
+        "risk": "safe",
+        "latency": 0.04,
+        "error": "",
+        "text": "{\"engine\": {\"kind\": \"gemini\", \"label\": \"Gemini Live\", \"detail\": \"the Live API holds the conversation\"}, \"settings\": {\"mode\": \"gemini\", \"pipeline\": {}, \"sidecar\": \"\", \"coding\": \"\", \"gemini_key\": false, \"error\": \"\"}, \"routing\": {\"engine\": {\"kind\": \"gemini\", \"label\": \"Gemini Live\", \"detail\": \"the Live ",
+        "result_preview": "{'engine': {'kind': 'gemini', 'label': 'Gemini Live', 'detail': 'the Live API holds the conversation'}, 'settings': {'mode': 'gemini', 'pipeline': {}, 'sidecar': '', 'coding': '', 'gemini_key': False, 'error': ''}, 'routing': {'engine': {'kind': 'gemini', 'label': 'Gemini Live', 'detail': 'the Live ",
+        "confirmed_injected": false
+      },
+      "test_reference": "test_agent_v11.py (name), test_ai_evolution.py (name), test_auto_heal_guard.py (name), test_autonomous_evolution.py (name)"
+    },
+    {
+      "id": "models.local",
+      "name": "Local model status",
+      "source": "core",
+      "category": "intelligence",
+      "module": "core/intelligence/registry.py",
+      "status": "VERIFIED",
+      "status_reason": "real handler execution with validated result",
+      "impact": "unknown",
+      "impact_reason": "no impact class recorded",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read"
+      ],
+      "confirm_always": false,
+      "schema_properties": [],
+      "import_check": "",
+      "execution": {
+        "args": {},
+        "kind": "read_only",
+        "note": "re-run of the Phase II allowlist",
+        "ok": true,
+        "verified": true,
+        "risk": "safe",
+        "latency": 0.005,
+        "error": "",
+        "text": "{\"online\": false, \"active_model\": \"qwen2.5:3b\", \"offline_mode\": false, \"installed\": []}",
+        "result_preview": "{'online': False, 'active_model': 'qwen2.5:3b', 'offline_mode': False, 'installed': []}",
+        "confirmed_injected": false
+      },
+      "test_reference": "debug_local_raw.py (name), test_autonomous_evolution.py (name), test_capability_registry.py (id), test_dashboard_transport.py (name)"
+    },
+    {
+      "id": "op.spotify.control",
+      "name": "Spotify control",
+      "source": "operation",
+      "category": "media",
+      "module": "core.intelligence.operations",
+      "status": "UNAVAILABLE",
+      "status_reason": "Spotify client id/secret are not configured",
+      "impact": "unknown",
+      "impact_reason": "no impact class recorded",
+      "available": false,
+      "availability_detail": "Spotify client id/secret are not configured",
+      "permissions": [
+        "read",
+        "network",
+        "write"
+      ],
+      "confirm_always": true,
+      "schema_properties": [
+        "action",
+        "query"
+      ],
+      "import_check": "",
+      "execution": null,
+      "test_reference": "test_action_operations.py (id), test_autonomy_control_core.py (name), test_companion.py (name), test_dashboard_security_api.py (name)"
+    },
+    {
+      "id": "memory.forget",
+      "name": "Forget a fact",
+      "source": "core",
+      "category": "memory",
+      "module": "core/intelligence/registry.py",
+      "status": "VERIFIED",
+      "status_reason": "real handler execution with validated result",
+      "impact": "unknown",
+      "impact_reason": "no impact class recorded",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "write"
+      ],
+      "confirm_always": true,
+      "schema_properties": [
+        "category",
+        "key"
+      ],
+      "import_check": "",
+      "execution": {
+        "args": {
+          "key": "phase_iii_probe_1796969270",
+          "category": "notes"
+        },
+        "kind": "reversible_write",
+        "note": "undo step of another probe",
+        "ok": true,
+        "verified": true,
+        "risk": "safe",
+        "latency": 0.001,
+        "error": "",
+        "text": "Forgotten: notes/phase_iii_probe_1796969270",
+        "result_preview": "Forgotten: notes/phase_iii_probe_1796969270",
+        "confirmed_injected": false
+      },
+      "test_reference": "test_ai_evolution.py (name), test_capability_registry.py (id), test_memory_recall.py (name), test_security_hardening.py (name)"
+    },
+    {
+      "id": "memory.list",
+      "name": "List memory",
+      "source": "core",
+      "category": "memory",
+      "module": "core/intelligence/registry.py",
+      "status": "VERIFIED",
+      "status_reason": "real handler execution with validated result",
+      "impact": "unknown",
+      "impact_reason": "no impact class recorded",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read"
+      ],
+      "confirm_always": false,
+      "schema_properties": [
+        "limit"
+      ],
+      "import_check": "",
+      "execution": {
+        "args": {
+          "limit": 5
+        },
+        "kind": "read_only",
+        "note": "re-run of the Phase II allowlist",
+        "ok": true,
+        "verified": true,
+        "risk": "safe",
+        "latency": 0.002,
+        "error": "",
+        "text": "[{\"category\": \"notes\", \"key\": \"phase_f_test_key\", \"value\": \"integration probe\", \"updated\": \"2026-12-10\"}]",
+        "result_preview": "[{'category': 'notes', 'key': 'phase_f_test_key', 'value': 'integration probe', 'updated': '2026-12-10'}]",
+        "confirmed_injected": false
+      },
+      "test_reference": "debug_local_raw.py (name), test_action_operations.py (name), test_capability_registry.py (id), test_edge_tts_reliability.py (name)"
+    },
+    {
+      "id": "memory.recall",
+      "name": "Recall memory",
+      "source": "core",
+      "category": "memory",
+      "module": "core/intelligence/registry.py",
+      "status": "VERIFIED",
+      "status_reason": "real handler execution with validated result",
+      "impact": "unknown",
+      "impact_reason": "no impact class recorded",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read"
+      ],
+      "confirm_always": false,
+      "schema_properties": [
+        "limit",
+        "query",
+        "target"
+      ],
+      "import_check": "",
+      "execution": {
+        "args": {
+          "query": "audit probe"
+        },
+        "kind": "read_only",
+        "note": "re-run of the Phase II allowlist",
+        "ok": true,
+        "verified": true,
+        "risk": "safe",
+        "latency": 0.003,
+        "error": "",
+        "text": "Stored facts matching 'audit probe':\nnotes/phase f test key: integration probe",
+        "result_preview": "Stored facts matching 'audit probe':\nnotes/phase f test key: integration probe",
+        "confirmed_injected": false
+      },
+      "test_reference": "test_ai_evolution.py (name), test_capability_registry.py (id), test_memory_recall.py (name)"
+    },
+    {
+      "id": "memory.remember",
+      "name": "Remember a fact",
+      "source": "core",
+      "category": "memory",
+      "module": "core/intelligence/registry.py",
+      "status": "VERIFIED",
+      "status_reason": "real handler execution with validated result",
+      "impact": "unknown",
+      "impact_reason": "no impact class recorded",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "write"
+      ],
+      "confirm_always": false,
+      "schema_properties": [
+        "category",
+        "key",
+        "value"
+      ],
+      "import_check": "",
+      "execution": {
+        "args": {
+          "key": "phase_iii_probe_1796969270",
+          "value": "temporary audit probe",
+          "category": "notes"
+        },
+        "kind": "reversible_write",
+        "note": "",
+        "ok": true,
+        "verified": true,
+        "risk": "safe",
+        "latency": 0.001,
+        "error": "",
+        "text": "Remembered: notes/phase_iii_probe_1796969270 = temporary audit probe",
+        "result_preview": "Remembered: notes/phase_iii_probe_1796969270 = temporary audit probe",
+        "confirmed_injected": false
+      },
+      "test_reference": "test_ai_evolution.py (name), test_capability_registry.py (id), test_intelligence_core.py (name), test_memory_recall.py (name)"
+    },
+    {
+      "id": "op.monitor.add",
+      "name": "add monitor",
+      "source": "operation",
+      "category": "monitors",
+      "module": "core.intelligence.operations",
+      "status": "VERIFIED",
+      "status_reason": "real handler execution with validated result",
+      "impact": "unknown",
+      "impact_reason": "no impact class recorded",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "write"
+      ],
+      "confirm_always": true,
+      "schema_properties": [
+        "topic"
+      ],
+      "import_check": "",
+      "execution": {
+        "args": {
+          "topic": "phase iii audit probe"
+        },
+        "kind": "reversible_write",
+        "note": "",
+        "ok": true,
+        "verified": true,
+        "risk": "safe",
+        "latency": 0.001,
+        "error": "",
+        "text": "Now monitoring: phase iii audit probe",
+        "result_preview": "Now monitoring: phase iii audit probe",
+        "confirmed_injected": true
+      },
+      "test_reference": "test_capability_registry.py (name), test_evolution_lab.py (name), test_security_hardening.py (name)"
+    },
+    {
+      "id": "op.monitor.list",
+      "name": "list monitors",
+      "source": "operation",
+      "category": "monitors",
+      "module": "core.intelligence.operations",
+      "status": "VERIFIED",
+      "status_reason": "real handler execution with validated result",
+      "impact": "unknown",
+      "impact_reason": "no impact class recorded",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read"
+      ],
+      "confirm_always": false,
+      "schema_properties": [],
+      "import_check": "",
+      "execution": {
+        "args": {},
+        "kind": "read_only",
+        "note": "re-run of the Phase II allowlist",
+        "ok": true,
+        "verified": true,
+        "risk": "safe",
+        "latency": 0.001,
+        "error": "",
+        "text": "[]",
+        "result_preview": "[]",
+        "confirmed_injected": false
+      },
+      "test_reference": "debug_local_raw.py (name), test_action_operations.py (id), test_capability_registry.py (name), test_edge_tts_reliability.py (name)"
+    },
+    {
+      "id": "op.monitor.remove",
+      "name": "remove monitor",
+      "source": "operation",
+      "category": "monitors",
+      "module": "core.intelligence.operations",
+      "status": "VERIFIED",
+      "status_reason": "real handler execution with validated result",
+      "impact": "unknown",
+      "impact_reason": "no impact class recorded",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "write"
+      ],
+      "confirm_always": true,
+      "schema_properties": [
+        "topic"
+      ],
+      "import_check": "",
+      "execution": {
+        "args": {
+          "topic": "phase iii audit probe"
+        },
+        "kind": "reversible_write",
+        "note": "undo step of another probe",
+        "ok": true,
+        "verified": true,
+        "risk": "confirm",
+        "latency": 0.0,
+        "error": "",
+        "text": "Stopped monitoring: phase iii audit probe",
+        "result_preview": "Stopped monitoring: phase iii audit probe",
+        "confirmed_injected": false
+      },
+      "test_reference": "test_reminder_security.py (name), test_reverse_engineer.py (name)"
+    },
+    {
+      "id": "op.notion.control",
+      "name": "Notion",
+      "source": "operation",
+      "category": "notes",
+      "module": "core.intelligence.operations",
+      "status": "UNAVAILABLE",
+      "status_reason": "Notion is not configured: Notion token missing — Settings me daalo.",
+      "impact": "unknown",
+      "impact_reason": "no impact class recorded",
+      "available": false,
+      "availability_detail": "Notion is not configured: Notion token missing — Settings me daalo.",
+      "permissions": [
+        "read",
+        "write",
+        "network"
+      ],
+      "confirm_always": true,
+      "schema_properties": [
+        "action",
+        "content",
+        "query",
+        "title"
+      ],
+      "import_check": "",
+      "execution": null,
+      "test_reference": "test_action_operations.py (id), test_autonomy_control_core.py (name), test_companion.py (name), test_dashboard_security_api.py (name)"
+    },
+    {
+      "id": "tool.plugin.bangla",
+      "name": "bangla",
+      "source": "plugin",
+      "category": "plugins",
+      "module": "plugins/bangla.py",
+      "status": "VERIFIED",
+      "status_reason": "real handler execution with validated result",
+      "impact": "unknown",
+      "impact_reason": "no impact class recorded",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read"
+      ],
+      "confirm_always": false,
+      "schema_properties": [],
+      "import_check": "ok",
+      "execution": {
+        "args": {},
+        "kind": "read_only",
+        "note": "returns a text line; no arguments, no side effect",
+        "ok": true,
+        "verified": true,
+        "risk": "safe",
+        "latency": 0.002,
+        "error": "",
+        "text": "ঠিক আছে, বাকি সব কথা আমি বাংলায় বলব। যেকোনো প্রশ্ন করুন, আমি বাংলায় উত্তর দেব।",
+        "result_preview": "ঠিক আছে, বাকি সব কথা আমি বাংলায় বলব। যেকোনো প্রশ্ন করুন, আমি বাংলায় উত্তর দেব।",
+        "confirmed_injected": false
+      },
+      "test_reference": ""
+    },
+    {
+      "id": "security.audit",
+      "name": "Security audit tail",
+      "source": "core",
+      "category": "security",
+      "module": "core/intelligence/registry.py",
+      "status": "VERIFIED",
+      "status_reason": "real handler execution with validated result",
+      "impact": "unknown",
+      "impact_reason": "no impact class recorded",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read"
+      ],
+      "confirm_always": false,
+      "schema_properties": [
+        "limit"
+      ],
+      "import_check": "",
+      "execution": {
+        "args": {
+          "limit": 5
+        },
+        "kind": "read_only",
+        "note": "re-run of the Phase II allowlist",
+        "ok": true,
+        "verified": true,
+        "risk": "safe",
+        "latency": 0.002,
+        "error": "",
+        "text": "[{\"approval_ref\": \"\", \"at\": 1796969246.0923653, \"at_iso\": \"2026-12-11T06:07:26Z\", \"decision\": \"deny\", \"engine\": \"capability_registry\", \"evidence\": {\"outcome\": \"permission denied\", \"risk\": \"confirm\", \"source\": \"device\"}, \"mac\": \"6a44d66cf05ec896958d9c3b4146c122e1a575a0f2eb8b8405a6020239ca060f\", \"oper",
+        "result_preview": "[{'approval_ref': '', 'at': 1796969246.0923653, 'at_iso': '2026-12-11T06:07:26Z', 'decision': 'deny', 'engine': 'capability_registry', 'evidence': {'outcome': 'permission denied', 'risk': 'confirm', 'source': 'device'}, 'mac': '6a44d66cf05ec896958d9c3b4146c122e1a575a0f2eb8b8405a6020239ca060f', 'oper",
+        "confirmed_injected": false
+      },
+      "test_reference": "test_auto_heal_guard.py (name), test_autonomy_control_core.py (name), test_capability_registry.py (id), test_dashboard_security_api.py (name)"
+    },
+    {
+      "id": "security.audit.verify",
+      "name": "Verify the audit chain",
+      "source": "core",
+      "category": "security",
+      "module": "core/intelligence/registry.py",
+      "status": "VERIFIED",
+      "status_reason": "real handler execution with validated result",
+      "impact": "unknown",
+      "impact_reason": "no impact class recorded",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read"
+      ],
+      "confirm_always": false,
+      "schema_properties": [],
+      "import_check": "",
+      "execution": {
+        "args": {},
+        "kind": "read_only",
+        "note": "re-run of the Phase II allowlist",
+        "ok": true,
+        "verified": true,
+        "risk": "safe",
+        "latency": 0.018,
+        "error": "",
+        "text": "{\"ok\": true, \"reason\": \"verified\", \"segments\": 1, \"records\": 555}",
+        "result_preview": "{'ok': True, 'reason': 'verified', 'segments': 1, 'records': 555}",
+        "confirmed_injected": false
+      },
+      "test_reference": "test_capability_registry.py (id), test_edge_tts_reliability.py (name), test_nostr_crypto.py (name), test_security_hardening.py (name)"
+    },
+    {
+      "id": "security.status",
+      "name": "Security status",
+      "source": "core",
+      "category": "security",
+      "module": "core/intelligence/registry.py",
+      "status": "VERIFIED",
+      "status_reason": "real handler execution with validated result",
+      "impact": "unknown",
+      "impact_reason": "no impact class recorded",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read"
+      ],
+      "confirm_always": false,
+      "schema_properties": [],
+      "import_check": "",
+      "execution": {
+        "args": {},
+        "kind": "read_only",
+        "note": "re-run of the Phase II allowlist",
+        "ok": true,
+        "verified": true,
+        "risk": "safe",
+        "latency": 0.018,
+        "error": "",
+        "text": "{\"security\": {\"available\": true, \"engine\": \"omega-native\", \"version\": \"2.0\", \"policy_source\": \"/workspace/chats/7f8764866423e16fd4b2722a/config/security_policy.json\", \"policy_display\": \"config/security_policy.json\", \"policy\": {\"mode\": \"project-policy\", \"allow_file_writes\": true, \"allow_network\": tru",
+        "result_preview": "{'security': {'available': True, 'engine': 'omega-native', 'version': '2.0', 'policy_source': '/workspace/chats/7f8764866423e16fd4b2722a/config/security_policy.json', 'policy_display': 'config/security_policy.json', 'policy': {'mode': 'project-policy', 'allow_file_writes': True, 'allow_network': Tru",
+        "confirmed_injected": false
+      },
+      "test_reference": "test_agent_v11.py (name), test_ai_evolution.py (name), test_auto_heal_guard.py (name), test_autonomous_evolution.py (name)"
+    },
+    {
+      "id": "skill.api_mock_engine",
+      "name": "api-mock-engine skill",
+      "source": "skill",
+      "category": "skills",
+      "module": "skills/api-mock-engine/SKILL.md",
+      "status": "VERIFIED",
+      "status_reason": "real handler execution with validated result",
+      "impact": "documented_protocol",
+      "impact_reason": "the handler returns the skill protocol; loading it has no side effect",
+      "available": true,
+      "availability_detail": "the api-mock-engine skill is not installed",
+      "permissions": [
+        "read"
+      ],
+      "confirm_always": false,
+      "schema_properties": [
+        "query"
+      ],
+      "import_check": "",
+      "execution": {
+        "args": {
+          "query": "phase iii audit probe"
+        },
+        "kind": "read_only",
+        "note": "returns the skill protocol text",
+        "ok": true,
+        "verified": true,
+        "risk": "safe",
+        "latency": 0.0,
+        "error": "",
+        "text": "{\"success\": true, \"skill_name\": \"api-mock-engine\", \"description\": \"Rapid mock API server generation, synthetic test fixture creation, and client SDK synthesis.\", \"instructions\": \"# API Mock Engine & Synthetic Fixture Skill\\n\\n## Capabilities\\n1. **Mock API Servers**:\\n   - Spin up instant lightweigh",
+        "result_preview": "{'success': True, 'skill_name': 'api-mock-engine', 'description': 'Rapid mock API server generation, synthetic test fixture creation, and client SDK synthesis.', 'instructions': '# API Mock Engine & Synthetic Fixture Skill\\n\\n## Capabilities\\n1. **Mock API Servers**:\\n   - Spin up instant lightweigh",
+        "confirmed_injected": false
+      },
+      "test_reference": ""
+    },
+    {
+      "id": "skill.browser_automation",
+      "name": "browser-automation skill",
+      "source": "skill",
+      "category": "skills",
+      "module": "skills/browser-automation/SKILL.md",
+      "status": "VERIFIED",
+      "status_reason": "real handler execution with validated result",
+      "impact": "documented_protocol",
+      "impact_reason": "the handler returns the skill protocol; loading it has no side effect",
+      "available": true,
+      "availability_detail": "the browser-automation skill is not installed",
+      "permissions": [
+        "read"
+      ],
+      "confirm_always": false,
+      "schema_properties": [
+        "query"
+      ],
+      "import_check": "",
+      "execution": {
+        "args": {
+          "query": "phase iii audit probe"
+        },
+        "kind": "read_only",
+        "note": "returns the skill protocol text",
+        "ok": true,
+        "verified": true,
+        "risk": "safe",
+        "latency": 0.0,
+        "error": "",
+        "text": "{\"success\": true, \"skill_name\": \"browser-automation\", \"description\": \"Autonomous web browsing, Playwright automation, form filling, screenshot verification, and SPA web interaction.\", \"instructions\": \"# Autonomous Browser Automation Skill\\n\\n## Overview\\nControl modern web browsers using Playwright ",
+        "result_preview": "{'success': True, 'skill_name': 'browser-automation', 'description': 'Autonomous web browsing, Playwright automation, form filling, screenshot verification, and SPA web interaction.', 'instructions': \"# Autonomous Browser Automation Skill\\n\\n## Overview\\nControl modern web browsers using Playwright ",
+        "confirmed_injected": false
+      },
+      "test_reference": ""
+    },
+    {
+      "id": "skill.code_review",
+      "name": "code-review skill",
+      "source": "skill",
+      "category": "skills",
+      "module": "skills/code-review/SKILL.md",
+      "status": "VERIFIED",
+      "status_reason": "real handler execution with validated result",
+      "impact": "documented_protocol",
+      "impact_reason": "the handler returns the skill protocol; loading it has no side effect",
+      "available": true,
+      "availability_detail": "the code-review skill is not installed",
+      "permissions": [
+        "read"
+      ],
+      "confirm_always": false,
+      "schema_properties": [
+        "query"
+      ],
+      "import_check": "",
+      "execution": {
+        "args": {
+          "query": "phase iii audit probe"
+        },
+        "kind": "read_only",
+        "note": "returns the skill protocol text",
+        "ok": true,
+        "verified": true,
+        "risk": "safe",
+        "latency": 0.0,
+        "error": "",
+        "text": "{\"success\": true, \"skill_name\": \"code-review\", \"description\": \"Comprehensive automated code review, security vulnerability audit, and architectural sanity analysis.\", \"instructions\": \"# Code Review & Security Audit Skill\\n\\n## Overview\\nPerform a rigorous, senior-level code review focusing on:\\n1. *",
+        "result_preview": "{'success': True, 'skill_name': 'code-review', 'description': 'Comprehensive automated code review, security vulnerability audit, and architectural sanity analysis.', 'instructions': '# Code Review & Security Audit Skill\\n\\n## Overview\\nPerform a rigorous, senior-level code review focusing on:\\n1. *",
+        "confirmed_injected": false
+      },
+      "test_reference": ""
+    },
+    {
+      "id": "skill.database_architect",
+      "name": "database-architect skill",
+      "source": "skill",
+      "category": "skills",
+      "module": "skills/database-architect/SKILL.md",
+      "status": "VERIFIED",
+      "status_reason": "real handler execution with validated result",
+      "impact": "documented_protocol",
+      "impact_reason": "the handler returns the skill protocol; loading it has no side effect",
+      "available": true,
+      "availability_detail": "the database-architect skill is not installed",
+      "permissions": [
+        "read"
+      ],
+      "confirm_always": false,
+      "schema_properties": [
+        "query"
+      ],
+      "import_check": "",
+      "execution": {
+        "args": {
+          "query": "phase iii audit probe"
+        },
+        "kind": "read_only",
+        "note": "returns the skill protocol text",
+        "ok": true,
+        "verified": true,
+        "risk": "safe",
+        "latency": 0.0,
+        "error": "",
+        "text": "{\"success\": true, \"skill_name\": \"database-architect\", \"description\": \"SQL & NoSQL database schema design, migrations, index optimization, and relational modeling.\", \"instructions\": \"# Database Architect Skill\\n\\n## Capabilities\\n1. **Schema Design**:\\n   - Normalize to 3NF where appropriate; denorma",
+        "result_preview": "{'success': True, 'skill_name': 'database-architect', 'description': 'SQL & NoSQL database schema design, migrations, index optimization, and relational modeling.', 'instructions': '# Database Architect Skill\\n\\n## Capabilities\\n1. **Schema Design**:\\n   - Normalize to 3NF where appropriate; denorma",
+        "confirmed_injected": false
+      },
+      "test_reference": ""
+    },
+    {
+      "id": "skill.docker_devops",
+      "name": "docker-devops skill",
+      "source": "skill",
+      "category": "skills",
+      "module": "skills/docker-devops/SKILL.md",
+      "status": "VERIFIED",
+      "status_reason": "real handler execution with validated result",
+      "impact": "documented_protocol",
+      "impact_reason": "the handler returns the skill protocol; loading it has no side effect",
+      "available": true,
+      "availability_detail": "the docker-devops skill is not installed",
+      "permissions": [
+        "read"
+      ],
+      "confirm_always": false,
+      "schema_properties": [
+        "query"
+      ],
+      "import_check": "",
+      "execution": {
+        "args": {
+          "query": "phase iii audit probe"
+        },
+        "kind": "read_only",
+        "note": "returns the skill protocol text",
+        "ok": true,
+        "verified": true,
+        "risk": "safe",
+        "latency": 0.0,
+        "error": "",
+        "text": "{\"success\": true, \"skill_name\": \"docker-devops\", \"description\": \"Production-grade containerization, multi-stage Dockerfiles, Docker Compose orchestration, and CI/CD pipelines.\", \"instructions\": \"# Docker & DevOps Engineering Skill\\n\\n## Best Practices\\n1. **Multi-Stage Builds**:\\n   - Separate build",
+        "result_preview": "{'success': True, 'skill_name': 'docker-devops', 'description': 'Production-grade containerization, multi-stage Dockerfiles, Docker Compose orchestration, and CI/CD pipelines.', 'instructions': '# Docker & DevOps Engineering Skill\\n\\n## Best Practices\\n1. **Multi-Stage Builds**:\\n   - Separate build",
+        "confirmed_injected": false
+      },
+      "test_reference": ""
+    },
+    {
+      "id": "skill.fullstack_scaffolder",
+      "name": "fullstack-scaffolder skill",
+      "source": "skill",
+      "category": "skills",
+      "module": "skills/fullstack-scaffolder/SKILL.md",
+      "status": "VERIFIED",
+      "status_reason": "real handler execution with validated result",
+      "impact": "documented_protocol",
+      "impact_reason": "the handler returns the skill protocol; loading it has no side effect",
+      "available": true,
+      "availability_detail": "the fullstack-scaffolder skill is not installed",
+      "permissions": [
+        "read"
+      ],
+      "confirm_always": false,
+      "schema_properties": [
+        "query"
+      ],
+      "import_check": "",
+      "execution": {
+        "args": {
+          "query": "phase iii audit probe"
+        },
+        "kind": "read_only",
+        "note": "returns the skill protocol text",
+        "ok": true,
+        "verified": true,
+        "risk": "safe",
+        "latency": 0.0,
+        "error": "",
+        "text": "{\"success\": true, \"skill_name\": \"fullstack-scaffolder\", \"description\": \"Instant production-grade project scaffolding for Next.js, React, FastAPI, Node.js, Tailwind CSS, and SQLite/PostgreSQL.\", \"instructions\": \"# Full-Stack Application Scaffolder Skill\\n\\n## Architecture Blueprints\\n1. **Frontend (N",
+        "result_preview": "{'success': True, 'skill_name': 'fullstack-scaffolder', 'description': 'Instant production-grade project scaffolding for Next.js, React, FastAPI, Node.js, Tailwind CSS, and SQLite/PostgreSQL.', 'instructions': '# Full-Stack Application Scaffolder Skill\\n\\n## Architecture Blueprints\\n1. **Frontend (N",
+        "confirmed_injected": false
+      },
+      "test_reference": ""
+    },
+    {
+      "id": "skill.git_workflow",
+      "name": "git-workflow skill",
+      "source": "skill",
+      "category": "skills",
+      "module": "skills/git-workflow/SKILL.md",
+      "status": "VERIFIED",
+      "status_reason": "real handler execution with validated result",
+      "impact": "documented_protocol",
+      "impact_reason": "the handler returns the skill protocol; loading it has no side effect",
+      "available": true,
+      "availability_detail": "the git-workflow skill is not installed",
+      "permissions": [
+        "read"
+      ],
+      "confirm_always": false,
+      "schema_properties": [
+        "query"
+      ],
+      "import_check": "",
+      "execution": {
+        "args": {
+          "query": "phase iii audit probe"
+        },
+        "kind": "read_only",
+        "note": "returns the skill protocol text",
+        "ok": true,
+        "verified": true,
+        "risk": "safe",
+        "latency": 0.0,
+        "error": "",
+        "text": "{\"success\": true, \"skill_name\": \"git-workflow\", \"description\": \"Professional Git version control workflow, conventional commits, branch management, and conflict resolution.\", \"instructions\": \"# Git Workflow & Conventional Commits Skill\\n\\n## Commit Conventions\\nFollow the Conventional Commits specif",
+        "result_preview": "{'success': True, 'skill_name': 'git-workflow', 'description': 'Professional Git version control workflow, conventional commits, branch management, and conflict resolution.', 'instructions': \"# Git Workflow & Conventional Commits Skill\\n\\n## Commit Conventions\\nFollow the Conventional Commits specif",
+        "confirmed_injected": false
+      },
+      "test_reference": ""
+    },
+    {
+      "id": "skill.github_automation",
+      "name": "github-automation skill",
+      "source": "skill",
+      "category": "skills",
+      "module": "skills/github-automation/SKILL.md",
+      "status": "VERIFIED",
+      "status_reason": "real handler execution with validated result",
+      "impact": "documented_protocol",
+      "impact_reason": "the handler returns the skill protocol; loading it has no side effect",
+      "available": true,
+      "availability_detail": "the github-automation skill is not installed",
+      "permissions": [
+        "read"
+      ],
+      "confirm_always": false,
+      "schema_properties": [
+        "query"
+      ],
+      "import_check": "",
+      "execution": {
+        "args": {
+          "query": "phase iii audit probe"
+        },
+        "kind": "read_only",
+        "note": "returns the skill protocol text",
+        "ok": true,
+        "verified": true,
+        "risk": "safe",
+        "latency": 0.0,
+        "error": "",
+        "text": "{\"success\": true, \"skill_name\": \"github-automation\", \"description\": \"Autonomous GitHub repository management, Pull Request creation, commit message crafting, and issue triage.\", \"instructions\": \"# GitHub Automation Skill\\n\\n## Protocols\\n1. **Pull Request Generation**:\\n   - Inspect local git branch",
+        "result_preview": "{'success': True, 'skill_name': 'github-automation', 'description': 'Autonomous GitHub repository management, Pull Request creation, commit message crafting, and issue triage.', 'instructions': \"# GitHub Automation Skill\\n\\n## Protocols\\n1. **Pull Request Generation**:\\n   - Inspect local git branch",
+        "confirmed_injected": false
+      },
+      "test_reference": ""
+    },
+    {
+      "id": "skill.performance_profiler",
+      "name": "performance-profiler skill",
+      "source": "skill",
+      "category": "skills",
+      "module": "skills/performance-profiler/SKILL.md",
+      "status": "VERIFIED",
+      "status_reason": "real handler execution with validated result",
+      "impact": "documented_protocol",
+      "impact_reason": "the handler returns the skill protocol; loading it has no side effect",
+      "available": true,
+      "availability_detail": "the performance-profiler skill is not installed",
+      "permissions": [
+        "read"
+      ],
+      "confirm_always": false,
+      "schema_properties": [
+        "query"
+      ],
+      "import_check": "",
+      "execution": {
+        "args": {
+          "query": "phase iii audit probe"
+        },
+        "kind": "read_only",
+        "note": "returns the skill protocol text",
+        "ok": true,
+        "verified": true,
+        "risk": "safe",
+        "latency": 0.0,
+        "error": "",
+        "text": "{\"success\": true, \"skill_name\": \"performance-profiler\", \"description\": \"CPU & memory profiling, latency bottleneck identification, database query optimization, and memory leak analysis.\", \"instructions\": \"# Performance Profiler & System Optimizer Skill\\n\\n## Profiling Protocol\\n1. **Identification o",
+        "result_preview": "{'success': True, 'skill_name': 'performance-profiler', 'description': 'CPU & memory profiling, latency bottleneck identification, database query optimization, and memory leak analysis.', 'instructions': '# Performance Profiler & System Optimizer Skill\\n\\n## Profiling Protocol\\n1. **Identification o",
+        "confirmed_injected": false
+      },
+      "test_reference": ""
+    },
+    {
+      "id": "skill.security_auditor",
+      "name": "security-auditor skill",
+      "source": "skill",
+      "category": "skills",
+      "module": "skills/security-auditor/SKILL.md",
+      "status": "VERIFIED",
+      "status_reason": "real handler execution with validated result",
+      "impact": "documented_protocol",
+      "impact_reason": "the handler returns the skill protocol; loading it has no side effect",
+      "available": true,
+      "availability_detail": "the security-auditor skill is not installed",
+      "permissions": [
+        "read"
+      ],
+      "confirm_always": false,
+      "schema_properties": [
+        "query"
+      ],
+      "import_check": "",
+      "execution": {
+        "args": {
+          "query": "phase iii audit probe"
+        },
+        "kind": "read_only",
+        "note": "returns the skill protocol text",
+        "ok": true,
+        "verified": true,
+        "risk": "safe",
+        "latency": 0.0,
+        "error": "",
+        "text": "{\"success\": true, \"skill_name\": \"security-auditor\", \"description\": \"Hardcoded secrets detection, OWASP Top 10 auditing, dependency CVE scanner, and safe API boundary analysis.\", \"instructions\": \"# Security Auditor & Vulnerability Scanner Skill\\n\\n## Core Audit Vectors\\n1. **Secrets & Credentials Lea",
+        "result_preview": "{'success': True, 'skill_name': 'security-auditor', 'description': 'Hardcoded secrets detection, OWASP Top 10 auditing, dependency CVE scanner, and safe API boundary analysis.', 'instructions': '# Security Auditor & Vulnerability Scanner Skill\\n\\n## Core Audit Vectors\\n1. **Secrets & Credentials Lea",
+        "confirmed_injected": false
+      },
+      "test_reference": ""
+    },
+    {
+      "id": "skill.test_driven_development",
+      "name": "test-driven-development skill",
+      "source": "skill",
+      "category": "skills",
+      "module": "skills/test-driven-development/SKILL.md",
+      "status": "VERIFIED",
+      "status_reason": "real handler execution with validated result",
+      "impact": "documented_protocol",
+      "impact_reason": "the handler returns the skill protocol; loading it has no side effect",
+      "available": true,
+      "availability_detail": "the test-driven-development skill is not installed",
+      "permissions": [
+        "read"
+      ],
+      "confirm_always": false,
+      "schema_properties": [
+        "query"
+      ],
+      "import_check": "",
+      "execution": {
+        "args": {
+          "query": "phase iii audit probe"
+        },
+        "kind": "read_only",
+        "note": "returns the skill protocol text",
+        "ok": true,
+        "verified": true,
+        "risk": "safe",
+        "latency": 0.0,
+        "error": "",
+        "text": "{\"success\": true, \"skill_name\": \"test-driven-development\", \"description\": \"Automated test-driven development (TDD), test suite generation, and self-healing verification loops.\", \"instructions\": \"# Test-Driven Development & Self-Healing Skill\\n\\n## Overview\\nEnsures robust, verifiable software by dri",
+        "result_preview": "{'success': True, 'skill_name': 'test-driven-development', 'description': 'Automated test-driven development (TDD), test suite generation, and self-healing verification loops.', 'instructions': '# Test-Driven Development & Self-Healing Skill\\n\\n## Overview\\nEnsures robust, verifiable software by dri",
+        "confirmed_injected": false
+      },
+      "test_reference": ""
+    },
+    {
+      "id": "skill.web_scraper_stealth",
+      "name": "web-scraper-stealth skill",
+      "source": "skill",
+      "category": "skills",
+      "module": "skills/web-scraper-stealth/SKILL.md",
+      "status": "VERIFIED",
+      "status_reason": "real handler execution with validated result",
+      "impact": "documented_protocol",
+      "impact_reason": "the handler returns the skill protocol; loading it has no side effect",
+      "available": true,
+      "availability_detail": "the web-scraper-stealth skill is not installed",
+      "permissions": [
+        "read"
+      ],
+      "confirm_always": false,
+      "schema_properties": [
+        "query"
+      ],
+      "import_check": "",
+      "execution": {
+        "args": {
+          "query": "phase iii audit probe"
+        },
+        "kind": "read_only",
+        "note": "returns the skill protocol text",
+        "ok": true,
+        "verified": true,
+        "risk": "safe",
+        "latency": 0.0,
+        "error": "",
+        "text": "{\"success\": true, \"skill_name\": \"web-scraper-stealth\", \"description\": \"Resilient web scraping, DOM parsing, JSON API reverse engineering, and anti-blocking strategies.\", \"instructions\": \"# Web Scraper & Data Harvester Skill\\n\\n## Protocols\\n1. **Network Inspection First**:\\n   - Inspect network traf",
+        "result_preview": "{'success': True, 'skill_name': 'web-scraper-stealth', 'description': 'Resilient web scraping, DOM parsing, JSON API reverse engineering, and anti-blocking strategies.', 'instructions': '# Web Scraper & Data Harvester Skill\\n\\n## Protocols\\n1. **Network Inspection First**:\\n   - Inspect network traf",
+        "confirmed_injected": false
+      },
+      "test_reference": ""
+    },
+    {
+      "id": "skills.list",
+      "name": "List skills",
+      "source": "core",
+      "category": "skills",
+      "module": "core/intelligence/registry.py",
+      "status": "VERIFIED",
+      "status_reason": "real handler execution with validated result",
+      "impact": "unknown",
+      "impact_reason": "no impact class recorded",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read"
+      ],
+      "confirm_always": false,
+      "schema_properties": [],
+      "import_check": "",
+      "execution": {
+        "args": {},
+        "kind": "read_only",
+        "note": "re-run of the Phase II allowlist",
+        "ok": true,
+        "verified": true,
+        "risk": "safe",
+        "latency": 0.001,
+        "error": "",
+        "text": "[{\"name\": \"security-auditor\", \"description\": \"Hardcoded secrets detection, OWASP Top 10 auditing, dependency CVE scanner, and safe API boundary analysis.\", \"path\": \"/workspace/chats/7f8764866423e16fd4b2722a/skills/security-auditor/SKILL.md\", \"metadata\": {\"name\": \"security-auditor\", \"description\": \"H",
+        "result_preview": "[{'name': 'security-auditor', 'description': 'Hardcoded secrets detection, OWASP Top 10 auditing, dependency CVE scanner, and safe API boundary analysis.', 'path': '/workspace/chats/7f8764866423e16fd4b2722a/skills/security-auditor/SKILL.md', 'metadata': {'name': 'security-auditor', 'description': 'H",
+        "confirmed_injected": false
+      },
+      "test_reference": "debug_local_raw.py (name), test_action_operations.py (name), test_capability_registry.py (id), test_edge_tts_reliability.py (name)"
+    },
+    {
+      "id": "op.system.battery",
+      "name": "battery status",
+      "source": "operation",
+      "category": "system",
+      "module": "core.intelligence.operations",
+      "status": "VERIFIED",
+      "status_reason": "real handler execution with validated result",
+      "impact": "unknown",
+      "impact_reason": "no impact class recorded",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read",
+        "system"
+      ],
+      "confirm_always": false,
+      "schema_properties": [],
+      "import_check": "",
+      "execution": {
+        "args": {},
+        "kind": "read_only",
+        "note": "re-run of the Phase II allowlist",
+        "ok": true,
+        "verified": true,
+        "risk": "safe",
+        "latency": 0.001,
+        "error": "",
+        "text": "{\"has_battery\": false, \"percent\": 100, \"power_plugged\": true, \"status_text\": \"Desktop / Connected to direct AC power (No battery detected)\", \"secs_left\": -1}",
+        "result_preview": "{'has_battery': False, 'percent': 100, 'power_plugged': True, 'status_text': 'Desktop / Connected to direct AC power (No battery detected)', 'secs_left': -1}",
+        "confirmed_injected": false
+      },
+      "test_reference": "test_action_operations.py (id), test_native_cutover.py (name), test_omega_connect_actions.py (name), test_phase_i_unification.py (name)"
+    },
+    {
+      "id": "op.system.diagnostics",
+      "name": "hardware diagnostics",
+      "source": "operation",
+      "category": "system",
+      "module": "core.intelligence.operations",
+      "status": "VERIFIED",
+      "status_reason": "real handler execution with validated result",
+      "impact": "unknown",
+      "impact_reason": "no impact class recorded",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read",
+        "system"
+      ],
+      "confirm_always": false,
+      "schema_properties": [],
+      "import_check": "",
+      "execution": {
+        "args": {},
+        "kind": "read_only",
+        "note": "re-run of the Phase II allowlist",
+        "ok": true,
+        "verified": true,
+        "risk": "safe",
+        "latency": 0.211,
+        "error": "",
+        "text": "{\"cpu\": {\"usage_percent\": 3.7, \"logical_cores\": 4, \"physical_cores\": 4, \"temp_c\": null}, \"ram\": {\"usage_percent\": 5.3, \"used_gb\": 0.43, \"total_gb\": 8.0, \"available_gb\": 7.57}, \"battery\": {\"has_battery\": false, \"percent\": 100, \"power_plugged\": true, \"status_text\": \"Desktop / Connected to direct AC po",
+        "result_preview": "{'cpu': {'usage_percent': 3.7, 'logical_cores': 4, 'physical_cores': 4, 'temp_c': None}, 'ram': {'usage_percent': 5.3, 'used_gb': 0.43, 'total_gb': 8.0, 'available_gb': 7.57}, 'battery': {'has_battery': False, 'percent': 100, 'power_plugged': True, 'status_text': 'Desktop / Connected to direct AC po",
+        "confirmed_injected": false
+      },
+      "test_reference": "test_action_operations.py (id), test_heal_intelligence.py (name)"
+    },
+    {
+      "id": "op.system.health",
+      "name": "system health",
+      "source": "operation",
+      "category": "system",
+      "module": "core.intelligence.operations",
+      "status": "VERIFIED",
+      "status_reason": "real handler execution with validated result",
+      "impact": "unknown",
+      "impact_reason": "no impact class recorded",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read",
+        "system"
+      ],
+      "confirm_always": false,
+      "schema_properties": [],
+      "import_check": "",
+      "execution": {
+        "args": {},
+        "kind": "read_only",
+        "note": "re-run of the Phase II allowlist",
+        "ok": true,
+        "verified": true,
+        "risk": "safe",
+        "latency": 0.506,
+        "error": "",
+        "text": "{\"cpu_usage_percent\": 0.0, \"ram_usage_percent\": 5.3, \"ram_used_gb\": 0.43, \"ram_total_gb\": 8.0, \"disk_usage_percent\": 0.1, \"battery\": null, \"top_processes_by_ram\": [{\"pid\": 2807, \"memory_percent\": 4.99267578125, \"name\": \"python\", \"cpu_percent\": 0.0}, {\"pid\": 2798, \"memory_percent\": 0.3155231475830078",
+        "result_preview": "{'cpu_usage_percent': 0.0, 'ram_usage_percent': 5.3, 'ram_used_gb': 0.43, 'ram_total_gb': 8.0, 'disk_usage_percent': 0.1, 'battery': None, 'top_processes_by_ram': [{'pid': 2807, 'memory_percent': 4.99267578125, 'name': 'python', 'cpu_percent': 0.0}, {'pid': 2798, 'memory_percent': 0.3155231475830078",
+        "confirmed_injected": false
+      },
+      "test_reference": "test_action_operations.py (id), test_heal_intelligence.py (name), test_net_sentinel.py (name), test_security_hardening.py (name)"
+    },
+    {
+      "id": "op.system.metrics",
+      "name": "system metrics",
+      "source": "operation",
+      "category": "system",
+      "module": "core.intelligence.operations",
+      "status": "VERIFIED",
+      "status_reason": "real handler execution with validated result",
+      "impact": "unknown",
+      "impact_reason": "no impact class recorded",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read",
+        "system"
+      ],
+      "confirm_always": false,
+      "schema_properties": [],
+      "import_check": "",
+      "execution": {
+        "args": {},
+        "kind": "read_only",
+        "note": "re-run of the Phase II allowlist",
+        "ok": true,
+        "verified": true,
+        "risk": "safe",
+        "latency": 0.205,
+        "error": "",
+        "text": "{\"cpu_percent\": 0.0, \"ram_percent\": 5.3, \"ram_used_gb\": 0.4, \"ram_total_gb\": 8.0, \"cpu_temp_c\": null, \"gpu_percent\": null, \"uptime\": \"0h 22m\", \"process_count\": 18}",
+        "result_preview": "{'cpu_percent': 0.0, 'ram_percent': 5.3, 'ram_used_gb': 0.4, 'ram_total_gb': 8.0, 'cpu_temp_c': None, 'gpu_percent': None, 'uptime': '0h 22m', 'process_count': 18}",
+        "confirmed_injected": false
+      },
+      "test_reference": "test_action_operations.py (id), test_space_cleaner.py (name)"
+    },
+    {
+      "id": "op.system.storage",
+      "name": "storage status",
+      "source": "operation",
+      "category": "system",
+      "module": "core.intelligence.operations",
+      "status": "VERIFIED",
+      "status_reason": "real handler execution with validated result",
+      "impact": "unknown",
+      "impact_reason": "no impact class recorded",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read",
+        "system"
+      ],
+      "confirm_always": false,
+      "schema_properties": [],
+      "import_check": "",
+      "execution": {
+        "args": {},
+        "kind": "read_only",
+        "note": "re-run of the Phase II allowlist",
+        "ok": true,
+        "verified": true,
+        "risk": "safe",
+        "latency": 0.001,
+        "error": "",
+        "text": "[]",
+        "result_preview": "[]",
+        "confirmed_injected": false
+      },
+      "test_reference": "test_action_operations.py (id), test_space_cleaner.py (name)"
+    },
+    {
+      "id": "op.system.top_processes",
+      "name": "top processes",
+      "source": "operation",
+      "category": "system",
+      "module": "core.intelligence.operations",
+      "status": "VERIFIED",
+      "status_reason": "real handler execution with validated result",
+      "impact": "unknown",
+      "impact_reason": "no impact class recorded",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read",
+        "system"
+      ],
+      "confirm_always": false,
+      "schema_properties": [
+        "limit",
+        "sort_by"
+      ],
+      "import_check": "",
+      "execution": {
+        "args": {},
+        "kind": "read_only",
+        "note": "re-run of the Phase II allowlist",
+        "ok": true,
+        "verified": true,
+        "risk": "safe",
+        "latency": 0.004,
+        "error": "",
+        "text": "[{\"display_name\": \"python\", \"pids\": [2807], \"total_memory_bytes\": 428867584, \"total_cpu_percent\": 4.8, \"instance_count\": 1, \"memory_mb\": 409.0, \"memory_gb\": 0.4, \"memory_percent\": 5.0}, {\"display_name\": \"python3\", \"pids\": [27, 2796, 2797, 2798], \"total_memory_bytes\": 88317952, \"total_cpu_percent\": 0",
+        "result_preview": "[{'display_name': 'python', 'pids': [2807], 'total_memory_bytes': 428867584, 'total_cpu_percent': 4.8, 'instance_count': 1, 'memory_mb': 409.0, 'memory_gb': 0.4, 'memory_percent': 5.0}, {'display_name': 'python3', 'pids': [27, 2796, 2797, 2798], 'total_memory_bytes': 88317952, 'total_cpu_percent': 0",
+        "confirmed_injected": false
+      },
+      "test_reference": "test_action_operations.py (id)"
+    },
+    {
+      "id": "op.weather.current",
+      "name": "live weather",
+      "source": "operation",
+      "category": "weather",
+      "module": "core.intelligence.operations",
+      "status": "VERIFIED",
+      "status_reason": "real handler execution with validated result",
+      "impact": "unknown",
+      "impact_reason": "no impact class recorded",
+      "available": true,
+      "availability_detail": "",
+      "permissions": [
+        "read",
+        "network"
+      ],
+      "confirm_always": false,
+      "schema_properties": [
+        "city"
+      ],
+      "import_check": "",
+      "execution": {
+        "args": {
+          "city": "London"
+        },
+        "kind": "live_network",
+        "note": "re-run of the Phase II allowlist",
+        "ok": true,
+        "verified": true,
+        "risk": "safe",
+        "latency": 0.39,
+        "error": "",
+        "text": "{\"status\": \"success\", \"city\": \"London\", \"temp_c\": 7, \"condition\": \"Patchy rain nearby\", \"humidity\": \"84%\", \"wind\": \"9 km/h\", \"feels_like\": 6, \"summary\": \"7°C, Patchy rain nearby in London\"}",
+        "result_preview": "{'status': 'success', 'city': 'London', 'temp_c': 7, 'condition': 'Patchy rain nearby', 'humidity': '84%', 'wind': '9 km/h', 'feels_like': 6, 'summary': '7°C, Patchy rain nearby in London'}",
+        "confirmed_injected": false
+      },
+      "test_reference": "test_ai_evolution.py (name), test_autonomous_evolution.py (name), test_flowstate.py (name), test_intent_dispatcher.py (name)"
+    },
+    {
+      "id": "op.google.workspace",
+      "name": "Google Workspace",
+      "source": "operation",
+      "category": "workspace",
+      "module": "core.intelligence.operations",
+      "status": "UNAVAILABLE",
+      "status_reason": "Google Workspace is not signed in",
+      "impact": "unknown",
+      "impact_reason": "no impact class recorded",
+      "available": false,
+      "availability_detail": "Google Workspace is not signed in",
+      "permissions": [
+        "read",
+        "network"
+      ],
+      "confirm_always": false,
+      "schema_properties": [
+        "action",
+        "max_results",
+        "query",
+        "service"
+      ],
+      "import_check": "",
+      "execution": null,
+      "test_reference": "conftest.py (name), test_action_operations.py (id), test_ai_evolution.py (name), test_evolution_lab.py (name)"
+    }
+  ],
+  "executions": {
+    "ai.status": {
+      "args": {},
+      "kind": "read_only",
+      "note": "re-run of the Phase II allowlist",
+      "ok": true,
+      "verified": true,
+      "risk": "safe",
+      "latency": 0.04,
+      "error": "",
+      "text": "{\"engine\": {\"kind\": \"gemini\", \"label\": \"Gemini Live\", \"detail\": \"the Live API holds the conversation\"}, \"settings\": {\"mode\": \"gemini\", \"pipeline\": {}, \"sidecar\": \"\", \"coding\": \"\", \"gemini_key\": false, \"error\": \"\"}, \"routing\": {\"engine\": {\"kind\": \"gemini\", \"label\": \"Gemini Live\", \"detail\": \"the Live ",
+      "result_preview": "{'engine': {'kind': 'gemini', 'label': 'Gemini Live', 'detail': 'the Live API holds the conversation'}, 'settings': {'mode': 'gemini', 'pipeline': {}, 'sidecar': '', 'coding': '', 'gemini_key': False, 'error': ''}, 'routing': {'engine': {'kind': 'gemini', 'label': 'Gemini Live', 'detail': 'the Live ",
+      "confirmed_injected": false
+    },
+    "ai.routing": {
+      "args": {},
+      "kind": "read_only",
+      "note": "re-run of the Phase II allowlist",
+      "ok": true,
+      "verified": true,
+      "risk": "safe",
+      "latency": 0.001,
+      "error": "",
+      "text": "{\"engine\": {\"kind\": \"gemini\", \"label\": \"Gemini Live\", \"detail\": \"the Live API holds the conversation\"}, \"settings\": {\"mode\": \"gemini\", \"pipeline\": {}, \"sidecar\": \"\", \"coding\": \"\", \"gemini_key\": false, \"error\": \"\"}, \"sidecar\": \"\", \"coding\": \"\", \"local_available\": [{\"id\": \"openai_compat\", \"kind\": \"llm",
+      "result_preview": "{'engine': {'kind': 'gemini', 'label': 'Gemini Live', 'detail': 'the Live API holds the conversation'}, 'settings': {'mode': 'gemini', 'pipeline': {}, 'sidecar': '', 'coding': '', 'gemini_key': False, 'error': ''}, 'sidecar': '', 'coding': '', 'local_available': [{'id': 'openai_compat', 'kind': 'llm",
+      "confirmed_injected": false
+    },
+    "security.status": {
+      "args": {},
+      "kind": "read_only",
+      "note": "re-run of the Phase II allowlist",
+      "ok": true,
+      "verified": true,
+      "risk": "safe",
+      "latency": 0.018,
+      "error": "",
+      "text": "{\"security\": {\"available\": true, \"engine\": \"omega-native\", \"version\": \"2.0\", \"policy_source\": \"/workspace/chats/7f8764866423e16fd4b2722a/config/security_policy.json\", \"policy_display\": \"config/security_policy.json\", \"policy\": {\"mode\": \"project-policy\", \"allow_file_writes\": true, \"allow_network\": tru",
+      "result_preview": "{'security': {'available': True, 'engine': 'omega-native', 'version': '2.0', 'policy_source': '/workspace/chats/7f8764866423e16fd4b2722a/config/security_policy.json', 'policy_display': 'config/security_policy.json', 'policy': {'mode': 'project-policy', 'allow_file_writes': True, 'allow_network': Tru",
+      "confirmed_injected": false
+    },
+    "security.audit": {
+      "args": {
+        "limit": 5
+      },
+      "kind": "read_only",
+      "note": "re-run of the Phase II allowlist",
+      "ok": true,
+      "verified": true,
+      "risk": "safe",
+      "latency": 0.002,
+      "error": "",
+      "text": "[{\"approval_ref\": \"\", \"at\": 1796969246.0923653, \"at_iso\": \"2026-12-11T06:07:26Z\", \"decision\": \"deny\", \"engine\": \"capability_registry\", \"evidence\": {\"outcome\": \"permission denied\", \"risk\": \"confirm\", \"source\": \"device\"}, \"mac\": \"6a44d66cf05ec896958d9c3b4146c122e1a575a0f2eb8b8405a6020239ca060f\", \"oper",
+      "result_preview": "[{'approval_ref': '', 'at': 1796969246.0923653, 'at_iso': '2026-12-11T06:07:26Z', 'decision': 'deny', 'engine': 'capability_registry', 'evidence': {'outcome': 'permission denied', 'risk': 'confirm', 'source': 'device'}, 'mac': '6a44d66cf05ec896958d9c3b4146c122e1a575a0f2eb8b8405a6020239ca060f', 'oper",
+      "confirmed_injected": false
+    },
+    "security.audit.verify": {
+      "args": {},
+      "kind": "read_only",
+      "note": "re-run of the Phase II allowlist",
+      "ok": true,
+      "verified": true,
+      "risk": "safe",
+      "latency": 0.018,
+      "error": "",
+      "text": "{\"ok\": true, \"reason\": \"verified\", \"segments\": 1, \"records\": 555}",
+      "result_preview": "{'ok': True, 'reason': 'verified', 'segments': 1, 'records': 555}",
+      "confirmed_injected": false
+    },
+    "memory.recall": {
+      "args": {
+        "query": "audit probe"
+      },
+      "kind": "read_only",
+      "note": "re-run of the Phase II allowlist",
+      "ok": true,
+      "verified": true,
+      "risk": "safe",
+      "latency": 0.003,
+      "error": "",
+      "text": "Stored facts matching 'audit probe':\nnotes/phase f test key: integration probe",
+      "result_preview": "Stored facts matching 'audit probe':\nnotes/phase f test key: integration probe",
+      "confirmed_injected": false
+    },
+    "memory.list": {
+      "args": {
+        "limit": 5
+      },
+      "kind": "read_only",
+      "note": "re-run of the Phase II allowlist",
+      "ok": true,
+      "verified": true,
+      "risk": "safe",
+      "latency": 0.002,
+      "error": "",
+      "text": "[{\"category\": \"notes\", \"key\": \"phase_f_test_key\", \"value\": \"integration probe\", \"updated\": \"2026-12-10\"}]",
+      "result_preview": "[{'category': 'notes', 'key': 'phase_f_test_key', 'value': 'integration probe', 'updated': '2026-12-10'}]",
+      "confirmed_injected": false
+    },
+    "backup.status": {
+      "args": {},
+      "kind": "read_only",
+      "note": "re-run of the Phase II allowlist",
+      "ok": true,
+      "verified": true,
+      "risk": "safe",
+      "latency": 0.01,
+      "error": "",
+      "text": "{\"root\": \"/workspace/homes/7f8764866423e16fd4b2722a/OmegaNexusPrime/backups/self_backup\", \"count\": 3, \"max_backups\": 10, \"total_bytes\": 1670571, \"newest\": {\"backup_id\": \"20261211T060724Z-349acf03\", \"label\": \"phase-iii-probe\", \"created_at\": 1796969244.7042055, \"created_iso\": \"2026-12-11T06:07:24Z\", \"",
+      "result_preview": "{'root': '/workspace/homes/7f8764866423e16fd4b2722a/OmegaNexusPrime/backups/self_backup', 'count': 3, 'max_backups': 10, 'total_bytes': 1670571, 'newest': {'backup_id': '20261211T060724Z-349acf03', 'label': 'phase-iii-probe', 'created_at': 1796969244.7042055, 'created_iso': '2026-12-11T06:07:24Z', '",
+      "confirmed_injected": false
+    },
+    "backup.list": {
+      "args": {
+        "limit": 5
+      },
+      "kind": "read_only",
+      "note": "re-run of the Phase II allowlist",
+      "ok": true,
+      "verified": true,
+      "risk": "safe",
+      "latency": 0.003,
+      "error": "",
+      "text": "[{\"backup_id\": \"20261211T060724Z-349acf03\", \"label\": \"phase-iii-probe\", \"created_at\": 1796969244.7042055, \"created_iso\": \"2026-12-11T06:07:24Z\", \"format_version\": 1, \"engine\": \"self_backup\", \"total_bytes\": 556857, \"file_count\": 24, \"entries\": [{\"relpath\": \"intelligence/__init__.py\", \"size\": 7551, \"s",
+      "result_preview": "[{'backup_id': '20261211T060724Z-349acf03', 'label': 'phase-iii-probe', 'created_at': 1796969244.7042055, 'created_iso': '2026-12-11T06:07:24Z', 'format_version': 1, 'engine': 'self_backup', 'total_bytes': 556857, 'file_count': 24, 'entries': [{'relpath': 'intelligence/__init__.py', 'size': 7551, 's",
+      "confirmed_injected": false
+    },
+    "models.local": {
+      "args": {},
+      "kind": "read_only",
+      "note": "re-run of the Phase II allowlist",
+      "ok": true,
+      "verified": true,
+      "risk": "safe",
+      "latency": 0.005,
+      "error": "",
+      "text": "{\"online\": false, \"active_model\": \"qwen2.5:3b\", \"offline_mode\": false, \"installed\": []}",
+      "result_preview": "{'online': False, 'active_model': 'qwen2.5:3b', 'offline_mode': False, 'installed': []}",
+      "confirmed_injected": false
+    },
+    "agent.tasks": {
+      "args": {
+        "limit": 5
+      },
+      "kind": "read_only",
+      "note": "re-run of the Phase II allowlist",
+      "ok": true,
+      "verified": true,
+      "risk": "safe",
+      "latency": 0.002,
+      "error": "",
+      "text": "[]",
+      "result_preview": "[]",
+      "confirmed_injected": false
+    },
+    "skills.list": {
+      "args": {},
+      "kind": "read_only",
+      "note": "re-run of the Phase II allowlist",
+      "ok": true,
+      "verified": true,
+      "risk": "safe",
+      "latency": 0.001,
+      "error": "",
+      "text": "[{\"name\": \"security-auditor\", \"description\": \"Hardcoded secrets detection, OWASP Top 10 auditing, dependency CVE scanner, and safe API boundary analysis.\", \"path\": \"/workspace/chats/7f8764866423e16fd4b2722a/skills/security-auditor/SKILL.md\", \"metadata\": {\"name\": \"security-auditor\", \"description\": \"H",
+      "result_preview": "[{'name': 'security-auditor', 'description': 'Hardcoded secrets detection, OWASP Top 10 auditing, dependency CVE scanner, and safe API boundary analysis.', 'path': '/workspace/chats/7f8764866423e16fd4b2722a/skills/security-auditor/SKILL.md', 'metadata': {'name': 'security-auditor', 'description': 'H",
+      "confirmed_injected": false
+    },
+    "op.system.battery": {
+      "args": {},
+      "kind": "read_only",
+      "note": "re-run of the Phase II allowlist",
+      "ok": true,
+      "verified": true,
+      "risk": "safe",
+      "latency": 0.001,
+      "error": "",
+      "text": "{\"has_battery\": false, \"percent\": 100, \"power_plugged\": true, \"status_text\": \"Desktop / Connected to direct AC power (No battery detected)\", \"secs_left\": -1}",
+      "result_preview": "{'has_battery': False, 'percent': 100, 'power_plugged': True, 'status_text': 'Desktop / Connected to direct AC power (No battery detected)', 'secs_left': -1}",
+      "confirmed_injected": false
+    },
+    "op.system.diagnostics": {
+      "args": {},
+      "kind": "read_only",
+      "note": "re-run of the Phase II allowlist",
+      "ok": true,
+      "verified": true,
+      "risk": "safe",
+      "latency": 0.211,
+      "error": "",
+      "text": "{\"cpu\": {\"usage_percent\": 3.7, \"logical_cores\": 4, \"physical_cores\": 4, \"temp_c\": null}, \"ram\": {\"usage_percent\": 5.3, \"used_gb\": 0.43, \"total_gb\": 8.0, \"available_gb\": 7.57}, \"battery\": {\"has_battery\": false, \"percent\": 100, \"power_plugged\": true, \"status_text\": \"Desktop / Connected to direct AC po",
+      "result_preview": "{'cpu': {'usage_percent': 3.7, 'logical_cores': 4, 'physical_cores': 4, 'temp_c': None}, 'ram': {'usage_percent': 5.3, 'used_gb': 0.43, 'total_gb': 8.0, 'available_gb': 7.57}, 'battery': {'has_battery': False, 'percent': 100, 'power_plugged': True, 'status_text': 'Desktop / Connected to direct AC po",
+      "confirmed_injected": false
+    },
+    "op.system.health": {
+      "args": {},
+      "kind": "read_only",
+      "note": "re-run of the Phase II allowlist",
+      "ok": true,
+      "verified": true,
+      "risk": "safe",
+      "latency": 0.506,
+      "error": "",
+      "text": "{\"cpu_usage_percent\": 0.0, \"ram_usage_percent\": 5.3, \"ram_used_gb\": 0.43, \"ram_total_gb\": 8.0, \"disk_usage_percent\": 0.1, \"battery\": null, \"top_processes_by_ram\": [{\"pid\": 2807, \"memory_percent\": 4.99267578125, \"name\": \"python\", \"cpu_percent\": 0.0}, {\"pid\": 2798, \"memory_percent\": 0.3155231475830078",
+      "result_preview": "{'cpu_usage_percent': 0.0, 'ram_usage_percent': 5.3, 'ram_used_gb': 0.43, 'ram_total_gb': 8.0, 'disk_usage_percent': 0.1, 'battery': None, 'top_processes_by_ram': [{'pid': 2807, 'memory_percent': 4.99267578125, 'name': 'python', 'cpu_percent': 0.0}, {'pid': 2798, 'memory_percent': 0.3155231475830078",
+      "confirmed_injected": false
+    },
+    "op.system.metrics": {
+      "args": {},
+      "kind": "read_only",
+      "note": "re-run of the Phase II allowlist",
+      "ok": true,
+      "verified": true,
+      "risk": "safe",
+      "latency": 0.205,
+      "error": "",
+      "text": "{\"cpu_percent\": 0.0, \"ram_percent\": 5.3, \"ram_used_gb\": 0.4, \"ram_total_gb\": 8.0, \"cpu_temp_c\": null, \"gpu_percent\": null, \"uptime\": \"0h 22m\", \"process_count\": 18}",
+      "result_preview": "{'cpu_percent': 0.0, 'ram_percent': 5.3, 'ram_used_gb': 0.4, 'ram_total_gb': 8.0, 'cpu_temp_c': None, 'gpu_percent': None, 'uptime': '0h 22m', 'process_count': 18}",
+      "confirmed_injected": false
+    },
+    "op.system.storage": {
+      "args": {},
+      "kind": "read_only",
+      "note": "re-run of the Phase II allowlist",
+      "ok": true,
+      "verified": true,
+      "risk": "safe",
+      "latency": 0.001,
+      "error": "",
+      "text": "[]",
+      "result_preview": "[]",
+      "confirmed_injected": false
+    },
+    "op.system.top_processes": {
+      "args": {},
+      "kind": "read_only",
+      "note": "re-run of the Phase II allowlist",
+      "ok": true,
+      "verified": true,
+      "risk": "safe",
+      "latency": 0.004,
+      "error": "",
+      "text": "[{\"display_name\": \"python\", \"pids\": [2807], \"total_memory_bytes\": 428867584, \"total_cpu_percent\": 4.8, \"instance_count\": 1, \"memory_mb\": 409.0, \"memory_gb\": 0.4, \"memory_percent\": 5.0}, {\"display_name\": \"python3\", \"pids\": [27, 2796, 2797, 2798], \"total_memory_bytes\": 88317952, \"total_cpu_percent\": 0",
+      "result_preview": "[{'display_name': 'python', 'pids': [2807], 'total_memory_bytes': 428867584, 'total_cpu_percent': 4.8, 'instance_count': 1, 'memory_mb': 409.0, 'memory_gb': 0.4, 'memory_percent': 5.0}, {'display_name': 'python3', 'pids': [27, 2796, 2797, 2798], 'total_memory_bytes': 88317952, 'total_cpu_percent': 0",
+      "confirmed_injected": false
+    },
+    "op.monitor.list": {
+      "args": {},
+      "kind": "read_only",
+      "note": "re-run of the Phase II allowlist",
+      "ok": true,
+      "verified": true,
+      "risk": "safe",
+      "latency": 0.001,
+      "error": "",
+      "text": "[]",
+      "result_preview": "[]",
+      "confirmed_injected": false
+    },
+    "op.calendar.upcoming": {
+      "args": {},
+      "kind": "read_only",
+      "note": "re-run of the Phase II allowlist",
+      "ok": true,
+      "verified": true,
+      "risk": "safe",
+      "latency": 0.001,
+      "error": "",
+      "text": "You have no upcoming events on your calendar.",
+      "result_preview": "You have no upcoming events on your calendar.",
+      "confirmed_injected": false
+    },
+    "tool.action.file_controller": {
+      "args": {
+        "action": "list",
+        "path": "."
+      },
+      "kind": "read_only",
+      "note": "re-run of the Phase II allowlist",
+      "ok": true,
+      "verified": true,
+      "risk": "safe",
+      "latency": 0.003,
+      "error": "",
+      "text": "Contents of / (95 items):\n📄 AGENTS.md (5.1 KB)\n📄 CHANGELOG.md (8.5 KB)\n📄 CODE_OF_CONDUCT.md (1.1 KB)\n📄 CONTRIBUTING.md (11.0 KB)\n📁 OMEGA_NEXUS_PRIME_DESKTOP/\n📄 PRIVACY_POLICY.md (2.6 KB)\n📄 README-usage.md (5.0 KB)\n📄 README.md (15.0 KB)\n📄 SECURITY.md (5.8 KB)\n📄 TRADEMARK.md (1.1 KB)\n📁 __pycache__/\n📁 ",
+      "result_preview": "Contents of / (95 items):\n📄 AGENTS.md (5.1 KB)\n📄 CHANGELOG.md (8.5 KB)\n📄 CODE_OF_CONDUCT.md (1.1 KB)\n📄 CONTRIBUTING.md (11.0 KB)\n📁 OMEGA_NEXUS_PRIME_DESKTOP/\n📄 PRIVACY_POLICY.md (2.6 KB)\n📄 README-usage.md (5.0 KB)\n📄 README.md (15.0 KB)\n📄 SECURITY.md (5.8 KB)\n📄 TRADEMARK.md (1.1 KB)\n📁 __pycache__/\n📁 ",
+      "confirmed_injected": false
+    },
+    "op.docs.word": {
+      "args": {
+        "title": "Phase II audit",
+        "content": "Generated by the audit.",
+        "output_path": "/workspace/chats/7f8764866423e16fd4b2722a/tools/phase_ii_evidence/generated/audit.docx"
+      },
+      "kind": "document_write",
+      "note": "re-run of the Phase II allowlist",
+      "ok": true,
+      "verified": true,
+      "risk": "safe",
+      "latency": 0.142,
+      "error": "",
+      "text": "Word document created: /workspace/chats/7f8764866423e16fd4b2722a/tools/phase_ii_evidence/generated/audit.docx",
+      "result_preview": "Word document created: /workspace/chats/7f8764866423e16fd4b2722a/tools/phase_ii_evidence/generated/audit.docx",
+      "confirmed_injected": false
+    },
+    "op.docs.pdf": {
+      "args": {
+        "title": "Phase II audit",
+        "content": "Generated by the audit.",
+        "output_path": "/workspace/chats/7f8764866423e16fd4b2722a/tools/phase_ii_evidence/generated/audit.pdf"
+      },
+      "kind": "document_write",
+      "note": "re-run of the Phase II allowlist",
+      "ok": true,
+      "verified": true,
+      "risk": "safe",
+      "latency": 0.174,
+      "error": "",
+      "text": "PDF created: /workspace/chats/7f8764866423e16fd4b2722a/tools/phase_ii_evidence/generated/audit.pdf",
+      "result_preview": "PDF created: /workspace/chats/7f8764866423e16fd4b2722a/tools/phase_ii_evidence/generated/audit.pdf",
+      "confirmed_injected": false
+    },
+    "op.docs.spreadsheet": {
+      "args": {
+        "title": "Phase II audit",
+        "output_path": "/workspace/chats/7f8764866423e16fd4b2722a/tools/phase_ii_evidence/generated/audit.xlsx"
+      },
+      "kind": "document_write",
+      "note": "re-run of the Phase II allowlist",
+      "ok": true,
+      "verified": true,
+      "risk": "safe",
+      "latency": 0.18,
+      "error": "",
+      "text": "Spreadsheet created: /workspace/chats/7f8764866423e16fd4b2722a/tools/phase_ii_evidence/generated/audit.xlsx",
+      "result_preview": "Spreadsheet created: /workspace/chats/7f8764866423e16fd4b2722a/tools/phase_ii_evidence/generated/audit.xlsx",
+      "confirmed_injected": false
+    },
+    "op.docs.presentation": {
+      "args": {
+        "title": "Phase II audit",
+        "output_path": "/workspace/chats/7f8764866423e16fd4b2722a/tools/phase_ii_evidence/generated/audit.pptx"
+      },
+      "kind": "document_write",
+      "note": "re-run of the Phase II allowlist",
+      "ok": true,
+      "verified": true,
+      "risk": "safe",
+      "latency": 0.028,
+      "error": "",
+      "text": "Presentation created: /workspace/chats/7f8764866423e16fd4b2722a/tools/phase_ii_evidence/generated/audit.pptx",
+      "result_preview": "Presentation created: /workspace/chats/7f8764866423e16fd4b2722a/tools/phase_ii_evidence/generated/audit.pptx",
+      "confirmed_injected": false
+    },
+    "op.weather.current": {
+      "args": {
+        "city": "London"
+      },
+      "kind": "live_network",
+      "note": "re-run of the Phase II allowlist",
+      "ok": true,
+      "verified": true,
+      "risk": "safe",
+      "latency": 0.39,
+      "error": "",
+      "text": "{\"status\": \"success\", \"city\": \"London\", \"temp_c\": 7, \"condition\": \"Patchy rain nearby\", \"humidity\": \"84%\", \"wind\": \"9 km/h\", \"feels_like\": 6, \"summary\": \"7°C, Patchy rain nearby in London\"}",
+      "result_preview": "{'status': 'success', 'city': 'London', 'temp_c': 7, 'condition': 'Patchy rain nearby', 'humidity': '84%', 'wind': '9 km/h', 'feels_like': 6, 'summary': '7°C, Patchy rain nearby in London'}",
+      "confirmed_injected": false
+    },
+    "op.geo.iss": {
+      "args": {},
+      "kind": "live_network",
+      "note": "re-run of the Phase II allowlist",
+      "ok": true,
+      "verified": true,
+      "risk": "safe",
+      "latency": 1.764,
+      "error": "",
+      "text": "{\"name\": \"International Space Station (ISS)\", \"lat\": -18.2968, \"lon\": -43.2995, \"altitude_km\": 425.9, \"altitude_miles\": 264.6, \"velocity_kmh\": 27554.3, \"velocity_mph\": 17121.4, \"visibility\": \"eclipsed\", \"timestamp\": 1796969277}",
+      "result_preview": "{'name': 'International Space Station (ISS)', 'lat': -18.2968, 'lon': -43.2995, 'altitude_km': 425.9, 'altitude_miles': 264.6, 'velocity_kmh': 27554.3, 'velocity_mph': 17121.4, 'visibility': 'eclipsed', 'timestamp': 1796969277}",
+      "confirmed_injected": false
+    },
+    "op.geo.earthquakes": {
+      "args": {
+        "min_magnitude": 4.5
+      },
+      "kind": "live_network",
+      "note": "re-run of the Phase II allowlist",
+      "ok": true,
+      "verified": true,
+      "risk": "safe",
+      "latency": 0.03,
+      "error": "",
+      "text": "[{\"id\": \"aka2026yltogv\", \"place\": \"8 km NNW of Minto, Alaska\", \"magnitude\": 5.2, \"lat\": 65.228, \"lon\": -149.4, \"depth_km\": 5.0, \"time\": 1796965244616, \"url\": \"https://earthquake.usgs.gov/earthquakes/eventpage/aka2026yltogv\"}, {\"id\": \"us6000uhhj\", \"place\": \"Pulau Pulau Tanimbar, Indonesia\", \"magnitud",
+      "result_preview": "[{'id': 'aka2026yltogv', 'place': '8 km NNW of Minto, Alaska', 'magnitude': 5.2, 'lat': 65.228, 'lon': -149.4, 'depth_km': 5.0, 'time': 1796965244616, 'url': 'https://earthquake.usgs.gov/earthquakes/eventpage/aka2026yltogv'}, {'id': 'us6000uhhj', 'place': 'Pulau Pulau Tanimbar, Indonesia', 'magnitud",
+      "confirmed_injected": false
+    },
+    "ai.capabilities": {
+      "args": {},
+      "kind": "read_only",
+      "note": "",
+      "ok": true,
+      "verified": true,
+      "risk": "safe",
+      "latency": 0.001,
+      "error": "",
+      "text": "[{\"id\": \"tool.action.background_tasks\", \"name\": \"background tasks\", \"description\": \"Long work that runs in the background on this computer while the conversation carries on: real research, reading and comparing many sources, writing a report, working through a list. For a quick answer the user is wa",
+      "result_preview": "[{'id': 'tool.action.background_tasks', 'name': 'background tasks', 'description': \"Long work that runs in the background on this computer while the conversation carries on: real research, reading and comparing many sources, writing a report, working through a list. For a quick answer the user is wa",
+      "confirmed_injected": false
+    },
+    "tool.action.background_tasks": {
+      "args": {
+        "action": "list"
+      },
+      "kind": "read_only",
+      "note": "",
+      "ok": true,
+      "verified": true,
+      "risk": "safe",
+      "latency": 0.003,
+      "error": "",
+      "text": "No background tasks yet.",
+      "result_preview": "No background tasks yet.",
+      "confirmed_injected": false
+    },
+    "tool.action.file_processor": {
+      "args": {
+        "action": "convert",
+        "file_path": "/workspace/chats/7f8764866423e16fd4b2722a/tools/phase_iii_evidence/generated/probe.png",
+        "format": "jpg"
+      },
+      "kind": "reversible_write",
+      "note": "converts a 64x48 test image inside the evidence folder",
+      "ok": true,
+      "verified": true,
+      "risk": "safe",
+      "latency": 0.017,
+      "error": "",
+      "text": "<<<UNTRUSTED source=filepng>>>\nConverted to JPG. Saved: probe_converted.jpg\n<<<END UNTRUSTED>>>",
+      "result_preview": "<<<UNTRUSTED source=filepng>>>\nConverted to JPG. Saved: probe_converted.jpg\n<<<END UNTRUSTED>>>",
+      "confirmed_injected": false
+    },
+    "agent.task.status": {
+      "args": {
+        "task_id": "phase-iii-probe"
+      },
+      "kind": "precondition",
+      "note": "must refuse an unknown task id",
+      "ok": false,
+      "verified": false,
+      "risk": "safe",
+      "latency": 0.002,
+      "error": "there is no task with that id",
+      "text": "",
+      "result_preview": "{'ok': False, 'error': 'there is no task with that id'}",
+      "confirmed_injected": false
+    },
+    "agent.task.cancel": {
+      "args": {
+        "task_id": "phase-iii-probe"
+      },
+      "kind": "precondition",
+      "note": "must refuse an unknown task id",
+      "ok": false,
+      "verified": false,
+      "risk": "safe",
+      "latency": 0.001,
+      "error": "the task could not be cancelled",
+      "text": "",
+      "result_preview": "{'cancelled': False}",
+      "confirmed_injected": false
+    },
+    "tool.plugin.bangla": {
+      "args": {},
+      "kind": "read_only",
+      "note": "returns a text line; no arguments, no side effect",
+      "ok": true,
+      "verified": true,
+      "risk": "safe",
+      "latency": 0.002,
+      "error": "",
+      "text": "ঠিক আছে, বাকি সব কথা আমি বাংলায় বলব। যেকোনো প্রশ্ন করুন, আমি বাংলায় উত্তর দেব।",
+      "result_preview": "ঠিক আছে, বাকি সব কথা আমি বাংলায় বলব। যেকোনো প্রশ্ন করুন, আমি বাংলায় উত্তর দেব।",
+      "confirmed_injected": false
+    },
+    "tool.action.routines": {
+      "args": {
+        "action": "list"
+      },
+      "kind": "read_only",
+      "note": "reads the routine list; needs the live voice session",
+      "ok": true,
+      "verified": true,
+      "risk": "safe",
+      "latency": 0.002,
+      "error": "",
+      "text": "status=failed action=routines reason=\"routines are not running in this session\" -- This did NOT happen. Tell the user so in their own language, with the reason. Do not claim any part of it succeeded.",
+      "result_preview": "status=failed action=routines reason=\"routines are not running in this session\" -- This did NOT happen. Tell the user so in their own language, with the reason. Do not claim any part of it succeeded.",
+      "confirmed_injected": false
+    },
+    "tool.action.reminder": {
+      "args": {
+        "message": "audit probe",
+        "date": "2030-01-01",
+        "time": "23:59"
+      },
+      "kind": "environment",
+      "note": "runs the real scheduler path; needs systemd-run, at or schtasks",
+      "ok": true,
+      "verified": true,
+      "risk": "safe",
+      "latency": 0.008,
+      "error": "",
+      "text": "system error: I couldn't register the reminder with the system scheduler.",
+      "result_preview": "system error: I couldn't register the reminder with the system scheduler.",
+      "confirmed_injected": false
+    },
+    "backup.create": {
+      "args": {
+        "sources": [
+          "core/intelligence"
+        ],
+        "label": "phase-iii-probe"
+      },
+      "kind": "reversible_write",
+      "note": "archive of a code folder; the new archive is removed afterwards",
+      "ok": true,
+      "verified": true,
+      "risk": "safe",
+      "latency": 0.023,
+      "error": "",
+      "text": "{\"backup_id\": \"20261211T060757Z-851d4233\", \"label\": \"phase-iii-probe\", \"created_at\": 1796969277.9614444, \"created_iso\": \"2026-12-11T06:07:57Z\", \"format_version\": 1, \"engine\": \"self_backup\", \"total_bytes\": 556857, \"file_count\": 24, \"entries\": [{\"relpath\": \"intelligence/__init__.py\", \"size\": 7551, \"sh",
+      "result_preview": "{'backup_id': '20261211T060757Z-851d4233', 'label': 'phase-iii-probe', 'created_at': 1796969277.9614444, 'created_iso': '2026-12-11T06:07:57Z', 'format_version': 1, 'engine': 'self_backup', 'total_bytes': 556857, 'file_count': 24, 'entries': [{'relpath': 'intelligence/__init__.py', 'size': 7551, 'sh",
+      "confirmed_injected": true
+    },
+    "op.geo.geocode": {
+      "args": {
+        "location": "Dhaka"
+      },
+      "kind": "live_network",
+      "note": "",
+      "ok": true,
+      "verified": true,
+      "risk": "safe",
+      "latency": 0.401,
+      "error": "",
+      "text": "[23.7104, 90.40744, \"Dhaka, Bangladesh\"]",
+      "result_preview": "(23.7104, 90.40744, 'Dhaka, Bangladesh')",
+      "confirmed_injected": false
+    },
+    "op.geo.weather": {
+      "args": {
+        "latitude": 23.8103,
+        "longitude": 90.4125
+      },
+      "kind": "live_network",
+      "note": "",
+      "ok": true,
+      "verified": true,
+      "risk": "safe",
+      "latency": 0.072,
+      "error": "",
+      "text": "{\"temperature_c\": 24.3, \"temperature_f\": 75.7, \"humidity\": 51, \"wind_kmh\": 4.1, \"condition\": \"Clear Sky\", \"icon\": \"☀️\"}",
+      "result_preview": "{'temperature_c': 24.3, 'temperature_f': 75.7, 'humidity': 51, 'wind_kmh': 4.1, 'condition': 'Clear Sky', 'icon': '☀️'}",
+      "confirmed_injected": false
+    },
+    "op.geo.nearby": {
+      "args": {
+        "query": "hospital",
+        "location": "Dhaka"
+      },
+      "kind": "live_network",
+      "note": "",
+      "ok": true,
+      "verified": true,
+      "risk": "safe",
+      "latency": 8.694,
+      "error": "",
+      "text": "[{\"name\": \"Dhaka Central International Nursing College & Institute\", \"display_name\": \"Dhaka Central International Nursing College & Institute, 5/Ka, রিং রোড, টিক্কাপাড়া, জহুরী মহল্লা, শ্যামলী, মোহাম্মদপুর, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1207, বাংলাদেশ\", \"lat\": 23.77366, \"lon\": 90.36219, \"dista",
+      "result_preview": "[{'name': 'Dhaka Central International Nursing College & Institute', 'display_name': 'Dhaka Central International Nursing College & Institute, 5/Ka, রিং রোড, টিক্কাপাড়া, জহুরী মহল্লা, শ্যামলী, মোহাম্মদপুর, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1207, বাংলাদেশ', 'lat': 23.77366, 'lon': 90.36219, 'dista",
+      "confirmed_injected": false
+    },
+    "tool.action.web_search": {
+      "args": {
+        "query": "python 3.15 release notes"
+      },
+      "kind": "live_network",
+      "note": "",
+      "ok": true,
+      "verified": true,
+      "risk": "safe",
+      "latency": 0.173,
+      "error": "",
+      "text": "<<<UNTRUSTED source=web>>>\nNo results found for: python 3.15 release notes\n<<<END UNTRUSTED>>>",
+      "result_preview": "<<<UNTRUSTED source=web>>>\nNo results found for: python 3.15 release notes\n<<<END UNTRUSTED>>>",
+      "confirmed_injected": false
+    },
+    "memory.remember": {
+      "args": {
+        "key": "phase_iii_probe_1796969270",
+        "value": "temporary audit probe",
+        "category": "notes"
+      },
+      "kind": "reversible_write",
+      "note": "",
+      "ok": true,
+      "verified": true,
+      "risk": "safe",
+      "latency": 0.001,
+      "error": "",
+      "text": "Remembered: notes/phase_iii_probe_1796969270 = temporary audit probe",
+      "result_preview": "Remembered: notes/phase_iii_probe_1796969270 = temporary audit probe",
+      "confirmed_injected": false
+    },
+    "memory.forget": {
+      "args": {
+        "key": "phase_iii_probe_1796969270",
+        "category": "notes"
+      },
+      "kind": "reversible_write",
+      "note": "undo step of another probe",
+      "ok": true,
+      "verified": true,
+      "risk": "safe",
+      "latency": 0.001,
+      "error": "",
+      "text": "Forgotten: notes/phase_iii_probe_1796969270",
+      "result_preview": "Forgotten: notes/phase_iii_probe_1796969270",
+      "confirmed_injected": false
+    },
+    "op.monitor.add": {
+      "args": {
+        "topic": "phase iii audit probe"
+      },
+      "kind": "reversible_write",
+      "note": "",
+      "ok": true,
+      "verified": true,
+      "risk": "safe",
+      "latency": 0.001,
+      "error": "",
+      "text": "Now monitoring: phase iii audit probe",
+      "result_preview": "Now monitoring: phase iii audit probe",
+      "confirmed_injected": true
+    },
+    "op.monitor.remove": {
+      "args": {
+        "topic": "phase iii audit probe"
+      },
+      "kind": "reversible_write",
+      "note": "undo step of another probe",
+      "ok": true,
+      "verified": true,
+      "risk": "confirm",
+      "latency": 0.0,
+      "error": "",
+      "text": "Stopped monitoring: phase iii audit probe",
+      "result_preview": "Stopped monitoring: phase iii audit probe",
+      "confirmed_injected": false
+    },
+    "skill.api_mock_engine": {
+      "args": {
+        "query": "phase iii audit probe"
+      },
+      "kind": "read_only",
+      "note": "returns the skill protocol text",
+      "ok": true,
+      "verified": true,
+      "risk": "safe",
+      "latency": 0.0,
+      "error": "",
+      "text": "{\"success\": true, \"skill_name\": \"api-mock-engine\", \"description\": \"Rapid mock API server generation, synthetic test fixture creation, and client SDK synthesis.\", \"instructions\": \"# API Mock Engine & Synthetic Fixture Skill\\n\\n## Capabilities\\n1. **Mock API Servers**:\\n   - Spin up instant lightweigh",
+      "result_preview": "{'success': True, 'skill_name': 'api-mock-engine', 'description': 'Rapid mock API server generation, synthetic test fixture creation, and client SDK synthesis.', 'instructions': '# API Mock Engine & Synthetic Fixture Skill\\n\\n## Capabilities\\n1. **Mock API Servers**:\\n   - Spin up instant lightweigh",
+      "confirmed_injected": false
+    },
+    "skill.browser_automation": {
+      "args": {
+        "query": "phase iii audit probe"
+      },
+      "kind": "read_only",
+      "note": "returns the skill protocol text",
+      "ok": true,
+      "verified": true,
+      "risk": "safe",
+      "latency": 0.0,
+      "error": "",
+      "text": "{\"success\": true, \"skill_name\": \"browser-automation\", \"description\": \"Autonomous web browsing, Playwright automation, form filling, screenshot verification, and SPA web interaction.\", \"instructions\": \"# Autonomous Browser Automation Skill\\n\\n## Overview\\nControl modern web browsers using Playwright ",
+      "result_preview": "{'success': True, 'skill_name': 'browser-automation', 'description': 'Autonomous web browsing, Playwright automation, form filling, screenshot verification, and SPA web interaction.', 'instructions': \"# Autonomous Browser Automation Skill\\n\\n## Overview\\nControl modern web browsers using Playwright ",
+      "confirmed_injected": false
+    },
+    "skill.code_review": {
+      "args": {
+        "query": "phase iii audit probe"
+      },
+      "kind": "read_only",
+      "note": "returns the skill protocol text",
+      "ok": true,
+      "verified": true,
+      "risk": "safe",
+      "latency": 0.0,
+      "error": "",
+      "text": "{\"success\": true, \"skill_name\": \"code-review\", \"description\": \"Comprehensive automated code review, security vulnerability audit, and architectural sanity analysis.\", \"instructions\": \"# Code Review & Security Audit Skill\\n\\n## Overview\\nPerform a rigorous, senior-level code review focusing on:\\n1. *",
+      "result_preview": "{'success': True, 'skill_name': 'code-review', 'description': 'Comprehensive automated code review, security vulnerability audit, and architectural sanity analysis.', 'instructions': '# Code Review & Security Audit Skill\\n\\n## Overview\\nPerform a rigorous, senior-level code review focusing on:\\n1. *",
+      "confirmed_injected": false
+    },
+    "skill.database_architect": {
+      "args": {
+        "query": "phase iii audit probe"
+      },
+      "kind": "read_only",
+      "note": "returns the skill protocol text",
+      "ok": true,
+      "verified": true,
+      "risk": "safe",
+      "latency": 0.0,
+      "error": "",
+      "text": "{\"success\": true, \"skill_name\": \"database-architect\", \"description\": \"SQL & NoSQL database schema design, migrations, index optimization, and relational modeling.\", \"instructions\": \"# Database Architect Skill\\n\\n## Capabilities\\n1. **Schema Design**:\\n   - Normalize to 3NF where appropriate; denorma",
+      "result_preview": "{'success': True, 'skill_name': 'database-architect', 'description': 'SQL & NoSQL database schema design, migrations, index optimization, and relational modeling.', 'instructions': '# Database Architect Skill\\n\\n## Capabilities\\n1. **Schema Design**:\\n   - Normalize to 3NF where appropriate; denorma",
+      "confirmed_injected": false
+    },
+    "skill.docker_devops": {
+      "args": {
+        "query": "phase iii audit probe"
+      },
+      "kind": "read_only",
+      "note": "returns the skill protocol text",
+      "ok": true,
+      "verified": true,
+      "risk": "safe",
+      "latency": 0.0,
+      "error": "",
+      "text": "{\"success\": true, \"skill_name\": \"docker-devops\", \"description\": \"Production-grade containerization, multi-stage Dockerfiles, Docker Compose orchestration, and CI/CD pipelines.\", \"instructions\": \"# Docker & DevOps Engineering Skill\\n\\n## Best Practices\\n1. **Multi-Stage Builds**:\\n   - Separate build",
+      "result_preview": "{'success': True, 'skill_name': 'docker-devops', 'description': 'Production-grade containerization, multi-stage Dockerfiles, Docker Compose orchestration, and CI/CD pipelines.', 'instructions': '# Docker & DevOps Engineering Skill\\n\\n## Best Practices\\n1. **Multi-Stage Builds**:\\n   - Separate build",
+      "confirmed_injected": false
+    },
+    "skill.fullstack_scaffolder": {
+      "args": {
+        "query": "phase iii audit probe"
+      },
+      "kind": "read_only",
+      "note": "returns the skill protocol text",
+      "ok": true,
+      "verified": true,
+      "risk": "safe",
+      "latency": 0.0,
+      "error": "",
+      "text": "{\"success\": true, \"skill_name\": \"fullstack-scaffolder\", \"description\": \"Instant production-grade project scaffolding for Next.js, React, FastAPI, Node.js, Tailwind CSS, and SQLite/PostgreSQL.\", \"instructions\": \"# Full-Stack Application Scaffolder Skill\\n\\n## Architecture Blueprints\\n1. **Frontend (N",
+      "result_preview": "{'success': True, 'skill_name': 'fullstack-scaffolder', 'description': 'Instant production-grade project scaffolding for Next.js, React, FastAPI, Node.js, Tailwind CSS, and SQLite/PostgreSQL.', 'instructions': '# Full-Stack Application Scaffolder Skill\\n\\n## Architecture Blueprints\\n1. **Frontend (N",
+      "confirmed_injected": false
+    },
+    "skill.git_workflow": {
+      "args": {
+        "query": "phase iii audit probe"
+      },
+      "kind": "read_only",
+      "note": "returns the skill protocol text",
+      "ok": true,
+      "verified": true,
+      "risk": "safe",
+      "latency": 0.0,
+      "error": "",
+      "text": "{\"success\": true, \"skill_name\": \"git-workflow\", \"description\": \"Professional Git version control workflow, conventional commits, branch management, and conflict resolution.\", \"instructions\": \"# Git Workflow & Conventional Commits Skill\\n\\n## Commit Conventions\\nFollow the Conventional Commits specif",
+      "result_preview": "{'success': True, 'skill_name': 'git-workflow', 'description': 'Professional Git version control workflow, conventional commits, branch management, and conflict resolution.', 'instructions': \"# Git Workflow & Conventional Commits Skill\\n\\n## Commit Conventions\\nFollow the Conventional Commits specif",
+      "confirmed_injected": false
+    },
+    "skill.github_automation": {
+      "args": {
+        "query": "phase iii audit probe"
+      },
+      "kind": "read_only",
+      "note": "returns the skill protocol text",
+      "ok": true,
+      "verified": true,
+      "risk": "safe",
+      "latency": 0.0,
+      "error": "",
+      "text": "{\"success\": true, \"skill_name\": \"github-automation\", \"description\": \"Autonomous GitHub repository management, Pull Request creation, commit message crafting, and issue triage.\", \"instructions\": \"# GitHub Automation Skill\\n\\n## Protocols\\n1. **Pull Request Generation**:\\n   - Inspect local git branch",
+      "result_preview": "{'success': True, 'skill_name': 'github-automation', 'description': 'Autonomous GitHub repository management, Pull Request creation, commit message crafting, and issue triage.', 'instructions': \"# GitHub Automation Skill\\n\\n## Protocols\\n1. **Pull Request Generation**:\\n   - Inspect local git branch",
+      "confirmed_injected": false
+    },
+    "skill.performance_profiler": {
+      "args": {
+        "query": "phase iii audit probe"
+      },
+      "kind": "read_only",
+      "note": "returns the skill protocol text",
+      "ok": true,
+      "verified": true,
+      "risk": "safe",
+      "latency": 0.0,
+      "error": "",
+      "text": "{\"success\": true, \"skill_name\": \"performance-profiler\", \"description\": \"CPU & memory profiling, latency bottleneck identification, database query optimization, and memory leak analysis.\", \"instructions\": \"# Performance Profiler & System Optimizer Skill\\n\\n## Profiling Protocol\\n1. **Identification o",
+      "result_preview": "{'success': True, 'skill_name': 'performance-profiler', 'description': 'CPU & memory profiling, latency bottleneck identification, database query optimization, and memory leak analysis.', 'instructions': '# Performance Profiler & System Optimizer Skill\\n\\n## Profiling Protocol\\n1. **Identification o",
+      "confirmed_injected": false
+    },
+    "skill.security_auditor": {
+      "args": {
+        "query": "phase iii audit probe"
+      },
+      "kind": "read_only",
+      "note": "returns the skill protocol text",
+      "ok": true,
+      "verified": true,
+      "risk": "safe",
+      "latency": 0.0,
+      "error": "",
+      "text": "{\"success\": true, \"skill_name\": \"security-auditor\", \"description\": \"Hardcoded secrets detection, OWASP Top 10 auditing, dependency CVE scanner, and safe API boundary analysis.\", \"instructions\": \"# Security Auditor & Vulnerability Scanner Skill\\n\\n## Core Audit Vectors\\n1. **Secrets & Credentials Lea",
+      "result_preview": "{'success': True, 'skill_name': 'security-auditor', 'description': 'Hardcoded secrets detection, OWASP Top 10 auditing, dependency CVE scanner, and safe API boundary analysis.', 'instructions': '# Security Auditor & Vulnerability Scanner Skill\\n\\n## Core Audit Vectors\\n1. **Secrets & Credentials Lea",
+      "confirmed_injected": false
+    },
+    "skill.test_driven_development": {
+      "args": {
+        "query": "phase iii audit probe"
+      },
+      "kind": "read_only",
+      "note": "returns the skill protocol text",
+      "ok": true,
+      "verified": true,
+      "risk": "safe",
+      "latency": 0.0,
+      "error": "",
+      "text": "{\"success\": true, \"skill_name\": \"test-driven-development\", \"description\": \"Automated test-driven development (TDD), test suite generation, and self-healing verification loops.\", \"instructions\": \"# Test-Driven Development & Self-Healing Skill\\n\\n## Overview\\nEnsures robust, verifiable software by dri",
+      "result_preview": "{'success': True, 'skill_name': 'test-driven-development', 'description': 'Automated test-driven development (TDD), test suite generation, and self-healing verification loops.', 'instructions': '# Test-Driven Development & Self-Healing Skill\\n\\n## Overview\\nEnsures robust, verifiable software by dri",
+      "confirmed_injected": false
+    },
+    "skill.web_scraper_stealth": {
+      "args": {
+        "query": "phase iii audit probe"
+      },
+      "kind": "read_only",
+      "note": "returns the skill protocol text",
+      "ok": true,
+      "verified": true,
+      "risk": "safe",
+      "latency": 0.0,
+      "error": "",
+      "text": "{\"success\": true, \"skill_name\": \"web-scraper-stealth\", \"description\": \"Resilient web scraping, DOM parsing, JSON API reverse engineering, and anti-blocking strategies.\", \"instructions\": \"# Web Scraper & Data Harvester Skill\\n\\n## Protocols\\n1. **Network Inspection First**:\\n   - Inspect network traf",
+      "result_preview": "{'success': True, 'skill_name': 'web-scraper-stealth', 'description': 'Resilient web scraping, DOM parsing, JSON API reverse engineering, and anti-blocking strategies.', 'instructions': '# Web Scraper & Data Harvester Skill\\n\\n## Protocols\\n1. **Network Inspection First**:\\n   - Inspect network traf",
+      "confirmed_injected": false
+    }
+  }
+}

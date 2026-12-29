@@ -1,0 +1,28 @@
+{
+  "python": "3.12.3",
+  "scope": [
+    "tests/test_paired_studies.py",
+    "tests/test_symbolic_reasoning.py",
+    "tests/test_research_planning.py",
+    "tests/test_asset_catalog.py",
+    "tests/test_quantitative_reasoning.py",
+    "tests/test_task_dependencies.py",
+    "tests/test_memory_recall.py",
+    "tests/test_phase_vii_knowledge.py",
+    "tests/test_memory_backup.py",
+    "tests/test_knowledge_index.py",
+    "tests/test_knowledge_evaluation.py",
+    "tests/test_project_map.py",
+    "tests/test_scientific_models.py",
+    "tests/test_research_capability_integration.py"
+  ],
+  "returncode": 0,
+  "elapsed_seconds": 113.64384279999649,
+  "counts": {
+    "tests": 75,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "full_suite": false
+}

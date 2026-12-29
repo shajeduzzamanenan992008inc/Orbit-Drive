@@ -1,0 +1,1924 @@
+{
+  "generated_at": "2026-12-17T16:39:08Z",
+  "phase_v_static_audit": {
+    "registered": 95,
+    "missing_handlers": 0,
+    "invalid_schemas": 0,
+    "missing_permission_declarations": 0,
+    "duplicate_features": 0
+  },
+  "phase_v_execution_audit": {
+    "records_classified": 95,
+    "probes_attempted": 79,
+    "probes_verified": 77,
+    "status_counts": {
+      "BLOCKED": 5,
+      "INTEGRATED": 10,
+      "PARTIAL": 2,
+      "UNAVAILABLE": 4,
+      "VERIFIED": 74
+    },
+    "all_95_handlers_executed": false
+  },
+  "historical_execution_generated_at": "2026-12-11T10:14:16Z",
+  "capabilities": [
+    {
+      "id": "tool.action.background_tasks",
+      "name": "background tasks",
+      "source": "action",
+      "permissions": [
+        "read",
+        "write",
+        "network",
+        "execute"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (0.123s, in_process)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "read_only",
+        "latency_seconds": 0.123
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (0.004s, in_process)"
+    },
+    {
+      "id": "tool.action.browser_control",
+      "name": "browser control",
+      "source": "action",
+      "permissions": [
+        "read",
+        "write",
+        "system",
+        "network",
+        "execute"
+      ],
+      "phase_v_status": "INTEGRATED",
+      "phase_v_status_reason": "high-impact launch action; refused for every non-human source; Phase IV re-probed the refusal for all three sources",
+      "phase_v_execution": {
+        "present": false,
+        "ok": false,
+        "verified": false,
+        "kind": "",
+        "latency_seconds": null
+      },
+      "historical_status_2026_12_11": "INTEGRATED",
+      "historical_status_reason": "high-impact launch action; refused for every non-human source; Phase IV re-probed the refusal for all three sources"
+    },
+    {
+      "id": "tool.action.code_helper",
+      "name": "code helper",
+      "source": "action",
+      "permissions": [
+        "read",
+        "write"
+      ],
+      "phase_v_status": "BLOCKED",
+      "phase_v_status_reason": "needs a provider API key; this machine has none configured",
+      "phase_v_execution": {
+        "present": false,
+        "ok": false,
+        "verified": false,
+        "kind": "",
+        "latency_seconds": null
+      },
+      "historical_status_2026_12_11": "BLOCKED",
+      "historical_status_reason": "needs a provider API key; this machine has none configured"
+    },
+    {
+      "id": "tool.action.computer_control",
+      "name": "computer control",
+      "source": "action",
+      "permissions": [
+        "read",
+        "write",
+        "system"
+      ],
+      "phase_v_status": "INTEGRATED",
+      "phase_v_status_reason": "high-impact: refused for every non-human source, and the refusal is in the audit ledger (Phase III denial probe); Phase IV re-probed the refusal for all three sources",
+      "phase_v_execution": {
+        "present": false,
+        "ok": false,
+        "verified": false,
+        "kind": "",
+        "latency_seconds": null
+      },
+      "historical_status_2026_12_11": "INTEGRATED",
+      "historical_status_reason": "high-impact: refused for every non-human source, and the refusal is in the audit ledger (Phase III denial probe); Phase IV re-probed the refusal for all three sources"
+    },
+    {
+      "id": "tool.action.computer_settings",
+      "name": "computer settings",
+      "source": "action",
+      "permissions": [
+        "read",
+        "write",
+        "system"
+      ],
+      "phase_v_status": "INTEGRATED",
+      "phase_v_status_reason": "high-impact: refused for every non-human source (Phase III denial probe); Phase IV re-probed the refusal for all three sources",
+      "phase_v_execution": {
+        "present": false,
+        "ok": false,
+        "verified": false,
+        "kind": "",
+        "latency_seconds": null
+      },
+      "historical_status_2026_12_11": "INTEGRATED",
+      "historical_status_reason": "high-impact: refused for every non-human source (Phase III denial probe); Phase IV re-probed the refusal for all three sources"
+    },
+    {
+      "id": "tool.action.desktop_control",
+      "name": "desktop control",
+      "source": "action",
+      "permissions": [
+        "read",
+        "write",
+        "system",
+        "network"
+      ],
+      "phase_v_status": "INTEGRATED",
+      "phase_v_status_reason": "high-impact: refused for every non-human source (Phase III denial probe); Phase IV re-probed the refusal for all three sources",
+      "phase_v_execution": {
+        "present": false,
+        "ok": false,
+        "verified": false,
+        "kind": "",
+        "latency_seconds": null
+      },
+      "historical_status_2026_12_11": "INTEGRATED",
+      "historical_status_reason": "high-impact: refused for every non-human source (Phase III denial probe); Phase IV re-probed the refusal for all three sources"
+    },
+    {
+      "id": "tool.action.dev_agent",
+      "name": "dev agent",
+      "source": "action",
+      "permissions": [
+        "read",
+        "write",
+        "system",
+        "execute"
+      ],
+      "phase_v_status": "INTEGRATED",
+      "phase_v_status_reason": "edits project files; refused for every non-human source; Phase IV re-probed the refusal for all three sources",
+      "phase_v_execution": {
+        "present": false,
+        "ok": false,
+        "verified": false,
+        "kind": "",
+        "latency_seconds": null
+      },
+      "historical_status_2026_12_11": "INTEGRATED",
+      "historical_status_reason": "edits project files; refused for every non-human source; Phase IV re-probed the refusal for all three sources"
+    },
+    {
+      "id": "tool.action.file_controller",
+      "name": "file controller",
+      "source": "action",
+      "permissions": [
+        "read",
+        "write"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (0.016s, in_process)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "read_only",
+        "latency_seconds": 0.016
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (0.024s, in_process)"
+    },
+    {
+      "id": "tool.action.file_processor",
+      "name": "file processor",
+      "source": "action",
+      "permissions": [
+        "read",
+        "write",
+        "system"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (0.105s, in_process)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "reversible_write",
+        "latency_seconds": 0.105
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (0.027s, in_process)"
+    },
+    {
+      "id": "tool.action.flight_finder",
+      "name": "flight finder",
+      "source": "action",
+      "permissions": [
+        "read",
+        "network",
+        "write"
+      ],
+      "phase_v_status": "BLOCKED",
+      "phase_v_status_reason": "needs a search provider key; this machine has none configured",
+      "phase_v_execution": {
+        "present": false,
+        "ok": false,
+        "verified": false,
+        "kind": "",
+        "latency_seconds": null
+      },
+      "historical_status_2026_12_11": "BLOCKED",
+      "historical_status_reason": "needs a search provider key; this machine has none configured"
+    },
+    {
+      "id": "tool.action.game_updater",
+      "name": "game updater",
+      "source": "action",
+      "permissions": [
+        "read",
+        "write",
+        "network",
+        "execute"
+      ],
+      "phase_v_status": "INTEGRATED",
+      "phase_v_status_reason": "installs updates; refused for every non-human source; Phase IV re-probed the refusal for all three sources",
+      "phase_v_execution": {
+        "present": false,
+        "ok": false,
+        "verified": false,
+        "kind": "",
+        "latency_seconds": null
+      },
+      "historical_status_2026_12_11": "INTEGRATED",
+      "historical_status_reason": "installs updates; refused for every non-human source; Phase IV re-probed the refusal for all three sources"
+    },
+    {
+      "id": "tool.action.open_app",
+      "name": "open app",
+      "source": "action",
+      "permissions": [
+        "read",
+        "write",
+        "system",
+        "network"
+      ],
+      "phase_v_status": "INTEGRATED",
+      "phase_v_status_reason": "high-impact: refused for every non-human source, and the refusal is in the audit ledger (Phase III denial probe); Phase IV re-probed the refusal for all three sources",
+      "phase_v_execution": {
+        "present": false,
+        "ok": false,
+        "verified": false,
+        "kind": "",
+        "latency_seconds": null
+      },
+      "historical_status_2026_12_11": "INTEGRATED",
+      "historical_status_reason": "high-impact: refused for every non-human source, and the refusal is in the audit ledger (Phase III denial probe); Phase IV re-probed the refusal for all three sources"
+    },
+    {
+      "id": "tool.action.reminder",
+      "name": "reminder",
+      "source": "action",
+      "permissions": [
+        "read",
+        "write",
+        "system"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (0.255s, in_process)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "environment",
+        "latency_seconds": 0.255
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (0.021s, in_process)"
+    },
+    {
+      "id": "tool.action.routines",
+      "name": "routines",
+      "source": "action",
+      "permissions": [
+        "read",
+        "write",
+        "system",
+        "network",
+        "execute"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (0.003s, in_process)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "read_only",
+        "latency_seconds": 0.003
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (0.004s, in_process)"
+    },
+    {
+      "id": "tool.action.send_message",
+      "name": "send message",
+      "source": "action",
+      "permissions": [
+        "read",
+        "write",
+        "system"
+      ],
+      "phase_v_status": "INTEGRATED",
+      "phase_v_status_reason": "high-impact: refused for every non-human source, and the refusal is in the audit ledger (Phase III denial probe); Phase IV re-probed the refusal for all three sources",
+      "phase_v_execution": {
+        "present": false,
+        "ok": false,
+        "verified": false,
+        "kind": "",
+        "latency_seconds": null
+      },
+      "historical_status_2026_12_11": "INTEGRATED",
+      "historical_status_reason": "high-impact: refused for every non-human source, and the refusal is in the audit ledger (Phase III denial probe); Phase IV re-probed the refusal for all three sources"
+    },
+    {
+      "id": "tool.action.video_player",
+      "name": "video player",
+      "source": "action",
+      "permissions": [
+        "read",
+        "write",
+        "system",
+        "network",
+        "execute"
+      ],
+      "phase_v_status": "INTEGRATED",
+      "phase_v_status_reason": "high-impact launch action; refused for every non-human source; Phase IV re-probed the refusal for all three sources",
+      "phase_v_execution": {
+        "present": false,
+        "ok": false,
+        "verified": false,
+        "kind": "",
+        "latency_seconds": null
+      },
+      "historical_status_2026_12_11": "INTEGRATED",
+      "historical_status_reason": "high-impact launch action; refused for every non-human source; Phase IV re-probed the refusal for all three sources"
+    },
+    {
+      "id": "tool.action.web_search",
+      "name": "web search",
+      "source": "action",
+      "permissions": [
+        "read",
+        "network"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (5.616s, in_process)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "live_network",
+        "latency_seconds": 5.616
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (1.757s, in_process)"
+    },
+    {
+      "id": "tool.action.youtube_video",
+      "name": "youtube video",
+      "source": "action",
+      "permissions": [
+        "read",
+        "network",
+        "write"
+      ],
+      "phase_v_status": "INTEGRATED",
+      "phase_v_status_reason": "high-impact launch action; refused for every non-human source; Phase IV re-probed the refusal for all three sources",
+      "phase_v_execution": {
+        "present": false,
+        "ok": false,
+        "verified": false,
+        "kind": "",
+        "latency_seconds": null
+      },
+      "historical_status_2026_12_11": "INTEGRATED",
+      "historical_status_reason": "high-impact launch action; refused for every non-human source; Phase IV re-probed the refusal for all three sources"
+    },
+    {
+      "id": "agent.general",
+      "name": "general agent",
+      "source": "agent",
+      "permissions": [
+        "execute"
+      ],
+      "phase_v_status": "BLOCKED",
+      "phase_v_status_reason": "the delegation was queued as t1217dac359 but never ran: task state 'queued'; a model provider key is required for the run",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "agent_task",
+        "latency_seconds": 0.01
+      },
+      "historical_status_2026_12_11": "BLOCKED",
+      "historical_status_reason": "the delegation was queued as t12119c8451 but never ran: task state 'queued'; a model provider key is required for the run"
+    },
+    {
+      "id": "agent.researcher",
+      "name": "researcher agent",
+      "source": "agent",
+      "permissions": [
+        "execute"
+      ],
+      "phase_v_status": "BLOCKED",
+      "phase_v_status_reason": "the delegation was queued as t12174b0bd8 but never ran: task state 'queued'; a model provider key is required for the run",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "agent_task",
+        "latency_seconds": 0.01
+      },
+      "historical_status_2026_12_11": "BLOCKED",
+      "historical_status_reason": "the delegation was queued as t12119b4297 but never ran: task state 'queued'; a model provider key is required for the run"
+    },
+    {
+      "id": "agent.task.cancel",
+      "name": "Cancel an agent task",
+      "source": "core",
+      "permissions": [
+        "write",
+        "execute"
+      ],
+      "phase_v_status": "PARTIAL",
+      "phase_v_status_reason": "the handler refused the invalid input as designed: the task could not be cancelled",
+      "phase_v_execution": {
+        "present": true,
+        "ok": false,
+        "verified": false,
+        "kind": "precondition",
+        "latency_seconds": 0.002
+      },
+      "historical_status_2026_12_11": "PARTIAL",
+      "historical_status_reason": "the handler refused the invalid input as designed: the task could not be cancelled"
+    },
+    {
+      "id": "agent.task.status",
+      "name": "Agent task status",
+      "source": "core",
+      "permissions": [
+        "read"
+      ],
+      "phase_v_status": "PARTIAL",
+      "phase_v_status_reason": "the handler refused the invalid input as designed: there is no task with that id",
+      "phase_v_execution": {
+        "present": true,
+        "ok": false,
+        "verified": false,
+        "kind": "precondition",
+        "latency_seconds": 0.001
+      },
+      "historical_status_2026_12_11": "PARTIAL",
+      "historical_status_reason": "the handler refused the invalid input as designed: there is no task with that id"
+    },
+    {
+      "id": "agent.tasks",
+      "name": "List agent tasks",
+      "source": "core",
+      "permissions": [
+        "read"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (0.059s, in_process)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "read_only",
+        "latency_seconds": 0.059
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (0.007s, in_process)"
+    },
+    {
+      "id": "automation.routines",
+      "name": "List routines",
+      "source": "core",
+      "permissions": [
+        "read"
+      ],
+      "phase_v_status": "UNAVAILABLE",
+      "phase_v_status_reason": "the routine engine is not running in this process",
+      "phase_v_execution": {
+        "present": false,
+        "ok": false,
+        "verified": false,
+        "kind": "",
+        "latency_seconds": null
+      },
+      "historical_status_2026_12_11": "UNAVAILABLE",
+      "historical_status_reason": "the routine engine is not running in this process"
+    },
+    {
+      "id": "backup.create",
+      "name": "Create a backup",
+      "source": "core",
+      "permissions": [
+        "admin",
+        "write"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (0.435s, in_process)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "reversible_write",
+        "latency_seconds": 0.435
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (0.093s, in_process)"
+    },
+    {
+      "id": "backup.list",
+      "name": "List backups",
+      "source": "core",
+      "permissions": [
+        "read"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (0.003s, in_process)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "read_only",
+        "latency_seconds": 0.003
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (0.008s, in_process)"
+    },
+    {
+      "id": "backup.status",
+      "name": "Backup status",
+      "source": "core",
+      "permissions": [
+        "read"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (0.011s, in_process)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "read_only",
+        "latency_seconds": 0.011
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (0.022s, in_process)"
+    },
+    {
+      "id": "op.calendar.upcoming",
+      "name": "upcoming events",
+      "source": "operation",
+      "permissions": [
+        "read"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (0.001s, in_process)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "read_only",
+        "latency_seconds": 0.001
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (0.001s, in_process)"
+    },
+    {
+      "id": "op.docs.pdf",
+      "name": "create PDF",
+      "source": "operation",
+      "permissions": [
+        "write"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (0.745s, in_process)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "document_write",
+        "latency_seconds": 0.745
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (0.17s, in_process)"
+    },
+    {
+      "id": "op.docs.presentation",
+      "name": "create presentation",
+      "source": "operation",
+      "permissions": [
+        "write"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (0.352s, in_process)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "document_write",
+        "latency_seconds": 0.352
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (0.055s, in_process)"
+    },
+    {
+      "id": "op.docs.spreadsheet",
+      "name": "create spreadsheet",
+      "source": "operation",
+      "permissions": [
+        "write"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (2.708s, in_process)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "document_write",
+        "latency_seconds": 2.708
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (0.288s, in_process)"
+    },
+    {
+      "id": "op.docs.word",
+      "name": "create Word document",
+      "source": "operation",
+      "permissions": [
+        "write"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (0.467s, in_process)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "document_write",
+        "latency_seconds": 0.467
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (0.325s, in_process)"
+    },
+    {
+      "id": "feature.ascii_banner",
+      "name": "ascii banner",
+      "source": "feature",
+      "permissions": [
+        "read"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (0.41s, subprocess)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "read_only",
+        "latency_seconds": 0.41
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (0.26s, subprocess)"
+    },
+    {
+      "id": "feature.check_current_stock_prices",
+      "name": "check current stock prices",
+      "source": "feature",
+      "permissions": [
+        "read",
+        "network"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (3.52s, subprocess)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "live_network",
+        "latency_seconds": 3.52
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (2.17s, subprocess)"
+    },
+    {
+      "id": "feature.circuit_schematic",
+      "name": "circuit schematic",
+      "source": "feature",
+      "permissions": [
+        "read",
+        "system"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (3.48s, subprocess)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "document_write",
+        "latency_seconds": 3.48
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (1.85s, subprocess)"
+    },
+    {
+      "id": "feature.crypto_live_price",
+      "name": "crypto live price",
+      "source": "feature",
+      "permissions": [
+        "read",
+        "network"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (0.83s, subprocess)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "live_network",
+        "latency_seconds": 0.83
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (0.33s, subprocess)"
+    },
+    {
+      "id": "feature.flights_specific_area",
+      "name": "flights specific area",
+      "source": "feature",
+      "permissions": [
+        "read",
+        "network"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (4.08s, subprocess)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "live_network",
+        "latency_seconds": 4.08
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (3.21s, subprocess)"
+    },
+    {
+      "id": "feature.flowstate",
+      "name": "flowstate",
+      "source": "feature",
+      "permissions": [
+        "read",
+        "system",
+        "network",
+        "admin"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (0.34s, subprocess)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "read_only",
+        "latency_seconds": 0.34
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (0.25s, subprocess)"
+    },
+    {
+      "id": "feature.game_sentinel",
+      "name": "game sentinel",
+      "source": "feature",
+      "permissions": [
+        "read",
+        "system"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (0.4s, subprocess)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "read_only",
+        "latency_seconds": 0.4
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (0.26s, subprocess)"
+    },
+    {
+      "id": "feature.internet_speed_test",
+      "name": "internet speed test",
+      "source": "feature",
+      "permissions": [
+        "read",
+        "write",
+        "system",
+        "network"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (25.16s, subprocess)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "live_network",
+        "latency_seconds": 25.16
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (12.25s, subprocess)"
+    },
+    {
+      "id": "feature.live_cricket_scores",
+      "name": "live cricket scores",
+      "source": "feature",
+      "permissions": [
+        "read",
+        "network"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (3.04s, subprocess)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "live_network",
+        "latency_seconds": 3.04
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (3.85s, subprocess)"
+    },
+    {
+      "id": "feature.make_stickman_dance_when",
+      "name": "make stickman dance when",
+      "source": "feature",
+      "permissions": [
+        "read",
+        "write"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (7.12s, subprocess)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "document_write",
+        "latency_seconds": 7.12
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (5.07s, subprocess)"
+    },
+    {
+      "id": "feature.market_analysis",
+      "name": "market analysis",
+      "source": "feature",
+      "permissions": [
+        "read",
+        "network"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (3.51s, subprocess)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "live_network",
+        "latency_seconds": 3.51
+      },
+      "historical_status_2026_12_11": "BLOCKED",
+      "historical_status_reason": "the exchange refused this region with HTTP 451"
+    },
+    {
+      "id": "feature.net_sentinel",
+      "name": "net sentinel",
+      "source": "feature",
+      "permissions": [
+        "read",
+        "system",
+        "network"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (2.2s, subprocess)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "live_network",
+        "latency_seconds": 2.2
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (1.45s, subprocess)"
+    },
+    {
+      "id": "feature.shopping_agent",
+      "name": "shopping agent",
+      "source": "feature",
+      "permissions": [
+        "read",
+        "network",
+        "execute"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (16.71s, subprocess)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "live_network",
+        "latency_seconds": 16.71
+      },
+      "historical_status_2026_12_11": "BLOCKED",
+      "historical_status_reason": "the retail sites returned no listing to this network"
+    },
+    {
+      "id": "feature.show_gif",
+      "name": "show gif",
+      "source": "feature",
+      "permissions": [
+        "read",
+        "system",
+        "network"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (1.4s, subprocess)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "live_network",
+        "latency_seconds": 1.4
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (0.63s, subprocess)"
+    },
+    {
+      "id": "feature.show_headphones_image",
+      "name": "show headphones image",
+      "source": "feature",
+      "permissions": [
+        "read",
+        "system"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (2.66s, subprocess)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "live_network",
+        "latency_seconds": 2.66
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (1.74s, subprocess)"
+    },
+    {
+      "id": "feature.spotify_mcp",
+      "name": "spotify mcp",
+      "source": "feature",
+      "permissions": [
+        "read",
+        "system",
+        "network"
+      ],
+      "phase_v_status": "BLOCKED",
+      "phase_v_status_reason": "the handler ran and reported that no account or key is connected on this machine",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "read_only",
+        "latency_seconds": 0.35
+      },
+      "historical_status_2026_12_11": "BLOCKED",
+      "historical_status_reason": "the handler ran and reported that no account or key is connected on this machine"
+    },
+    {
+      "id": "feature.study_guard",
+      "name": "study guard",
+      "source": "feature",
+      "permissions": [
+        "read",
+        "system",
+        "network"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (0.96s, subprocess)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "read_only",
+        "latency_seconds": 0.96
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (0.55s, subprocess)"
+    },
+    {
+      "id": "feature.system_monitor_ascii",
+      "name": "system monitor ascii",
+      "source": "feature",
+      "permissions": [
+        "read",
+        "system"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (1.37s, subprocess)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "read_only",
+        "latency_seconds": 1.37
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (1.23s, subprocess)"
+    },
+    {
+      "id": "feature.tests_my_internet_speed",
+      "name": "tests my internet speed",
+      "source": "feature",
+      "permissions": [
+        "read",
+        "write",
+        "system",
+        "network"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (25.37s, subprocess)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "live_network",
+        "latency_seconds": 25.37
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (10.75s, subprocess)"
+    },
+    {
+      "id": "feature.tracks_international_space_station",
+      "name": "tracks international space station",
+      "source": "feature",
+      "permissions": [
+        "read"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (5.07s, subprocess)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "live_network",
+        "latency_seconds": 5.07
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (15.24s, subprocess)"
+    },
+    {
+      "id": "op.geo.earthquakes",
+      "name": "recent earthquakes",
+      "source": "operation",
+      "permissions": [
+        "read",
+        "network"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (0.94s, in_process)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "live_network",
+        "latency_seconds": 0.94
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (0.045s, in_process)"
+    },
+    {
+      "id": "op.geo.geocode",
+      "name": "geocode a place",
+      "source": "operation",
+      "permissions": [
+        "read",
+        "network"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (0.9s, in_process)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "live_network",
+        "latency_seconds": 0.9
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (0.409s, in_process)"
+    },
+    {
+      "id": "op.geo.iss",
+      "name": "ISS position",
+      "source": "operation",
+      "permissions": [
+        "read",
+        "network"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (1.373s, in_process)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "live_network",
+        "latency_seconds": 1.373
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (11.203s, in_process)"
+    },
+    {
+      "id": "op.geo.nearby",
+      "name": "nearby places",
+      "source": "operation",
+      "permissions": [
+        "read",
+        "network"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (9.321s, in_process)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "live_network",
+        "latency_seconds": 9.321
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (8.724s, in_process)"
+    },
+    {
+      "id": "op.geo.weather",
+      "name": "weather at coordinates",
+      "source": "operation",
+      "permissions": [
+        "read",
+        "network"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (0.72s, in_process)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "live_network",
+        "latency_seconds": 0.72
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (0.073s, in_process)"
+    },
+    {
+      "id": "ai.capabilities",
+      "name": "Capability inventory",
+      "source": "core",
+      "permissions": [
+        "read"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (0.11s, in_process)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "read_only",
+        "latency_seconds": 0.11
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (0.004s, in_process)"
+    },
+    {
+      "id": "ai.routing",
+      "name": "Provider routing",
+      "source": "core",
+      "permissions": [
+        "read"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (0.001s, in_process)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "read_only",
+        "latency_seconds": 0.001
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (0.004s, in_process)"
+    },
+    {
+      "id": "ai.status",
+      "name": "Assistant status",
+      "source": "core",
+      "permissions": [
+        "read"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (0.107s, in_process)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "read_only",
+        "latency_seconds": 0.107
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (0.081s, in_process)"
+    },
+    {
+      "id": "models.local",
+      "name": "Local model status",
+      "source": "core",
+      "permissions": [
+        "read"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (4.06s, in_process)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "read_only",
+        "latency_seconds": 4.06
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (0.01s, in_process)"
+    },
+    {
+      "id": "op.spotify.control",
+      "name": "Spotify control",
+      "source": "operation",
+      "permissions": [
+        "read",
+        "network",
+        "write"
+      ],
+      "phase_v_status": "UNAVAILABLE",
+      "phase_v_status_reason": "Spotify client id/secret are not configured",
+      "phase_v_execution": {
+        "present": false,
+        "ok": false,
+        "verified": false,
+        "kind": "",
+        "latency_seconds": null
+      },
+      "historical_status_2026_12_11": "UNAVAILABLE",
+      "historical_status_reason": "Spotify client id/secret are not configured"
+    },
+    {
+      "id": "memory.forget",
+      "name": "Forget a fact",
+      "source": "core",
+      "permissions": [
+        "write"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (0.032s, in_process)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "reversible_write",
+        "latency_seconds": 0.032
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (0.005s, in_process)"
+    },
+    {
+      "id": "memory.list",
+      "name": "List memory",
+      "source": "core",
+      "permissions": [
+        "read"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (0.001s, in_process)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "read_only",
+        "latency_seconds": 0.001
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (0.014s, in_process)"
+    },
+    {
+      "id": "memory.recall",
+      "name": "Recall memory",
+      "source": "core",
+      "permissions": [
+        "read"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (0.002s, in_process)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "read_only",
+        "latency_seconds": 0.002
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (0.003s, in_process)"
+    },
+    {
+      "id": "memory.remember",
+      "name": "Remember a fact",
+      "source": "core",
+      "permissions": [
+        "write"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (0.004s, in_process)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "reversible_write",
+        "latency_seconds": 0.004
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (0.003s, in_process)"
+    },
+    {
+      "id": "op.monitor.add",
+      "name": "add monitor",
+      "source": "operation",
+      "permissions": [
+        "write"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (0.005s, in_process)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "reversible_write",
+        "latency_seconds": 0.005
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (0.003s, in_process)"
+    },
+    {
+      "id": "op.monitor.list",
+      "name": "list monitors",
+      "source": "operation",
+      "permissions": [
+        "read"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (0.002s, in_process)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "read_only",
+        "latency_seconds": 0.002
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (0.001s, in_process)"
+    },
+    {
+      "id": "op.monitor.remove",
+      "name": "remove monitor",
+      "source": "operation",
+      "permissions": [
+        "write"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (0.005s, in_process)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "reversible_write",
+        "latency_seconds": 0.005
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (0.003s, in_process)"
+    },
+    {
+      "id": "op.notion.control",
+      "name": "Notion",
+      "source": "operation",
+      "permissions": [
+        "read",
+        "write",
+        "network"
+      ],
+      "phase_v_status": "UNAVAILABLE",
+      "phase_v_status_reason": "Notion is not configured: Notion token missing — Settings me daalo.",
+      "phase_v_execution": {
+        "present": false,
+        "ok": false,
+        "verified": false,
+        "kind": "",
+        "latency_seconds": null
+      },
+      "historical_status_2026_12_11": "UNAVAILABLE",
+      "historical_status_reason": "Notion is not configured: Notion token missing — Settings me daalo."
+    },
+    {
+      "id": "tool.plugin.bangla",
+      "name": "bangla",
+      "source": "plugin",
+      "permissions": [
+        "read"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (0.003s, in_process)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "read_only",
+        "latency_seconds": 0.003
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (0.003s, in_process)"
+    },
+    {
+      "id": "security.audit",
+      "name": "Security audit tail",
+      "source": "core",
+      "permissions": [
+        "read"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (0.003s, in_process)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "read_only",
+        "latency_seconds": 0.003
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (0.004s, in_process)"
+    },
+    {
+      "id": "security.audit.verify",
+      "name": "Verify the audit chain",
+      "source": "core",
+      "permissions": [
+        "read"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (0.07s, in_process)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "read_only",
+        "latency_seconds": 0.07
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (0.066s, in_process)"
+    },
+    {
+      "id": "security.status",
+      "name": "Security status",
+      "source": "core",
+      "permissions": [
+        "read"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (0.088s, in_process)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "read_only",
+        "latency_seconds": 0.088
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (0.079s, in_process)"
+    },
+    {
+      "id": "skill.api_mock_engine",
+      "name": "api-mock-engine skill",
+      "source": "skill",
+      "permissions": [
+        "read"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (0.001s, in_process)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "read_only",
+        "latency_seconds": 0.001
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (0.001s, in_process)"
+    },
+    {
+      "id": "skill.browser_automation",
+      "name": "browser-automation skill",
+      "source": "skill",
+      "permissions": [
+        "read"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (0.001s, in_process)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "read_only",
+        "latency_seconds": 0.001
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (0.002s, in_process)"
+    },
+    {
+      "id": "skill.code_review",
+      "name": "code-review skill",
+      "source": "skill",
+      "permissions": [
+        "read"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (0.001s, in_process)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "read_only",
+        "latency_seconds": 0.001
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (0.002s, in_process)"
+    },
+    {
+      "id": "skill.database_architect",
+      "name": "database-architect skill",
+      "source": "skill",
+      "permissions": [
+        "read"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (0.001s, in_process)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "read_only",
+        "latency_seconds": 0.001
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (0.001s, in_process)"
+    },
+    {
+      "id": "skill.docker_devops",
+      "name": "docker-devops skill",
+      "source": "skill",
+      "permissions": [
+        "read"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (0.001s, in_process)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "read_only",
+        "latency_seconds": 0.001
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (0.001s, in_process)"
+    },
+    {
+      "id": "skill.fullstack_scaffolder",
+      "name": "fullstack-scaffolder skill",
+      "source": "skill",
+      "permissions": [
+        "read"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (0.001s, in_process)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "read_only",
+        "latency_seconds": 0.001
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (0.002s, in_process)"
+    },
+    {
+      "id": "skill.git_workflow",
+      "name": "git-workflow skill",
+      "source": "skill",
+      "permissions": [
+        "read"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (0.001s, in_process)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "read_only",
+        "latency_seconds": 0.001
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (0.001s, in_process)"
+    },
+    {
+      "id": "skill.github_automation",
+      "name": "github-automation skill",
+      "source": "skill",
+      "permissions": [
+        "read"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (0.001s, in_process)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "read_only",
+        "latency_seconds": 0.001
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (0.001s, in_process)"
+    },
+    {
+      "id": "skill.performance_profiler",
+      "name": "performance-profiler skill",
+      "source": "skill",
+      "permissions": [
+        "read"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (0.001s, in_process)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "read_only",
+        "latency_seconds": 0.001
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (0.001s, in_process)"
+    },
+    {
+      "id": "skill.security_auditor",
+      "name": "security-auditor skill",
+      "source": "skill",
+      "permissions": [
+        "read"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (0.001s, in_process)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "read_only",
+        "latency_seconds": 0.001
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (0.001s, in_process)"
+    },
+    {
+      "id": "skill.test_driven_development",
+      "name": "test-driven-development skill",
+      "source": "skill",
+      "permissions": [
+        "read"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (0.001s, in_process)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "read_only",
+        "latency_seconds": 0.001
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (0.001s, in_process)"
+    },
+    {
+      "id": "skill.web_scraper_stealth",
+      "name": "web-scraper-stealth skill",
+      "source": "skill",
+      "permissions": [
+        "read"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (0.001s, in_process)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "read_only",
+        "latency_seconds": 0.001
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (0.0s, in_process)"
+    },
+    {
+      "id": "skills.list",
+      "name": "List skills",
+      "source": "core",
+      "permissions": [
+        "read"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (0.001s, in_process)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "read_only",
+        "latency_seconds": 0.001
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (0.001s, in_process)"
+    },
+    {
+      "id": "op.system.battery",
+      "name": "battery status",
+      "source": "operation",
+      "permissions": [
+        "read",
+        "system"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (0.001s, in_process)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "read_only",
+        "latency_seconds": 0.001
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (0.001s, in_process)"
+    },
+    {
+      "id": "op.system.diagnostics",
+      "name": "hardware diagnostics",
+      "source": "operation",
+      "permissions": [
+        "read",
+        "system"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (2.591s, in_process)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "read_only",
+        "latency_seconds": 2.591
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (0.228s, in_process)"
+    },
+    {
+      "id": "op.system.health",
+      "name": "system health",
+      "source": "operation",
+      "permissions": [
+        "read",
+        "system"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (1.49s, in_process)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "read_only",
+        "latency_seconds": 1.49
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (0.532s, in_process)"
+    },
+    {
+      "id": "op.system.metrics",
+      "name": "system metrics",
+      "source": "operation",
+      "permissions": [
+        "read",
+        "system"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (0.347s, in_process)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "read_only",
+        "latency_seconds": 0.347
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (0.21s, in_process)"
+    },
+    {
+      "id": "op.system.storage",
+      "name": "storage status",
+      "source": "operation",
+      "permissions": [
+        "read",
+        "system"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (0.025s, in_process)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "read_only",
+        "latency_seconds": 0.025
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (0.002s, in_process)"
+    },
+    {
+      "id": "op.system.top_processes",
+      "name": "top processes",
+      "source": "operation",
+      "permissions": [
+        "read",
+        "system"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (0.506s, in_process)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "read_only",
+        "latency_seconds": 0.506
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (0.024s, in_process)"
+    },
+    {
+      "id": "op.weather.current",
+      "name": "live weather",
+      "source": "operation",
+      "permissions": [
+        "read",
+        "network"
+      ],
+      "phase_v_status": "VERIFIED",
+      "phase_v_status_reason": "real handler execution with validated result (0.728s, in_process)",
+      "phase_v_execution": {
+        "present": true,
+        "ok": true,
+        "verified": true,
+        "kind": "live_network",
+        "latency_seconds": 0.728
+      },
+      "historical_status_2026_12_11": "VERIFIED",
+      "historical_status_reason": "real handler execution with validated result (0.39s, in_process)"
+    },
+    {
+      "id": "op.google.workspace",
+      "name": "Google Workspace",
+      "source": "operation",
+      "permissions": [
+        "read",
+        "network"
+      ],
+      "phase_v_status": "UNAVAILABLE",
+      "phase_v_status_reason": "Google Workspace is not signed in",
+      "phase_v_execution": {
+        "present": false,
+        "ok": false,
+        "verified": false,
+        "kind": "",
+        "latency_seconds": null
+      },
+      "historical_status_2026_12_11": "UNAVAILABLE",
+      "historical_status_reason": "Google Workspace is not signed in"
+    }
+  ],
+  "full_execution_evidence": "tools/phase_v_evidence/capability_execution.json"
+}

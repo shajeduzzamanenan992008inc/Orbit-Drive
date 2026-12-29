@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "status": "completed",
+  "initial_repository_sha": "849c04e44c4e34878b117f947e4886879e8dd8dd161f37de9bc8489be16a962d",
+  "final_repository_sha": "849c04e44c4e34878b117f947e4886879e8dd8dd161f37de9bc8489be16a962d",
+  "python_3_15_2": {
+    "status": "passed",
+    "passed": 804,
+    "failed": 0,
+    "warnings": 13,
+    "duration_seconds": 352.06,
+    "log": "tools/phase_vii_evidence/test_results/pytest_py315_full.log"
+  },
+  "python_3_12_3": {
+    "status": "passed",
+    "passed": 804,
+    "failed": 0,
+    "warnings": 12,
+    "duration_seconds": 473.39,
+    "log": "tools/phase_vii_evidence/test_results/pytest_py312_full.log"
+  },
+  "focused_phase_vii_tests": {
+    "python_3_15_2": {
+      "passed": 29,
+      "failed": 0,
+      "log": "tools/phase_vii_evidence/test_results/pytest_py315_focused.log"
+    },
+    "python_3_12_3": {
+      "passed": 29,
+      "failed": 0,
+      "log": "tools/phase_vii_evidence/test_results/pytest_py312_focused.log"
+    },
+    "files": [
+      "tests/test_phase_vii_async_governance.py",
+      "tests/test_phase_vii_benchmark.py",
+      "tests/test_phase_vii_live_evaluation.py",
+      "tests/test_phase_vii_knowledge.py",
+      "tests/test_phase_vii_live_tools.py",
+      "tests/test_autonomous_evolution.py"
+    ]
+  },
+  "live_provider_validation": "not_run",
+  "android_device_or_build_validation": "not_run",
+  "live_voice_hardware_validation": "not_run",
+  "claims_of_agi_or_asi": false
+}

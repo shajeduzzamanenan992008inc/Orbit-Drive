@@ -1,0 +1,16 @@
+[
+  {
+    "path": "config/app_index.json",
+    "sha256_before": "CA3D163BAB055381827226140568F3BEF7EAAC187CEBD76878E0B63E9E442356",
+    "backup": "app_index.json",
+    "sha256_after": "CA3D163BAB055381827226140568F3BEF7EAAC187CEBD76878E0B63E9E442356",
+    "restored_after_tests": true
+  },
+  {
+    "path": "tests/avatar_qt_test.png",
+    "sha256_before": "8ADCE14C61002BC7CD15845A402E65A9974903936D2CF256343E3B2AAD52A75E",
+    "backup": "avatar_qt_test.png",
+    "sha256_after": "8ADCE14C61002BC7CD15845A402E65A9974903936D2CF256343E3B2AAD52A75E",
+    "restored_after_tests": true
+  }
+]

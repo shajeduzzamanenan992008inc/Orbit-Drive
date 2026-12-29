@@ -1,0 +1,49 @@
+{
+  "python": "3.15.2",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "method": "perf_counter; local-only calls, one initial run plus seven repeated samples; no model provider or network request",
+  "registry_inventory": {
+    "initial_ms": 9315.421,
+    "repeated": {
+      "count": 7,
+      "min_ms": 0.875,
+      "median_ms": 0.887,
+      "p95_ms": 0.899,
+      "max_ms": 1.001
+    }
+  },
+  "registry_discovery": {
+    "initial_ms": 4.095,
+    "repeated": {
+      "count": 7,
+      "min_ms": 3.78,
+      "median_ms": 3.819,
+      "p95_ms": 3.89,
+      "max_ms": 4.773
+    }
+  },
+  "scoped_governed_invocation": {
+    "initial_ms": 1.416,
+    "repeated": {
+      "count": 7,
+      "min_ms": 0.684,
+      "median_ms": 0.705,
+      "p95_ms": 0.835,
+      "max_ms": 0.974
+    }
+  },
+  "orchestrator_mock_conversation": {
+    "initial_ms": 0.397,
+    "repeated": {
+      "count": 7,
+      "min_ms": 0.229,
+      "median_ms": 0.231,
+      "p95_ms": 0.258,
+      "max_ms": 0.302
+    }
+  },
+  "provider_live_latency": {
+    "status": "not_run",
+    "reason": "no live external call was requested for this measurement"
+  }
+}

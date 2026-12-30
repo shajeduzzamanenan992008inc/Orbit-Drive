@@ -1,7 +1,7 @@
 package ai.orbitdrive.agent
 
 import ai.orbitdrive.agent.brain.*
-import ai.orbitdrive.agent.core.JarvisPolicy
+import ai.orbitdrive.agent.core.OrbitDrivePolicy
 import org.junit.Assert.*
 import org.junit.Test
 import java.time.Instant
@@ -10,10 +10,10 @@ class LiveFeedsTest {
     @Test fun normalFarewellsEndTheSession() {
         listOf("Jarvis ko off kar do","जार्विस को बंद कर दो","Good night Jarvis","चलो अब सोने चलते हैं",
             "Goodbye","अब बंद हो जाओ","बंद कर दो Jarvis को","sleep","shut down").forEach {
-            assertTrue(it,JarvisPolicy.exits(it))
+            assertTrue(it,OrbitDrivePolicy.exits(it))
         }
         listOf("send good night to Raj","don't quit","Jarvis close WhatsApp","sleep timer","phone बंद कर दो",
-            "How do I shut down Jarvis?").forEach { assertFalse(it,JarvisPolicy.exits(it)) }
+            "How do I shut down Jarvis?").forEach { assertFalse(it,OrbitDrivePolicy.exits(it)) }
     }
     @Test fun freshSearchIsNeverAnArticle() {
         listOf("What's trending on Instagram today?", "आज की ताजा खबर बताओ","latest news","YouTube trending ideas",

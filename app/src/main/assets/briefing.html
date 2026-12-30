@@ -349,7 +349,7 @@ function paint(hydrating=false){
   if(d.provider==='Google Flow')make('p',scene,'note','Illustration generated with Google Flow.');
   make('h2',scene,'rise',local('Sources','स्रोत'));
   for(const item of sources){const href=validHttps(item.url);if(!href)continue;const a=make('a',scene,'url',item.title);a.href=href;a.rel='noopener noreferrer'}
-  if(sources.some(x=>x.url.includes('.wikipedia.org/')))make('p',scene,'note','Wikipedia · CC BY-SA 4.0 · Excerpts adapted for display. See the linked article for history and photo credits.');
+  if(sources.some(x=>{try{return new URL(x.url).hostname.endsWith('.wikipedia.org')}catch{return false}}))make('p',scene,'note','Wikipedia · CC BY-SA 4.0 · Excerpts adapted for display. See the linked article for history and photo credits.');
   if(dt)make('p',scene,'note',dt.toLocaleString());
  }else if(currentFrame){currentFrame.draw()}
  $('suggestions').hidden=!d.suggestions;

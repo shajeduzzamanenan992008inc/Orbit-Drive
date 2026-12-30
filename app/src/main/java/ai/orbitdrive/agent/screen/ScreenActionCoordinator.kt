@@ -44,7 +44,9 @@ object ScreenActionCoordinator {
             return ActionOutcome(false, method, detail, OrbitDriveAccessibilityService.currentEpoch())
         }
 
-        if (!stillAllowed() || OrbitDrivePolicy.asleep(service)) {
+        if (!stillAllowed() || OrbitDrivePolicy.asleep(service) ||
+            ai.orbitdrive.agent.control.ExecutionControlGate.isUserPaused()
+        ) {
             return fail(ActionPhase.CANCELLED, "cancelled", "Stopped.")
         }
         if (McpState.mode.value != AgentMode.ACT) {
@@ -168,6 +170,7 @@ object ScreenActionCoordinator {
 
         // LEVEL 2: Physical Android GestureDescription tap.
         if (!executed && stillAllowed() && !OrbitDrivePolicy.asleep(service) &&
+            !ai.orbitdrive.agent.control.ExecutionControlGate.isUserPaused() &&
             McpState.mode.value == AgentMode.ACT &&
             OrbitDriveAccessibilityService.foregroundPackage() == before.packageName
         ) {

@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """
-Omega Nexus Prime Camera Vision Module  (v2 — smooth + reconnect + new UI)
+Orbit-Drive Camera Vision Module  (v2 — smooth + reconnect + new UI)
 ==============================================================
-  - Live camera feed — Omega Nexus Prime real-time mein dekh sakti hai
+  - Live camera feed — Orbit-Drive real-time mein dekh sakti hai
   - Frame capture -> base64 JPEG -> Gemini vision (auto-vision ya manual Describe)
   - Smooth: capture thread -> "latest frame" slot, GUI timer se pull (queue/lag nahi banta)
   - Camera atak jaye to khud reconnect (watchdog)
@@ -18,7 +18,7 @@ PERFORMANCE NOTES (kyun lag/freeze hota tha):
   * Frame aana band ho jaye to pehle hamesha ke liye atak jata tha; ab watchdog reopen karta hai.
 """
 
-from omega_nexus_prime_slot import slot as _omega_nexus_prime_slot
+from orbit_drive_slot import slot as _orbit_drive_slot
 import asyncio
 import base64
 import json
@@ -40,12 +40,12 @@ from PyQt5.QtGui import (
     QImage, QPainter, QColor, QPen, QFont, QPainterPath, QLinearGradient, QPixmap, QIcon,
 )
 
-# ── Omega Nexus Prime UI tokens/widgets (agar available hon) ───────────────────
+# ── Orbit-Drive UI tokens/widgets (agar available hon) ───────────────────
 try:
-    from omega_nexus_prime_ui import T, F, pill, Segmented, svg_pixmap, svg_icon
-    _HAS_OMEGA_NEXUS_PRIME_UI = True
+    from orbit_drive_ui import T, F, pill, Segmented, svg_pixmap, svg_icon
+    _HAS_ORBIT_DRIVE_UI = True
 except Exception:                                   # standalone / test mode
-    _HAS_OMEGA_NEXUS_PRIME_UI = False
+    _HAS_ORBIT_DRIVE_UI = False
     T = dict(bg="#07060A", panel="#0E0C11", panel2="#131016", red="#FF2E43", text="#F4F3F6",
              muted="#9C99A4", dim="#6C6975", green="#2BD66B")
 
@@ -255,7 +255,7 @@ class CameraVisionThread(QThread):
             ph = int(h * pw / w)
             small = cv2.resize(frame, (pw, ph), interpolation=cv2.INTER_LINEAR)
             if self._mirror:
-                small = cv2.flip(small, 1)                  # sirf preview mirror — Omega Nexus Prime ko asli (text seedha) jaata hai
+                small = cv2.flip(small, 1)                  # sirf preview mirror — Orbit-Drive ko asli (text seedha) jaata hai
             rgb = cv2.cvtColor(small, cv2.COLOR_BGR2RGB)
             img = QImage(rgb.data, pw, ph, 3 * pw, QImage.Format_RGB888).copy()
             with self._lock:
@@ -335,10 +335,10 @@ class CameraVisionManager(QObject):
         self._dying       = []
         self._pull = QTimer(self)
         self._pull.setInterval(33)
-        self._pull.timeout.connect(_omega_nexus_prime_slot(self._pull_frame))
+        self._pull.timeout.connect(_orbit_drive_slot(self._pull_frame))
         self._stats = QTimer(self)
         self._stats.setInterval(1000)
-        self._stats.timeout.connect(_omega_nexus_prime_slot(self._emit_stats))
+        self._stats.timeout.connect(_orbit_drive_slot(self._emit_stats))
 
     # ── properties ───────────────────────────────────────────────
     @property
@@ -358,7 +358,7 @@ class CameraVisionManager(QObject):
         for t in list(self._dying):                         # purana thread camera chhod de, tab naya khule
             t.wait(1500)
         th = CameraVisionThread(self._vision_fps, self._cam_index, self._mirror)
-        th.set_auto_vision(self._auto_mode)                 # auto-vision default ON — Omega Nexus Prime ko frames jaate rahein
+        th.set_auto_vision(self._auto_mode)                 # auto-vision default ON — Orbit-Drive ko frames jaate rahein
         th.state_changed.connect(lambda s, t=th: self._on_state(t, s))
         th.vision_frame_ready.connect(lambda b, t=th: self._on_vision(t, b))
         th.error.connect(lambda e, t=th: self._on_error(t, e))
@@ -472,7 +472,7 @@ class CameraVisionManager(QObject):
         return ""
 
     def describe_now(self, get_ws_func, get_loop_func):
-        """Abhi ka frame Omega Nexus Prime ko bhejo aur describe karne ko kaho."""
+        """Abhi ka frame Orbit-Drive ko bhejo aur describe karne ko kaho."""
         b64 = self.grab_b64()
         if not b64:
             self.sig_status.emit("📷  Abhi frame nahi mila — camera start karke 1-2 sec ruko")
@@ -503,11 +503,11 @@ class CameraVisionManager(QObject):
             print(f"[CameraVision] send error: {e}")
 
     def snapshot(self) -> str:
-        """Latest frame ko Pictures/Omega Nexus Prime Camera mein JPEG save karo."""
+        """Latest frame ko Pictures/Orbit-Drive Camera mein JPEG save karo."""
         fr = self._thread.latest_raw() if self._thread else None
         if fr is None:
             return ""
-        folder = os.path.join(os.path.expanduser("~"), "Pictures", "Omega Nexus Prime Camera")
+        folder = os.path.join(os.path.expanduser("~"), "Pictures", "Orbit-Drive Camera")
         try:
             os.makedirs(folder, exist_ok=True)
             path = os.path.join(folder, "cam_" + time.strftime("%Y%m%d_%H%M%S") + ".jpg")
@@ -529,8 +529,8 @@ class CameraVisionManager(QObject):
 class CameraView(QWidget):
     """
     16:9 viewfinder. Painter se draw hota hai (QLabel+pixmap scale nahi) — sasta aur smooth.
-    HUD: status chip, fps, corner brackets. Jab Omega Nexus Prime ko frame jaata hai to brackets red flash
-    karte hain + "Omega Nexus Prime ne frame dekha" (asli feedback — pata chalta hai wo sach mein dekh rahi hai).
+    HUD: status chip, fps, corner brackets. Jab Orbit-Drive ko frame jaata hai to brackets red flash
+    karte hain + "Orbit-Drive ne frame dekha" (asli feedback — pata chalta hai wo sach mein dekh rahi hai).
     """
     _STATES = {
         "off":          ("OFF",          "#6C6975"),
@@ -549,10 +549,10 @@ class CameraView(QWidget):
         self._flash, self._toast = 0.0, ""
         self._ft = QTimer(self)
         self._ft.setInterval(16)
-        self._ft.timeout.connect(_omega_nexus_prime_slot(self._tick_flash))
+        self._ft.timeout.connect(_orbit_drive_slot(self._tick_flash))
         self._toast_t = QTimer(self)
         self._toast_t.setSingleShot(True)
-        self._toast_t.timeout.connect(_omega_nexus_prime_slot(self._clear_toast))
+        self._toast_t.timeout.connect(_orbit_drive_slot(self._clear_toast))
         self.setAccessibleName("Camera preview")
 
     def hasHeightForWidth(self):
@@ -631,7 +631,7 @@ class CameraView(QWidget):
 
     def _placeholder(self, p, r):
         title, sub = {
-            "off":        ("Camera band hai", "Start dabao — phir Omega Nexus Prime tumhe real mein dekh sakegi"),
+            "off":        ("Camera band hai", "Start dabao — phir Orbit-Drive tumhe real mein dekh sakegi"),
             "connecting": ("Camera shuru ho raha hai…", "Pehli baar 2-3 second lag sakte hain"),
             "error":      ("Camera nahi chala", self._msg or "Dobara try karo"),
         }.get(self._state, ("Camera band hai", ""))
@@ -675,7 +675,7 @@ class CameraView(QWidget):
             res = f"{self._res[0]}×{self._res[1]} · " if self._res[0] else ""
             self._chip(p, r.width() - 14, 14, f"{res}{self._fps:.0f} fps", None, True)
 
-        # corner brackets — flash = Omega Nexus Prime ko frame gaya
+        # corner brackets — flash = Orbit-Drive ko frame gaya
         if showing:
             a = int(95 + 160 * self._flash)
             pen = QPen(QColor(255, 46, 67, a), 2.6 + 1.2 * self._flash)
@@ -691,7 +691,7 @@ class CameraView(QWidget):
                 path.lineTo(cx, cy + dy * L)
                 p.drawPath(path)
             if self._flash > 0.05:
-                self._chip_center(p, r, "Omega Nexus Prime ne frame dekha", int(255 * min(1.0, self._flash * 1.6)))
+                self._chip_center(p, r, "Orbit-Drive ne frame dekha", int(255 * min(1.0, self._flash * 1.6)))
 
         if self._toast:
             self._chip_center(p, r, self._toast, 255)
@@ -726,7 +726,7 @@ class ToggleSwitch(QWidget):
         self._pos = 1.0 if checked else 0.0
         self._anim = QVariantAnimation(self)
         self._anim.setDuration(140)
-        self._anim.valueChanged.connect(_omega_nexus_prime_slot(self._set_pos))
+        self._anim.valueChanged.connect(_orbit_drive_slot(self._set_pos))
 
     def _set_pos(self, v):
         self._pos = float(v)
@@ -788,7 +788,7 @@ class CameraVisionPanel(QWidget):
     Frame speed ........ [Slow|Normal|Fast]
     Mirror preview ..................... (o)
     Camera #0 ............................ [Badlo]
-    28 fps | 1280×720 | Omega Nexus Prime ko 12 frame bheje
+    28 fps | 1280×720 | Orbit-Drive ko 12 frame bheje
     """
 
     sig_describe_now = pyqtSignal()
@@ -821,7 +821,7 @@ class CameraVisionPanel(QWidget):
         self._describe_btn = pill("Describe", "sparkle", "ghost", 42)
         self._snap_btn     = pill("Photo lo", "image", "ghost", 42)
         self._start_btn.setAccessibleName("Camera start ya stop")
-        self._describe_btn.setAccessibleName("Omega Nexus Prime ko abhi ka frame dikhao")
+        self._describe_btn.setAccessibleName("Orbit-Drive ko abhi ka frame dikhao")
         self._snap_btn.setAccessibleName("Photo save karo")
         for b in (self._describe_btn, self._snap_btn):
             b.setStyleSheet(b.styleSheet() + "QPushButton:disabled{color:rgba(255,255,255,0.28);}")
@@ -846,9 +846,9 @@ class CameraVisionPanel(QWidget):
         self._cam_btn = pill("Badlo", "refresh", "ghost", 34)
         self._cam_btn.setAccessibleName("Dusra camera chuno")
 
-        bl.addLayout(self._setting("Auto-vision", "Omega Nexus Prime ko frames khud bhejte raho", self._auto_sw))
+        bl.addLayout(self._setting("Auto-vision", "Orbit-Drive ko frames khud bhejte raho", self._auto_sw))
         bl.addLayout(self._setting("Frame speed", "Slow 5s · Normal 2s · Fast 1s", self._speed))
-        bl.addLayout(self._setting("Mirror preview", "Sirf tumhe ulta dikhega — Omega Nexus Prime ko asli frame jaata hai", self._mirror_sw))
+        bl.addLayout(self._setting("Mirror preview", "Sirf tumhe ulta dikhega — Orbit-Drive ko asli frame jaata hai", self._mirror_sw))
         bl.addLayout(self._setting("Camera", None, self._cam_btn, sub_label=self._cam_lbl_sub))
         root.addWidget(box)
 
@@ -857,7 +857,7 @@ class CameraVisionPanel(QWidget):
         sr.setSpacing(10)
         self._st_fps  = self._stat("—", "fps")
         self._st_res  = self._stat("—", "resolution")
-        self._st_sent = self._stat("0", "Omega Nexus Prime ko bheje")
+        self._st_sent = self._stat("0", "Orbit-Drive ko bheje")
         for w in (self._st_fps, self._st_res, self._st_sent):
             sr.addWidget(w["frame"], 1)
         root.addLayout(sr)
@@ -909,13 +909,13 @@ class CameraVisionPanel(QWidget):
     # ── signals ──────────────────────────────────────────────────
     def _connect_signals(self):
         m = self._mgr
-        self._start_btn.clicked.connect(_omega_nexus_prime_slot(self._on_toggle))
-        self._describe_btn.clicked.connect(_omega_nexus_prime_slot(self.sig_describe_now))
-        self._snap_btn.clicked.connect(_omega_nexus_prime_slot(self._on_snapshot))
-        self._auto_sw.toggled.connect(_omega_nexus_prime_slot(self._on_auto))
-        self._mirror_sw.toggled.connect(_omega_nexus_prime_slot(m.set_mirror))
+        self._start_btn.clicked.connect(_orbit_drive_slot(self._on_toggle))
+        self._describe_btn.clicked.connect(_orbit_drive_slot(self.sig_describe_now))
+        self._snap_btn.clicked.connect(_orbit_drive_slot(self._on_snapshot))
+        self._auto_sw.toggled.connect(_orbit_drive_slot(self._on_auto))
+        self._mirror_sw.toggled.connect(_orbit_drive_slot(m.set_mirror))
         self._speed.changed.connect(self._on_speed)
-        self._cam_btn.clicked.connect(_omega_nexus_prime_slot(self._on_cam_next))
+        self._cam_btn.clicked.connect(_orbit_drive_slot(self._on_cam_next))
 
         m.sig_preview_frame.connect(self._view.set_image)
         m.sig_state.connect(self._on_state)
@@ -924,7 +924,7 @@ class CameraVisionPanel(QWidget):
         m.sig_error.connect(lambda e: self._view.set_state("error", e))
         m.sig_stats.connect(self._on_stats)
         m.sig_frame_sent.connect(self._view.pulse)
-        m.sig_snapshot.connect(lambda path: self._view.toast("Photo save hui — Pictures/Omega Nexus Prime Camera"))
+        m.sig_snapshot.connect(lambda path: self._view.toast("Photo save hui — Pictures/Orbit-Drive Camera"))
 
     # ── handlers ─────────────────────────────────────────────────
     def _on_toggle(self):
@@ -958,7 +958,7 @@ class CameraVisionPanel(QWidget):
         self._st_fps["val"].setText(f"{fps:.0f}" if fps else "—")
         self._st_res["val"].setText(f"{w}×{h}" if w else "—")
         self._st_sent["val"].setText(str(sent))
-        self._st_sent["cap"].setText("Omega Nexus Prime ko bheje" if ago < 0 else f"Omega Nexus Prime ko bheje · {int(ago)}s pehle")
+        self._st_sent["cap"].setText("Orbit-Drive ko bheje" if ago < 0 else f"Orbit-Drive ko bheje · {int(ago)}s pehle")
 
     def _set_active(self, on: bool):
         self._active = on

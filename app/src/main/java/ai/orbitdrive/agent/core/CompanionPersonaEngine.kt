@@ -164,9 +164,11 @@ object CompanionPersonaEngine {
 
         val langRule = when (langPref) {
             VoiceLanguagePref.HI_IN ->
-                "SPEAK FLUENTLY IN NATURAL EVERYDAY HINDI / HINGLISH. If the user intentionally switches to Nepali, English, or any other language, mirror them smoothly and accurately."
+                "SPEAK FLUENTLY IN NATURAL EVERYDAY HINDI / HINGLISH. If the user intentionally switches to Bangla, Nepali, English, or any other language, mirror them smoothly and accurately."
             VoiceLanguagePref.EN_IN ->
-                "SPEAK FLUENTLY IN WARM, NATURAL ENGLISH. If the user switches to Nepali, Hindi, or any other language, mirror their exact language naturally."
+                "SPEAK FLUENTLY IN WARM, NATURAL ENGLISH. If the user switches to Bangla, Nepali, Hindi, or any other language, mirror their exact language naturally."
+            VoiceLanguagePref.BN_BD ->
+                "SPEAK FLUENTLY IN NATURAL BANGLA (বাংলা). If the user intentionally switches to English, Hindi, or any other language, mirror them smoothly and accurately."
             VoiceLanguagePref.AUTO ->
                 "UNIVERSAL POLYGLOT FLUENCY: Instantly detect and reply natively in the EXACT language requested or spoken — Hindi, Hinglish, Urdu, Bengali (Bangladeshi/Indian), Nepali, English, Tamil, Telugu, Marathi, Gujarati, Punjabi, Spanish, Japanese, Korean, French, Arabic, or any world language. Switch mid-task or mid-page immediately on the very first word with zero lag, zero apology, and zero recap."
         }

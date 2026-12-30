@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Linux ports of formerly Windows-only Omega Nexus Prime tools + XDG autostart. Imported by omega_nexus_prime_linux_tools."""
+"""Linux ports of formerly Windows-only Orbit-Drive tools + XDG autostart. Imported by orbit_drive_linux_tools."""
 import asyncio
 import glob
 import os
@@ -12,7 +12,7 @@ import time
 import webbrowser
 from pathlib import Path
 
-from omega_nexus_prime_linux_tools import _sh, _need, _gs, open_folder, open_app, manage_window
+from orbit_drive_linux_tools import _sh, _need, _gs, open_folder, open_app, manage_window
 
 
 async def get_wifi_passwords() -> str:
@@ -192,7 +192,7 @@ async def take_screenshot() -> str:
     folder.mkdir(parents=True, exist_ok=True)
     path = str(folder / f"Screenshot_{datetime.datetime.now():%Y-%m-%d_%H-%M-%S}.png")
     ok = False
-    if os.environ.get("WAYLAND_DISPLAY") and not os.environ.get("OMEGA_NEXUS_PRIME_FORCE_X11"):
+    if os.environ.get("WAYLAND_DISPLAY") and not os.environ.get("ORBIT_DRIVE_FORCE_X11"):
         for cmd in (["grim", path], ["gnome-screenshot", "-f", path], ["spectacle", "-b", "-n", "-o", path]):
             if shutil.which(cmd[0]) and _sh(cmd, timeout=15)[0] and os.path.exists(path):
                 ok = True
@@ -222,19 +222,19 @@ FUNCS = {f.__name__: f for f in (get_system_status, take_screenshot, get_wifi_pa
                                  whatsapp_send_message, whatsapp_open_chat)}
 
 # ── Autostart: Windows registry ki jagah ~/.config/autostart ───────
-_AUTOSTART = Path.home() / ".config/autostart/omega-nexus-prime-linux.desktop"
+_AUTOSTART = Path.home() / ".config/autostart/orbit-drive-linux.desktop"
 
 
 def _exec_cmd(background=True):
-    exe = shutil.which("omega-nexus-prime-linux")
-    base = f'"{exe}"' if exe else f'"{sys.executable}" -m omega_nexus_prime_linux_boot'
+    exe = shutil.which("orbit-drive-linux")
+    base = f'"{exe}"' if exe else f'"{sys.executable}" -m orbit_drive_linux_boot'
     return base + (" --background" if background else "")
 
 
 def autostart_enable(background=True):
     try:
         _AUTOSTART.parent.mkdir(parents=True, exist_ok=True)
-        _AUTOSTART.write_text("[Desktop Entry]\nType=Application\nName=Omega Nexus Prime\nComment=Omega Nexus Prime AI Assistant\n"
+        _AUTOSTART.write_text("[Desktop Entry]\nType=Application\nName=Orbit-Drive\nComment=Orbit-Drive AI Assistant\n"
                               f"Exec={_exec_cmd(background)}\nTerminal=false\nX-GNOME-Autostart-enabled=true\n", encoding="utf-8")
         return True
     except Exception as e:
@@ -284,10 +284,10 @@ def patch_autostart(au):
     return au
 
 
-# ── omega_nexus_prime_apps / omega_nexus_prime_actions ke Windows-launcher ki jagah Linux ────────────
+# ── orbit_drive_apps / orbit_drive_actions ke Windows-launcher ki jagah Linux ────────────
 def patch_apps(apps_mod, actions_mod=None):
     import threading
-    import omega_nexus_prime_linux_tools as L
+    import orbit_drive_linux_tools as L
 
     def ensure_index(force=False):
         return [{"name": n, "n": L._norm(n), **a} for n, a in L.apps(bool(force)).items()]
@@ -352,9 +352,9 @@ def patch_overlays():
     border poori screen nahi ghera). X11BypassWindowManagerHint se position/size ab bilkul app ke haath mein."""
     from PyQt5.QtCore import Qt
     bypass = Qt.X11BypassWindowManagerHint
-    import omega_nexus_prime_edge_glow as eg
+    import orbit_drive_edge_glow as eg
     eg._OVERLAY_FLAGS = eg._OVERLAY_FLAGS | bypass
-    import omega_nexus_prime_float_orb as fo
+    import orbit_drive_float_orb as fo
     fo._OVERLAY_FLAGS = eg._OVERLAY_FLAGS
     for cls in (fo.FloatingOrb, fo.OrbBubble):
         orig = cls.__init__
@@ -367,7 +367,7 @@ def patch_overlays():
 
 
 def patch_ocr(adv):
-    """nexus_advanced_tools ka Tesseract dhoondhna Windows paths + `where` par tika tha — Linux par `which`."""
+    """orbit_drive_advanced_tools ka Tesseract dhoondhna Windows paths + `where` par tika tha — Linux par `which`."""
     def _setup():
         exe = shutil.which("tesseract")
         adv.HAS_TESS = bool(exe)

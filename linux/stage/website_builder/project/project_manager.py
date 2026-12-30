@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Omega Nexus Prime WebForge — Project Manager"""
+"""Orbit-Drive WebForge — Project Manager"""
 
 from pathlib import Path
 from website_builder.config import PROJECTS_DIR

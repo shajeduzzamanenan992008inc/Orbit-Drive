@@ -124,12 +124,16 @@ object PersonalMemory {
         return parts.joinToString(if (compact) " | " else "\n")
     }
 
-    internal fun resetForTest(context: Context) {
+    fun clearAllMediaState(context: Context) {
         synchronized(lock) {
             loaded = true
             state = PersonalMemoryState()
             runCatching { memFile(context).delete() }
         }
+    }
+
+    internal fun resetForTest(context: Context) {
+        clearAllMediaState(context)
         MemoryStore.resetForTest(context)
     }
 }

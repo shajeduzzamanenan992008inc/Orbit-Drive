@@ -21,7 +21,7 @@ import ai.orbitdrive.agent.service.McpState
 import kotlin.math.PI
 import kotlin.math.sin
 
-/** Run one explicit module with am instrument -w -e module 1 ai.orbitdrive.agent.test/ai.orbitdrive.agent.DeviceProbe. */
+/** Run one explicit module with am instrument -w -e module 1 ai.orbitdrive.test/ai.orbitdrive.agent.DeviceProbe. */
 class DeviceProbe : Instrumentation() {
     private var module = ""
 
@@ -42,6 +42,9 @@ class DeviceProbe : Instrumentation() {
                 "6" -> mistakeRulePrefsReloadProbe()
                 "7" -> clockNavigation()
                 "8" -> documentsNavigation()
+                "9" -> emergencyStopAndSafetyProbe()
+                "10" -> accessibilityLifecycleAndAbiProbe()
+                "11" -> banglaCommandAndVoiceTagProbe()
                 else -> error("Unknown module '$module'")
             }
             result.putString(REPORT_KEY_STREAMRESULT, "\nPASS module=$module $measurement\n")
@@ -332,5 +335,73 @@ class DeviceProbe : Instrumentation() {
         } finally {
             track.release()
         }
+    }
+
+    /** Module 9: Verifies Emergency Stop pauses gate, bumps epoch, and SafetyFloor enforces single-use approval tokens. */
+    private fun emergencyStopAndSafetyProbe(): String {
+        val gate = ExecutionControlGate
+        val safety = ai.orbitdrive.agent.security.SafetyFloorAndTaintGuard
+        val prevPaused = gate.isUserPaused()
+        try {
+            val lease = checkNotNull(gate.beginRun(ExecutionOwner.VOICE_TASK)) { "Gate refused initial lease" }
+            val epochBefore = Screen.takeoverEpoch()
+            ai.orbitdrive.agent.brain.AutonomousScreenAgent.emergencyStop("device_probe_stop")
+            check(gate.isUserPaused()) { "Gate not paused after emergencyStop" }
+            check(Screen.takeoverEpoch() > epochBefore) { "takeoverEpoch did not advance" }
+            check(!gate.markAttempt(lease)) { "Cancelled lease accepted markAttempt" }
+            check(gate.beginRun(ExecutionOwner.MCP_TOOL) == null) { "Queued MCP run bypassed emergencyStop" }
+
+            val bnCheck = safety.evaluateAction("tap_text", targetLabel = "পেমেন্ট")
+            check(bnCheck.decision == ai.orbitdrive.agent.security.SafetyFloorAndTaintGuard.GateDecision.REQUIRE_HUMAN_CONFIRMATION) {
+                "Bangla payment action was not gated"
+            }
+            val token = safety.mintHumanApprovalToken()
+            check(safety.evaluateAction("make_payment", humanApprovalToken = token).decision ==
+                ai.orbitdrive.agent.security.SafetyFloorAndTaintGuard.GateDecision.ALLOW) {
+                "Valid single-use token rejected"
+            }
+            check(safety.evaluateAction("make_payment", humanApprovalToken = token).decision ==
+                ai.orbitdrive.agent.security.SafetyFloorAndTaintGuard.GateDecision.REQUIRE_HUMAN_CONFIRMATION) {
+                "Approval token was reusable"
+            }
+            check(!gate.resumeAfterUserConfirmation(userConfirmed = false) && gate.isUserPaused()) {
+                "Unconfirmed resume released interlock"
+            }
+            check(gate.resumeAfterUserConfirmation(userConfirmed = true) && !gate.isUserPaused()) {
+                "Confirmed resume failed"
+            }
+            return "emergencyStop=ok epochBumped=true queuedBlocked=true safetyTokenSingleUse=true banglaGated=true"
+        } finally {
+            if (prevPaused) gate.pauseByUserTakeover("restore")
+            else gate.resumeAfterUserConfirmation(userConfirmed = true, acknowledgeUnresolved = true)
+        }
+    }
+
+    /** Module 10: Reports device ABI, LiteRT-LM runtime status, build flags, permissions, and live AccessibilityService state. */
+    private fun accessibilityLifecycleAndAbiProbe(): String {
+        val abis = android.os.Build.SUPPORTED_ABIS?.joinToString(",").orEmpty()
+        val chosenAbi = ai.orbitdrive.agent.brain.LocalModelManager.supportedAbi() ?: "unsupported_32bit"
+        val rtInstalled = ai.orbitdrive.agent.brain.LocalModelManager.isRuntimeInstalled(targetContext)
+        val screenControlFlag = BuildConfig.ENABLE_SCREEN_CONTROL
+        val a11yEnabled = ai.orbitdrive.agent.permissions.PermissionChecker.isAccessibilityEnabled(targetContext)
+        val a11yLive = Screen.instance != null
+        val overlayGranted = android.provider.Settings.canDrawOverlays(targetContext)
+        val notifGranted = ai.orbitdrive.agent.service.OrbitDriveNotificationService.isEnabled(targetContext)
+        val nodeCount = if (a11yLive) {
+            runCatching { Screen.instance?.captureUiTree(maxNodes = 40, updateActionCache = false)?.nodes?.size ?: -1 }.getOrDefault(-1)
+        } else -1
+        return "abis=[$abis] chosenAbi=$chosenAbi rtInstalled=$rtInstalled screenControlFlag=$screenControlFlag " +
+            "a11yEnabled=$a11yEnabled a11yLive=$a11yLive overlay=$overlayGranted notifListener=$notifGranted sampleNodes=$nodeCount"
+    }
+
+    /** Module 11: Verifies Bangla language pref, stop/resume parsing, and Android speech recognition availability. */
+    private fun banglaCommandAndVoiceTagProbe(): String {
+        val pref = ai.orbitdrive.agent.core.VoiceLanguagePref.fromWire("bn-BD")
+        check(pref == ai.orbitdrive.agent.core.VoiceLanguagePref.BN_BD) { "BN_BD parse failed" }
+        check(ai.orbitdrive.agent.voice.SmartLocalBrain.isImmediateStopPhrase("থামো")) { "Bangla stop failed" }
+        check(ai.orbitdrive.agent.voice.SmartLocalBrain.isResumePhrase("চালিয়ে যাও")) { "Bangla resume failed" }
+        check(ai.orbitdrive.agent.brain.ContinuousTaskEngine.isStopOrCancelRequest("বন্ধ করো")) { "Bangla cancel failed" }
+        val sttAvailable = android.speech.SpeechRecognizer.isRecognitionAvailable(targetContext)
+        return "pref=${pref.sttTag} banglaStop=true banglaResume=true sttAvailable=$sttAvailable"
     }
 }

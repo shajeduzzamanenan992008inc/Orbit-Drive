@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""Omega Nexus Prime WebForge — QR Code + Deploy Success Popup"""
+"""Orbit-Drive WebForge — QR Code + Deploy Success Popup"""
 
-from omega_nexus_prime_slot import slot as _omega_nexus_prime_slot
+from orbit_drive_slot import slot as _orbit_drive_slot
 import io
 
 try:
@@ -39,7 +39,7 @@ class DeploySuccessDialog(QDialog):
     def __init__(self, result: dict, parent=None):
         super().__init__(parent)
         if not _HAS_QT: return
-        self.setWindowTitle("🚀 Omega Nexus Prime WebForge — Deployed!")
+        self.setWindowTitle("🚀 Orbit-Drive WebForge — Deployed!")
         self.setFixedSize(430, 560)
         self.setWindowFlags(Qt.Dialog | Qt.FramelessWindowHint)
         self.setAttribute(Qt.WA_TranslucentBackground)
@@ -116,7 +116,7 @@ class DeploySuccessDialog(QDialog):
         ob.clicked.connect(lambda: webbrowser.open(live) if live else None)
         cb = QPushButton("✓ Done"); cb.setFixedHeight(38); cb.setCursor(Qt.PointingHandCursor)
         cb.setStyleSheet("QPushButton{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.15);border-radius:10px;color:#889AAA;font-size:11px;}QPushButton:hover{background:rgba(255,255,255,0.12);}")
-        cb.clicked.connect(_omega_nexus_prime_slot(self.accept))
+        cb.clicked.connect(_orbit_drive_slot(self.accept))
         br.addWidget(ob); br.addWidget(cb)
         vl.addLayout(br)
         outer.addWidget(card)

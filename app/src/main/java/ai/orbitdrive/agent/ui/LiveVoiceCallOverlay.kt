@@ -30,6 +30,8 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ScreenShare
+import androidx.compose.material.icons.automirrored.rounded.StopScreenShare
 import androidx.compose.material.icons.rounded.CallEnd
 import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.GraphicEq
@@ -63,9 +65,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import ai.orbitdrive.agent.BuildConfig
 import ai.orbitdrive.agent.service.VoiceOrbState
 import ai.orbitdrive.agent.ui.theme.pressBounce
+import ai.orbitdrive.agent.vision.MediaProjectionSessionController
+import ai.orbitdrive.agent.vision.ScreenCaptureState
 import ai.orbitdrive.agent.voice.OrbitDriveSessionManager
+import androidx.compose.ui.platform.testTag
 import androidx.compose.runtime.collectAsState
 import kotlinx.coroutines.delay
 import kotlin.math.PI
@@ -92,6 +98,7 @@ fun LiveVoiceCallOverlay(
     onCancelSensitiveAction: () -> Unit = {},
     onInterrupt: () -> Unit,
     onToggleMute: () -> Unit,
+    onToggleScreenShare: (() -> Unit)? = null,
     onFloatCall: () -> Unit,
     onEndCall: () -> Unit
 ) {
@@ -370,9 +377,10 @@ fun LiveVoiceCallOverlay(
                 tintColor = Color(0xFF0C1426).copy(alpha = 0.72f),
                 modifier = Modifier.padding(bottom = 8.dp)
             ) {
+                val showShareButton = BuildConfig.ENABLE_SCREEN_CONTROL && onToggleScreenShare != null
                 Row(
-                    modifier = Modifier.padding(horizontal = 18.dp, vertical = 12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(22.dp),
+                    modifier = Modifier.padding(horizontal = if (showShareButton) 14.dp else 18.dp, vertical = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(if (showShareButton) 14.dp else 22.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -431,6 +439,44 @@ fun LiveVoiceCallOverlay(
                             fontSize = 10.5.sp,
                             color = Color.White.copy(alpha = 0.80f)
                         )
+                    }
+
+                    if (BuildConfig.ENABLE_SCREEN_CONTROL && onToggleScreenShare != null) {
+                        val captureSnapshot by MediaProjectionSessionController.shared.snapshot.collectAsState()
+                        val sharingActive = captureSnapshot.state == ScreenCaptureState.ACTIVE_MEDIA_PROJECTION ||
+                            captureSnapshot.state == ScreenCaptureState.STARTING_SERVICE
+                        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Surface(
+                                shape = CircleShape,
+                                color = if (sharingActive) Color(0xFF10B981) else Color.White.copy(alpha = 0.12f),
+                                border = BorderStroke(
+                                    1.dp,
+                                    if (sharingActive) Color(0xFF6EE7B7) else Color.White.copy(alpha = 0.22f)
+                                ),
+                                modifier = Modifier
+                                    .size(56.dp)
+                                    .testTag("screen_share_toggle_button")
+                                    .pressBounce {
+                                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                        onToggleScreenShare()
+                                    }
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = if (sharingActive) Icons.AutoMirrored.Rounded.StopScreenShare else Icons.AutoMirrored.Rounded.ScreenShare,
+                                        contentDescription = if (sharingActive) "Stop screen sharing" else "Share screen",
+                                        tint = Color.White,
+                                        modifier = Modifier.size(24.dp)
+                                    )
+                                }
+                            }
+                            Text(
+                                text = if (sharingActive) "Stop Share" else "Share",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontSize = 10.5.sp,
+                                color = Color.White.copy(alpha = 0.80f)
+                            )
+                        }
                     }
 
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {

@@ -9,6 +9,7 @@
       NEVER included in playStore or voiceLite manifests.
     -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <uses-permission
         android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
@@ -47,6 +48,12 @@
             tools:replace="android:supportsPictureInPicture" />
 
         <service
+            android:name=".vision.MediaProjectionForegroundService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="mediaProjection" />
+
+        <service
             android:name=".overlay.OverlayService"
             android:enabled="true"
             android:exported="false"
@@ -66,7 +73,7 @@
             </intent-filter>
             <meta-data
                 android:name="android.accessibilityservice"
-                android:resource="@xml/skydive_accessibility_config" />
+                android:resource="@xml/orbitdrive_accessibility_config" />
         </service>
 
         <service

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Omega Nexus Prime WebForge — Vercel Service"""
+"""Orbit-Drive WebForge — Vercel Service"""
 
 import time, requests
 from website_builder.config import VERCEL_TOKEN, VERCEL_TEAM_ID, GITHUB_USERNAME

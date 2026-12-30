@@ -88,6 +88,7 @@ sealed class OnDeviceReadiness {
     data class MissingRuntime(val downloadedSpec: LocalModelSpec) : OnDeviceReadiness()
     data object MissingModel : OnDeviceReadiness()
     data object Disabled : OnDeviceReadiness()
+    data class UnsupportedAbi(val deviceAbis: String) : OnDeviceReadiness()
 }
 
 /**
@@ -237,9 +238,13 @@ object LocalModelManager {
         }
         val selected = chosenSpec ?: firstDownloaded
         val enabled = AgentPrefs.isOnDeviceBrainEnabled(context)
-        cachedActiveModel = if (enabled && cachedRuntimeOk) selected else null
+        val abiAvailable = supportedAbi() != null
+        cachedActiveModel = if (enabled && abiAvailable && cachedRuntimeOk) selected else null
         cachedReadiness = when {
             !enabled -> OnDeviceReadiness.Disabled
+            !abiAvailable -> OnDeviceReadiness.UnsupportedAbi(
+                Build.SUPPORTED_ABIS?.joinToString(", ").orEmpty().ifBlank { "unknown" }
+            )
             selected == null -> OnDeviceReadiness.MissingModel
             cachedRuntimeOk -> OnDeviceReadiness.Ready(selected)
             else -> OnDeviceReadiness.MissingRuntime(selected)
@@ -247,14 +252,16 @@ object LocalModelManager {
         cacheInit = true
     }
 
-    fun supportedAbi(): String? {
-        val abis = Build.SUPPORTED_ABIS ?: return null
+    internal fun resolveSupportedAbi(abis: Array<String>?): String? {
+        if (abis == null || abis.isEmpty()) return null
         return when {
             abis.contains("arm64-v8a") -> "arm64-v8a"
             abis.contains("x86_64") -> "x86_64"
             else -> null
         }
     }
+
+    fun supportedAbi(): String? = resolveSupportedAbi(Build.SUPPORTED_ABIS)
 
     private fun rootDir(context: Context): File {
         val dir = File(context.applicationContext.filesDir, "litertlm")
@@ -270,8 +277,9 @@ object LocalModelManager {
     }
 
     fun isRuntimeInstalled(context: Context): Boolean {
+        if (supportedAbi() == null) return false
         if (!ai.orbitdrive.agent.BuildConfig.ALLOW_DYNAMIC_SO_DOWNLOAD) {
-            // Play Store flavor bundles liblitertlm_jni.so directly inside the AAB
+            // Bundled APK packages liblitertlm_jni.so only for 64-bit ABIs (arm64-v8a, x86_64).
             return true
         }
         ensureCacheInitialized(context)

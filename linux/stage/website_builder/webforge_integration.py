@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Omega Nexus Prime WebForge — Integration Patch for main.py (omega_nexus_prime_v7_4.py)
+Orbit-Drive WebForge — Integration Patch for main.py (orbit_drive_v7_4.py)
 =============================================================
 Ye file tumhare existing main.py mein WebForge integrate karne ke
 step-by-step instructions deti hai.
@@ -8,7 +8,7 @@ step-by-step instructions deti hai.
 3 jagah changes karne hain:
   1. Import section (top pe)
   2. ARIAWindow.__init__ ya _build_ui ke andar
-  3. GeminiWorker.sig_nexus_msg handler mein command routing
+  3. GeminiWorker.sig_orbit_drive_msg handler mein command routing
 
 Bas copy-paste karo neeche diye gaye sections ko.
 """
@@ -24,12 +24,12 @@ try:
     from website_builder.webforge_manager import WebForgeManager
     _webforge = WebForgeManager()
     _HAS_WEBFORGE = True
-    print("[Omega Nexus Prime] WebForge module loaded ✅")
+    print("[Orbit-Drive] WebForge module loaded ✅")
 except ImportError as _wf_err:
     _HAS_WEBFORGE = False
     _webforge     = None
-    print(f"[Omega Nexus Prime] WebForge not available: {_wf_err}")
-    print("[Omega Nexus Prime] Run: pip install python-dotenv requests google-genai qrcode[pil]")
+    print(f"[Orbit-Drive] WebForge not available: {_wf_err}")
+    print("[Orbit-Drive] Run: pip install python-dotenv requests google-genai qrcode[pil]")
 """
 
 
@@ -52,7 +52,7 @@ STEP_3_METHOD = '''
     def _on_user_msg_webforge(self, text: str):
         """
         Har user message check karo — agar WebForge command hai
-        to handle karo, warna Omega Nexus Prime normal response degi.
+        to handle karo, warna Orbit-Drive normal response degi.
         """
         if not _HAS_WEBFORGE or not _webforge:
             return

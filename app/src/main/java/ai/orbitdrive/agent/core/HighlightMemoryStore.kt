@@ -92,6 +92,10 @@ object HighlightMemoryStore {
         writeOwnerOnly(File(context.applicationContext.filesDir, STORE_FILE), json.encodeToString(snapshot))
     }
 
+    fun clearAll(context: Context) {
+        clearForTest(context)
+    }
+
     internal fun clearForTest(context: Context? = null) {
         synchronized(lock) {
             flushJob?.cancel()

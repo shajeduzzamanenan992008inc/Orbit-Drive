@@ -3,7 +3,7 @@ package ai.orbitdrive.agent.core
 import android.content.Context
 
 object OrbitDrivePolicy {
-    private const val name = "(?:deep ?x|डीप ?एक्स|jarvis|जार्विस|deep ?dive|skydive)"
+    private const val name = "(?:orbit[- ]?drive|deep ?x|डीप ?एक्स|jarvis|जार्विस|deep ?dive|skydive)"
     private const val exit = "(?:close|quit|exit|end|stop|bye|good ?bye|shut ?down|turn off|band karo|band kar do|बंद करो|बंद कर दो)"
     private val quit = Regex("""(?:(?:hey |please |can you |could you ){0,3}(?:$exit (?:the )?$name(?: app)?|$name (?:please )?(?:ko )?$exit(?: yourself)?|$name (?:ko )?बंद कर दो))(?: please)?""")
     private val farewell = Regex("""(?:(?:hey|please|अब|ab|चलो|chalo) )*(?:$name (?:को |ko )?)?(?:good ?night|good ?bye|bye|see you next time|sleep|go to sleep|quit|shut ?down|switch off|turn off|बंद हो जाओ|बंद कर दो|बंद करो|बंद हो जाओ अब|ऑफ कर दो|off kar do|band ho jao|band kar do|सो जाओ|सोने चलते हैं|मैं सोने जा रहा हूँ|मैं सोने जा रहा हूं|sone chalte hain|so jao|अलविदा|शुभ ?रात्रि|गुड नाइट|गुड बाय|मिलते हैं (?:फिर|next time|नेक्स्ट टाइम))(?: (?:$name|please|अब|ab))?""")
@@ -72,7 +72,7 @@ object OrbitDrivePolicy {
         return if (svc.performGlobal("home").ok) "Returning home." else "I couldn't return home."
     }
 
-    private val financial = Regex("""bank|बैंक|बैंकिंग|wallet|paypal|paytm|phonepe|googlepay|gpay|tez\.app|esewa|khalti|fonepay|connectips|authenticator|password|bitwarden|1password|keepass|vault|private space|securefolder|upiapp|mobilemoney|google pay|com\.google\.android\.apps\.nbu\.paisa""")
+    private val financial = Regex("""bank|banking|ব্যাংক|बैंक|बैंकिंग|wallet|paypal|paytm|phonepe|googlepay|gpay|tez\.app|esewa|khalti|fonepay|connectips|bkash|nagad|rocket|upay|binance|coinbase|metamask|robinhood|authenticator|password|bitwarden|1password|keepass|vault|private space|securefolder|upiapp|mobilemoney|google pay|com\.google\.android\.apps\.nbu\.paisa""")
     fun protected(context: Context, pkg: String, label: String = ""): Boolean {
         if (pkg == context.packageName) return false
         if (context.getSharedPreferences("private_apps", 0).getBoolean(pkg, false)) return true
@@ -109,6 +109,8 @@ object OrbitDrivePolicy {
         val notifyListener = state.activeListenerCount.value > 0
         state.setRunning(false)
         ai.orbitdrive.agent.brain.ContinuousTaskController.cancel("exit")
+        ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.onSessionTerminated("Orbit-Drive entered sleep mode.")
+        ai.orbitdrive.agent.computeruse.OverlayAnnotationBridge.clear()
         ai.orbitdrive.agent.brain.OrbitDriveCommandRouter.stopPreview()
         ai.orbitdrive.agent.brain.OrbitDriveCommandRouter.voiceRevision.incrementAndGet()
         val shutdown = Runnable {

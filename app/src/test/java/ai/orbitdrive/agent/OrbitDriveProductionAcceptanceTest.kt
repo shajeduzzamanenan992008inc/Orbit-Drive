@@ -3,9 +3,9 @@ package ai.orbitdrive.agent
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import ai.orbitdrive.agent.agent.PhoneAgentBackend
-import ai.orbitdrive.agent.brain.JarvisCommandRouter
-import ai.orbitdrive.agent.brain.JarvisContextMemory
-import ai.orbitdrive.agent.brain.JarvisDslCommand
+import ai.orbitdrive.agent.brain.OrbitDriveCommandRouter
+import ai.orbitdrive.agent.brain.OrbitDriveContextMemory
+import ai.orbitdrive.agent.brain.OrbitDriveDslCommand
 import ai.orbitdrive.agent.brain.LineDslStreamParser
 import ai.orbitdrive.agent.core.AgentPrefs
 import ai.orbitdrive.agent.mcp.McpServer
@@ -16,8 +16,8 @@ import ai.orbitdrive.agent.voice.CartesiaTtsClient
 import ai.orbitdrive.agent.voice.CartesiaWebSocketPool
 import ai.orbitdrive.agent.voice.DetectedKeyKind
 import ai.orbitdrive.agent.voice.GeminiLiveWebSocketClient
-import ai.orbitdrive.agent.voice.JarvisSessionManager
-import ai.orbitdrive.agent.voice.JarvisSessionState
+import ai.orbitdrive.agent.voice.OrbitDriveSessionManager
+import ai.orbitdrive.agent.voice.OrbitDriveSessionState
 import ai.orbitdrive.agent.voice.SmartLocalBrain
 import ai.orbitdrive.agent.voice.SmartVoiceKeyHub
 import ai.orbitdrive.agent.voice.VadFrameAnalyzer
@@ -69,8 +69,8 @@ class JarvisProductionAcceptanceTest {
     @Before
     fun setUp() {
         McpState.resetForTest()
-        JarvisSessionManager.resetForTest()
-        JarvisContextMemory.clear()
+        OrbitDriveSessionManager.resetForTest()
+        OrbitDriveContextMemory.clear()
         SafetyFloorAndTaintGuard.resetYieldFlag()
         context = ApplicationProvider.getApplicationContext()
         backend = PhoneAgentBackend(context)
@@ -89,8 +89,8 @@ class JarvisProductionAcceptanceTest {
     @After
     fun tearDown() {
         server.stop()
-        JarvisSessionManager.resetForTest()
-        JarvisContextMemory.clear()
+        OrbitDriveSessionManager.resetForTest()
+        OrbitDriveContextMemory.clear()
         SafetyFloorAndTaintGuard.resetYieldFlag()
         McpState.resetForTest()
     }
@@ -100,10 +100,10 @@ class JarvisProductionAcceptanceTest {
     // -------------------------------------------------------------------------
     @Test
     fun testScenario01_TenConsecutiveSpokenInstructionsWithoutMicPress() = runBlocking {
-        val started = JarvisSessionManager.startSession(context, idleTimeoutMs = 30_000L)
+        val started = OrbitDriveSessionManager.startSession(context, idleTimeoutMs = 30_000L)
         assertTrue("START JARVIS should initialize persistent session once", started)
-        assertFalse("Duplicate START press must be idempotent", JarvisSessionManager.startSession(context))
-        JarvisSessionManager.transitionTo(JarvisSessionState.LISTENING)
+        assertFalse("Duplicate START press must be idempotent", OrbitDriveSessionManager.startSession(context))
+        OrbitDriveSessionManager.transitionTo(OrbitDriveSessionState.LISTENING)
 
         val commands = listOf(
             "Volume 50%",
@@ -122,26 +122,26 @@ class JarvisProductionAcceptanceTest {
         val spokenReplies = ArrayList<String>()
 
         for ((idx, cmd) in commands.withIndex()) {
-            JarvisSessionManager.onSpeechDetectedOnset()
-            JarvisSessionManager.onSpeechEndpointReached()
-            JarvisSessionManager.onTurnDispatched()
+            OrbitDriveSessionManager.onSpeechDetectedOnset()
+            OrbitDriveSessionManager.onSpeechEndpointReached()
+            OrbitDriveSessionManager.onTurnDispatched()
 
             var turnPausedLoop = false
-            JarvisCommandRouter.handle(
+            OrbitDriveCommandRouter.handle(
                 context = context,
                 backend = backend,
                 rawText = cmd,
                 source = "voice",
-                callbacks = object : JarvisCommandRouter.Callbacks {
+                callbacks = object : OrbitDriveCommandRouter.Callbacks {
                     override val speakReply: Boolean = true
                     override fun onBargeIn() {}
                     override fun onSpeak(text: String, fastLocal: Boolean) {
                         spokenReplies.add(text)
-                        JarvisSessionManager.onFirstAudioFramePlayed()
+                        OrbitDriveSessionManager.onFirstAudioFramePlayed()
                     }
                     override fun onEnqueueSpeak(text: String, fastLocal: Boolean) {
                         spokenReplies.add(text)
-                        JarvisSessionManager.onFirstAudioFramePlayed()
+                        OrbitDriveSessionManager.onFirstAudioFramePlayed()
                     }
                     override fun onPauseVoiceLoop() {
                         turnPausedLoop = true
@@ -152,15 +152,15 @@ class JarvisProductionAcceptanceTest {
                 }
             )
             if (turnPausedLoop) pausedTurns++
-            JarvisSessionManager.onTurnCompleted()
-            JarvisSessionManager.transitionTo(JarvisSessionState.LISTENING)
+            OrbitDriveSessionManager.onTurnCompleted()
+            OrbitDriveSessionManager.transitionTo(OrbitDriveSessionState.LISTENING)
 
-            assertTrue("Session must remain active after turn #${idx + 1} ('$cmd')", JarvisSessionManager.isSessionActive())
+            assertTrue("Session must remain active after turn #${idx + 1} ('$cmd')", OrbitDriveSessionManager.isSessionActive())
             assertFalse("Turn #${idx + 1} ('$cmd') must NEVER pause continuous listening loop", turnPausedLoop)
         }
 
         assertEquals("Zero turns may prematurely kill continuous listening", 0, pausedTurns)
-        assertEquals("All 10 consecutive turns must complete in a single session", 10, JarvisSessionManager.metrics.value.consecutiveTurnsCompleted)
+        assertEquals("All 10 consecutive turns must complete in a single session", 10, OrbitDriveSessionManager.metrics.value.consecutiveTurnsCompleted)
         assertTrue("Every turn must emit a natural spoken reply", spokenReplies.size >= 10)
     }
 
@@ -169,8 +169,8 @@ class JarvisProductionAcceptanceTest {
     // -------------------------------------------------------------------------
     @Test
     fun testScenario02_MidSpeechAcousticBargeInAndInterruption() {
-        JarvisSessionManager.startSession(context)
-        JarvisSessionManager.transitionTo(JarvisSessionState.SPEAKING)
+        OrbitDriveSessionManager.startSession(context)
+        OrbitDriveSessionManager.transitionTo(OrbitDriveSessionState.SPEAKING)
 
         val vad = VadFrameAnalyzer(requiredSpeechFrames = 5, requiredSilenceFrames = 24)
         val quietAmbient = ShortArray(320) { i -> ((i % 5) * 40).toShort() }
@@ -197,17 +197,17 @@ class JarvisProductionAcceptanceTest {
         assertEquals("Human speech onset must trigger at 5 frames (100 ms)", 5, onsetTriggeredAtFrame)
 
         val t0 = System.currentTimeMillis()
-        JarvisSessionManager.onBargeInTriggered(t0)
-        assertEquals(JarvisSessionState.INTERRUPTED, JarvisSessionManager.state.value)
+        OrbitDriveSessionManager.onBargeInTriggered(t0)
+        assertEquals(OrbitDriveSessionState.INTERRUPTED, OrbitDriveSessionManager.state.value)
         CartesiaWebSocketPool.cancelAllActiveContexts()
         GeminiLiveWebSocketClient.abortActiveTurn()
-        JarvisSessionManager.onBargeInCompleted(t0 + 18L)
-        JarvisSessionManager.transitionTo(JarvisSessionState.LISTENING)
+        OrbitDriveSessionManager.onBargeInCompleted(t0 + 18L)
+        OrbitDriveSessionManager.transitionTo(OrbitDriveSessionState.LISTENING)
 
-        val snap = JarvisSessionManager.metrics.value
+        val snap = OrbitDriveSessionManager.metrics.value
         assertEquals(1, snap.bargeInCount)
         assertTrue("Barge-in interruption latency must be < 120ms (was ${snap.lastBargeInResponseMs}ms)", snap.lastBargeInResponseMs in 1L..119L)
-        assertEquals(JarvisSessionState.LISTENING, JarvisSessionManager.state.value)
+        assertEquals(OrbitDriveSessionState.LISTENING, OrbitDriveSessionManager.state.value)
     }
 
     // -------------------------------------------------------------------------
@@ -216,28 +216,28 @@ class JarvisProductionAcceptanceTest {
     @Test
     fun testScenario03_SilenceHandlingAndResumeAfterPause() {
         var idleSpokenPrompt = ""
-        JarvisSessionManager.startSession(
+        OrbitDriveSessionManager.startSession(
             context = context,
             idleTimeoutMs = 30_000L,
             onIdleCheckInSpeak = { msg -> idleSpokenPrompt = msg }
         )
-        JarvisSessionManager.transitionTo(JarvisSessionState.LISTENING)
+        OrbitDriveSessionManager.transitionTo(OrbitDriveSessionState.LISTENING)
 
         // First 30s silence window fires natural check-in once
-        val firedFirst = JarvisSessionManager.triggerIdleCheckInIfListening(preferHindi = false)
+        val firedFirst = OrbitDriveSessionManager.triggerIdleCheckInIfListening(preferHindi = false)
         assertTrue(firedFirst)
         assertEquals("I'm still here. What would you like to do next?", idleSpokenPrompt)
-        assertTrue("Session MUST remain active during silence", JarvisSessionManager.isSessionActive())
+        assertTrue("Session MUST remain active during silence", OrbitDriveSessionManager.isSessionActive())
 
         // Must NOT spam duplicate idle prompts in the same silence window
-        val firedDuplicate = JarvisSessionManager.triggerIdleCheckInIfListening(preferHindi = false)
+        val firedDuplicate = OrbitDriveSessionManager.triggerIdleCheckInIfListening(preferHindi = false)
         assertFalse("Must not spam repeated idle check-ins within the same silence window", firedDuplicate)
 
         // User speaks again after silence -> session resumes turn processing seamlessly
-        JarvisSessionManager.onSpeechDetectedOnset()
-        assertEquals(JarvisSessionState.RECOGNIZING_SPEECH, JarvisSessionManager.state.value)
-        JarvisSessionManager.transitionTo(JarvisSessionState.LISTENING)
-        val firedNextWindow = JarvisSessionManager.triggerIdleCheckInIfListening(preferHindi = false)
+        OrbitDriveSessionManager.onSpeechDetectedOnset()
+        assertEquals(OrbitDriveSessionState.RECOGNIZING_SPEECH, OrbitDriveSessionManager.state.value)
+        OrbitDriveSessionManager.transitionTo(OrbitDriveSessionState.LISTENING)
+        val firedNextWindow = OrbitDriveSessionManager.triggerIdleCheckInIfListening(preferHindi = false)
         assertTrue("New silence window after user turn should re-arm check-in cleanly", firedNextWindow)
     }
 
@@ -247,33 +247,33 @@ class JarvisProductionAcceptanceTest {
     @Test
     fun testScenario04_MultiTurnContextualAndOrdinalResolution() {
         // Step 1: User says "Open YouTube"
-        JarvisContextMemory.recordAppOpened("YouTube", "com.google.android.youtube")
-        JarvisContextMemory.recordTurn("Open YouTube", "Opened YouTube.", "open_app:YouTube")
-        assertEquals("YouTube", JarvisContextMemory.activeAppName)
+        OrbitDriveContextMemory.recordAppOpened("YouTube", "com.google.android.youtube")
+        OrbitDriveContextMemory.recordTurn("Open YouTube", "Opened YouTube.", "open_app:YouTube")
+        assertEquals("YouTube", OrbitDriveContextMemory.activeAppName)
 
         // Step 2: User says "Play Mahabharat" (no "on YouTube" needed!)
-        val resPlay = JarvisContextMemory.resolveContextualCommand("Play Mahabharat")
-        assertTrue("Follow-up 'Play Mahabharat' must resolve to active YouTube context", resPlay is JarvisContextMemory.ContextualResolution.YouTubeAction)
-        val ytPlay = resPlay as JarvisContextMemory.ContextualResolution.YouTubeAction
+        val resPlay = OrbitDriveContextMemory.resolveContextualCommand("Play Mahabharat")
+        assertTrue("Follow-up 'Play Mahabharat' must resolve to active YouTube context", resPlay is OrbitDriveContextMemory.ContextualResolution.YouTubeAction)
+        val ytPlay = resPlay as OrbitDriveContextMemory.ContextualResolution.YouTubeAction
         assertEquals("Mahabharat", ytPlay.query)
         assertTrue(ytPlay.autoPlay)
 
         // Step 3: User says "Search for AI news" -> searches inside active YouTube without auto-playing so results list is visible
-        val resSearch = JarvisContextMemory.resolveContextualCommand("Search for AI news")
-        assertTrue(resSearch is JarvisContextMemory.ContextualResolution.YouTubeAction)
-        val ytSearch = resSearch as JarvisContextMemory.ContextualResolution.YouTubeAction
+        val resSearch = OrbitDriveContextMemory.resolveContextualCommand("Search for AI news")
+        assertTrue(resSearch is OrbitDriveContextMemory.ContextualResolution.YouTubeAction)
+        val ytSearch = resSearch as OrbitDriveContextMemory.ContextualResolution.YouTubeAction
         assertEquals("AI news", ytSearch.query)
         assertFalse("Search command should keep results list open for ordinal selection", ytSearch.autoPlay)
 
         // Step 4: User says "Play the first result" -> ordinal #1
-        val resFirst = JarvisContextMemory.resolveContextualCommand("Play the first result")
-        assertTrue(resFirst is JarvisContextMemory.ContextualResolution.SelectOrdinalScreenItem)
-        assertEquals(1, (resFirst as JarvisContextMemory.ContextualResolution.SelectOrdinalScreenItem).ordinalIndex1Based)
+        val resFirst = OrbitDriveContextMemory.resolveContextualCommand("Play the first result")
+        assertTrue(resFirst is OrbitDriveContextMemory.ContextualResolution.SelectOrdinalScreenItem)
+        assertEquals(1, (resFirst as OrbitDriveContextMemory.ContextualResolution.SelectOrdinalScreenItem).ordinalIndex1Based)
 
         // Step 5: User says "Play the second one" -> ordinal #2
-        val resSecond = JarvisContextMemory.resolveContextualCommand("Play the second one")
-        assertTrue(resSecond is JarvisContextMemory.ContextualResolution.SelectOrdinalScreenItem)
-        assertEquals(2, (resSecond as JarvisContextMemory.ContextualResolution.SelectOrdinalScreenItem).ordinalIndex1Based)
+        val resSecond = OrbitDriveContextMemory.resolveContextualCommand("Play the second one")
+        assertTrue(resSecond is OrbitDriveContextMemory.ContextualResolution.SelectOrdinalScreenItem)
+        assertEquals(2, (resSecond as OrbitDriveContextMemory.ContextualResolution.SelectOrdinalScreenItem).ordinalIndex1Based)
     }
 
     // -------------------------------------------------------------------------
@@ -369,9 +369,9 @@ class JarvisProductionAcceptanceTest {
         assertNull("Ordinal pick must NOT be misparsed as literal YouTube search query", SmartLocalBrain.extractYouTubeQuery("play the first result"))
 
         // Heavy AI / email / coding prompts must NOT be hijacked by deterministic type_text reflex
-        assertEquals("email", JarvisCommandRouter.classifyHeavyAntiGemTask("Write an email to my manager about tomorrow's release"))
-        assertEquals("deep_task", JarvisCommandRouter.classifyHeavyAntiGemTask("Write python code to sort a list"))
-        assertNull("Simple phone action must stay on fast <30ms Layer 1 reflex", JarvisCommandRouter.classifyHeavyAntiGemTask("Open YouTube"))
+        assertEquals("email", OrbitDriveCommandRouter.classifyHeavyAntiGemTask("Write an email to my manager about tomorrow's release"))
+        assertEquals("deep_task", OrbitDriveCommandRouter.classifyHeavyAntiGemTask("Write python code to sort a list"))
+        assertNull("Simple phone action must stay on fast <30ms Layer 1 reflex", OrbitDriveCommandRouter.classifyHeavyAntiGemTask("Open YouTube"))
     }
 
     // -------------------------------------------------------------------------
@@ -451,11 +451,11 @@ class JarvisProductionAcceptanceTest {
         }
 
         // Duplicate mutating command protection vs intentional repeatable commands
-        assertFalse(JarvisContextMemory.isDuplicateMutatingInstruction("Open YouTube"))
-        assertTrue("Identical non-repeatable command within 2.2s must be deduplicated", JarvisContextMemory.isDuplicateMutatingInstruction("Open YouTube"))
-        assertFalse("Scroll down is repeatable and must NEVER be blocked", JarvisContextMemory.isDuplicateMutatingInstruction("scroll down"))
-        assertFalse("Second intentional scroll down must NEVER be blocked", JarvisContextMemory.isDuplicateMutatingInstruction("scroll down"))
-        assertEquals(0.0, JarvisSessionManager.metrics.value.duplicateExecutionRate, 0.0001)
+        assertFalse(OrbitDriveContextMemory.isDuplicateMutatingInstruction("Open YouTube"))
+        assertTrue("Identical non-repeatable command within 2.2s must be deduplicated", OrbitDriveContextMemory.isDuplicateMutatingInstruction("Open YouTube"))
+        assertFalse("Scroll down is repeatable and must NEVER be blocked", OrbitDriveContextMemory.isDuplicateMutatingInstruction("scroll down"))
+        assertFalse("Second intentional scroll down must NEVER be blocked", OrbitDriveContextMemory.isDuplicateMutatingInstruction("scroll down"))
+        assertEquals(0.0, OrbitDriveSessionManager.metrics.value.duplicateExecutionRate, 0.0001)
     }
 
     // -------------------------------------------------------------------------
@@ -464,21 +464,21 @@ class JarvisProductionAcceptanceTest {
     @Test
     fun testScenario10_NetworkInterruptionAndAutomaticReconnection() {
         val restoredCalled = AtomicInteger(0)
-        JarvisSessionManager.startSession(
+        OrbitDriveSessionManager.startSession(
             context = context,
             onNetworkRestored = { restoredCalled.incrementAndGet() }
         )
-        JarvisSessionManager.transitionTo(JarvisSessionState.LISTENING)
+        OrbitDriveSessionManager.transitionTo(OrbitDriveSessionState.LISTENING)
 
-        JarvisSessionManager.onNetworkLost()
-        assertFalse(JarvisSessionManager.isNetworkAvailable())
-        assertEquals(JarvisSessionState.RECONNECTING, JarvisSessionManager.state.value)
-        assertEquals(1, JarvisSessionManager.metrics.value.reconnectCount)
-        assertTrue("Session must stay alive while reconnecting", JarvisSessionManager.isSessionActive())
+        OrbitDriveSessionManager.onNetworkLost()
+        assertFalse(OrbitDriveSessionManager.isNetworkAvailable())
+        assertEquals(OrbitDriveSessionState.RECONNECTING, OrbitDriveSessionManager.state.value)
+        assertEquals(1, OrbitDriveSessionManager.metrics.value.reconnectCount)
+        assertTrue("Session must stay alive while reconnecting", OrbitDriveSessionManager.isSessionActive())
 
-        JarvisSessionManager.onNetworkRestored()
-        assertTrue(JarvisSessionManager.isNetworkAvailable())
-        assertEquals(JarvisSessionState.LISTENING, JarvisSessionManager.state.value)
+        OrbitDriveSessionManager.onNetworkRestored()
+        assertTrue(OrbitDriveSessionManager.isNetworkAvailable())
+        assertEquals(OrbitDriveSessionState.LISTENING, OrbitDriveSessionManager.state.value)
         assertEquals(1, restoredCalled.get())
     }
 
@@ -491,13 +491,13 @@ class JarvisProductionAcceptanceTest {
         val (_, engine2) = VoiceAssistantEngine.getShared(context)
         assertTrue("VoiceAssistantEngine.getShared must return retained singleton", engine1 === engine2)
 
-        JarvisSessionManager.startSession(context)
-        JarvisSessionManager.transitionTo(JarvisSessionState.LISTENING)
-        assertTrue(JarvisSessionManager.isSessionActive())
+        OrbitDriveSessionManager.startSession(context)
+        OrbitDriveSessionManager.transitionTo(OrbitDriveSessionState.LISTENING)
+        assertTrue(OrbitDriveSessionManager.isSessionActive())
 
         engine1.stopListening()
-        assertFalse("STOP must deactivate persistent session cleanly", JarvisSessionManager.isSessionActive())
-        assertEquals(JarvisSessionState.IDLE, JarvisSessionManager.state.value)
+        assertFalse("STOP must deactivate persistent session cleanly", OrbitDriveSessionManager.isSessionActive())
+        assertEquals(OrbitDriveSessionState.IDLE, OrbitDriveSessionManager.state.value)
     }
 
     // -------------------------------------------------------------------------
@@ -507,7 +507,7 @@ class JarvisProductionAcceptanceTest {
     fun testScenario12_StreamingLineDslParserAndAuthenticAfterBenchmarks() = runBlocking {
         // 12A. Split <think> tags, suppressed skydive-memory blocks, and strict UPPERCASE verb disambiguation
         val parser = LineDslStreamParser()
-        val emitted = ArrayList<JarvisDslCommand>()
+        val emitted = ArrayList<OrbitDriveDslCommand>()
 
         val streamChunks = listOf(
             "<thi", "nk>Internal planning: OPEN Settings</th", "ink>\n",
@@ -524,8 +524,8 @@ class JarvisProductionAcceptanceTest {
         }
         emitted.addAll(parser.flushRemaining())
 
-        val allSpoken = emitted.filterIsInstance<JarvisDslCommand.Say>().joinToString(" ") { it.text }
-        val nonSayCommands = emitted.filterNot { it is JarvisDslCommand.Say }
+        val allSpoken = emitted.filterIsInstance<OrbitDriveDslCommand.Say>().joinToString(" ") { it.text }
+        val nonSayCommands = emitted.filterNot { it is OrbitDriveDslCommand.Say }
 
         assertFalse("Internal <think> content must NEVER leak into TTS", allSpoken.contains("Internal planning"))
         assertFalse("skydive-memory block must NEVER be spoken aloud", allSpoken.contains("SAVE:"))
@@ -534,9 +534,9 @@ class JarvisProductionAcceptanceTest {
         assertTrue("Explicit SAY line must be spoken", allSpoken.contains("All set for you"))
 
         assertEquals("Only explicit UPPERCASE DSL commands (OPEN, WAIT, HOLO_HUD) may execute as actions", 3, nonSayCommands.size)
-        assertTrue(nonSayCommands[0] is JarvisDslCommand.Open && (nonSayCommands[0] as JarvisDslCommand.Open).appOrUrl == "Settings")
-        assertTrue(nonSayCommands[1] is JarvisDslCommand.WaitMs && (nonSayCommands[1] as JarvisDslCommand.WaitMs).ms == 1500L)
-        assertTrue(nonSayCommands[2] is JarvisDslCommand.HoloHud)
+        assertTrue(nonSayCommands[0] is OrbitDriveDslCommand.Open && (nonSayCommands[0] as OrbitDriveDslCommand.Open).appOrUrl == "Settings")
+        assertTrue(nonSayCommands[1] is OrbitDriveDslCommand.WaitMs && (nonSayCommands[1] as OrbitDriveDslCommand.WaitMs).ms == 1500L)
+        assertTrue(nonSayCommands[2] is OrbitDriveDslCommand.HoloHud)
 
         // 12B. Authentic AFTER-Optimization Benchmark Measurements (same operations as baseline!)
         repeat(10) { backend.listTools() }
@@ -586,13 +586,13 @@ class JarvisProductionAcceptanceTest {
                 "Mute"
             )
             for (sc in sampleCommands) {
-                JarvisContextMemory.clear()
-                JarvisCommandRouter.handle(context, backend, sc, "chat", NoOpCallbacks)
+                OrbitDriveContextMemory.clear()
+                OrbitDriveCommandRouter.handle(context, backend, sc, "chat", NoOpCallbacks)
             }
             val tRoute0 = System.nanoTime()
             repeat(30) { idx ->
-                JarvisContextMemory.clear()
-                JarvisCommandRouter.handle(context, backend, sampleCommands[idx % sampleCommands.size], "chat", NoOpCallbacks)
+                OrbitDriveContextMemory.clear()
+                OrbitDriveCommandRouter.handle(context, backend, sampleCommands[idx % sampleCommands.size], "chat", NoOpCallbacks)
             }
             val simpleRoutingAvgMs = ((System.nanoTime() - tRoute0) / 30.0) / 1_000_000.0
 
@@ -623,7 +623,7 @@ class JarvisProductionAcceptanceTest {
         }
     }
 
-    private object NoOpCallbacks : JarvisCommandRouter.Callbacks {
+    private object NoOpCallbacks : OrbitDriveCommandRouter.Callbacks {
         override val speakReply: Boolean = false
         override fun onBargeIn() {}
         override fun onSpeak(text: String, fastLocal: Boolean) {}

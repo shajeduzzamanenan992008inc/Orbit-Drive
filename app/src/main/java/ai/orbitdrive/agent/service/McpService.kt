@@ -78,7 +78,18 @@ data class OverlayHighlight(
     val badges: List<OverlayBadge> = emptyList(),
     val createdAtMs: Long = System.currentTimeMillis(),
     val autoExpireMs: Long = 0L,
-    val sourceWindow: Pair<String,Int>? = null
+    val sourceWindow: Pair<String,Int>? = null,
+    val accentColorHex: String? = null,
+    val textColorHex: String? = null,
+    val backgroundColorHex: String? = null,
+    val alpha: Float = 0.90f,
+    val strokeColorHex: String? = null,
+    val strokeWidthDp: Float = 3.0f,
+    val textScale: Float = 1.0f,
+    val animate: Boolean = true,
+    val stepNumber: Int = 0,
+    val observationFingerprint: Long = 0L,
+    val displayRotation: Int = 0
 )
 
 data class ActivityLogEntry(
@@ -1259,7 +1270,7 @@ class McpService : Service() {
             PendingIntent.FLAG_IMMUTABLE
         )
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_skydive_notif)
+            .setSmallIcon(R.drawable.ic_orbitdrive_notif)
             .setContentTitle("OrbitDrive is ready")
             .setContentText(if (live) "Live call in progress" else "Private MCP on 127.0.0.1:$port")
             .setOngoing(true)

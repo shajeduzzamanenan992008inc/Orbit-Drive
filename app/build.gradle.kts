@@ -6,8 +6,13 @@ plugins {
 }
 
 android {
-    namespace = "ai.orbitdrive"
+    namespace = "ai.orbitdrive.agent"
     compileSdk = 36
+
+    // Opt-in screen-control build flag (default false = Play-safe, no AccessibilityService or restricted permissions).
+    // Explicitly opt in with: ./gradlew :app:assembleDebug -Porbitdrive.enableScreenControl=true
+    val enableScreenControl = providers.gradleProperty("orbitdrive.enableScreenControl")
+        .orNull?.equals("true", ignoreCase = true) == true
 
     defaultConfig {
         applicationId = "ai.orbitdrive"
@@ -15,7 +20,10 @@ android {
         targetSdk = 36
         versionCode = 70
         versionName = "4.6.3"
-        base.archivesName.set("orbitdrive")
+
+        // Google Play compliant defaults (bundled native runtime, opt-in screen control only)
+        buildConfigField("boolean", "ALLOW_DYNAMIC_SO_DOWNLOAD", "false")
+        buildConfigField("boolean", "ENABLE_SCREEN_CONTROL", enableScreenControl.toString())
 
         // Universal 64-bit + 32-bit Android support (arm64-v8a, armeabi-v7a, x86_64, x86)
         ndk {
@@ -42,28 +50,11 @@ android {
                 enableV4Signing = true
             }
         }
-    }
-
-    flavorDimensions += "distribution"
-    productFlavors {
-        create("playStore") {
-            dimension = "distribution"
-            // Google Play policy: bundle 16 KB-aligned liblitertlm_jni.so in the AAB (no runtime .so download).
-            // Play 2026-2027 compliance: zero autonomous Accessibility/SMS/NotificationListener permissions.
-            buildConfigField("boolean", "ALLOW_DYNAMIC_SO_DOWNLOAD", "false")
-            buildConfigField("boolean", "ENABLE_SCREEN_CONTROL", "false")
-        }
-        create("sideload") {
-            dimension = "distribution"
-            // Lean direct-download APK: downloads liblitertlm_jni.so on demand from Google Maven.
-            buildConfigField("boolean", "ALLOW_DYNAMIC_SO_DOWNLOAD", "true")
-            buildConfigField("boolean", "ENABLE_SCREEN_CONTROL", "true")
-        }
-        create("voiceLite") {
-            dimension = "distribution"
-            // WhatsApp/Telegram-friendly voice & companion APK (zero Play Protect EFP triggers).
-            buildConfigField("boolean", "ALLOW_DYNAMIC_SO_DOWNLOAD", "true")
-            buildConfigField("boolean", "ENABLE_SCREEN_CONTROL", "false")
+        create("debugConfig") {
+            storeFile = file("${rootDir}/debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
         }
     }
 
@@ -71,10 +62,10 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            signingConfig = if (!System.getenv("SKYDIVE_KEYSTORE_PATH").isNullOrBlank()) {
+            signingConfig = if (!System.getenv("ORBITDRIVE_KEYSTORE_PATH").isNullOrBlank()) {
                 signingConfigs.getByName("release")
             } else {
-                signingConfigs.getByName("debug")
+                signingConfigs.getByName("debugConfig")
             }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -83,6 +74,7 @@ android {
         }
         debug {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("debugConfig")
         }
     }
 
@@ -116,12 +108,12 @@ android {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
     }
-}
 
-androidComponents {
-    onVariants { variant ->
-        if (variant.flavorName == "sideload" || variant.flavorName == "voiceLite") {
-            variant.packaging.jniLibs.excludes.add("**/liblitertlm_jni.so")
+    // Separate, explicitly authorized screen-control manifest overlay (NEVER merged in default Play-safe builds).
+    if (enableScreenControl) {
+        sourceSets {
+            getByName("debug").manifest.srcFile("src/sideload/AndroidManifest.xml")
+            getByName("release").manifest.srcFile("src/sideload/AndroidManifest.xml")
         }
     }
 }
@@ -160,7 +152,9 @@ dependencies {
     implementation("com.google.android.gms:play-services-mlkit-text-recognition-devanagari:16.0.2")
 
     testImplementation("junit:junit:4.13.2")
-    testImplementation("org.robolectric:robolectric:4.14.1")
+    testImplementation("org.robolectric:robolectric:4.18.1")
+    testImplementation("com.google.guava:guava:33.8.0-jre")
+    testImplementation("org.bouncycastle:bcprov-jdk18on:1.87")
     testImplementation("androidx.test:core:1.6.1")
 
     debugImplementation("androidx.compose.ui:ui-tooling")

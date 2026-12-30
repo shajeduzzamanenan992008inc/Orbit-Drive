@@ -113,7 +113,8 @@ class SilentContinuousAudioSession(
             val langHint = when (langPref) {
                 VoiceLanguagePref.HI_IN -> "Hindi, Hinglish, or whatever language the user speaks"
                 VoiceLanguagePref.EN_IN -> "English or whatever language the user speaks"
-                VoiceLanguagePref.AUTO -> "the exact language spoken by the user (Nepali, Hindi, Hinglish, English, or any world language)"
+                VoiceLanguagePref.BN_BD -> "Bangla (Bengali), or whatever language the user speaks"
+                VoiceLanguagePref.AUTO -> "the exact language spoken by the user (Bangla, Nepali, Hindi, Hinglish, English, or any world language)"
             }
 
             val instruction =

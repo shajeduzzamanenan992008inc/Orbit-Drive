@@ -17,7 +17,7 @@ PAGES = (
     "assets/radar/index.html",
     "assets/space_cleaner/index.html",
 )
-SCRIPT = re.compile(r"<script\b([^>]*)>(.*?)</script\s*>", re.IGNORECASE | re.DOTALL)
+SCRIPT = re.compile(r"<script\b([^>]*)>(.*?)</script\b[^>]*>", re.IGNORECASE | re.DOTALL)
 
 
 def _check(node: str, path: Path) -> dict:

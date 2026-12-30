@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Omega Nexus Prime WebForge — Local Preview Server"""
+"""Orbit-Drive WebForge — Local Preview Server"""
 
 import http.server, os, socketserver, threading, webbrowser
 from pathlib import Path
@@ -12,7 +12,7 @@ def _find_free_port(start=8000, end=8100) -> int:
     for port in range(start, end):
         try:
             with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
-                s.bind(("", port)); return port
+                s.bind(("127.0.0.1", port)); return port
         except OSError:
             continue
     return 8080
@@ -28,7 +28,7 @@ def start_preview(project_dir: Path, project_name: str) -> str:
 
     def _serve():
         os.chdir(project_dir)
-        with socketserver.TCPServer(("", port), Handler) as httpd:
+        with socketserver.TCPServer(("127.0.0.1", port), Handler) as httpd:
             _active_servers[project_name] = httpd
             httpd.serve_forever()
         os.chdir(orig_dir)

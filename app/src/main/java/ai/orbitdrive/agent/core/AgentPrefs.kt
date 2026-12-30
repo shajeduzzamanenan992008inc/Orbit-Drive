@@ -35,6 +35,24 @@ enum class BrainProviderType(val wireValue: String, val displayLabel: String) {
     }
 }
 
+enum class PaidApiTierMode(val wireValue: String, val label: String) {
+    FREE_ONLY("free_only", "Free Only"),
+    AUTO_PAID_WHEN_CONFIGURED("auto_paid", "Auto (Paid for Pro)"),
+    PREFER_PAID("prefer_paid", "Prefer Paid");
+
+    companion object {
+        fun fromWire(raw: String?): PaidApiTierMode =
+            entries.firstOrNull { it.wireValue.equals(raw?.trim(), ignoreCase = true) }
+                ?: AUTO_PAID_WHEN_CONFIGURED
+    }
+}
+
+data class GeminiKeyResolution(
+    val apiKey: String,
+    val source: String, // "paid_slot" | "free_slot" | "blocked_by_free_only" | "none"
+    val isPaidSlot: Boolean
+)
+
 /**
  * App-private preferences for OrbitDrive 3.0 ("OrbitDrive Edition"):
  * - Supports 100% Free ($0) Hybrid Brain providers (Google AI Studio Free Tier, OpenRouter Free,
@@ -63,6 +81,14 @@ object AgentPrefs {
     private const val KEY_BRAIN_PROVIDER = "hybrid_brain_provider"
     private const val KEY_BRAIN_API_KEY = "hybrid_brain_api_key"
     private const val KEY_DEDICATED_GEMINI_API_KEY = "dedicated_gemini_api_key"
+    private const val KEY_PAID_GEMINI_API_KEY = "paid_gemini_api_key"
+    private const val KEY_PAID_API_TIER_MODE = "paid_api_tier_mode"
+    private const val KEY_PAID_LAST_STATUS = "paid_api_last_status"
+    private const val KEY_PAID_LAST_VERIFIED_MS = "paid_api_last_verified_ms"
+    private const val KEY_PAID_DAILY_LIMIT = "paid_api_daily_limit"
+    private const val KEY_PAID_USAGE_DAY = "paid_api_usage_day"
+    private const val KEY_PAID_USAGE_COUNT = "paid_api_usage_count"
+    const val DEFAULT_PAID_DAILY_LIMIT = 50
     private const val KEY_REDDIT_OAUTH_TOKEN = "reddit_oauth_token"
     private const val KEY_RAPIDAPI_KEY = "rapidapi_key"
     private const val KEY_RAPIDAPI_HOST = "rapidapi_host"
@@ -70,6 +96,7 @@ object AgentPrefs {
     private const val KEY_SPEAK_STARTUP_GREETING = "speak_startup_greeting"
     private const val KEY_SPEAK_IDLE_CHECKIN = "speak_idle_checkin"
     private const val KEY_BRAIN_MODEL = "hybrid_brain_model"
+    private const val KEY_AI_RESPONSE_SPEED = "ai_response_speed"
     private const val KEY_LOCAL_LLM_URL = "local_llm_base_url"
     private const val KEY_CLOUD_NEURAL_TTS = "cloud_neural_tts_enabled"
     private const val KEY_CARTESIA_ENABLED = "cartesia_tts_enabled"
@@ -379,6 +406,112 @@ object AgentPrefs {
         return ""
     }
 
+    // Optional Paid Gemini API Key slot (stored in Android Keystore-backed SecurePreferences).
+    // Empty by default until the user purchases and saves a paid key.
+    fun getPaidGeminiApiKey(context: Context): String =
+        secrets.read(context, KEY_PAID_GEMINI_API_KEY).trim()
+
+    fun setPaidGeminiApiKey(context: Context, apiKey: String) {
+        secrets.write(context, KEY_PAID_GEMINI_API_KEY, apiKey.trim())
+    }
+
+    fun clearPaidGeminiApiKey(context: Context) {
+        secrets.write(context, KEY_PAID_GEMINI_API_KEY, "", revokeOld = true)
+        prefs(context).edit()
+            .remove(KEY_PAID_LAST_STATUS)
+            .remove(KEY_PAID_LAST_VERIFIED_MS)
+            .apply()
+    }
+
+    fun hasPaidGeminiApiKey(context: Context): Boolean =
+        getPaidGeminiApiKey(context).isNotEmpty()
+
+    fun getPaidApiTierMode(context: Context): PaidApiTierMode =
+        PaidApiTierMode.fromWire(prefs(context).getString(KEY_PAID_API_TIER_MODE, null))
+
+    fun setPaidApiTierMode(context: Context, mode: PaidApiTierMode) {
+        prefs(context).edit().putString(KEY_PAID_API_TIER_MODE, mode.wireValue).apply()
+    }
+
+    fun getPaidLastStatus(context: Context): String =
+        prefs(context).getString(KEY_PAID_LAST_STATUS, "")?.trim().orEmpty()
+
+    fun setPaidLastStatus(context: Context, status: String, verifiedAtMs: Long = System.currentTimeMillis()) {
+        prefs(context).edit()
+            .putString(KEY_PAID_LAST_STATUS, status.trim().take(240))
+            .putLong(KEY_PAID_LAST_VERIFIED_MS, verifiedAtMs)
+            .apply()
+    }
+
+    fun getPaidLastVerifiedMs(context: Context): Long =
+        prefs(context).getLong(KEY_PAID_LAST_VERIFIED_MS, 0L)
+
+    private fun todayIso(): String =
+        java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
+
+    fun getPaidDailyLimit(context: Context): Int =
+        prefs(context).getInt(KEY_PAID_DAILY_LIMIT, DEFAULT_PAID_DAILY_LIMIT).coerceIn(1, 500)
+
+    fun setPaidDailyLimit(context: Context, limit: Int) {
+        prefs(context).edit().putInt(KEY_PAID_DAILY_LIMIT, limit.coerceIn(1, 500)).apply()
+    }
+
+    fun getPaidUsageToday(context: Context, dayIso: String = todayIso()): Int {
+        val p = prefs(context)
+        val savedDay = p.getString(KEY_PAID_USAGE_DAY, "")
+        return if (savedDay == dayIso) p.getInt(KEY_PAID_USAGE_COUNT, 0).coerceAtLeast(0) else 0
+    }
+
+    fun canMakePaidRequest(context: Context, dayIso: String = todayIso()): Boolean =
+        getPaidUsageToday(context, dayIso) < getPaidDailyLimit(context)
+
+    fun recordPaidRequestUsage(context: Context, dayIso: String = todayIso()): Int {
+        val next = getPaidUsageToday(context, dayIso) + 1
+        prefs(context).edit()
+            .putString(KEY_PAID_USAGE_DAY, dayIso)
+            .putInt(KEY_PAID_USAGE_COUNT, next)
+            .apply()
+        return next
+    }
+
+    fun resetPaidUsageToday(context: Context, dayIso: String = todayIso()) {
+        prefs(context).edit()
+            .putString(KEY_PAID_USAGE_DAY, dayIso)
+            .putInt(KEY_PAID_USAGE_COUNT, 0)
+            .apply()
+    }
+
+    /**
+     * Resolves which Gemini API key should serve a capability based on [PaidApiTierMode].
+     * Never silently falls back to a paid key when [PaidApiTierMode.FREE_ONLY] is selected.
+     */
+    fun resolveGeminiKeyForCapability(context: Context, requiresPaid: Boolean): GeminiKeyResolution {
+        val tier = getPaidApiTierMode(context)
+        val paidKey = getPaidGeminiApiKey(context)
+        val freeKey = getEffectiveGeminiApiKey(context)
+
+        if (requiresPaid) {
+            return when {
+                tier == PaidApiTierMode.FREE_ONLY ->
+                    GeminiKeyResolution("", "blocked_by_free_only", false)
+                paidKey.isNotEmpty() ->
+                    GeminiKeyResolution(paidKey, "paid_slot", true)
+                else ->
+                    GeminiKeyResolution("", "none", false)
+            }
+        }
+        return when {
+            tier == PaidApiTierMode.PREFER_PAID && paidKey.isNotEmpty() ->
+                GeminiKeyResolution(paidKey, "paid_slot", true)
+            freeKey.isNotEmpty() ->
+                GeminiKeyResolution(freeKey, "free_slot", false)
+            tier != PaidApiTierMode.FREE_ONLY && paidKey.isNotEmpty() ->
+                GeminiKeyResolution(paidKey, "paid_slot", true)
+            else ->
+                GeminiKeyResolution("", "none", false)
+        }
+    }
+
     fun getSpeakStartupGreeting(context: Context): Boolean =
         prefs(context).getBoolean(KEY_SPEAK_STARTUP_GREETING, false)
 
@@ -406,6 +539,15 @@ object AgentPrefs {
 
     fun setBrainModel(context: Context, model: String) {
         prefs(context).edit().putString(KEY_BRAIN_MODEL, model.trim().take(80)).apply()
+    }
+
+    fun getAiResponseSpeed(context: Context): String =
+        prefs(context).getString(KEY_AI_RESPONSE_SPEED, "default")?.trim()?.lowercase().orEmpty()
+            .ifEmpty { "default" }
+
+    fun setAiResponseSpeed(context: Context, speedWire: String) {
+        val clean = if (speedWire.trim().equals("fast", ignoreCase = true)) "fast" else "default"
+        prefs(context).edit().putString(KEY_AI_RESPONSE_SPEED, clean).apply()
     }
 
     fun getLocalLlmUrl(context: Context): String =

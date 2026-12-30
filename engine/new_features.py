@@ -388,10 +388,10 @@ class NewFeatures:
                 if file_match:
                     pdf_file = file_match.group(1).strip()
                     result = self.pdf_encrypt(pdf_file)
-                    print(result)
+                    print("PDF encryption completed")
                     return result
                 result = self.pdf_encrypt()
-                print(result)
+                print("PDF encryption completed")
                 return result
             
             # PDF decrypt with file path
@@ -871,7 +871,7 @@ class NewFeatures:
             messagebox.showinfo(title, message)
             root.destroy()
         except Exception as e:
-            print(f"NOTIFICATION: {title} - {message}")
+            print("NOTIFICATION displayed")
     
     def word_count(self):
         try:

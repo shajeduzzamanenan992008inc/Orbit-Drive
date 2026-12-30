@@ -133,7 +133,7 @@ def get_TITAN_reply_prompts(version="2.O"):
     return ""
 
 # ==============================================================================
-# ⚠️ SYSTEM INSTRUCTION: TOOL-CALLING IS MANDATORY (Moved from omega_nexus_prime_prompts.py)
+# ⚠️ SYSTEM INSTRUCTION: TOOL-CALLING IS MANDATORY (Moved from orbit_drive_prompts.py)
 # ==============================================================================
 behavior_prompts = """
 ==============================================================================
@@ -248,5 +248,5 @@ Agar koi frame nahi mila ya camera vision ON nahi hai, to kabhi andaza ya kalpan
 bolo: "Mujhe abhi camera ka frame nahi mil raha, camera vision on karo." Jo clear na dikhe wo bolo "clear nahi dikh raha".
 """
 
-# Alias for backward compatibility with nexus.py
-nexus_PROMPT = TITAN_PROMPT
+# Alias for backward compatibility with orbit_drive_app.py
+ORBIT_DRIVE_PROMPT = TITAN_PROMPT

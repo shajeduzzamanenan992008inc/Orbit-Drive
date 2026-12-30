@@ -7,7 +7,7 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
-# Least privilege: every job only reads the repository, and CI never touches release secrets.
+# Least privilege: CI only reads the repository and never touches release secrets.
 permissions:
   contents: read
 
@@ -17,36 +17,16 @@ concurrency:
 
 defaults:
   run:
-    # `bash` == bash -eo pipefail: a failing command anywhere in a pipeline fails the step.
     shell: bash
 
 env:
-  # Robolectric 4.16.1 Android 16 (sdk = [36]) framework JARs contain Java 21 bytecode
-  # (class file version 65.0), which fails with UnsupportedClassVersionError on JDK 17.
-  # The runner image's default JDK is newer than 21, so JDK 21 is always set up explicitly.
   JAVA_VERSION: "21"
-  # Node 20 reached end-of-life on 2026-04-30. Node 24 is supported until 2028-04-30
-  # and is explicitly listed in firebase-tools' supported engines.
-  NODE_VERSION: "24"
-  FIREBASE_TOOLS_VERSION: "15.35.0"
-  # Every script the pipeline executes directly (made executable inside each job).
-  SCRIPTS_TO_CHMOD: >-
-    gradlew
-    scripts/verify-release-signing.sh
-    scripts/test-verify-release-signing.mjs
-    scripts/security-gate.sh
-    scripts/test-security-gate.mjs
-    scripts/filter-public-assets.mjs
-    scripts/run-firebase-emulator-ci.sh
-    scripts/test-supabase-postgres.sh
-    scripts/test-supabase-pglite.mjs
-    scripts/lib/check-executable-sms-refs.mjs
 
 jobs:
-  # ── 1. Fast static policy gates (no Android toolchain needed) ──────────────────────────────
+  # ── 1. Fast static config, policy & Python bridge unit tests ────────────────────────────────
   static-gate:
-    name: Security, Privacy, Secret, Localization & Play Policy Gate
-    runs-on: ubuntu-26.04
+    name: Config, Policy & Python Bridge Tests
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - name: Checkout repository
@@ -54,123 +34,103 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up JDK ${{ env.JAVA_VERSION }}
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: temurin
-          java-version: ${{ env.JAVA_VERSION }}
-
-      - name: Set up Node.js ${{ env.NODE_VERSION }} for Security Policy Checks
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          package-manager-cache: false
-
-      - name: Ensure scripts and Gradle Wrapper are executable
-        run: |
-          read -ra scripts <<<"$SCRIPTS_TO_CHMOD"
-          chmod +x "${scripts[@]}"
-
-      - name: Static Security, Privacy, Secret, Localization & Play Policy Hygiene Gate
-        run: |
-          set -euo pipefail
-          ./scripts/security-gate.sh --require-git
-          node --test scripts/test-security-gate.mjs
-          node scripts/validate-localization.mjs
-
-      # Same static checks the release workflow runs, so problems surface on the PR instead of at tag time.
-      - name: Validate Firebase RTDB Rules (static)
-        run: node scripts/validate-firebase-rules.mjs
-
-      - name: Verify Supabase Migration Invariants
-        run: node scripts/validate-supabase-migrations.mjs
-
       - name: Validate GitHub Workflows, Project Profile & Copilot Frontmatter Policy
         run: |
           set -euo pipefail
           if command -v ruby >/dev/null 2>&1; then
             ruby .github/scripts/validate_github_config.rb
+          else
+            echo "::warning title=Ruby unavailable::Skipping ruby YAML parser; running Python JSON/workflow policy check."
           fi
-          python3 -c 'import json; d=json.load(open(".github/project-profile.json", encoding="utf-8")); assert d["project"]["name"] != "CHANGE-ME" and d["ci"]["checks"], "project-profile.json incomplete"'
+          python3 - <<'PY'
+          import json
+          import pathlib
+          import re
+          import sys
 
-  # ── 2. Backend: Firebase RTDB emulator + real PostgreSQL (PGlite) ──────────────────────────
-  backend:
-    name: Firebase Emulator & Supabase (PGlite) Integration
-    runs-on: ubuntu-26.04
-    timeout-minutes: 25
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
+          profile = json.loads(pathlib.Path(".github/project-profile.json").read_text(encoding="utf-8"))
+          assert profile.get("schemaVersion") == 1, "schemaVersion must be 1"
+          assert profile["project"]["name"] == "Orbit-Drive", "project name must be Orbit-Drive"
+          assert profile["ci"]["checks"], "ci.checks must be non-empty"
 
-      # The Firebase emulators are Java programs.
-      - name: Set up JDK ${{ env.JAVA_VERSION }}
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: temurin
-          java-version: ${{ env.JAVA_VERSION }}
+          errors = []
+          for wf in sorted(pathlib.Path(".github/workflows").glob("*.yml")):
+              text = wf.read_text(encoding="utf-8")
+              if re.search(r"^\s*uses:\s*[^\s#]+@(main|master|HEAD)(?:\s|$)", text, re.M | re.I):
+                  errors.append(f"{wf}: mutable action ref forbidden")
+              if re.search(r"^permissions:\s*write-all\s*$", text, re.M | re.I):
+                  errors.append(f"{wf}: permissions: write-all forbidden")
+              if re.search(r"^\s*pull_request_target\s*:", text, re.M):
+                  errors.append(f"{wf}: pull_request_target forbidden")
+              if not re.search(r"^permissions:\s*$", text, re.M):
+                  errors.append(f"{wf}: missing explicit top-level permissions block")
+              for ref in re.findall(r"^\s*uses:\s*([^\s#]+)", text, re.M):
+                  if ref.startswith(("./", "docker://")) or "@" not in ref:
+                      continue
+                  sha = ref.split("@", 1)[1]
+                  if not re.fullmatch(r"[0-9a-fA-F]{40}", sha):
+                      errors.append(f"{wf}: action not pinned to 40-char SHA: {ref}")
+          if errors:
+              print("\n".join(errors), file=sys.stderr)
+              sys.exit(1)
+          print("Project profile and workflow policy checks passed.")
+          PY
 
-      - name: Set up Node.js ${{ env.NODE_VERSION }}
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          package-manager-cache: false
-
-      - name: Ensure scripts are executable
-        run: |
-          read -ra scripts <<<"$SCRIPTS_TO_CHMOD"
-          chmod +x "${scripts[@]}"
-
-      # The emulator JARs (~100 MB) are downloaded on first use; caching them saves that download.
-      - name: Cache Firebase emulator binaries
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cache/firebase/emulators
-          key: firebase-emulators-${{ runner.os }}-${{ env.FIREBASE_TOOLS_VERSION }}
-
-      - name: Install Pinned Firebase CLI for Database Emulator
+      - name: Compile Orbit-Drive Linux desktop Python sources
         run: |
           set -euo pipefail
-          for attempt in 1 2 3; do
-            if npm install -g "firebase-tools@${FIREBASE_TOOLS_VERSION}" --no-audit --no-fund; then
-              break
-            fi
-            if [ "$attempt" -eq 3 ]; then
-              echo "::error title=npm install failed::firebase-tools@${FIREBASE_TOOLS_VERSION} could not be installed after 3 attempts."
-              exit 1
-            fi
-            echo "npm install failed (attempt ${attempt}); retrying in $((attempt * 15))s..."
-            sleep $((attempt * 15))
-          done
-          firebase --version
+          python3 -m compileall -q linux
 
-      - name: Verify Firebase RTDB Rules & Run Live Firebase Database Emulator Suite
-        timeout-minutes: 12
-        run: ./scripts/run-firebase-emulator-ci.sh --report-dir app/build/reports/firebase
-
-      - name: Run Real PostgreSQL (PGlite) Migration, RLS & Bootstrap Integration Tests
-        timeout-minutes: 10
+      - name: Check for forbidden cross-project leftovers or hardcoded secrets
         run: |
           set -euo pipefail
-          mkdir -p app/build/reports/postgres
-          node scripts/test-supabase-pglite.mjs | tee app/build/reports/postgres/pglite-integration.log
+          python3 - <<'PY'
+          import pathlib
+          import re
+          import sys
 
-      - name: Upload Firebase & PostgreSQL Reports
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: nexora-ci-backend-reports
-          path: |
-            app/build/reports/firebase/
-            app/build/reports/postgres/
-          retention-days: 14
-          if-no-files-found: warn
+          banned = [
+              "com." + "omega." + "nexora",
+              "Omega " + "Nexus " + "Prime",
+              "NexOra-" + "SMS-Reader",
+              "tarms-" + "depgraph",
+              "Brand." + "java",
+          ]
+          hits = []
+          targets = list(pathlib.Path(".github/workflows").glob("*.yml")) + [pathlib.Path(".github/project-profile.json")]
+          for path in sorted(targets):
+              text = path.read_text(encoding="utf-8")
+              for token in banned:
+                  if token in text:
+                      hits.append(f"{path}: unexpected cross-project reference '{token}'")
+          if hits:
+              print("\n".join(hits), file=sys.stderr)
+              sys.exit(1)
+          print("No cross-project leftovers found in active CI configuration.")
+          PY
+          if grep -rnE "AIza[0-9A-Za-z_-]{35}|ghp_[0-9A-Za-z]{36}|AKIA[0-9A-Z]{16}" app/src/main/ server/ antigem_live_listener.py jarvis_trends.py; then
+            echo "::error title=Potential secret detected::Possible hardcoded credential found in source tree."
+            exit 1
+          fi
 
-  # ── 3. Android: unit tests, lint, debug APK, R8 release verification ───────────────────────
+      - name: Run Python bridge unit tests
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/orbitdrive-py"
+          "$RUNNER_TEMP/orbitdrive-py/bin/python" -m pip install --upgrade pip
+          "$RUNNER_TEMP/orbitdrive-py/bin/python" -m pip install -r requirements-dev.txt
+          "$RUNNER_TEMP/orbitdrive-py/bin/python" -c "import sys, PIL, pytest; print('Python', sys.version.split()[0], 'Pillow', PIL.__version__, 'pytest', pytest.__version__)"
+          "$RUNNER_TEMP/orbitdrive-py/bin/python" -m pytest \
+            test/test_orbitdrive_listener.py \
+            test/test_shutdown.py \
+            test/test_visual_flow.py \
+            test/test_voice_isolation.py \
+            -v
+
+  # ── 2. Android: unit tests, lint, Play-safe APK/manifest check, opt-in compile & R8 ─────────
   android:
-    name: Android Unit Tests, Lint, Debug APK & R8 Release Verification
-    runs-on: ubuntu-26.04
+    name: Android Unit Tests, Lint, Play-Safe Check & R8 Verification
+    runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
       - name: Checkout repository
@@ -184,34 +144,23 @@ jobs:
           distribution: temurin
           java-version: ${{ env.JAVA_VERSION }}
 
-      # Needed by the .mjs verification scripts (and anything in the build that shells out to Node).
-      - name: Set up Node.js ${{ env.NODE_VERSION }}
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          package-manager-cache: false
-
       - name: Set up Android SDK
         uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
 
       - name: Validate Gradle Wrapper JAR
         uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
 
-      - name: Ensure scripts and Gradle Wrapper are executable
-        run: |
-          read -ra scripts <<<"$SCRIPTS_TO_CHMOD"
-          chmod +x "${scripts[@]}"
+      - name: Ensure Gradle Wrapper is executable
+        run: chmod +x gradlew
 
-      # gradle/actions v6 ships its default ("enhanced") cache as a proprietary component under separate
-      # Terms of Use. `basic` is the fully open-source (MIT) provider built on actions/cache.
-      # Switch to `enhanced` only if you have read and accept https://gradle.com/legal/terms-of-use/.
+      # `basic` uses the MIT-licensed actions/cache provider instead of proprietary enhanced caching.
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           cache-provider: basic
-          validate-wrappers: false # already validated by the dedicated step above
+          validate-wrappers: false
 
-      - name: Materialize debug keystore for CI signing verification
+      - name: Materialize debug keystore for CI builds
         run: |
           set -euo pipefail
           mkdir -p "$HOME/.android"
@@ -232,38 +181,47 @@ jobs:
           fi
           keytool -list -keystore debug.keystore -alias androiddebugkey -storepass android >/dev/null
 
-      - name: Run Release Certificate Signing Verifier Regression Suite
-        run: node --test scripts/test-verify-release-signing.mjs
-
-      - name: Verify Java, Gradle Wrapper & Project Task Graph
-        run: java -version && ./gradlew --version && ./gradlew :app:tasks --group="verification" --no-daemon --max-workers=1 --console=plain
-
       - name: Run Unit Tests
         timeout-minutes: 20
-        run: ./gradlew :app:testDebugUnitTest --no-daemon --max-workers=1 --console=plain --stacktrace
+        run: ./gradlew :app:testDebugUnitTest --continue --no-daemon --max-workers=2 --console=plain --stacktrace
 
       - name: Run Android Lint
         timeout-minutes: 15
-        run: ./gradlew :app:lintDebug --no-daemon --max-workers=1 --console=plain --stacktrace
+        run: ./gradlew :app:lintDebug --no-daemon --max-workers=2 --console=plain --stacktrace
 
-      - name: Assemble Debug APK
+      - name: Assemble Default Play-Safe Debug APK
         timeout-minutes: 15
-        run: ./gradlew :app:assembleDebug --no-daemon --max-workers=1 --console=plain --stacktrace
+        run: ./gradlew :app:assembleDebug --no-daemon --max-workers=2 --console=plain --stacktrace
 
-      - name: Verify Release Java Compilation & R8 Shrinking (Unsigned)
-        timeout-minutes: 15
-        run: ./gradlew :app:compileReleaseJavaWithJavac :app:minifyReleaseWithR8 --no-daemon --max-workers=1 --console=plain --stacktrace
-
-      - name: Verify Debug APK Signature, Certificate Binding & Secret Absence
-        env:
-          STORE_PASS: android
+      - name: Verify Default Play-Safe BuildConfig & Merged Manifest
         run: |
-          ./scripts/verify-release-signing.sh \
-            --apk app/build/outputs/apk/debug/app-debug.apk \
-            --mapping app/build/outputs/mapping/release/mapping.txt \
-            --keystore debug.keystore \
-            --alias androiddebugkey \
-            --allow-debug
+          set -euo pipefail
+          BC="app/build/generated/source/buildConfig/debug/ai/orbitdrive/agent/BuildConfig.java"
+          MANIFEST="app/build/intermediates/merged_manifests/debug/processDebugManifest/AndroidManifest.xml"
+          test -f "$BC"
+          test -f "$MANIFEST"
+          grep -q "ALLOW_DYNAMIC_SO_DOWNLOAD = false" "$BC"
+          grep -q "ENABLE_SCREEN_CONTROL = false" "$BC"
+          if grep -Eq "BIND_ACCESSIBILITY_SERVICE|SYSTEM_ALERT_WINDOW|QUERY_ALL_PACKAGES|REQUEST_INSTALL_PACKAGES|MANAGE_EXTERNAL_STORAGE|FOREGROUND_SERVICE_MEDIA_PROJECTION|READ_SMS|RECEIVE_SMS|READ_MEDIA_IMAGES|READ_MEDIA_VIDEO" "$MANIFEST"; then
+            echo "::error title=Play-safe manifest violation::Restricted permission or service leaked into default merged manifest."
+            grep -En "BIND_ACCESSIBILITY_SERVICE|SYSTEM_ALERT_WINDOW|QUERY_ALL_PACKAGES|REQUEST_INSTALL_PACKAGES|MANAGE_EXTERNAL_STORAGE|FOREGROUND_SERVICE_MEDIA_PROJECTION|READ_SMS|RECEIVE_SMS|READ_MEDIA_IMAGES|READ_MEDIA_VIDEO" "$MANIFEST"
+            exit 1
+          fi
+          echo "Play-safe BuildConfig and merged manifest checks passed."
+
+      - name: Verify Debug APK Signature
+        run: |
+          set -euo pipefail
+          APKSIGNER="$(find "${ANDROID_SDK_ROOT:-$ANDROID_HOME}/build-tools" -name apksigner | sort -V | tail -n 1)"
+          "$APKSIGNER" verify --verbose --print-certs app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Verify Opt-In Screen-Control Instrumentation Compilation
+        timeout-minutes: 15
+        run: ./gradlew :app:compileDebugAndroidTestKotlin -Porbitdrive.enableScreenControl=true --no-daemon --max-workers=2 --console=plain --stacktrace
+
+      - name: Verify Release Java Compilation & R8 Shrinking
+        timeout-minutes: 15
+        run: ./gradlew :app:compileReleaseJavaWithJavac :app:minifyReleaseWithR8 --no-daemon --max-workers=2 --console=plain --stacktrace
 
       - name: Publish CI Summary (tests, lint, build outputs)
         if: always()
@@ -285,11 +243,6 @@ jobs:
               print(line, file=summary)
 
 
-          def esc(text):
-              # GitHub workflow-command escaping
-              return text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
-
-
           def one_line(text, limit=240):
               return " ".join((text or "").split())[:limit]
 
@@ -302,9 +255,8 @@ jobs:
               return digest.hexdigest()
 
 
-          out("## Android CI summary")
+          out("## Orbit-Drive Android CI summary")
 
-          # ---- Unit tests ------------------------------------------------------------
           total = failed = errors = skipped = 0
           failures = []
           for path in sorted(glob.glob("app/build/test-results/testDebugUnitTest/*.xml")):
@@ -334,12 +286,9 @@ jobs:
               out(f"| {total} | {total - failed - errors - skipped} | {failed} | {errors} | {skipped} |")
               for name, message in failures[:20]:
                   out(f"- `{name}` - {message}")
-              for name, message in failures[:10]:
-                  print(f"::error title=Unit test failed::{esc(name)}: {esc(message)}")
           else:
               out("_No unit-test results were produced._")
 
-          # ---- Lint ------------------------------------------------------------------
           out()
           out("### Android Lint")
           lint_xml = "app/build/reports/lint-results-debug.xml"
@@ -348,15 +297,11 @@ jobs:
                   issues = ET.parse(lint_xml).getroot().findall("issue")
                   severity = Counter(issue.get("severity", "Unknown") for issue in issues)
                   out(" | ".join(f"**{name}**: {count}" for name, count in sorted(severity.items())) or "No lint issues.")
-                  worst = Counter(i.get("id") for i in issues if i.get("severity") in ("Fatal", "Error"))
-                  for issue_id, count in worst.most_common(5):
-                      out(f"- `{issue_id}` x {count}")
               except ET.ParseError:
                   out("_The lint report could not be parsed._")
           else:
               out("_No lint report was produced._")
 
-          # ---- Build outputs ---------------------------------------------------------
           out()
           out("### Build outputs")
           out("| Artifact | Size | SHA-256 |")
@@ -376,25 +321,22 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: nexora-ci-reports
+          name: orbitdrive-ci-reports
           path: |
             app/build/reports/tests/testDebugUnitTest/
             app/build/test-results/testDebugUnitTest/
             app/build/reports/lint-results-debug.*
             app/build/outputs/mapping/release/mapping.txt
             app/build/outputs/apk/debug/app-debug.apk
-            release-checksums.sha256
           retention-days: 14
           if-no-files-found: warn
 
-  # ── 4. The single required check ───────────────────────────────────────────────────────────
-  # Keeps the ORIGINAL job name, so an existing branch-protection rule that requires
-  # "Test, Lint, Security, Debug & Release Verification" keeps working unchanged.
+  # ── 3. Required summary check (preserves branch-protection check name) ──────────────────────
   verify:
     name: Test, Lint, Security, Debug & Release Verification
-    needs: [ static-gate, backend, android ]
+    needs: [ static-gate, android ]
     if: ${{ !cancelled() }}
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions: {}
     steps:
@@ -403,17 +345,23 @@ jobs:
           NEEDS_JSON: ${{ toJSON(needs) }}
         run: |
           set -euo pipefail
-          {
-            echo "### CI gate"
-            echo
-            echo "| Job | Result |"
-            echo "| --- | --- |"
-            jq -r 'to_entries[] | "| \(.key) | \(.value.result) |"' <<<"$NEEDS_JSON"
-          } >> "$GITHUB_STEP_SUMMARY"
-          if jq -e 'to_entries | all(.value.result == "success")' <<<"$NEEDS_JSON" >/dev/null; then
-            echo "All required CI jobs passed."
-          else
-            echo "::error title=CI gate failed::At least one required job did not succeed."
-            jq -r 'to_entries[] | select(.value.result != "success") | "  - \(.key): \(.value.result)"' <<<"$NEEDS_JSON"
-            exit 1
-          fi
+          python3 - <<'PY'
+          import json
+          import os
+          import sys
+
+          needs = json.loads(os.environ["NEEDS_JSON"])
+          summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary_path:
+              with open(summary_path, "a", encoding="utf-8") as fh:
+                  fh.write("### CI gate\n\n| Job | Result |\n| --- | --- |\n")
+                  for k, v in needs.items():
+                      fh.write(f"| {k} | {v.get('result')} |\n")
+          failed = [f"{k}: {v.get('result')}" for k, v in needs.items() if v.get("result") != "success"]
+          if failed:
+              print("::error title=CI gate failed::At least one required job did not succeed.", file=sys.stderr)
+              for item in failed:
+                  print(f"  - {item}", file=sys.stderr)
+              sys.exit(1)
+          print("All required Orbit-Drive CI jobs passed.")
+          PY

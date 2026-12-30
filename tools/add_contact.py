@@ -8,7 +8,7 @@ def add_contact(name, mobile_no):
     try:
         cursor.execute("INSERT INTO contacts (name, mobile_no) VALUES (?, ?)", (name, mobile_no))
         con.commit()
-        print(f"Contact added: {name} - {mobile_no}")
+        print(f"Contact added: {name}")
     except Exception as e:
         print(f"Error adding contact: {e}")
     finally:

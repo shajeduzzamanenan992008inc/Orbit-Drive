@@ -808,13 +808,22 @@ class VoiceAssistantEngine(
         }
     }
 
+    fun attachMediaProjection(projection: android.media.projection.MediaProjection?) {
+        liveAudioEngine.attachMediaProjection(projection)
+    }
+
+    fun detachMediaProjection() {
+        liveAudioEngine.attachMediaProjection(null)
+    }
+
     /**
      * Terminates the persistent JARVIS session (`STOP`) and releases all microphone, VAD,
-     * WebSocket, and audio focus resources cleanly.
+     * WebSocket, screen projection, and audio focus resources cleanly.
      */
     fun endLiveCall(speakGoodbye: Boolean = false) {
         runOnMain {
             preferredGeminiLive = false
+            ai.orbitdrive.agent.vision.MediaProjectionSessionController.shared.stopAndRelease("Live call ended.")
             if (liveAudioActive.getAndSet(false) || liveAudioEngine.isActive()) {
                 liveAudioEngine.stopSession()
                 McpState.setLiveModeLabel("")
@@ -1232,7 +1241,9 @@ class VoiceAssistantEngine(
 
         val langPref = McpState.voiceLanguage.value
         val langTag = when {
+            cleaned.any { it in '\u0980'..'\u09FF' } -> "bn-BD"
             SmartLocalBrain.containsDevanagari(cleaned) -> "hi-IN"
+            langPref == ai.orbitdrive.agent.core.VoiceLanguagePref.BN_BD -> "bn-BD"
             langPref == ai.orbitdrive.agent.core.VoiceLanguagePref.HI_IN -> "hi-IN"
             else -> "en-IN"
         }
@@ -1301,7 +1312,9 @@ class VoiceAssistantEngine(
 
             val langPref = McpState.voiceLanguage.value
             val langTag = when {
+                cleaned.any { it in '\u0980'..'\u09FF' } -> "bn-BD"
                 SmartLocalBrain.containsDevanagari(cleaned) -> "hi-IN"
+                langPref == ai.orbitdrive.agent.core.VoiceLanguagePref.BN_BD -> "bn-BD"
                 langPref == ai.orbitdrive.agent.core.VoiceLanguagePref.HI_IN -> "hi-IN"
                 else -> "en-IN"
             }

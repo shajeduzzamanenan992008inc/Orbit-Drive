@@ -314,7 +314,7 @@ def findContact(query):
         if results:
             contact_name = results[0][0]
             mobile_number_str = str(results[0][1])
-            print(f"Found contact: {contact_name} - {mobile_number_str}")
+            print(f"Found contact: {contact_name}")
             
             if not mobile_number_str.startswith('+91') and len(mobile_number_str) == 10:
                 mobile_number_str = '+91' + mobile_number_str
@@ -572,7 +572,6 @@ def chatBot(query):
                 from engine.dual_ai import get_simple_response
                 response = get_simple_response(query)
                 if response and len(response.strip()) > 0:
-                    print(response)
                     speak(response)
                     return response
             except:
@@ -630,7 +629,7 @@ def makeCall(name, mobileNo):
         
         # Clean the number
         clean_number = mobileNo.replace(" ", "").replace("-", "").replace("+91", "")
-        print(f"Calling: {clean_number}")
+        print("Calling contact")
         
         # Make direct call using full ADB path
         call_cmd = f'C:\\platform-tools\\adb.exe shell am start -a android.intent.action.CALL -d tel:{clean_number}'
@@ -659,7 +658,7 @@ def sendMessage(message, mobileNo, name):
             
         # Clean the number
         clean_number = mobileNo.replace(" ", "").replace("-", "").replace("+91", "")
-        print(f"Sending SMS to: {clean_number}")
+        print("Sending SMS to contact")
         
         # Use the improved SMS method from test functionality
         success = sendSMSImproved(clean_number, message, name)
@@ -678,13 +677,13 @@ def sendMessage(message, mobileNo, name):
 # Improved SMS sending function (direct message with pre-filled content)
 def sendSMSImproved(number, message, name):
     """Send SMS using direct method with pre-filled message"""
-    print(f"Sending SMS to {number}: {message}")
+    print("Sending SMS message")
     
     # Method 1: Direct SMS intent with properly escaped message
     # Escape the message for shell command
     escaped_message = message.replace('"', '\\"').replace("'", "\\'")
     cmd = f'C:\\platform-tools\\adb.exe shell am start -a android.intent.action.SENDTO -d sms:{number} --es sms_body "{escaped_message}"'
-    print(f"Command: {cmd}")
+    print("SMS intent command prepared")
     
     result = subprocess.run(cmd, shell=True, capture_output=True, text=True)
     print(f"Result: {result.returncode}")
@@ -727,7 +726,7 @@ def sendSMSImproved(number, message, name):
     import urllib.parse
     encoded_message = urllib.parse.quote(message)
     cmd2 = f'C:\\platform-tools\\adb.exe shell am start -a android.intent.action.SENDTO -d "sms:{number}?body={encoded_message}"'
-    print(f"Alternative Command: {cmd2}")
+    print("Alternative SMS intent command prepared")
     
     result2 = subprocess.run(cmd2, shell=True, capture_output=True, text=True)
     print(f"Alternative Result: {result2.returncode}")
@@ -767,7 +766,7 @@ def sendSMSImproved(number, message, name):
     # Method 3: Use specific messaging app with properly escaped message
     print("Trying with specific messaging app...")
     cmd3 = f'C:\\platform-tools\\adb.exe shell am start -n com.google.android.apps.messaging/.ui.conversation.LaunchConversationActivity -a android.intent.action.SENDTO -d sms:{number} --es sms_body "{escaped_message}"'
-    print(f"Specific App Command: {cmd3}")
+    print("Specific app SMS intent command prepared")
     
     result3 = subprocess.run(cmd3, shell=True, capture_output=True, text=True)
     print(f"Specific App Result: {result3.returncode}")

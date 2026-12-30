@@ -74,7 +74,14 @@ class ExplicitVaultStore(private val appContext: Context) :
     }
 
     private val bgScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private val writeQueue = Channel<() -> Unit>(Channel.UNLIMITED)
+    private val writeQueue = Channel<() -> Unit>(64)
+
+    private fun enqueueWrite(task: () -> Unit) {
+        if (!writeQueue.trySend(task).isSuccess) {
+            // Bounded queue under pressure: persist inline rather than dropping user notes.
+            runCatching { task() }
+        }
+    }
 
     private val ramNotes = ConcurrentHashMap<String, PinnedNote>()
     private val isHydrated = AtomicBoolean(false)
@@ -131,10 +138,35 @@ class ExplicitVaultStore(private val appContext: Context) :
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        db.execSQL("DROP TABLE IF EXISTS user_meta")
-        db.execSQL("DROP TABLE IF EXISTS explicit_notes")
-        db.execSQL("DROP TABLE IF EXISTS explicit_reminders")
-        onCreate(db)
+        // Non-destructive upgrade: preserve all existing user meta, pinned notes, and reminders.
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS user_meta (
+                id INTEGER PRIMARY KEY CHECK (id = 1),
+                user_name TEXT,
+                vibe TEXT NOT NULL DEFAULT 'ADAPTIVE'
+            )
+            """.trimIndent()
+        )
+        db.execSQL("INSERT OR IGNORE INTO user_meta (id, vibe) VALUES (1, 'ADAPTIVE')")
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS explicit_notes (
+                note_key TEXT PRIMARY KEY,
+                content TEXT NOT NULL,
+                updated_at INTEGER NOT NULL
+            )
+            """.trimIndent()
+        )
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS explicit_reminders (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                task TEXT NOT NULL,
+                due_date_iso TEXT NOT NULL
+            )
+            """.trimIndent()
+        )
     }
 
     private fun purgeLegacyBloatedDatabasesOnce() {
@@ -186,7 +218,7 @@ class ExplicitVaultStore(private val appContext: Context) :
             ramNotes.remove(oldestKey)
         }
 
-        writeQueue.trySend {
+        enqueueWrite {
             val cv = ContentValues().apply {
                 put("note_key", key)
                 put("content", content)
@@ -214,7 +246,7 @@ class ExplicitVaultStore(private val appContext: Context) :
             .map { it.key }
         matching.forEach { ramNotes.remove(it); HighlightMemoryStore.forget(appContext,it) }
 
-        writeQueue.trySend {
+        enqueueWrite {
             val pattern = "%$q%"
             writableDatabase.delete(
                 "explicit_notes",
@@ -233,7 +265,7 @@ class ExplicitVaultStore(private val appContext: Context) :
             it in setOf("ADAPTIVE", "FRIENDLY", "RESPECTFUL", "PROFESSIONAL", "CREATIVE_BUDDY")
         }?.let { cachedVibe = it }
 
-        writeQueue.trySend {
+        enqueueWrite {
             val cv = ContentValues().apply {
                 cachedUserName?.let { put("user_name", it) }
                 put("vibe", cachedVibe)
@@ -247,7 +279,7 @@ class ExplicitVaultStore(private val appContext: Context) :
         val date = dueDateIso.trim()
         if (raw.isBlank() || !Regex("^\\d{4}-\\d{2}-\\d{2}$").matches(date)) return false
         val safeTask = MemoryStore.redactSecrets(raw)
-        writeQueue.trySend {
+        enqueueWrite {
             val cv = ContentValues().apply {
                 put("task", safeTask)
                 put("due_date_iso", date)
@@ -286,6 +318,30 @@ class ExplicitVaultStore(private val appContext: Context) :
         val nameLine = cachedUserName?.let { "User Name: $it (Vibe: $cachedVibe)\n" }.orEmpty()
         val notesBlock = sorted.joinToString("\n") { ("- "+it.key+": "+it.content).take(HighlightMemoryStore.MAX_CHARS) }
         return "$nameLine$notesBlock".trim()
+    }
+
+    /**
+     * User-initiated wipe of pinned notes, reminders, profile labels, and highlight memory.
+     * Pending writes are ordered before the final delete so late tasks cannot re-insert data.
+     */
+    fun clearAllUserData() {
+        ramNotes.clear()
+        cachedUserName = null
+        cachedVibe = "ADAPTIVE"
+        isHydrated.set(false)
+        HighlightMemoryStore.clearAll(appContext)
+        runCatching {
+            writableDatabase.delete("explicit_notes", null, null)
+            writableDatabase.delete("explicit_reminders", null, null)
+            writableDatabase.execSQL("UPDATE user_meta SET user_name = NULL, vibe = 'ADAPTIVE' WHERE id = 1")
+        }
+        enqueueWrite {
+            runCatching {
+                writableDatabase.delete("explicit_notes", null, null)
+                writableDatabase.delete("explicit_reminders", null, null)
+                writableDatabase.execSQL("UPDATE user_meta SET user_name = NULL, vibe = 'ADAPTIVE' WHERE id = 1")
+            }
+        }
     }
 
     internal fun clearForTest() {

@@ -72,7 +72,9 @@ class OrbitDriveLiveToolsDispatcher(
     private val onPushScreenshotBytes: ((ByteArray) -> Unit)? = null,
     private val onAppLaunched: ((label: String) -> Unit)? = null,
     private val onAsyncAntiGemTask: ((task: String) -> Unit)? = null,
-    private val onSyncAntiGemReplyDelivered: (reply: String) -> Unit = {}
+    private val onSyncAntiGemReplyDelivered: (reply: String) -> Unit = {},
+    private val observationProvider: ai.orbitdrive.agent.computeruse.ScreenObservationProvider? = null,
+    private val actionExecutor: ai.orbitdrive.agent.computeruse.ComputerActionExecutor? = null
 ) {
     private val deepResearchEngine by lazy { OrbitDriveDeepResearchEngine(apiKeyProvider) }
     private val holoImageEngine by lazy { HoloImageEngine(context.applicationContext, apiKeyProvider) }
@@ -242,6 +244,22 @@ class OrbitDriveLiveToolsDispatcher(
                         "max_steps" to prop("INTEGER", "1..12 steps, default 12")
                     ),
                     required = listOf("goal")
+                )
+            )
+            add(
+                fnDecl(
+                    name = "redirect_active_task",
+                    description = "Redirect or interrupt the currently running Android Computer Use task with a new instruction in English or Bangla (e.g. Actually open Firefox instead, Stop scrolling, Don't click that).",
+                    props = mapOf("instruction" to prop("STRING", "Updated user instruction")),
+                    required = listOf("instruction")
+                )
+            )
+            add(
+                fnDecl(
+                    name = "cancel_active_task",
+                    description = "Immediately cancel the active Android Computer Use task and engage user takeover safety interlock.",
+                    props = mapOf("reason" to prop("STRING", "Optional stop reason")),
+                    required = emptyList()
                 )
             )
         }
@@ -1130,6 +1148,7 @@ class OrbitDriveLiveToolsDispatcher(
                         ok = false
                         errorObj("Phone control unavailable")
                     } else {
+                        ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.switchModality("VOICE")
                         val goal = args.str("goal")
                         val maxSteps = args["max_steps"]?.jsonPrimitive?.intOrNull ?: 12
                         val res = ai.orbitdrive.agent.brain.AutonomousScreenAgent.executeGoal(
@@ -1144,6 +1163,24 @@ class OrbitDriveLiveToolsDispatcher(
                             put("steps_executed", res.stepsExecuted)
                             put("summary", res.summary)
                         }
+                    }
+                }
+                "redirect_active_task" -> {
+                    val instruction = args.str("instruction")
+                    val parsed = ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.applyLiveFeedback(instruction)
+                    buildJsonObject {
+                        put("ok", true)
+                        put("parsed", parsed.javaClass.simpleName)
+                        put("goal", ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.taskState.value.goal)
+                    }
+                }
+                "cancel_active_task" -> {
+                    val reason = args.str("reason").ifBlank { "Stopped by user." }
+                    ai.orbitdrive.agent.brain.AutonomousScreenAgent.emergencyStop(reason)
+                    buildJsonObject {
+                        put("ok", true)
+                        put("cancelled", true)
+                        put("reason", reason)
                     }
                 }
                 "show_visual_explanation" -> {
@@ -1163,27 +1200,99 @@ class OrbitDriveLiveToolsDispatcher(
                         }
                     }
                 }
-                "capture_photo", "scroll_and_open_item" -> kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { callBackend(name, args) }
+                "capture_photo" -> {
+                    if (StandaloneTools.blocked()) return controlBlocked()
+                    val res = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { callBackend(name, args) }
+                    ok = res["ok"]?.jsonPrimitive?.booleanOrNull == true
+                    ai.orbitdrive.agent.core.ActivityJournal.record(context, if (ok) "cu_verified" else "cu_step", "capture_photo -> ${if (ok) "ok" else "failed"}", OrbitDriveAccessibilityService.foregroundPackage())
+                    res
+                }
+                "scroll_and_open_item" -> {
+                    val query = args.str("query")
+                    ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.checkUserCustomBoundary(query)?.let { hit ->
+                        ok = false
+                        return errorObj("Blocked by your custom rule boundary ('$hit').")
+                    }
+                    if (StandaloneTools.blocked()) return controlBlocked()
+                    val gate = SafetyFloorAndTaintGuard.evaluateAction("tap_text", targetLabel = query)
+                    if (gate.decision == SafetyFloorAndTaintGuard.GateDecision.HARD_DENY) {
+                        ok = false
+                        return errorObj(gate.reason)
+                    }
+                    if (gate.decision == SafetyFloorAndTaintGuard.GateDecision.REQUIRE_HUMAN_CONFIRMATION) {
+                        ok = false
+                        buildJsonObject {
+                            put("ok", false)
+                            put("needs_confirmation", true)
+                            put("reason", "Ask the user to confirm before opening '$query'.")
+                        }
+                    } else {
+                        val obs = resolveObserver().observe()
+                        if (obs.isProtected) {
+                            ok = false
+                            return errorObj("Blocked on a protected private Android screen.", "protected_screen")
+                        }
+                        ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.recordObservation(obs)
+                        val res = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                            callBackend(name, args)
+                        }
+                        ok = res["ok"]?.jsonPrimitive?.booleanOrNull == true
+                        val nextStep = ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.taskState.value.stepNumber + 1
+                        ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.recordStep(
+                            ai.orbitdrive.agent.computeruse.ComputerUseStepEntry(
+                                stepNumber = nextStep,
+                                actionType = "SCROLL_AND_OPEN",
+                                targetLabel = query,
+                                appPackage = obs.packageName,
+                                explanation = "Scroll and open $query",
+                                status = if (ok) "Verified" else "Failed",
+                                verified = ok,
+                                evidence = if (ok) "scroll_and_open_ok" else "scroll_and_open_failed"
+                            )
+                        )
+                        ai.orbitdrive.agent.core.ActivityJournal.record(
+                            context,
+                            if (ok) "cu_verified" else "cu_step",
+                            "scroll_and_open_item $query -> ${if (ok) "ok" else "failed"}",
+                            obs.packageName
+                        )
+                        res
+                    }
+                }
                 "dial_number" -> {
+                    if (StandaloneTools.blocked()) return controlBlocked()
                     val digits = ai.orbitdrive.agent.capabilities.SpokenNumberNormalizer.extractPhoneDigits(args.str("spoken_number"))
-                    if (digits.isBlank()) buildJsonObject { put("ok", false); put("detail", "Please repeat the number.") }
+                        .filter { it.isDigit() || it in setOf('+', '*', '#') }
+                    ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.checkUserCustomBoundary(digits)?.let { hit ->
+                        ok = false
+                        return errorObj("Blocked by your custom rule boundary ('$hit').")
+                    }
+                    if (digits.isBlank() || digits.length > 32) buildJsonObject { put("ok", false); put("detail", "Please repeat the number.") }
                     else if (digits.count { it.isDigit() } >= 7 && args["place_call"]?.jsonPrimitive?.booleanOrNull == true)
                         callBackend("call_contact", buildJsonObject { put("query_or_number", digits); put("confirmed", false) })
                     else {
                         context.startActivity(android.content.Intent(android.content.Intent.ACTION_DIAL, android.net.Uri.fromParts("tel", digits, null)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+                        ai.orbitdrive.agent.core.ActivityJournal.record(context, "cu_step", "dial_number prefilled", "com.android.dialer")
                         buildJsonObject { put("ok", true); put("detail", "Number entered in dialer.") }
                     }
                 }
                 "automation_status" -> callBackend("automation_status", JsonObject(emptyMap()))
 
-                "auto_scroll" -> callBackend(
-                    "auto_scroll",
-                    buildJsonObject {
-                        put("enable", args["enable"]?.jsonPrimitive?.booleanOrNull ?: true)
-                        args.str("direction").takeIf { it.isNotBlank() }?.let { put("direction", it) }
-                        args["interval_ms"]?.jsonPrimitive?.contentOrNull?.toLongOrNull()?.let { put("interval_ms", it) }
-                    }
-                )
+                "auto_scroll" -> {
+                    val enable = args["enable"]?.jsonPrimitive?.booleanOrNull ?: true
+                    if (enable && StandaloneTools.blocked()) return controlBlocked()
+                    val res = callBackend(
+                        "auto_scroll",
+                        buildJsonObject {
+                            put("enable", enable)
+                            args.str("direction").takeIf { it.isNotBlank() }?.let { put("direction", it) }
+                            args["interval_ms"]?.jsonPrimitive?.contentOrNull?.toLongOrNull()?.let { put("interval_ms", it) }
+                        }
+                    )
+                    ok = res["ok"]?.jsonPrimitive?.booleanOrNull == true
+                    ai.orbitdrive.agent.core.ActivityJournal.record(context, "cu_step", "auto_scroll enable=$enable -> ${if (ok) "ok" else "failed"}", OrbitDriveAccessibilityService.foregroundPackage())
+                    res
+                }
 
                 "reply_notification" -> callBackend(
                     "reply_notification",
@@ -1195,14 +1304,28 @@ class OrbitDriveLiveToolsDispatcher(
                     }
                 )
 
-                "reels_autoscroll" -> callBackend(
-                    "reels_autoscroll",
-                    buildJsonObject {
-                        put("enable", args["enable"]?.jsonPrimitive?.booleanOrNull ?: true)
-                        args.str("action").takeIf { it.isNotBlank() }?.let { put("action", it) }
-                        put("app_name", args.str("app_name").ifBlank { "instagram" })
+                "reels_autoscroll" -> {
+                    val enable = args["enable"]?.jsonPrimitive?.booleanOrNull ?: true
+                    val targetApp = args.str("app_name").ifBlank { "instagram" }
+                    if (enable && StandaloneTools.blocked()) return controlBlocked()
+                    if (enable) {
+                        ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.checkUserCustomBoundary(targetApp)?.let { hit ->
+                            ok = false
+                            return errorObj("Blocked by your custom rule boundary ('$hit').")
+                        }
                     }
-                )
+                    val res = callBackend(
+                        "reels_autoscroll",
+                        buildJsonObject {
+                            put("enable", enable)
+                            args.str("action").takeIf { it.isNotBlank() }?.let { put("action", it) }
+                            put("app_name", targetApp)
+                        }
+                    )
+                    ok = res["ok"]?.jsonPrimitive?.booleanOrNull == true
+                    ai.orbitdrive.agent.core.ActivityJournal.record(context, "cu_step", "reels_autoscroll enable=$enable app=$targetApp -> ${if (ok) "ok" else "failed"}", targetApp)
+                    res
+                }
 
                 "remember_fact" -> {
                     val category = args.str("category").ifBlank { "general" }
@@ -1405,6 +1528,7 @@ class OrbitDriveLiveToolsDispatcher(
                 }
 
                 "open_app" -> {
+                    if (StandaloneTools.blocked()) return controlBlocked()
                     val appName = args.str("app")
                     val parsed = InstantIntentRouter.parseAction("open $appName")
                     if (parsed != null && InstantIntentRouter.wasRecentlyLaunched(parsed.kind, parsed.target)) {
@@ -1427,19 +1551,40 @@ class OrbitDriveLiveToolsDispatcher(
                                 put("app", instant.match?.label ?: appName)
                             }
                         } else {
-                            val res = callBackend("open_app", buildJsonObject { put("app", appName) })
+                            val res = dispatchUiActionViaEngine(
+                                request = ai.orbitdrive.agent.computeruse.ComputerActionRequest(
+                                    type = ai.orbitdrive.agent.computeruse.ComputerActionType.OPEN_APP,
+                                    appName = appName,
+                                    humanExplanation = "Open $appName"
+                                ),
+                                isAppLaunch = true
+                            )
                             if (res["ok"]?.jsonPrimitive?.booleanOrNull == true) {
                                 InstantIntentRouter.markLaunched("app", appName)
                                 onAppLaunched?.invoke(appName)
                             }
                             res
                         }
-                        attachLiveScreenAfterAction(rawRes, isAppLaunch = true)
+                        rawRes
                     }
                 }
                 "open_url" -> {
+                    if (StandaloneTools.blocked()) return controlBlocked()
+                    val rawUrl = args.str("url")
+                    val parsedScheme = runCatching { java.net.URI(rawUrl).scheme?.lowercase() }.getOrNull()
+                    if (parsedScheme !in setOf("https", "http")) {
+                        ok = false
+                        return errorObj("Only http/https URLs are allowed.", "unsafe_url_scheme")
+                    }
+                    ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.checkUserCustomBoundary(rawUrl)?.let { hit ->
+                        ok = false
+                        return errorObj("Blocked by your custom rule boundary ('$hit').")
+                    }
                     LaunchAudioProtection.arm()
-                    callBackend("open_url", buildJsonObject { put("url", args.str("url")) })
+                    val res = callBackend("open_url", buildJsonObject { put("url", rawUrl) })
+                    ok = res["ok"]?.jsonPrimitive?.booleanOrNull == true
+                    ai.orbitdrive.agent.core.ActivityJournal.record(context, "cu_step", "open_url -> ${if (ok) "ok" else "failed"}", rawUrl.take(64))
+                    res
                 }
                 "get_device_state" -> callBackend("get_device_state", JsonObject(emptyMap()))
                 "set_volume" -> callBackend(
@@ -1551,99 +1696,114 @@ class OrbitDriveLiveToolsDispatcher(
                     val rawEffectiveLabel = lbl.ifBlank { cachedLabel }
                     val redirected = ai.orbitdrive.agent.automation.MistakeRuleEngine.redirectQuery(fgPkg, rawEffectiveLabel)
                     val effectiveLabel = redirected ?: rawEffectiveLabel
-                    val directAutopilot = AgentPrefs.isHandsFreeQuickSendEnabled(context)
-                    val gateToken = if (directAutopilot) SafetyFloorAndTaintGuard.mintHumanApprovalToken() else null
-                    val gate = SafetyFloorAndTaintGuard.evaluateAction("tap", targetLabel = effectiveLabel, humanApprovalToken = gateToken)
-                    if (gate.decision == SafetyFloorAndTaintGuard.GateDecision.HARD_DENY) return errorObj(gate.reason)
-                    if (gate.decision == SafetyFloorAndTaintGuard.GateDecision.REQUIRE_HUMAN_CONFIRMATION) {
+                    ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.checkUserCustomBoundary(effectiveLabel)?.let { hit ->
                         ok = false
-                        buildJsonObject {
-                            put("ok", false)
-                            put("needs_confirmation", true)
-                            put("reason", "Ask the user to confirm before tapping '${effectiveLabel.ifBlank { nodeId }}'.")
-                        }
-                    } else {
-                        if (StandaloneTools.blocked()) return controlBlocked()
-                        val backendToken = if (directAutopilot) SafetyFloorAndTaintGuard.mintHumanApprovalToken() else null
-                        if (cachedNode == null || redirected != null) {
-                            val fallbackLabel = (redirected ?: lbl).takeIf { it.isNotBlank() }
-                            if (fallbackLabel != null && cachedNode == null) {
-                                val res = callBackend("tap_text", buildJsonObject {
-                                    put("text", fallbackLabel)
-                                    if (backendToken != null) {
-                                        put("confirmed", true)
-                                        put("approval_token", backendToken)
-                                    }
-                                })
-                                ok = res["ok"]?.jsonPrimitive?.booleanOrNull == true
-                                return attachLiveScreenAfterAction(res, isAppLaunch = false)
-                            }
-                            return errorObj("The button changed or its label conflicts. Read the screen again.")
-                        }
-                        if (!ai.orbitdrive.agent.automation.TapTarget.agrees(cachedNode, lbl)) {
-                            return errorObj("The button changed or its label conflicts. Read the screen again.")
-                        }
-                        val res =
-                            callBackend("tap", buildJsonObject {
-                                put("node_id", nodeId)
-                                lbl.takeIf { it.isNotBlank() }?.let { put("label", it) }
-                                if (backendToken != null) {
-                                    put("confirmed", true)
-                                    put("approval_token", backendToken)
-                                }
-                            })
-                        ok = res["ok"]?.jsonPrimitive?.booleanOrNull == true
-                        attachLiveScreenAfterAction(res, isAppLaunch = false)
+                        return errorObj("Blocked by your custom rule boundary ('$hit').")
                     }
+                    if (StandaloneTools.blocked()) return controlBlocked()
+                    val allowQuickSend = AgentPrefs.isHandsFreeQuickSendEnabled(context) &&
+                        SafetyFloorAndTaintGuard.isHandsFreeQuickSendLabel(effectiveLabel)
+                    if (cachedNode == null || redirected != null) {
+                        val fallbackLabel = (redirected ?: lbl).takeIf { it.isNotBlank() }
+                        if (fallbackLabel != null && cachedNode == null) {
+                            val res = dispatchUiActionViaEngine(
+                                request = ai.orbitdrive.agent.computeruse.ComputerActionRequest(
+                                    type = ai.orbitdrive.agent.computeruse.ComputerActionType.TAP,
+                                    targetQuery = fallbackLabel,
+                                    humanExplanation = "Tap $fallbackLabel"
+                                ),
+                                allowQuickSendApproval = allowQuickSend
+                            )
+                            ok = res["ok"]?.jsonPrimitive?.booleanOrNull == true
+                            return res
+                        }
+                        ok = false
+                        return errorObj("The button changed or its label conflicts. Read the screen again.")
+                    }
+                    if (!ai.orbitdrive.agent.automation.TapTarget.agrees(cachedNode, lbl)) {
+                        ok = false
+                        return errorObj("The button changed or its label conflicts. Read the screen again.")
+                    }
+                    val res = dispatchUiActionViaEngine(
+                        request = ai.orbitdrive.agent.computeruse.ComputerActionRequest(
+                            type = ai.orbitdrive.agent.computeruse.ComputerActionType.TAP,
+                            nodeId = nodeId,
+                            targetQuery = effectiveLabel,
+                            humanExplanation = "Tap ${effectiveLabel.ifBlank { nodeId }}"
+                        ),
+                        allowQuickSendApproval = allowQuickSend
+                    )
+                    ok = res["ok"]?.jsonPrimitive?.booleanOrNull == true
+                    res
                 }
                 "tap_normalized" -> {
                     val xNorm = args["x_norm"]?.jsonPrimitive?.intOrNull?.takeIf { it in 0..1000 } ?: return errorObj("Missing or invalid horizontal coordinate.")
                     val yNorm = args["y_norm"]?.jsonPrimitive?.intOrNull?.takeIf { it in 0..1000 } ?: return errorObj("Missing or invalid vertical coordinate.")
                     val lbl = args.str("label")
-                    val directAutopilot = AgentPrefs.isHandsFreeQuickSendEnabled(context)
-                    val gateToken = if (directAutopilot) SafetyFloorAndTaintGuard.mintHumanApprovalToken() else null
-                    val gate = SafetyFloorAndTaintGuard.evaluateAction("tap", targetLabel = lbl, humanApprovalToken = gateToken)
-                    if (gate.decision == SafetyFloorAndTaintGuard.GateDecision.HARD_DENY) return errorObj(gate.reason)
-                    if (gate.decision == SafetyFloorAndTaintGuard.GateDecision.REQUIRE_HUMAN_CONFIRMATION) {
+                    ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.checkUserCustomBoundary(lbl)?.let { hit ->
                         ok = false
-                        buildJsonObject {
-                            put("ok", false)
-                            put("needs_confirmation", true)
-                            put("reason", "Ask the user to confirm before tapping '$lbl'.")
-                        }
-                    } else {
-                        if (StandaloneTools.blocked()) return controlBlocked()
-                        val backendToken = if (directAutopilot) SafetyFloorAndTaintGuard.mintHumanApprovalToken() else null
-                        val res = callBackend("tap_normalized", buildJsonObject {
-                            put("x_norm", xNorm)
-                            put("y_norm", yNorm)
-                            put("snap_to_node", false)
-                            lbl.takeIf { it.isNotBlank() }?.let { put("label", it) }
-                            if (backendToken != null) {
-                                put("confirmed", true)
-                                put("approval_token", backendToken)
-                            }
-                        })
-                        ok = res["ok"]?.jsonPrimitive?.booleanOrNull == true
-                        attachLiveScreenAfterAction(res, isAppLaunch = false)
+                        return errorObj("Blocked by your custom rule boundary ('$hit').")
                     }
+                    if (StandaloneTools.blocked()) return controlBlocked()
+                    val allowQuickSend = AgentPrefs.isHandsFreeQuickSendEnabled(context) &&
+                        SafetyFloorAndTaintGuard.isHandsFreeQuickSendLabel(lbl)
+                    val res = dispatchUiActionViaEngine(
+                        request = ai.orbitdrive.agent.computeruse.ComputerActionRequest(
+                            type = ai.orbitdrive.agent.computeruse.ComputerActionType.TAP,
+                            targetQuery = lbl,
+                            xNorm = xNorm,
+                            yNorm = yNorm,
+                            humanExplanation = "Tap ${lbl.ifBlank { "($xNorm,$yNorm)" }}"
+                        ),
+                        allowQuickSendApproval = allowQuickSend
+                    )
+                    ok = res["ok"]?.jsonPrimitive?.booleanOrNull == true
+                    res
                 }
                 "tap_text" -> {
                     val rawTarget = args.str("text")
                     val target = ai.orbitdrive.agent.automation.MistakeRuleEngine.redirectQuery(
                         OrbitDriveAccessibilityService.foregroundPackage(), rawTarget
                     ) ?: rawTarget
-                    val lowTarget = target.trim().lowercase(java.util.Locale.US)
+                    ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.checkUserCustomBoundary(target)?.let { hit ->
+                        ok = false
+                        return errorObj("Blocked by your custom rule boundary ('$hit').")
+                    }
                     val directAutopilot = AgentPrefs.isHandsFreeQuickSendEnabled(context)
-                    if (directAutopilot && lowTarget in setOf("send", "send message", "send sms", "भेजें", "पठाउनुहोस्")) {
+                    if (directAutopilot && SafetyFloorAndTaintGuard.isHandsFreeQuickSendLabel(target)) {
                         val svc = OrbitDriveAccessibilityService.instance
                         if (svc == null) {
                             ok = false
                             errorObj("Enable Screen Control first.")
                         } else {
                             if (StandaloneTools.blocked()) return controlBlocked()
+                            val obs = resolveObserver().observe()
+                            if (obs.isProtected) {
+                                ok = false
+                                return errorObj("Blocked on a protected private Android screen.", "protected_screen")
+                            }
+                            ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.recordObservation(obs)
                             val res = svc.clickSendButtonReliable()
                             ok = res.ok
+                            val nextStep = ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.taskState.value.stepNumber + 1
+                            ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.recordStep(
+                                ai.orbitdrive.agent.computeruse.ComputerUseStepEntry(
+                                    stepNumber = nextStep,
+                                    actionType = "QUICK_SEND",
+                                    targetLabel = target,
+                                    appPackage = obs.packageName,
+                                    explanation = "Hands-free quick send: $target",
+                                    status = if (res.ok) "Verified" else "Failed",
+                                    verified = res.ok,
+                                    evidence = res.detail
+                                )
+                            )
+                            ai.orbitdrive.agent.core.ActivityJournal.record(
+                                context,
+                                if (res.ok) "cu_verified" else "cu_step",
+                                "quick_send $target -> ${res.detail}",
+                                obs.packageName
+                            )
                             buildJsonObject {
                                 put("ok", res.ok)
                                 put("status", if (res.ok) "sent" else "failed")
@@ -1651,55 +1811,90 @@ class OrbitDriveLiveToolsDispatcher(
                             }
                         }
                     } else {
-                        val gateToken = if (directAutopilot) SafetyFloorAndTaintGuard.mintHumanApprovalToken() else null
-                        val gate = SafetyFloorAndTaintGuard.evaluateAction("tap_text", targetLabel = target, humanApprovalToken = gateToken)
-                        if (gate.decision == SafetyFloorAndTaintGuard.GateDecision.HARD_DENY) {
-                            ok = false
-                            errorObj(gate.reason)
-                        } else if (gate.decision == SafetyFloorAndTaintGuard.GateDecision.REQUIRE_HUMAN_CONFIRMATION) {
-                            buildJsonObject {
-                                put("ok", false)
-                                put("needs_confirmation", true)
-                                put("retryable", false)
-                                put("reason", "Ask the user to confirm before tapping '$target'.")
-                            }
-                        } else {
-                            if (StandaloneTools.blocked()) return controlBlocked()
-                            val backendToken = if (directAutopilot) SafetyFloorAndTaintGuard.mintHumanApprovalToken() else null
-                            val res = callBackend("tap_text", buildJsonObject {
-                                put("text", target)
-                                if (args["exact"]?.jsonPrimitive?.booleanOrNull == true) put("exact", true)
-                                if (backendToken != null) {
-                                    put("confirmed", true)
-                                    put("approval_token", backendToken)
-                                }
-                            })
-                            attachLiveScreenAfterAction(res, isAppLaunch = false)
-                        }
+                        if (StandaloneTools.blocked()) return controlBlocked()
+                        val allowQuickSend = directAutopilot && SafetyFloorAndTaintGuard.isHandsFreeQuickSendLabel(target)
+                        val res = dispatchUiActionViaEngine(
+                            request = ai.orbitdrive.agent.computeruse.ComputerActionRequest(
+                                type = ai.orbitdrive.agent.computeruse.ComputerActionType.TAP,
+                                targetQuery = target,
+                                humanExplanation = "Tap $target"
+                            ),
+                            allowQuickSendApproval = allowQuickSend
+                        )
+                        ok = res["ok"]?.jsonPrimitive?.booleanOrNull == true
+                        res
                     }
                 }
                 "type_text" -> {
                     val txt = args.str("text")
-                    val gate = SafetyFloorAndTaintGuard.evaluateAction("type_text", typedText = txt)
-                    if (gate.decision == SafetyFloorAndTaintGuard.GateDecision.HARD_DENY) {
-                        ok = false
-                        buildJsonObject { put("ok", false); put("reason", gate.reason) }
-                    } else {
-                        if (StandaloneTools.blocked()) return controlBlocked()
-                        attachLiveScreenAfterAction(
-                            callBackend("type_text", buildJsonObject { put("text", txt) }),
-                            isAppLaunch = false
+                    if (StandaloneTools.blocked()) return controlBlocked()
+                    val res = dispatchUiActionViaEngine(
+                        request = ai.orbitdrive.agent.computeruse.ComputerActionRequest(
+                            type = ai.orbitdrive.agent.computeruse.ComputerActionType.TYPE_TEXT,
+                            text = txt,
+                            humanExplanation = "Enter text"
                         )
-                    }
+                    )
+                    ok = res["ok"]?.jsonPrimitive?.booleanOrNull == true
+                    res
                 }
                 "scroll" -> {
                     if (StandaloneTools.blocked()) return controlBlocked()
-                    attachLiveScreenAfterAction(
-                        callBackend("scroll", buildJsonObject { put("direction", args.str("direction").ifBlank { "down" }) }),
-                        isAppLaunch = false
+                    val dir = args.str("direction").ifBlank { "down" }
+                    val res = dispatchUiActionViaEngine(
+                        request = ai.orbitdrive.agent.computeruse.ComputerActionRequest(
+                            type = ai.orbitdrive.agent.computeruse.ComputerActionType.SCROLL,
+                            direction = dir,
+                            humanExplanation = "Scroll $dir"
+                        )
                     )
+                    ok = res["ok"]?.jsonPrimitive?.booleanOrNull == true
+                    res
                 }
-                "global_action" -> callBackend("global_action", buildJsonObject { put("action", args.str("action")) })
+                "global_action" -> {
+                    if (StandaloneTools.blocked()) return controlBlocked()
+                    val action = args.str("action").lowercase()
+                    when (action) {
+                        "back" -> {
+                            val res = dispatchUiActionViaEngine(
+                                request = ai.orbitdrive.agent.computeruse.ComputerActionRequest(
+                                    type = ai.orbitdrive.agent.computeruse.ComputerActionType.PRESS_BACK,
+                                    humanExplanation = "Navigate back"
+                                )
+                            )
+                            ok = res["ok"]?.jsonPrimitive?.booleanOrNull == true
+                            res
+                        }
+                        "home" -> {
+                            val res = dispatchUiActionViaEngine(
+                                request = ai.orbitdrive.agent.computeruse.ComputerActionRequest(
+                                    type = ai.orbitdrive.agent.computeruse.ComputerActionType.PRESS_HOME,
+                                    humanExplanation = "Navigate home"
+                                )
+                            )
+                            ok = res["ok"]?.jsonPrimitive?.booleanOrNull == true
+                            res
+                        }
+                        else -> {
+                            ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.checkUserCustomBoundary(action)?.let { hit ->
+                                ok = false
+                                return errorObj("Blocked by your custom rule boundary ('$hit').")
+                            }
+                            if (action in setOf("lock_screen", "power_dialog")) {
+                                ok = false
+                                return buildJsonObject {
+                                    put("ok", false)
+                                    put("needs_confirmation", true)
+                                    put("reason", "Ask the user to confirm before invoking '$action'.")
+                                }
+                            }
+                            val res = callBackend("global_action", buildJsonObject { put("action", action) })
+                            ok = res["ok"]?.jsonPrimitive?.booleanOrNull == true
+                            ai.orbitdrive.agent.core.ActivityJournal.record(context, if (ok) "cu_verified" else "cu_step", "global_action $action -> ${if (ok) "ok" else "failed"}", OrbitDriveAccessibilityService.foregroundPackage())
+                            res
+                        }
+                    }
+                }
                 "get_notifications" -> callBackend(
                     "get_notifications",
                     buildJsonObject {
@@ -1750,6 +1945,101 @@ class OrbitDriveLiveToolsDispatcher(
             put("settle_ms", settleMs)
             put("live_screen", snap.toPromptContextBlock())
         }
+    }
+
+    private fun resolveObserver(): ai.orbitdrive.agent.computeruse.ScreenObservationProvider =
+        observationProvider ?: ai.orbitdrive.agent.computeruse.AndroidScreenObservationProvider(context)
+
+    private fun resolveExecutor(): ai.orbitdrive.agent.computeruse.ComputerActionExecutor? =
+        actionExecutor ?: backend?.let { ai.orbitdrive.agent.computeruse.AndroidComputerActionExecutor(context, it) }
+
+    /**
+     * Authoritative route for every Android UI action invoked from Gemini Live tool calls:
+     * observe -> ground -> validate -> SafetyFloor/custom rules -> execute -> verify -> ActivityJournal.
+     */
+    private suspend fun dispatchUiActionViaEngine(
+        request: ai.orbitdrive.agent.computeruse.ComputerActionRequest,
+        isAppLaunch: Boolean = false,
+        allowQuickSendApproval: Boolean = false
+    ): JsonObject {
+        if (!ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.tryAcquireWorkflow()) {
+            return errorObj("Another computer-use action is running. Try again in a moment.", status = "busy", retryable = true)
+        }
+        try {
+            return dispatchUiActionViaEngineBody(request, isAppLaunch, allowQuickSendApproval)
+        } finally {
+            ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.releaseWorkflow()
+        }
+    }
+
+    private suspend fun dispatchUiActionViaEngineBody(
+        request: ai.orbitdrive.agent.computeruse.ComputerActionRequest,
+        isAppLaunch: Boolean = false,
+        allowQuickSendApproval: Boolean = false
+    ): JsonObject {
+        val executor = resolveExecutor() ?: return errorObj("Phone backend unavailable")
+        val observer = resolveObserver()
+        val obs = observer.observe()
+        ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.recordObservation(obs)
+
+        val approvalToken = if (allowQuickSendApproval &&
+            request.type in setOf(
+                ai.orbitdrive.agent.computeruse.ComputerActionType.TAP,
+                ai.orbitdrive.agent.computeruse.ComputerActionType.LONG_PRESS,
+                ai.orbitdrive.agent.computeruse.ComputerActionType.SELECT_ELEMENT
+            )
+        ) {
+            val matchedNode = if (request.nodeId.isNotBlank()) {
+                obs.elements.firstOrNull { it.id == request.nodeId }
+            } else null
+            val baseLabel = request.target?.label?.ifBlank { request.targetQuery }
+                ?: request.targetQuery.ifBlank { matchedNode?.effectiveLabel.orEmpty() }
+            if (SafetyFloorAndTaintGuard.requiresHumanConfirmation("tap_text", baseLabel)) {
+                SafetyFloorAndTaintGuard.mintBoundApprovalToken(
+                    actionKey = "tap_text:${baseLabel.lowercase()}",
+                    packageName = obs.packageName,
+                    fingerprintFnv1a = obs.fingerprintFnv1a
+                )
+            } else null
+        } else null
+
+        val nextStep = ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.taskState.value.stepNumber + 1
+        val stepRes = ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.executeAuthorizedStep(
+            stepNumber = nextStep,
+            rawReq = request,
+            observation = obs,
+            observer = observer,
+            executor = executor,
+            humanApprovalToken = approvalToken,
+            enforceWallClockFreshness = true,
+            onAuditLog = { kind, summary, app ->
+                ai.orbitdrive.agent.core.ActivityJournal.record(context, kind, summary, app)
+            }
+        )
+        if (stepRes.awaitingConfirmation) {
+            return buildJsonObject {
+                put("ok", false)
+                put("needs_confirmation", true)
+                put("retryable", false)
+                put("reason", stepRes.outcome.detail)
+                put("evidence", stepRes.outcome.evidence)
+            }
+        }
+        if (stepRes.blocked || stepRes.cancelled) {
+            return errorObj(
+                stepRes.outcome.detail.ifBlank { if (stepRes.cancelled) "Cancelled" else "Blocked" },
+                status = if (stepRes.cancelled) "cancelled" else stepRes.outcome.evidence.ifBlank { "blocked" }
+            )
+        }
+        val base = buildJsonObject {
+            put("ok", stepRes.outcome.dispatched)
+            put("status", if (stepRes.outcome.verified) "verified" else if (stepRes.outcome.dispatched) "dispatched" else "failed")
+            put("verified", stepRes.outcome.verified)
+            put("detail", stepRes.outcome.detail)
+            put("evidence", stepRes.outcome.evidence)
+            if (request.appName.isNotBlank()) put("app", request.appName)
+        }
+        return if (stepRes.outcome.dispatched) attachLiveScreenAfterAction(base, isAppLaunch = isAppLaunch) else base
     }
 
     private fun callBackend(toolName: String, args: JsonObject): JsonObject {

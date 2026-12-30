@@ -19,7 +19,7 @@ internal object OrbitDriveIdentity {
         }
         rename.matchEntire(text)?.let {
             val alias = it.groupValues[1]
-            if (alias.lowercase() in setOf("later","tomorrow","back","soon","tonight","again","when","now","orbitdrive","kya","क्या","please","afterwards","today")) return null
+            if (alias.lowercase() in setOf("later","tomorrow","back","soon","tonight","again","when","now","orbitdrive","orbit-drive","kya","क्या","please","afterwards","today")) return null
             prefs(c).edit().putString("alias", alias).apply()
             return when {
                 hindi -> "ठीक है, अब आप मुझे $alias बुला सकते हैं।"

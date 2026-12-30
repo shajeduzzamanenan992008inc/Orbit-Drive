@@ -26,3 +26,8 @@ jarvis_memory.md
 jarvis_mission.json
 jarvis_workflows.json
 *.log
+
+# Environment / secrets
+.env
+.env.local
+.pytest_cache/

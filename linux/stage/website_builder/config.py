@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Omega Nexus Prime WebForge — Configuration
+Orbit-Drive WebForge — Configuration
 Loads all keys from .env — NO hardcoding ever.
 """
 import os
@@ -10,12 +10,12 @@ try:
     from dotenv import load_dotenv
     # Explicit path only - never bare load_dotenv(). Bare load_dotenv()
     # calls find_dotenv(), which walks the call stack via frame.f_back
-    # to guess the caller's directory. When Omega Nexus Prime runs from the packaged
-    # omega_nexus_prime.exe launcher (a zipapp-style entry point), that stack is too
+    # to guess the caller's directory. When Orbit-Drive runs from the packaged
+    # orbit_drive.exe launcher (a zipapp-style entry point), that stack is too
     # shallow and find_dotenv() raises a bare `AssertionError` (empty
     # message) - which isn't an ImportError, so it wasn't caught here,
     # and broke `import website_builder` (and anything importing it,
-    # e.g. nexus.py) for every pip-installed user.
+    # e.g. orbit_drive_app.py) for every pip-installed user.
     _env_path = Path.cwd() / ".env"
     if not _env_path.exists():
         _env_path = Path(__file__).resolve().parents[1] / ".env"

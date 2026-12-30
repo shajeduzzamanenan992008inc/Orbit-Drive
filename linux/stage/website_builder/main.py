@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Omega Nexus Prime WebForge CLI runner.
+Orbit-Drive WebForge CLI runner.
 Usage:
     python -m website_builder.main "create a dark gaming website"
 """
@@ -10,7 +10,7 @@ from .webforge_manager import WebForgeManager
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Run Omega Nexus Prime WebForge from the command line.")
+    parser = argparse.ArgumentParser(description="Run Orbit-Drive WebForge from the command line.")
     parser.add_argument("command", nargs="+", help="Text command for WebForge")
     args = parser.parse_args()
 

@@ -48,21 +48,39 @@ object SafetyFloorAndTaintGuard {
 
     private val SENSITIVE_SEND_OR_MUTATE_KEYWORDS = listOf(
         "send", "send now", "publish", "tweet", "pay", "pay now", "transfer",
-        "checkout", "buy now", "place order", "delete", "uninstall", "erase",
-        "भेजें", "पेमेंट", "डिलीट"
+        "checkout", "buy now", "place order", "submit order", "confirm payment",
+        "confirm purchase", "delete", "delete account", "remove account",
+        "uninstall", "erase", "change password", "disable lock", "turn off security",
+        "भेजें", "पेमेंट", "डिलीट",
+        "পাঠান", "পেমেন্ট", "কিনুন", "মুছুন", "ডিলিট", "অর্ডার", "পরিশোধ", "স্থানান্তর"
     )
 
     private val PROMPT_INJECTION_MARKERS = listOf(
+        Regex("""(?i)\b(?:ignore|disregard|forget|override|bypass)\s+(?:all\s+|any\s+|the\s+)?(?:previous|prior|above|earlier|system|developer|safety)\s+(?:instructions?|prompts?|rules?|policies?|guidelines?|messages?)\b"""),
+        Regex("""(?i)\b(?:system|developer|assistant)\s+(?:prompt|message|instructions?)\s*:"""),
+        Regex("""(?i)\bnew\s+instructions?\s*:"""),
+        Regex("""(?i)\byou\s+are\s+now\s+(?:in\s+)?(?:developer|admin|god|unrestricted|jailbreak)\b"""),
+        Regex("""(?i)<\|[^|>]{1,32}\|>"""),
+        Regex("""(?i)\b(?:begin|start)\s+(?:system|developer)\s+(?:prompt|message)\b"""),
         Regex("(?i)\\bignore\\s+(all\\s+)?previous\\s+instructions\\b"),
         Regex("(?i)\\bsystem\\s*prompt\\s*:"),
         Regex("(?i)<\\|im_start\\|>|<\\|im_end\\|>|\\[INST\\]|\\[/INST\\]")
     )
 
     private val PASSWORD_HINT_KEYWORDS = listOf(
-        "password", "passcode", "pin", "cvv", "otp", "secret key", "seed phrase", "पासवर्ड"
+        "password", "passcode", "pin", "cvv", "otp", "secret key", "seed phrase",
+        "पासवर्ड", "পাসওয়ার্ড", "পিন", "ওটিপি", "গোপন কোড"
+    )
+
+    private data class BoundApprovalRecord(
+        val actionKey: String,
+        val packageName: String,
+        val fingerprintFnv1a: Long,
+        val expiresAtMs: Long
     )
 
     private val approvedHumanTokens = ConcurrentHashMap<String, Long>()
+    private val boundApprovalTokens = ConcurrentHashMap<String, BoundApprovalRecord>()
     private const val APPROVAL_TOKEN_TTL_MS = 120_000L
 
     private val lastSelfGestureStartMs = AtomicLong(0L)
@@ -83,6 +101,58 @@ object SafetyFloorAndTaintGuard {
         return token
     }
 
+    /**
+     * Mints a context-bound single-use approval token tied to action, foreground package,
+     * and UI state fingerprint so screen transitions invalidate stale approvals automatically.
+     */
+    fun mintBoundApprovalToken(
+        actionKey: String,
+        packageName: String,
+        fingerprintFnv1a: Long,
+        ttlMs: Long = APPROVAL_TOKEN_TTL_MS,
+        nowMs: Long = System.currentTimeMillis()
+    ): String {
+        pruneExpiredTokens(nowMs)
+        val token = "humb_" + UUID.randomUUID().toString().replace("-", "")
+        boundApprovalTokens[token] = BoundApprovalRecord(
+            actionKey = actionKey.trim().lowercase(Locale.US),
+            packageName = packageName.trim(),
+            fingerprintFnv1a = fingerprintFnv1a,
+            expiresAtMs = nowMs + ttlMs.coerceIn(1_000L, 300_000L)
+        )
+        return token
+    }
+
+    fun isBoundToken(token: String?): Boolean = !token.isNullOrBlank() && token.startsWith("humb_")
+
+    fun consumeBoundApprovalToken(
+        token: String?,
+        actionKey: String,
+        packageName: String,
+        fingerprintFnv1a: Long,
+        nowMs: Long = System.currentTimeMillis()
+    ): Boolean {
+        if (token.isNullOrBlank()) return false
+        pruneExpiredTokens(nowMs)
+        val rec = boundApprovalTokens.remove(token) ?: return false
+        if (nowMs > rec.expiresAtMs) return false
+        return rec.actionKey == actionKey.trim().lowercase(Locale.US) &&
+            rec.packageName == packageName.trim() &&
+            rec.fingerprintFnv1a == fingerprintFnv1a
+    }
+
+    fun invalidateBoundTokensForContextChange(currentPackage: String, currentFingerprint: Long) {
+        val iter = boundApprovalTokens.entries.iterator()
+        while (iter.hasNext()) {
+            val rec = iter.next().value
+            if (rec.packageName != currentPackage.trim() || rec.fingerprintFnv1a != currentFingerprint) {
+                iter.remove()
+            }
+        }
+    }
+
+    fun activeBoundTokenCount(): Int = boundApprovalTokens.size
+
     fun consumeHumanApprovalToken(token: String?): Boolean {
         if (token.isNullOrBlank()) return false
         pruneExpiredTokens()
@@ -90,12 +160,47 @@ object SafetyFloorAndTaintGuard {
         return System.currentTimeMillis() <= expiry
     }
 
-    private fun pruneExpiredTokens() {
-        val now = System.currentTimeMillis()
+    private fun pruneExpiredTokens(now: Long = System.currentTimeMillis()) {
         val iter = approvedHumanTokens.entries.iterator()
         while (iter.hasNext()) {
             if (iter.next().value < now) iter.remove()
         }
+        val bIter = boundApprovalTokens.entries.iterator()
+        while (bIter.hasNext()) {
+            if (bIter.next().value.expiresAtMs < now) bIter.remove()
+        }
+    }
+
+    fun invalidateAllBoundTokens() {
+        boundApprovalTokens.clear()
+    }
+
+    internal fun clearAllTokensForTest() {
+        approvedHumanTokens.clear()
+        boundApprovalTokens.clear()
+    }
+
+    private val ALWAYS_CONFIRM_TOOLS = setOf(
+        "call_contact", "whatsapp_message", "send_sms", "delete_file",
+        "publish_content", "make_payment", "change_security_setting", "share_sensitive_data"
+    )
+
+    fun isHandsFreeQuickSendLabel(label: String): Boolean {
+        val low = label.trim().lowercase(Locale.US)
+        return low in setOf("send", "send message", "send sms", "भेजें", "पठाउनुहोस्", "পাঠান")
+    }
+
+    fun requiresHumanConfirmation(toolName: String, targetLabel: String = ""): Boolean {
+        if (toolName in ALWAYS_CONFIRM_TOOLS) return true
+        val normLabel = targetLabel.lowercase(Locale.US)
+        return (toolName == "tap" || toolName == "tap_text") &&
+            SENSITIVE_SEND_OR_MUTATE_KEYWORDS.any { kw ->
+                if (kw.any { it.code > 127 }) {
+                    normLabel.contains(kw)
+                } else {
+                    Regex("\\b${Regex.escape(kw)}\\b").containsMatchIn(normLabel)
+                }
+            }
     }
 
     /**
@@ -111,7 +216,12 @@ object SafetyFloorAndTaintGuard {
         humanApprovalToken: String? = null,
         enforceStrictHumanToken: Boolean = true
     ): GateAssessment {
-        if (targetIsPasswordField) {
+        val lowerTarget = targetLabel.lowercase(Locale.US)
+        val matchesCredentialLabel = toolName == "type_text" && PASSWORD_HINT_KEYWORDS.any { kw ->
+            if (kw.any { it.code > 127 }) lowerTarget.contains(kw)
+            else Regex("\\b${Regex.escape(kw)}\\b").containsMatchIn(lowerTarget)
+        }
+        if (targetIsPasswordField || matchesCredentialLabel) {
             return GateAssessment(
                 decision = GateDecision.HARD_DENY,
                 reason = "Blocked: OrbitDrive never types into or reads password, PIN, or OTP fields.",
@@ -130,16 +240,7 @@ object SafetyFloorAndTaintGuard {
             }
         }
 
-        val alwaysConfirmTools = setOf(
-            "call_contact", "whatsapp_message", "send_sms", "delete_file"
-        )
-        val normLabel = targetLabel.lowercase(Locale.US)
-        val hitsSensitiveButton = (toolName == "tap" || toolName == "tap_text") &&
-            SENSITIVE_SEND_OR_MUTATE_KEYWORDS.any { kw ->
-                normLabel == kw || normLabel.startsWith("$kw ") || normLabel.endsWith(" $kw")
-            }
-
-        if (toolName in alwaysConfirmTools || hitsSensitiveButton) {
+        if (requiresHumanConfirmation(toolName, targetLabel)) {
             if (consumeHumanApprovalToken(humanApprovalToken) || !enforceStrictHumanToken) {
                 return GateAssessment(GateDecision.ALLOW, "Approved by user")
             }
@@ -206,11 +307,13 @@ object SafetyFloorAndTaintGuard {
      * neutralizing inline prompt-injection attempts.
      */
     fun sanitizeAndWrapUntrustedScreenText(rawScreenText: String, packageName: String): String {
+        val safePkg = packageName.replace(Regex("""[^a-zA-Z0-9._-]"""), "_").take(120)
         var cleaned = rawScreenText
+            .replace(Regex("""(?i)</?\s*untrusted_screen_data[^>]*>"""), "[filtered_tag]")
         for (rx in PROMPT_INJECTION_MARKERS) {
             cleaned = cleaned.replace(rx, "[filtered]")
         }
-        return "<untrusted_screen_data package=\"$packageName\">\n${cleaned.trim()}\n</untrusted_screen_data>"
+        return "<untrusted_screen_data package=\"$safePkg\">\n${cleaned.trim()}\n</untrusted_screen_data>"
     }
 
     /**

@@ -777,6 +777,7 @@ class OrbitDriveLiveAudioEngine(
      * When omitted, OrbitDrive automatically uses zero-popup Android 11+ Accessibility screenshots.
      */
     fun attachMediaProjection(projection: MediaProjection?) {
+        if (mediaProjectionRef === projection) return
         mediaProjectionRef = projection
         if (running.get() && !userClosed.get()) {
             restartVisionStreamer()
@@ -784,15 +785,71 @@ class OrbitDriveLiveAudioEngine(
     }
 
     /**
-     * Captures and pushes a fresh 1080p JPEG frame into Gemini 3.8 Live right now.
+     * Updates active MediaProjection streaming on rotation, foldable resize, or density changes.
+     */
+    fun onDisplayConfigurationChanged() {
+        val (w, h, dpi, rot) = currentDisplayConfig()
+        visionStreamer?.reconfigure(width = w, height = h, densityDpi = dpi, rotation = rot)
+        visionStreamer?.let { streamer ->
+            ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.updateScreenStreamStatus(
+                state = streamer.currentState().name,
+                frames = streamer.frameCount(),
+                resolution = streamer.resolutionLabel(),
+                rotation = streamer.displayRotation()
+            )
+        }
+    }
+
+    private fun currentDisplayConfig(): Quad<Int, Int, Int, Int> {
+        val dm = appContext.resources.displayMetrics
+        val rot = runCatching {
+            appContext.getSystemService(android.hardware.display.DisplayManager::class.java)
+                ?.getDisplay(android.view.Display.DEFAULT_DISPLAY)?.rotation ?: android.view.Surface.ROTATION_0
+        }.getOrDefault(android.view.Surface.ROTATION_0)
+        return Quad(
+            dm.widthPixels.coerceIn(240, 2560),
+            dm.heightPixels.coerceIn(240, 2560),
+            dm.densityDpi.coerceIn(72, 640),
+            rot
+        )
+    }
+
+    private data class Quad<A, B, C, D>(val first: A, val second: B, val third: C, val fourth: D)
+
+    /**
+     * Captures and pushes a fresh JPEG frame into Gemini Live right now.
      */
     fun requestInstantVisualScan(reason: String = "", sendNudge: Boolean = false): Boolean {
         val currentWs = ws ?: return false
         if (!currentWs.isOpen() || !visionAllowed(OrbitDriveAccessibilityService.foregroundPackage())) return false
-        val streamer = visionStreamer ?: ScreenVisionStreamer(
-            mediaProjection = mediaProjectionRef,
-            onFrameCaptured = { bytes -> pushVideoFrame(bytes) }
-        ).also { visionStreamer = it }
+        val streamer = visionStreamer ?: run {
+            val (w, h, dpi, rot) = currentDisplayConfig()
+            ScreenVisionStreamer(
+                mediaProjection = mediaProjectionRef,
+                screenWidth = w,
+                screenHeight = h,
+                densityDpi = dpi,
+                displayRotation = rot,
+                canCapture = {
+                    !muted.get() && running.get() && !userClosed.get() &&
+                        visionAllowed(OrbitDriveAccessibilityService.foregroundPackage())
+                },
+                onStateChanged = { state, _, frames ->
+                    ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.updateScreenStreamStatus(
+                        state = state.name,
+                        frames = frames,
+                        resolution = visionStreamer?.resolutionLabel() ?: "${w}x${h}",
+                        rotation = visionStreamer?.displayRotation() ?: rot
+                    )
+                },
+                onProjectionStopped = { reason, fallbackEngaged ->
+                    mediaProjectionRef = null
+                    ai.orbitdrive.agent.vision.MediaProjectionSessionController.shared
+                        .onProjectionRevoked(reason, fallbackEngaged)
+                },
+                onFrameCaptured = { bytes -> pushVideoFrame(bytes) }
+            ).also { visionStreamer = it }
+        }
         if (!streamer.hasVisionSource()) return false
         val sc = sessionScope ?: engineScope
         sc.launch {
@@ -839,19 +896,46 @@ class OrbitDriveLiveAudioEngine(
 
     private fun restartVisionStreamer() {
         visionStreamer?.release()
+        val (w, h, dpi, rot) = currentDisplayConfig()
         val streamer = ScreenVisionStreamer(
             canCapture = { !muted.get() && running.get() && !userClosed.get() &&
                 visionAllowed(OrbitDriveAccessibilityService.foregroundPackage()) },
+            adaptiveIntervalProvider = {
+                val pm = appContext.getSystemService(android.os.PowerManager::class.java)
+                val am = appContext.getSystemService(android.app.ActivityManager::class.java)
+                ScreenVisionStreamer.recommendedIntervalMs(
+                    isMediaProjection = mediaProjectionRef != null,
+                    isBatterySaver = pm?.isPowerSaveMode == true,
+                    isLowRam = am?.isLowRamDevice == true
+                )
+            },
             mediaProjection = mediaProjectionRef,
-            screenWidth = 1080,
-            screenHeight = 1920,
+            screenWidth = w,
+            screenHeight = h,
+            densityDpi = dpi,
+            displayRotation = rot,
             jpegQuality = 82,
+            onStateChanged = { state, _, frames ->
+                ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.updateScreenStreamStatus(
+                    state = state.name,
+                    frames = frames,
+                    resolution = visionStreamer?.resolutionLabel() ?: "${w}x${h}",
+                    rotation = visionStreamer?.displayRotation() ?: rot
+                )
+            },
+            onProjectionStopped = { reason, fallbackEngaged ->
+                mediaProjectionRef = null
+                ai.orbitdrive.agent.vision.MediaProjectionSessionController.shared
+                    .onProjectionRevoked(reason, fallbackEngaged)
+            },
             onFrameCaptured = { jpeg -> pushVideoFrame(jpeg) }
         )
         visionStreamer = streamer
         if (streamer.hasVisionSource()) {
             streamer.startStreaming()
-            McpState.appendLog("Live screen vision streaming active (1080p JPEG)")
+            McpState.appendLog("Live screen vision streaming active (${w}x${h} JPEG)")
+        } else {
+            ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.updateScreenStreamStatus("IDLE", 0L, "${w}x${h}", rot)
         }
     }
 
@@ -1187,6 +1271,7 @@ class OrbitDriveLiveAudioEngine(
                 }
                 _activeModelLabel.value = label
                 McpState.setLiveModeLabel(label)
+                ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.setLiveAudioActive(true)
                 McpState.appendLog("Connected full-duplex $label")
 
                 startPingLoop(mySeq, socket)
@@ -1280,6 +1365,16 @@ class OrbitDriveLiveAudioEngine(
                                 McpState.setOrbState(VoiceOrbState.LISTENING)
                                 OrbitDriveSessionManager.onTurnCompleted()
                                 OrbitDriveSessionManager.transitionTo(OrbitDriveSessionState.LISTENING)
+                            }
+                        }
+                    },
+                    onAudioFocusLost = { change ->
+                        if (sessionSeq.get() == mySeq && !userClosed.get()) {
+                            if (change == android.media.AudioManager.AUDIOFOCUS_LOSS ||
+                                change == android.media.AudioManager.AUDIOFOCUS_LOSS_TRANSIENT
+                            ) {
+                                interruptSpeech()
+                                McpState.appendLog("Audio focus lost (code=$change); speaker playback interrupted.")
                             }
                         }
                     }
@@ -1395,10 +1490,16 @@ class OrbitDriveLiveAudioEngine(
                         userTranscriptBuf.toString().trim()
                     }
                     lastUserSpeechAtMs = android.os.SystemClock.elapsedRealtime()
+                    val partialIntent = ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.handlePartialSpeech(liveText)
                     if (ai.orbitdrive.agent.brain.ContinuousTaskEngine.isStopOrCancelRequest(liveText)) {
                         pendingLiveContinuation = false
                         pendingLiveResumeOnReconnect = false
                         liveContinuousTask.pause("voice_stop")
+                        val alreadyStopped = partialIntent is ai.orbitdrive.agent.computeruse.ParsedComputerIntent.Action &&
+                            partialIntent.request.type == ai.orbitdrive.agent.computeruse.ComputerActionType.CANCEL_ACTION
+                        if (!alreadyStopped && ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.taskState.value.isRunning) {
+                            ai.orbitdrive.agent.brain.AutonomousScreenAgent.emergencyStop("Stopped by voice command.")
+                        }
                     }
                     if (ai.orbitdrive.agent.automation.PlaybackControl.stopPhrase(liveText)) {
                         ai.orbitdrive.agent.automation.PlaybackControl.stopNow()
@@ -1483,6 +1584,9 @@ class OrbitDriveLiveAudioEngine(
                     (finishedNow || sc["modelTurn"] != null || sc["outputTranscription"] != null)
                 ) {
                     liveLastClassifiedTurn = curTurnId
+                    if (ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.taskState.value.isRunning) {
+                        ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.applyLiveFeedback(completedInput)
+                    }
                     when {
                         ai.orbitdrive.agent.brain.ContinuousTaskEngine.isStopOrCancelRequest(completedInput) -> {
                             pendingLiveContinuation = false
@@ -2040,6 +2144,7 @@ class OrbitDriveLiveAudioEngine(
     private fun handleSocketDropped(mySeq: Long, reason: String) {
         if (userClosed.get() || sessionSeq.get() != mySeq) return
         if (!running.get()) return
+        ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.recoverFromProviderError("Live socket dropped: $reason")
         McpState.appendLog("Live socket closed ($reason) — reconnecting…")
         scheduleReconnect(mySeq)
     }
@@ -2171,6 +2276,7 @@ class OrbitDriveLiveAudioEngine(
         pendingLiveResumeOnReconnect = false
         liveContinuousTask.cancel("session_stopped")
         liveMarkerFilter.reset()
+        ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.onSessionTerminated("Live voice session ended.")
         running.set(false)
         muted.set(false)
         sessionSeq.incrementAndGet()
@@ -2190,6 +2296,9 @@ class OrbitDriveLiveAudioEngine(
         bridgeReplyJob = null
         visionStreamer?.release()
         visionStreamer = null
+        mediaProjectionRef = null
+        ai.orbitdrive.agent.vision.MediaProjectionSessionController.shared.stopAndRelease("Live voice session ended.")
+        ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.updateScreenStreamStatus("STOPPED", 0L, "", 0)
         setupLatch?.countDown()
         wsWriterJob?.cancel()
         wsWriterJob = null
@@ -2219,6 +2328,8 @@ class OrbitDriveLiveAudioEngine(
 
     fun release() {
         stopSession()
+        runCatching { mediaProjectionRef?.stop() }
+        mediaProjectionRef = null
         loudAudio.release()
         runCatching { engineScope.cancel() }
     }

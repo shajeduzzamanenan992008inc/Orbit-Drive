@@ -1,6 +1,6 @@
-from nexus_modules.gemini_rest import FallbackModel
+from orbit_drive_modules.gemini_rest import FallbackModel
 # -*- coding: utf-8 -*-
-"""Omega Nexus Prime WebForge — Planner Agent"""
+"""Orbit-Drive WebForge — Planner Agent"""
 
 import json
 import re
@@ -166,7 +166,7 @@ Return ONLY valid JSON (no markdown):
             "pages":          ["index"],
             "sections":       ["hero","about","services","contact"],
             "title":          name.replace("-"," ").title(),
-            "tagline":        "Built with Omega Nexus Prime WebForge AI",
+            "tagline":        "Built with Orbit-Drive WebForge AI",
             "primary_color":  "#0055FF",
             "secondary_color":"#00DDFF",
             "font_family":    "Segoe UI",

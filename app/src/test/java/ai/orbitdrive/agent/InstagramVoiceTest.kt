@@ -3,7 +3,7 @@ package ai.orbitdrive.agent
 import ai.orbitdrive.agent.accessibility.*
 import ai.orbitdrive.agent.automation.InstagramVoice
 import ai.orbitdrive.agent.automation.InstagramVoice.Action.*
-import ai.orbitdrive.agent.core.JarvisPolicy
+import ai.orbitdrive.agent.core.OrbitDrivePolicy
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -100,9 +100,9 @@ class InstagramVoiceTest {
         assertNull(InstagramVoice.parse("रील्स नहीं खोलो",pkg))
     }
     @Test fun quitOnlyOnCommand() {
-        assertTrue(JarvisPolicy.exits("Quit and go home"))
-        assertTrue(JarvisPolicy.exits("क्विट कर दो"))
-        assertFalse(JarvisPolicy.exits("don't quit and go home"))
+        assertTrue(OrbitDrivePolicy.exits("Quit and go home"))
+        assertTrue(OrbitDrivePolicy.exits("क्विट कर दो"))
+        assertFalse(OrbitDrivePolicy.exits("don't quit and go home"))
     }
 
     @Test fun ownProfileAndInboxAreDistinctFromFeedActions() {

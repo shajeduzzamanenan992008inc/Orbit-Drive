@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Omega Nexus Prime WebForge — Main Manager
+Orbit-Drive WebForge — Main Manager
 =============================
 Usage:
     from website_builder.webforge_manager import WebForgeManager
@@ -105,7 +105,7 @@ class WebForgeManager:
             readme_final = self._generator.generate_readme(plan, live_url)
             (project_dir / "README.md").write_text(readme_final, encoding="utf-8")
             self._github.push_file(pname, "README.md", readme_final,
-                                   f"Omega Nexus Prime WebForge: add live URL")
+                                   f"Orbit-Drive WebForge: add live URL")
 
         # Save to DB
         self._db.save_project(pname, {

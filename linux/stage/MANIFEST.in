@@ -1,5 +1,5 @@
 include README.md
 include LICENSE*
-recursive-include nexus_modules *.png *.jpg *.xml
+recursive-include orbit_drive_modules *.png *.jpg *.xml
 recursive-include assets *
 recursive-include fonts *

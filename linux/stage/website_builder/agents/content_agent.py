@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""Omega Nexus Prime WebForge — Content Agent"""
+"""Orbit-Drive WebForge — Content Agent"""
 
 import json, re
-from nexus_modules.gemini_rest import FallbackModel
+from orbit_drive_modules.gemini_rest import FallbackModel
 
 _HAS_GENAI = False
 try:
@@ -79,7 +79,7 @@ Return ONLY valid JSON (no markdown):
     def _fallback(self, plan: dict) -> dict:
         name = plan.get("title", "My Website")
         return {
-            "hero":    {"heading": f"Welcome to {name}", "subheading": "Built with Omega Nexus Prime WebForge AI",
+            "hero":    {"heading": f"Welcome to {name}", "subheading": "Built with Orbit-Drive WebForge AI",
                         "cta_primary": "Get Started", "cta_secondary": "Learn More"},
             "about":   {"heading": "About Us", "description": "We create amazing digital experiences.",
                         "stats": [{"number":"100+","label":"Projects"},{"number":"50K","label":"Users"},{"number":"99%","label":"Satisfaction"}]},
@@ -92,8 +92,8 @@ Return ONLY valid JSON (no markdown):
                 {"icon":"🔥","title":"Scalable","description":"Grows with you"},
             ]},
             "contact": {"heading":"Get In Touch","subheading":"We'd love to hear from you",
-                        "email":"hello@omega_nexus_prime.ai","phone":"+1 (555) 000-0000","address":"123 Main Street"},
-            "footer":  {"tagline":"Built with Omega Nexus Prime WebForge AI","copyright":f"© 2025 {name}. All rights reserved."},
-            "seo":     {"meta_title":name,"meta_description":f"{name} — Built with Omega Nexus Prime WebForge AI",
-                        "og_title":name,"og_description":f"{name} — Omega Nexus Prime WebForge AI"},
+                        "email":"hello@orbit-drive.ai","phone":"+1 (555) 000-0000","address":"123 Main Street"},
+            "footer":  {"tagline":"Built with Orbit-Drive WebForge AI","copyright":f"© 2025 {name}. All rights reserved."},
+            "seo":     {"meta_title":name,"meta_description":f"{name} — Built with Orbit-Drive WebForge AI",
+                        "og_title":name,"og_description":f"{name} — Orbit-Drive WebForge AI"},
         }

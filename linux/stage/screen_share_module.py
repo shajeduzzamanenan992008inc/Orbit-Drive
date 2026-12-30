@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Omega Nexus Prime Screen Share Module
+Orbit-Drive Screen Share Module
 ========================
 Real-time screen capture + Gemini AI vision integration.
 
@@ -45,7 +45,7 @@ except ImportError:
 # SCREEN SHARE OVERLAY — compat shim
 # Purana pulsing-cyan overlay hata diya: wo khud screen frames mein capture ho jata tha aur
 # poori screen ka translucent window 16 fps repaint karta tha. Ab border/badge
-# omega_nexus_prime_edge_glow.EdgeGlow se aata hai (patli strips, capture se bahar, rang-birangi).
+# orbit_drive_edge_glow.EdgeGlow se aata hai (patli strips, capture se bahar, rang-birangi).
 # ══════════════════════════════════════════════════════════════
 class ScreenShareOverlay:
     def __init__(self):
@@ -53,7 +53,7 @@ class ScreenShareOverlay:
 
     def show_on_screen(self):
         try:
-            from omega_nexus_prime_edge_glow import EdgeGlow
+            from orbit_drive_edge_glow import EdgeGlow
             self._glow = EdgeGlow()
             self._glow.set_mode("screenshare")
         except Exception as e:
@@ -191,7 +191,7 @@ class ScreenShareManager(QObject):
         sig_error(str)          — koi error aayi
         sig_status(str)         — status message for UI
 
-    Border/badge ab nexus.py mein EdgeGlow se control hota hai (mode "screenshare").
+    Border/badge ab orbit_drive_app.py mein EdgeGlow se control hota hai (mode "screenshare").
     """
     sig_frame_ready = pyqtSignal(str)   # base64 JPEG
     sig_started     = pyqtSignal()
@@ -288,7 +288,7 @@ from PyQt5.QtWidgets import QPushButton
 
 class ScreenShareButton(QPushButton):
     """
-    Ready-made styled button — Omega Nexus Prime ke dark UI ke liye.
+    Ready-made styled button — Orbit-Drive ke dark UI ke liye.
     States: Off (cyan outline) / On (glowing red border — recording)
     """
     def __init__(self, parent=None):

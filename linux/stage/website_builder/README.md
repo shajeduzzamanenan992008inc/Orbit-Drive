@@ -1,13 +1,13 @@
 # website_builder
 
-This package contains the Omega Nexus Prime WebForge website builder module.
+This package contains the Orbit-Drive WebForge website builder module.
 
 ## Structure
 
 - `config.py` — loads `.env` keys and project path settings
 - `webforge_manager.py` — main controller for plan → generate → deploy
 - `main.py` — simple CLI runner
-- `webforge_integration.py` — integration helper for Omega Nexus Prime GUI
+- `webforge_integration.py` — integration helper for Orbit-Drive GUI
 
 ### Subpackages
 

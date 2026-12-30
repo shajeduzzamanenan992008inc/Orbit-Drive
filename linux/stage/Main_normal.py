@@ -1,15 +1,15 @@
 # -*- coding: utf-8 -*-
 """
-Omega Nexus Prime v8.0 — AI Assistant with Omega Nexus Prime Coder
+Orbit-Drive v8.0 — AI Assistant with Orbit-Drive Coder
   - Straight to TITAN Window (no login / activation gate)
 """
 import sys, os, ctypes
 from pathlib import Path
 
 # Windows console/terminal codepage is often NOT UTF-8 (e.g. cp1252) -
-# without this, the emoji prints in nexus.py/camera_vision_module.py/etc.
+# without this, the emoji prints in orbit_drive_app.py/camera_vision_module.py/etc.
 # raise UnicodeEncodeError and crash their import (surfaces as
-# "[ERROR] Failed to import nexus" further down).
+# "[ERROR] Failed to import orbit_drive_app" further down).
 for _stream in (sys.stdout, sys.stderr):
     try:
         _stream.reconfigure(encoding="utf-8", errors="replace")
@@ -27,14 +27,14 @@ def _preload():
         import website_builder
         import camera_vision_module
         import screen_share_module
-        import omega_nexus_prime_coder_integration
-        print("[Omega Nexus Prime] All modules loaded OK")
+        import orbit_drive_coder_integration
+        print("[Orbit-Drive] All modules loaded OK")
     except Exception as e:
         print(f"[NEW MODULES] Load warning: {e}")
     try:
-        import nexus  # noqa: F401 — sabse bhaari import; yahin garam ho jata hai
+        import orbit_drive_app  # noqa: F401 — sabse bhaari import; yahin garam ho jata hai
     except Exception as e:
-        print(f"[Omega Nexus Prime] preload nexus: {e}")
+        print(f"[Orbit-Drive] preload orbit_drive_app: {e}")
 
 try:
     from PyQt5 import QtWebEngineWidgets   # noqa: F401 — QApplication se PEHLE import hona zaroori (Website Studio live preview)
@@ -45,10 +45,10 @@ from PyQt5.QtCore    import Qt, QTimer, QEventLoop
 from PyQt5.QtGui     import QColor, QPalette
 
 try:
-    import omega_nexus_prime_autostart as _autostart
+    import orbit_drive_autostart as _autostart
 except Exception as _e:
     _autostart = None
-    print(f"[Omega Nexus Prime] autostart module not available: {_e}")
+    print(f"[Orbit-Drive] autostart module not available: {_e}")
 
 BG     = "#050810"
 BG2    = "#080d18"
@@ -67,12 +67,12 @@ class TITANAppNormal:
         self._user      = {}
         self._LogS      = None
         self._single    = None      # SingleInstance (dobara chalane par purani window khule)
-        self.splash     = None      # OmegaNexusPrimeSplash (startup progress)
+        self.splash     = None      # OrbitDriveSplash (startup progress)
 
     def _run_preload(self):
         """Imports background thread mein; main thread splash animate karta hai."""
         import threading, time
-        th = threading.Thread(target=_preload, daemon=True, name="omega_nexus_prime-preload")
+        th = threading.Thread(target=_preload, daemon=True, name="orbit_drive-preload")
         th.start()
         t0 = time.monotonic()
         while th.is_alive():
@@ -96,9 +96,9 @@ class TITANAppNormal:
 
         self._run_preload()
         try:
-            from nexus import TITANWindow, _load_api_key, _save_config, ApiKeySetupDialog
+            from orbit_drive_app import TITANWindow, _load_api_key, _save_config, ApiKeySetupDialog
         except Exception as e:
-            print(f"[ERROR] Failed to import nexus: {e}")
+            print(f"[ERROR] Failed to import orbit_drive_app: {e}")
             QMessageBox.critical(None, "Import Error",
                 f"Failed to load TITAN window:\n{str(e)}\n\nPlease check if all files are included in the EXE.")
             return
@@ -130,14 +130,14 @@ class TITANAppNormal:
         if self.splash:
             self.splash.set_progress(70); self.app.processEvents()
         try:
-            import nexus as _nexus_mod
+            import orbit_drive_app as _orbit_drive_mod
             if self.splash:                               # window banne ke har stage par splash progress (repaint ke saath)
-                _nexus_mod._startup_hook = lambda p, sp=self.splash: sp.jump(p)
+                _orbit_drive_mod._startup_hook = lambda p, sp=self.splash: sp.jump(p)
             try:
                 self._TITAN_win = TITANWindow(api_key)
             finally:
-                _nexus_mod._startup_hook = None
-            self._TITAN_win.setWindowTitle(f"Omega Nexus Prime v8.0 — {name}" if name else "Omega Nexus Prime v8.0")
+                _orbit_drive_mod._startup_hook = None
+            self._TITAN_win.setWindowTitle(f"Orbit-Drive v8.0 — {name}" if name else "Orbit-Drive v8.0")
 
             try:
                 w = self._TITAN_win._worker
@@ -195,9 +195,9 @@ class TITANAppNormal:
 def main():
     # FIX (UI zoom): AA_EnableHighDpiScaling + Windows 125/150% scaling => Qt 5.15 scale factor ko 2.0 round kar deta tha,
     # screen 960x540 "dikhti" thi aur 1440x880 ki window 2880x1760 px ban kar screen se bahar phail jaati thi.
-    # Ab 1:1 pixels (jaisa `python nexus.py` mein tha). Bahut bade 4K screen par zoom chahiye to: set OMEGA_NEXUS_PRIME_HIDPI=1
+    # Ab 1:1 pixels (jaisa `python orbit_drive_app.py` mein tha). Bahut bade 4K screen par zoom chahiye to: set ORBIT_DRIVE_HIDPI=1
     try:
-        if os.environ.get("OMEGA_NEXUS_PRIME_HIDPI") == "1":
+        if os.environ.get("ORBIT_DRIVE_HIDPI") == "1":
             try:
                 QApplication.setHighDpiScaleFactorRoundingPolicy(Qt.HighDpiScaleFactorRoundingPolicy.PassThrough)   # exact 1.5, 2.0 nahi
             except Exception:
@@ -211,7 +211,7 @@ def main():
 
     app = QApplication(sys.argv)
     app.setStyle("Fusion")
-    app.setApplicationName("Omega Nexus Prime")
+    app.setApplicationName("Orbit-Drive")
     # False — face auth window ke waqt app quit na ho
     app.setQuitOnLastWindowClosed(False)
 
@@ -232,26 +232,26 @@ def main():
         if _autostart.handle_cli_flags():          # --install-startup / --uninstall-startup
             sys.exit(0)
         ctrl._single = _autostart.make_single_instance()
-        if not ctrl._single.acquire():             # Omega Nexus Prime pehle se chal rahi hai — usi ko window kholne ko bol diya
-            print("[Omega Nexus Prime] Pehle se chal rahi hai.")
+        if not ctrl._single.acquire():             # Orbit-Drive pehle se chal rahi hai — usi ko window kholne ko bol diya
+            print("[Orbit-Drive] Pehle se chal rahi hai.")
             sys.exit(0)
-    # ── startup splash (background/autostart mein nahi; OMEGA_NEXUS_PRIME_NO_SPLASH=1 ya prefs splash=false se band) ──
+    # ── startup splash (background/autostart mein nahi; ORBIT_DRIVE_NO_SPLASH=1 ya prefs splash=false se band) ──
     background = bool(_autostart and _autostart.is_background_launch())
     try:
-        import omega_nexus_prime_prefs
-        want = bool(omega_nexus_prime_prefs.get("splash", True)) and not os.environ.get("OMEGA_NEXUS_PRIME_NO_SPLASH")
+        import orbit_drive_prefs
+        want = bool(orbit_drive_prefs.get("splash", True)) and not os.environ.get("ORBIT_DRIVE_NO_SPLASH")
     except Exception:
-        want = not os.environ.get("OMEGA_NEXUS_PRIME_NO_SPLASH")
+        want = not os.environ.get("ORBIT_DRIVE_NO_SPLASH")
     if want and not background:
         try:
-            import omega_nexus_prime_ui
-            omega_nexus_prime_ui.load_fonts()
-            from omega_nexus_prime_splash import OmegaNexusPrimeSplash
-            ctrl.splash = OmegaNexusPrimeSplash()
+            import orbit_drive_ui
+            orbit_drive_ui.load_fonts()
+            from orbit_drive_splash import OrbitDriveSplash
+            ctrl.splash = OrbitDriveSplash()
             ctrl.splash.show()
             app.processEvents()
         except Exception as e:
-            print(f"[Omega Nexus Prime] splash: {e}")
+            print(f"[Orbit-Drive] splash: {e}")
             ctrl.splash = None
     ctrl.start()
     sys.exit(app.exec_())

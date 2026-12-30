@@ -30,7 +30,7 @@ class FingerprintAuth:
         
         try:
             server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-            server.bind(('0.0.0.0', 8888))
+            server.bind(('127.0.0.1', 8888))
             server.listen(1)
             server.settimeout(15)
             
@@ -56,7 +56,7 @@ class FingerprintAuth:
     def register(self):
         try:
             server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-            server.bind(('0.0.0.0', 8888))
+            server.bind(('127.0.0.1', 8888))
             server.listen(1)
             server.settimeout(30)
             

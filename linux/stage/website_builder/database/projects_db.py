@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Omega Nexus Prime WebForge — Projects Database (JSON-backed)"""
+"""Orbit-Drive WebForge — Projects Database (JSON-backed)"""
 
 import json
 import threading

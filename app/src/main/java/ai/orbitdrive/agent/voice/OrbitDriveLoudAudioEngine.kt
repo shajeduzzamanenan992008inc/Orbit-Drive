@@ -3,6 +3,7 @@ package ai.orbitdrive.agent.voice
 import android.annotation.SuppressLint
 import android.content.Context
 import android.media.AudioAttributes
+import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
 import android.media.AudioFocusRequest
 import android.media.AudioFormat
@@ -186,6 +187,7 @@ class OrbitDriveLoudAudioEngine(
     private var aec: AcousticEchoCanceler? = null
     private var ns: NoiseSuppressor? = null
     private var focusRequest: AudioFocusRequest? = null
+    private var deviceCallback: AudioDeviceCallback? = null
     private var micJob: Job? = null
     private var speakerThread: Thread? = null
 
@@ -207,6 +209,7 @@ class OrbitDriveLoudAudioEngine(
     @Volatile private var currentSpeakerRms: Double = 0.0
     @Volatile private var activeSpeakerRmsCb: ((Float) -> Unit)? = null
     @Volatile private var onPlaybackDrainedCb: (() -> Unit)? = null
+    @Volatile private var onAudioFocusLostCb: ((Int) -> Unit)? = null
 
     fun setMuted(isMuted: Boolean) {
         muted = isMuted
@@ -219,11 +222,13 @@ class OrbitDriveLoudAudioEngine(
         onMicRms: (Float) -> Unit = {},
         onSpeakerRms: (Float) -> Unit = {},
         onAudioStreamEnd: () -> Unit = {},
-        onPlaybackDrained: () -> Unit = {}
+        onPlaybackDrained: () -> Unit = {},
+        onAudioFocusLost: (Int) -> Unit = {}
     ) {
         stopAll()
 
         onPlaybackDrainedCb = onPlaybackDrained
+        onAudioFocusLostCb = onAudioFocusLost
         activeSpeakerRmsCb = onSpeakerRms
         serverTurnCompletePendingDrain.set(false)
 
@@ -232,6 +237,7 @@ class OrbitDriveLoudAudioEngine(
         runCatching { audioManager.mode = AudioManager.MODE_IN_COMMUNICATION }
         requestCommunicationAudioFocus()
         configureLoudspeakerOrHeadsetRouting()
+        registerHeadsetCallback()
         ensureAudibleVoiceVolume()
 
         micScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -243,6 +249,36 @@ class OrbitDriveLoudAudioEngine(
             onMicRms = onMicRms,
             onAudioStreamEnd = onAudioStreamEnd
         )
+    }
+
+    private fun registerHeadsetCallback() {
+        unregisterHeadsetCallback()
+        val cb = object : AudioDeviceCallback() {
+            override fun onAudioDevicesAdded(addedDevices: Array<out AudioDeviceInfo>?) {
+                refreshAudioRouting()
+            }
+
+            override fun onAudioDevicesRemoved(removedDevices: Array<out AudioDeviceInfo>?) {
+                refreshAudioRouting()
+            }
+        }
+        deviceCallback = cb
+        runCatching {
+            audioManager.registerAudioDeviceCallback(cb, android.os.Handler(android.os.Looper.getMainLooper()))
+        }
+    }
+
+    private fun unregisterHeadsetCallback() {
+        val cb = deviceCallback ?: return
+        deviceCallback = null
+        runCatching { audioManager.unregisterAudioDeviceCallback(cb) }
+    }
+
+    private fun refreshAudioRouting() {
+        val nextExternal = detectExternalHeadset()
+        if (nextExternal == externalHeadsetActive) return
+        externalHeadsetActive = nextExternal
+        configureLoudspeakerOrHeadsetRouting()
     }
 
     private fun detectExternalHeadset(): Boolean {
@@ -301,7 +337,14 @@ class OrbitDriveLoudAudioEngine(
                 .setAudioAttributes(attrs)
                 .setWillPauseWhenDucked(false)
                 .setAcceptsDelayedFocusGain(true)
-                .setOnAudioFocusChangeListener { }
+                .setOnAudioFocusChangeListener { change ->
+                    if (change == AudioManager.AUDIOFOCUS_LOSS ||
+                        change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT ||
+                        change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK
+                    ) {
+                        onAudioFocusLostCb?.invoke(change)
+                    }
+                }
                 .build()
             focusRequest = req
             runCatching { audioManager.requestAudioFocus(req) }
@@ -641,6 +684,8 @@ class OrbitDriveLoudAudioEngine(
         }
 
         runCatching { activeRecorder.startRecording() }.onFailure {
+            runCatching { aec?.release() }; aec = null
+            runCatching { ns?.release() }; ns = null
             runCatching { activeRecorder.release() }
             return
         }
@@ -839,6 +884,8 @@ class OrbitDriveLoudAudioEngine(
             runCatching { audioTrack?.release() }; audioTrack = null
         }
 
+        unregisterHeadsetCallback()
+        onAudioFocusLostCb = null
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             runCatching { audioManager.clearCommunicationDevice() }
         } else {

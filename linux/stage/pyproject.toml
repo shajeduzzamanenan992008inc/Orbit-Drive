@@ -3,9 +3,9 @@ requires = ["setuptools>=61.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "omega-nexus-prime-linux"
+name = "orbit-drive-linux"
 version = "0.1.5"
-description = "Omega Nexus Prime AI Assistant for Linux — same desktop UI, Gemini Live voice, 148+ languages and Linux system control."
+description = "Orbit-Drive AI Assistant for Linux — same desktop UI, Gemini Live voice, 148+ languages and Linux system control."
 readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.10"
 # ✅ FIX: `[project.license]` changed shape between setuptools versions —
@@ -74,52 +74,53 @@ dependencies = [
 ]
 
 [project.urls]
-"Homepage"    = "https://github.com/CodeNinjaVik/omega-nexus-prime"
+"Homepage"    = "https://github.com/shajeduzzamanenan992008inc/Orbit-Drive"
 "Backend API" = "https://api.codeninjavik.in"
 "Support"     = "https://t.me/codeninjavik1"
 
 [project.scripts]
-omega-nexus-prime-linux = "omega_nexus_prime_linux_boot:main"
-omega-nexus-prime-linux-gui = "omega_nexus_prime_linux_boot:main"
+orbit-drive = "orbit_drive.cli:main"
+orbit-drive-linux = "orbit_drive_linux_boot:main"
+orbit-drive-linux-gui = "orbit_drive_linux_boot:main"
 
 # ── Package config ────────────────────────────────────────────────────────────
 [tool.setuptools]
 include-package-data = true
-# ✅ FIX: nexus.py, Main_normal.py, omega_nexus_prime_coder_integration.py, etc. sit as loose
-# top-level scripts (no __init__.py) — `omega_nexus_prime.cli:main` does `from Main_normal
+# ✅ FIX: orbit_drive_app.py, Main_normal.py, orbit_drive_coder_integration.py, etc. sit as loose
+# top-level scripts (no __init__.py) — `orbit_drive.cli:main` does `from Main_normal
 # import main`, but setuptools was never told to actually INSTALL these files
-# as importable modules. MANIFEST.in's `include nexus.py` only puts them in the
-# sdist tarball, NOT into site-packages — so after `pip install`, `omega_nexus_prime` command
+# as importable modules. MANIFEST.in's `include orbit_drive_app.py` only puts them in the
+# sdist tarball, NOT into site-packages — so after `pip install`, `orbit_drive` command
 # crashed with ModuleNotFoundError: No module named 'Main_normal' (same class
-# of "Omega Nexus Prime can't access X" failure as the local dev-run issue). py-modules
-# below makes setuptools actually install them next to the omega_nexus_prime/ package.
+# of "Orbit-Drive can't access X" failure as the local dev-run issue). py-modules
+# below makes setuptools actually install them next to the orbit_drive/ package.
 py-modules = [
-  "omega_nexus_prime_linux_boot", "omega_nexus_prime_linux_tools", "linux_extra",
-  "nexus", "nexus_ui", "omega_nexus_prime_ui", "omega_nexus_prime_pages", "omega_nexus_prime_actions", "omega_nexus_prime_quick_features", "omega_nexus_prime_edge_glow", "omega_nexus_prime_float_orb", "omega_nexus_prime_guardian", "omega_nexus_prime_autostart", "omega_nexus_prime_prefs", "omega_nexus_prime_slot", "omega_nexus_prime_lang", "omega_nexus_prime_splash", "omega_nexus_prime_apps", "omega_nexus_prime_spotify", "omega_nexus_prime_studio", "Nexus_office_manage",
+  "orbit_drive_linux_boot", "orbit_drive_linux_tools", "linux_extra",
+  "orbit_drive_app", "orbit_drive_ui_widgets", "orbit_drive_ui", "orbit_drive_pages", "orbit_drive_actions", "orbit_drive_quick_features", "orbit_drive_edge_glow", "orbit_drive_float_orb", "orbit_drive_guardian", "orbit_drive_autostart", "orbit_drive_prefs", "orbit_drive_slot", "orbit_drive_lang", "orbit_drive_splash", "orbit_drive_apps", "orbit_drive_spotify", "orbit_drive_studio", "orbit_drive_office_manage",
   "camera_vision_module", "Main_normal",
-  "omega_nexus_prime_coder_integration", "normal_prompt", "prompt",
+  "orbit_drive_coder_integration", "normal_prompt", "prompt",
   "screen_share_module", "whatsapp_file_sender",
 ]
 
 [tool.setuptools.packages.find]
 where   = ["."]
 include = [
-  "omega_nexus_prime", "omega_nexus_prime.*",
-  "nexus_modules", "nexus_modules.*",
+  "orbit_drive", "orbit_drive.*",
+  "orbit_drive_modules", "orbit_drive_modules.*",
   "website_builder", "website_builder.*",
 ]
 # admin_and_build_tools NEVER in PyPI (developer tools only)
-# omega_nexus_prime_coder.node_modules / .src: dev-only, never shipped (only compiled dist/ is)
+# orbit_drive_coder.node_modules / .src: dev-only, never shipped (only compiled dist/ is)
 exclude = [
   "admin_and_build_tools*","dist*","build*","*.egg-info*","backend*",
-  "omega_nexus_prime_coder.node_modules*", "omega_nexus_prime_coder.src*",
+  "orbit_drive_coder.node_modules*", "orbit_drive_coder.src*",
 ]
 
 [tool.setuptools.package-data]
-"omega_nexus_prime"          = ["*.py"]
-"nexus_modules"  = ["*.py", "*.xml", "haarcascade_frontalface_default.xml", "assets/*.png", "assets/*.jpg", "assets/about/*.png", "assets/fonts/*"]
+"orbit_drive"          = ["*.py"]
+"orbit_drive_modules"  = ["*.py", "*.xml", "haarcascade_frontalface_default.xml", "assets/*.png", "assets/*.jpg", "assets/about/*.png", "assets/fonts/*"]
 "website_builder" = ["*.py","*.json","*.html","*.css","*.js","*.txt"]
-# ✅ FIX: omega_nexus_prime_coder's COMPILED engine (dist/) ships so Omega Nexus Prime Coder actually
-# works after `pip install` — previously nothing under omega_nexus_prime_coder/ was
-# installed at all, so OmegaNexusPrimeCoderEngine.is_available() was always False.
-# IMPORTANT: *.json excluded from nexus_modules on purpose (no Firebase JSON shipped)
+# ✅ FIX: orbit_drive_coder's COMPILED engine (dist/) ships so Orbit-Drive Coder actually
+# works after `pip install` — previously nothing under orbit_drive_coder/ was
+# installed at all, so OrbitDriveCoderEngine.is_available() was always False.
+# IMPORTANT: *.json excluded from orbit_drive_modules on purpose (no Firebase JSON shipped)

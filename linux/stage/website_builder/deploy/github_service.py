@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Omega Nexus Prime WebForge — GitHub Service"""
+"""Orbit-Drive WebForge — GitHub Service"""
 
 import base64, requests
 from pathlib import Path
@@ -21,7 +21,7 @@ class GitHubService:
         return r.status_code == 200
 
     def create_repo(self, repo: str, desc: str = "") -> dict:
-        data = {"name": repo, "description": desc or f"Omega Nexus Prime WebForge — {repo}",
+        data = {"name": repo, "description": desc or f"Orbit-Drive WebForge — {repo}",
                 "private": False, "auto_init": False}
         r = requests.post(f"{BASE}/user/repos", headers=self._h, json=data, timeout=30)
         if r.status_code in (201, 422):
@@ -50,7 +50,7 @@ class GitHubService:
             res = self.create_repo(repo)
             if not res["ok"]: return res
 
-        msg    = f"Omega Nexus Prime WebForge update: {repo}"
+        msg    = f"Orbit-Drive WebForge update: {repo}"
         pushed = []
         failed = []
         for fp in project_dir.rglob("*"):

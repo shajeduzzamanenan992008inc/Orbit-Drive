@@ -671,6 +671,89 @@ object MemoryStore {
         historyDir(context).listFiles { f -> f.isFile && f.name.endsWith(".md") }?.size ?: 0
     }
 
+    data class MemoryResetReport(
+        val memoryFilesDeleted: Int,
+        val historyFilesDeleted: Int,
+        val sqliteCleared: Boolean,
+        val mediaPrefsCleared: Boolean,
+        val taskHistoryCleared: Boolean,
+        val explicitVaultCleared: Boolean = false
+    )
+
+    /**
+     * Coordinated multi-store personal data reset.
+     * Clears selected user-memory stores (Markdown memories, history logs, PersonalMemory media
+     * state, SQLite brain DB, and Computer Use task history) WITHOUT touching API keys, MCP
+     * bearer tokens, security policies, or unrelated app settings.
+     */
+    fun resetAllPersonalData(
+        context: Context,
+        clearMemories: Boolean = true,
+        clearConversations: Boolean = true,
+        clearTaskHistory: Boolean = true
+    ): MemoryResetReport {
+        var memDeleted = 0
+        var histDeleted = 0
+        synchronized(lock) {
+            ensureLoadedLocked(context)
+            if (clearMemories) {
+                globalDir(context).listFiles()?.forEach { f ->
+                    if (runCatching { f.delete() }.getOrDefault(false)) memDeleted++
+                }
+                runCatching { indexFile(context).delete() }
+                stateData = stateData.copy(applied = emptyList())
+                _lastUndoable.value = null
+            }
+            if (clearConversations) {
+                historyDir(context).listFiles()?.forEach { f ->
+                    if (runCatching { f.delete() }.getOrDefault(false)) histDeleted++
+                }
+            }
+            if (clearMemories || clearConversations) {
+                persistStateLocked(context)
+                refreshSnapshotLocked(context)
+            }
+        }
+        val mediaCleared = if (clearMemories) {
+            runCatching {
+                PersonalMemory.clearAllMediaState(context)
+                true
+            }.getOrDefault(false)
+        } else false
+        val vaultCleared = if (clearMemories) {
+            runCatching {
+                ai.orbitdrive.agent.core.ExplicitVaultStore.getInstance(context).clearAllUserData()
+                true
+            }.getOrDefault(false)
+        } else false
+        val sqliteCleared = if (clearMemories || clearConversations) {
+            runCatching {
+                val db = OrbitDriveBrainMemoryDb.getInstance(context)
+                if (clearMemories) {
+                    db.clearAll()
+                } else {
+                    db.clearHistory()
+                }
+                true
+            }.getOrDefault(false)
+        } else false
+        val taskCleared = if (clearTaskHistory) {
+            runCatching {
+                ai.orbitdrive.agent.computeruse.ComputerUseSessionStore.clear(context)
+                ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.clearTaskHistory()
+                true
+            }.getOrDefault(false)
+        } else false
+        return MemoryResetReport(
+            memoryFilesDeleted = memDeleted,
+            historyFilesDeleted = histDeleted,
+            sqliteCleared = sqliteCleared,
+            mediaPrefsCleared = mediaCleared,
+            taskHistoryCleared = taskCleared,
+            explicitVaultCleared = vaultCleared
+        )
+    }
+
     internal fun resetForTest(context: Context) {
         synchronized(lock) {
             rootDir(context).deleteRecursively()

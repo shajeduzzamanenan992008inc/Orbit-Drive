@@ -92,6 +92,40 @@ class MainActivity : ComponentActivity() {
     private lateinit var voiceEngine: VoiceAssistantEngine
     private val autoListenTrigger = MutableStateFlow(0)
     private val inPipMode = MutableStateFlow(false)
+    private var mediaProjectionLauncher: androidx.activity.result.ActivityResultLauncher<Intent>? = null
+
+    private fun toggleScreenShare() {
+        if (!BuildConfig.ENABLE_SCREEN_CONTROL) {
+            android.widget.Toast.makeText(
+                this,
+                "Screen sharing is disabled in the default Play-safe build.",
+                android.widget.Toast.LENGTH_SHORT
+            ).show()
+            return
+        }
+        val controller = ai.orbitdrive.agent.vision.MediaProjectionSessionController.shared
+        val state = controller.snapshot.value.state
+        if (state == ai.orbitdrive.agent.vision.ScreenCaptureState.ACTIVE_MEDIA_PROJECTION ||
+            state == ai.orbitdrive.agent.vision.ScreenCaptureState.STARTING_SERVICE
+        ) {
+            controller.stopAndRelease("Stopped by user.")
+            return
+        }
+        if (!controller.tryBeginConsentRequest()) return
+        val manager = getSystemService(android.media.projection.MediaProjectionManager::class.java)
+        val launcher = mediaProjectionLauncher
+        if (manager == null || launcher == null) {
+            controller.onConsentLaunchFailed("MediaProjection service unavailable on this device.")
+            return
+        }
+        runCatching {
+            launcher.launch(manager.createScreenCaptureIntent())
+        }.onFailure { err ->
+            controller.onConsentLaunchFailed(
+                err.message?.takeIf { it.isNotBlank() } ?: "Could not open screen sharing consent dialog."
+            )
+        }
+    }
 
     private fun isOverlayHudAvailable(): Boolean =
         BuildConfig.ENABLE_SCREEN_CONTROL &&
@@ -265,6 +299,29 @@ class MainActivity : ComponentActivity() {
         val (sharedBackend, sharedVoice) = VoiceAssistantEngine.getShared(applicationContext)
         backend = sharedBackend
         voiceEngine = sharedVoice
+
+        val appCtx = applicationContext
+        ai.orbitdrive.agent.vision.MediaProjectionSessionController.shared.bindHooks(
+            attachProjection = { projection -> voiceEngine.attachMediaProjection(projection) },
+            detachProjection = { voiceEngine.detachMediaProjection() },
+            stopService = { ai.orbitdrive.agent.vision.MediaProjectionForegroundService.stop(appCtx) }
+        )
+        mediaProjectionLauncher = registerForActivityResult(
+            ActivityResultContracts.StartActivityForResult()
+        ) { result ->
+            ai.orbitdrive.agent.vision.MediaProjectionSessionController.shared.onConsentResult(
+                resultCode = result.resultCode,
+                data = result.data,
+                onStartForegroundService = { code, data, requestId ->
+                    ai.orbitdrive.agent.vision.MediaProjectionForegroundService.start(
+                        context = appCtx,
+                        resultCode = code,
+                        data = data,
+                        requestId = requestId
+                    )
+                }
+            )
+        }
 
         // Avoid competing with online voice startup for RAM and CPU.
         lifecycleScope.launch(Dispatchers.IO) {
@@ -1003,6 +1060,7 @@ class MainActivity : ComponentActivity() {
                         onEndLiveCall = { voiceEngine.endLiveCall() },
                         onToggleCallMute = { voiceEngine.toggleCallMute() },
                         onInterruptLiveCall = { voiceEngine.interruptCallSpeech() },
+                        onToggleScreenShare = if (BuildConfig.ENABLE_SCREEN_CONTROL) ::toggleScreenShare else null,
                         onLeaveVoiceTab = {
                             if (!McpState.isInLiveCall.value && !voiceEngine.isContinuousSessionActive()) {
                                 voiceEngine.stopListening()
@@ -1222,6 +1280,58 @@ class MainActivity : ComponentActivity() {
         if (VoiceLaunch.consume(intent)) {
             autoListenTrigger.value = autoListenTrigger.value + 1
         }
+    }
+
+    override fun onKeyDown(keyCode: Int, event: android.view.KeyEvent?): Boolean {
+        if (keyCode == android.view.KeyEvent.KEYCODE_ESCAPE && event != null && event.repeatCount == 0) {
+            if (ai.orbitdrive.agent.control.AndroidControlShortcuts.registerEscapePress()) {
+                ai.orbitdrive.agent.brain.AutonomousScreenAgent.emergencyStop("double_escape_shortcut")
+                android.widget.Toast.makeText(this, "Emergency Stop activated (Esc Esc)", android.widget.Toast.LENGTH_SHORT).show()
+                return true
+            }
+            return super.onKeyDown(keyCode, event)
+        }
+        val shortcut = if (event != null) {
+            ai.orbitdrive.agent.control.AndroidControlShortcuts.match(
+                event = event,
+                screenControlEnabled = BuildConfig.ENABLE_SCREEN_CONTROL
+            )
+        } else {
+            null
+        }
+        if (shortcut != null) {
+            when (shortcut) {
+                ai.orbitdrive.agent.control.AndroidControlShortcut.EMERGENCY_STOP,
+                ai.orbitdrive.agent.control.AndroidControlShortcut.DOUBLE_ESCAPE -> {
+                    ai.orbitdrive.agent.brain.AutonomousScreenAgent.emergencyStop("keyboard_shortcut")
+                    android.widget.Toast.makeText(this, "Emergency Stop activated", android.widget.Toast.LENGTH_SHORT).show()
+                }
+                ai.orbitdrive.agent.control.AndroidControlShortcut.PAUSE -> {
+                    ai.orbitdrive.agent.control.ExecutionControlGate.pauseByUserTakeover("Paused via keyboard shortcut")
+                    android.widget.Toast.makeText(this, "Automation paused — tap Resume to continue", android.widget.Toast.LENGTH_SHORT).show()
+                }
+                ai.orbitdrive.agent.control.AndroidControlShortcut.TOGGLE_MUTE -> {
+                    if (::voiceEngine.isInitialized) voiceEngine.toggleCallMute()
+                }
+                ai.orbitdrive.agent.control.AndroidControlShortcut.TOGGLE_VOICE_TEXT_MODALITY -> {
+                    val cur = ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.taskState.value.inputModality
+                    val next = if (cur.equals("VOICE", ignoreCase = true)) "TEXT" else "VOICE"
+                    ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.switchModality(next)
+                    android.widget.Toast.makeText(this, "Mode switched to $next", android.widget.Toast.LENGTH_SHORT).show()
+                }
+                ai.orbitdrive.agent.control.AndroidControlShortcut.TOGGLE_SCREEN_SHARE -> {
+                    toggleScreenShare()
+                }
+                ai.orbitdrive.agent.control.AndroidControlShortcut.TOGGLE_OVERLAY_ANNOTATIONS -> {
+                    val cur = ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.overlaySettings.value
+                    ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.updateOverlaySettings(
+                        cur.copy(annotationsVisible = !cur.annotationsVisible)
+                    )
+                }
+            }
+            return true
+        }
+        return super.onKeyDown(keyCode, event)
     }
 
     override fun onDestroy() {

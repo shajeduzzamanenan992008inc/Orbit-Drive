@@ -980,7 +980,10 @@ fun CreatorChannelsConnectStrip(
     fun launch(url: String) {
         val clean = url.trim()
         if (clean.isEmpty()) return
-        val full = if (clean.startsWith("http://") || clean.startsWith("https://")) clean else "https://$clean"
+        val full = if (clean.contains("://")) clean else "https://$clean"
+        val parsed = runCatching { java.net.URI(full) }.getOrNull() ?: return
+        val scheme = parsed.scheme?.lowercase(java.util.Locale.US) ?: return
+        if (scheme !in setOf("https", "http") || parsed.host.isNullOrBlank() || parsed.userInfo != null) return
         runCatching {
             ctx.startActivity(
                 Intent(Intent.ACTION_VIEW, Uri.parse(full))

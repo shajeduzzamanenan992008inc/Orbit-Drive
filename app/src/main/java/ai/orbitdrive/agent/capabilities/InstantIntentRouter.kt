@@ -316,6 +316,8 @@ object InstantIntentRouter {
     fun openYouTubeSearch(context: Context, query: String): Boolean {
         val clean = query.trim()
         if (clean.isEmpty()) return false
+        if (ai.orbitdrive.agent.control.ExecutionControlGate.isUserPaused()) return false
+        if (ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.checkUserCustomBoundary("youtube $clean") != null) return false
         val encoded = Uri.encode(clean)
         val url = "https://www.youtube.com/results?search_query=$encoded"
         return runCatching {
@@ -337,7 +339,17 @@ object InstantIntentRouter {
         }
     }
 
-    fun dispatch(context: Context, match: InstantIntentMatch): Boolean = when (match.kind) {
+    fun dispatch(context: Context, match: InstantIntentMatch): Boolean {
+        val isStopAction = match.kind == "auto_scroll_stop" || match.kind == "reels_autoscroll_stop"
+        if (!isStopAction && ai.orbitdrive.agent.control.ExecutionControlGate.isUserPaused()) {
+            return false
+        }
+        if (!isStopAction &&
+            ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.checkUserCustomBoundary("${match.label} ${match.target}") != null
+        ) {
+            return false
+        }
+        return when (match.kind) {
         "settings_page" -> SystemSettingsHub.openSystemPanel(context, match.target).ok
         "auto_scroll_start" -> {
             if (!AutomationSettings.isEnabled(context, AutomationFeature.AUTO_SCROLL)) {
@@ -395,6 +407,7 @@ object InstantIntentRouter {
         }.getOrDefault(false)
         "app" -> openApp(context, match.target)
         else -> false
+        }
     }
 
     private fun openDefaultMusicApp(context: Context): Boolean {

@@ -563,7 +563,7 @@ class TaskScheduler:
                 # Execute as dual AI command
                 from engine.dual_ai import dual_ai
                 response = dual_ai.execute(command)
-                print(f"Dual AI response: {response}")
+                print("Dual AI response ready")
                 # Speak the response
                 try:
                     speak(response)
@@ -608,7 +608,7 @@ def speak(text):
     
     # Check if Omega Nexus Prime is muted
     if omega_nexus_prime_muted:
-        print(f"[MUTED] Omega Nexus Prime: {text}")
+        print("[MUTED] Omega Nexus Prime response suppressed")
         return
     
     # Transform text with personality manager
@@ -647,7 +647,7 @@ def speak(text):
     try:
         eel.DisplayMessage(text)
     except:
-        print(f"Omega Nexus Prime: {text}")
+        print("Omega Nexus Prime: response hidden")
     
     # Handle TTS based on language
     try:
@@ -724,7 +724,7 @@ def speak(text):
             engine.say(text)
             engine.runAndWait()
         except:
-            print(f"All TTS methods failed for: {text}")
+            print("All TTS methods failed")
     
     try:
         eel.receiverText(text)
@@ -1316,7 +1316,7 @@ def process_single_command(query):
                 elif "current voice" in query_lower or "voice status" in query_lower:
                     gender = voice_control.get_current_gender()
                     speak(f"Current voice is set to {gender}")
-                    print(f"Current voice gender: {gender}")
+                    print("Current voice gender reported")
                     
             except Exception as e:
                 print(f"Voice switch error: {e}")
@@ -1796,7 +1796,7 @@ def process_single_command(query):
                 from engine.dual_ai import dual_ai
                 # Use dual_ai.execute instead of get_simple_response for multilingual support
                 response = dual_ai.execute(query)
-                print(f"Dual AI response: {response}")
+                print("Dual AI response ready")
                 speak(response)
             except Exception as e:
                 print(f"Dual AI Error: {e}")

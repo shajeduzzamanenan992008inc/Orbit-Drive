@@ -7,3 +7,31 @@ query-filters:
   # endpoint identification instead.
   - exclude:
       id: java/android/missing-certificate-pinning
+  # The Holo overlay and Briefing WebViews render only the app's own packaged
+  # HTML (blockNetworkLoads=true, file/content access disabled, mixed content
+  # blocked, no popups). JavaScript is required by the packaged renderer
+  # (window.OrbitDriveHUD / window.showBrief APIs); all data crosses as encoded
+  # JSON, never as remote or user-supplied HTML.
+  - exclude:
+      id: java/android/websettings-javascript-enabled
+      locations:
+        path: app/src/main/java/ai/orbitdrive/agent/holo/OrbitDriveHoloOverlayManager.kt
+  - exclude:
+      id: java/android/websettings-javascript-enabled
+      locations:
+        path: app/src/main/java/ai/orbitdrive/agent/overlay/BriefingView.kt
+  # The AndroidHoloBridge JS->Java surface is limited to four @JavascriptInterface
+  # calls (dismiss, pass-through toggle, AI hologram trigger, 2MB-capped HTML
+  # export to the user's Downloads folder) on a local, network-blocked WebView;
+  # the interface is removed on hide/destroy.
+  - exclude:
+      id: java/android/webview-addjavascriptinterface
+      locations:
+        path: app/src/main/java/ai/orbitdrive/agent/holo/OrbitDriveHoloOverlayManager.kt
+  # RFC 6455 section 4.1 mandates SHA-1 of (key + 258EAFA5-E914-47DA-95CA-C5AB0DC85B11)
+  # for the WebSocket Sec-WebSocket-Accept handshake; a stronger digest would
+  # break protocol compatibility with every RFC 6455 server.
+  - exclude:
+      id: java/potentially-weak-cryptographic-algorithm
+      locations:
+        path: app/src/main/java/ai/orbitdrive/agent/voice/GeminiLiveWebSocketClient.kt

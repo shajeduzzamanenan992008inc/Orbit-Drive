@@ -332,6 +332,8 @@ def main() -> int:
     parser.add_argument("--mode", choices=("debug", "release", "ci"), default="release")
     parser.add_argument("--sdk", default=None, help="Android SDK path (defaults to ANDROID_SDK_ROOT/ANDROID_HOME)")
     parser.add_argument("--expected-signer-sha256", default=None, help="Expected upload cert SHA-256 (release mode)")
+    parser.add_argument("--keystore", default=None, help="Optional upload keystore path for jarsigner -strict trust verification")
+    parser.add_argument("--keystore-password-env", default="ORBITDRIVE_KEYSTORE_PASSWORD", help="Env var holding keystore password (used with --keystore)")
     parser.add_argument("--checksums", default=str(ROOT / "release-checksums.sha256"))
     parser.add_argument("--require-elf", action="store_true", help="Fail if 16 KB ELF PT_LOAD alignment verification does not pass (pure-Python parser + llvm-readelf cross-check when NDK is present)")
     args = parser.parse_args()
@@ -390,8 +392,32 @@ def main() -> int:
         require(apk_digest_match is not None, "Could not parse APK signer SHA-256")
         apk_signer = apk_digest_match.group(1).lower()
 
-        aab_verify = run("jarsigner", "-verify", "-strict", aab)
-        require("jar verified" in aab_verify.lower(), "Release AAB failed jarsigner verification")
+        js_cmd = ["jarsigner", "-verify", "-strict"]
+        if args.keystore:
+            ks_path = Path(args.keystore)
+            require(ks_path.is_file(), f"Keystore file not found: {ks_path}")
+            require(bool(os.environ.get(args.keystore_password_env)), f"Missing password env var: {args.keystore_password_env}")
+            js_cmd.extend(["-keystore", str(ks_path), "-storepass:env", args.keystore_password_env])
+        js_cmd.append(str(aab))
+        js_proc = subprocess.run(js_cmd, encoding="utf-8", stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        aab_verify = js_proc.stdout or ""
+        if args.keystore:
+            require(js_proc.returncode == 0, f"Release AAB failed strict jarsigner verification (rc={js_proc.returncode}):\n{aab_verify}")
+            require("jar verified." in aab_verify.lower(), f"Release AAB jarsigner output unexpected:\n{aab_verify}")
+        else:
+            # Self-signed Android upload certificates trigger jarsigner -strict bit 0x04 (chain not
+            # validated). Allow rc==4 ONLY when an explicit --expected-signer-sha256 pins trust and
+            # the certificate is self-signed with zero other error bits (e.g., 1=tampered, 16=unsigned).
+            self_signed_only = (
+                js_proc.returncode == 4
+                and bool(args.expected_signer_sha256)
+                and "jar verified" in aab_verify.lower()
+                and "signer certificate is self-signed" in aab_verify.lower()
+            )
+            require(
+                js_proc.returncode == 0 or self_signed_only,
+                f"Release AAB failed jarsigner verification (rc={js_proc.returncode}):\n{aab_verify}",
+            )
         aab_cert = run("keytool", "-printcert", "-jarfile", aab)
         require("CN=Android Debug" not in aab_cert, "Release AAB MUST NOT be signed with Android Debug certificate")
         aab_digest_match = re.search(r"SHA256:\s*([0-9A-Fa-f:]+)", aab_cert)

@@ -1,0 +1,9 @@
+name: "Orbit-Drive CodeQL configuration"
+
+query-filters:
+  # Orbit-Drive connects to multiple user-configured and third-party HTTPS API
+  # providers. Certificate pinning cannot be maintained safely across dynamic
+  # endpoints; all connections rely on platform TLS validation and HTTPS
+  # endpoint identification instead.
+  - exclude:
+      id: java/android/missing-certificate-pinning

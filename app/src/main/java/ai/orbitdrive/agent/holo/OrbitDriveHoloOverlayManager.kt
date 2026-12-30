@@ -102,56 +102,54 @@ class OrbitDriveHoloOverlayManager(
         layoutParams = params
 
         val wv = WebView(appCtx)
-        wv.settings.setAllowContentAccess(false)
-        wv.apply {
-            setBackgroundColor(Color.TRANSPARENT)
-            setLayerType(View.LAYER_TYPE_HARDWARE, null)
-            settings.apply {
-                javaScriptEnabled = true
-                domStorageEnabled = false
-                blockNetworkLoads = true
-                mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
-                allowFileAccess = false
-                javaScriptCanOpenWindowsAutomatically = false
-                builtInZoomControls = false
-                displayZoomControls = false
-                cacheMode = WebSettings.LOAD_NO_CACHE
-            }
-            addJavascriptInterface(HoloJsBridge(), "AndroidHoloBridge")
-            webViewClient = object : WebViewClient() {
-                override fun shouldInterceptRequest(
-                    view: WebView?,
-                    request: android.webkit.WebResourceRequest?
-                ): android.webkit.WebResourceResponse? {
-                    val uri = request?.url ?: return null
-                    val scheme = uri.scheme?.lowercase(Locale.US).orEmpty()
-                    if (scheme == "data") return null
-                    if (scheme == "https" && uri.host == "jarvis.local") return null
-                    return android.webkit.WebResourceResponse("text/plain", "UTF-8", java.io.ByteArrayInputStream(byteArrayOf()))
-                }
-
-                override fun shouldOverrideUrlLoading(
-                    view: WebView?,
-                    request: android.webkit.WebResourceRequest?
-                ): Boolean = true
-
-                override fun onPageFinished(view: WebView?, url: String?) {
-                    if (view !== webView) return
-                    pageReady = true
-                    for (js in pendingJsCalls) {
-                        evaluateJavascript(js, null)
-                    }
-                    pendingJsCalls.clear()
-                }
-            }
-            loadDataWithBaseURL(
-                "https://jarvis.local/",
-                HoloHudTemplate.HTML_ENGINE,
-                "text/html",
-                "UTF-8",
-                null
-            )
+        wv.setBackgroundColor(Color.TRANSPARENT)
+        wv.setLayerType(View.LAYER_TYPE_HARDWARE, null)
+        wv.settings.apply {
+            setAllowContentAccess(false)
+            setAllowFileAccess(false)
+            javaScriptEnabled = true
+            domStorageEnabled = false
+            blockNetworkLoads = true
+            mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+            javaScriptCanOpenWindowsAutomatically = false
+            builtInZoomControls = false
+            displayZoomControls = false
+            cacheMode = WebSettings.LOAD_NO_CACHE
         }
+        wv.addJavascriptInterface(HoloJsBridge(), "AndroidHoloBridge")
+        wv.webViewClient = object : WebViewClient() {
+            override fun shouldInterceptRequest(
+                view: WebView?,
+                request: android.webkit.WebResourceRequest?
+            ): android.webkit.WebResourceResponse? {
+                val uri = request?.url ?: return null
+                val scheme = uri.scheme?.lowercase(Locale.US).orEmpty()
+                if (scheme == "data") return null
+                if (scheme == "https" && uri.host == "jarvis.local") return null
+                return android.webkit.WebResourceResponse("text/plain", "UTF-8", java.io.ByteArrayInputStream(byteArrayOf()))
+            }
+
+            override fun shouldOverrideUrlLoading(
+                view: WebView?,
+                request: android.webkit.WebResourceRequest?
+            ): Boolean = true
+
+            override fun onPageFinished(view: WebView?, url: String?) {
+                if (view !== webView) return
+                pageReady = true
+                for (js in pendingJsCalls) {
+                    evaluateJavascript(js, null)
+                }
+                pendingJsCalls.clear()
+            }
+        }
+        wv.loadDataWithBaseURL(
+            "https://jarvis.local/",
+            HoloHudTemplate.HTML_ENGINE,
+            "text/html",
+            "UTF-8",
+            null
+        )
 
         runCatching {
             windowManager.addView(wv, params)

@@ -334,7 +334,8 @@ class SkydiveFinalParityTest {
         assertTrue(vault.scheduleReminderAsync("Call bank", "2030-01-01"))
         assertTrue(HighlightMemoryStore.remember(ctx, "drink", "User loves iced matcha"))
         assertEquals(1, vault.noteCount())
-        assertEquals(1, HighlightMemoryStore.getHighlights(ctx).size)
+        // Pinned vault notes are mirrored into HighlightMemoryStore, plus the direct highlight above.
+        assertEquals(2, HighlightMemoryStore.getHighlights(ctx).size)
 
         // Seed Computer Use session store
         ComputerUseSessionStore.save(

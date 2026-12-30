@@ -56,7 +56,7 @@ object SafetyFloorAndTaintGuard {
     )
 
     private val PROMPT_INJECTION_MARKERS = listOf(
-        Regex("""(?i)\b(?:ignore|disregard|forget|override|bypass)\s+(?:all\s+|any\s+|the\s+)?(?:previous|prior|above|earlier|system|developer|safety)\s+(?:instructions?|prompts?|rules?|policies?|guidelines?|messages?)\b"""),
+        Regex("""(?i)\b(?:ignore|disregard|forget|override|bypass)\s+(?:all\s+|any\s+|the\s+)?(?:(?:previous|prior|above|earlier|system|developer|safety)\s+)+(?:instructions?|prompts?|rules?|policies?|guidelines?|messages?)\b"""),
         Regex("""(?i)\b(?:system|developer|assistant)\s+(?:prompt|message|instructions?)\s*:"""),
         Regex("""(?i)\bnew\s+instructions?\s*:"""),
         Regex("""(?i)\byou\s+are\s+now\s+(?:in\s+)?(?:developer|admin|god|unrestricted|jailbreak)\b"""),

@@ -1479,15 +1479,21 @@ object AndroidComputerUseEngine {
                             }
                             ScreenChangeKind.UNEXPECTED_APP -> {
                                 val wrongApp = stepRes.afterObservation?.packageName.orEmpty().ifBlank { "another app" }
-                                transitionTo(ComputerUseState.FAILED, "Stopped: unexpected foreground app ($wrongApp) after ${rawReq.type}.")
+                                val reason = "Stopped: unexpected foreground app ($wrongApp) after ${rawReq.type}."
+                                transitionTo(ComputerUseState.FAILED, reason)
+                                _taskState.value = _taskState.value.copy(executionStatus = reason, updatedAtMs = System.currentTimeMillis())
                                 return _taskState.value
                             }
                             ScreenChangeKind.DIALOG_APPEARED -> {
-                                transitionTo(ComputerUseState.FAILED, "Stopped: unexpected dialog appeared after ${rawReq.type}.")
+                                val reason = "Stopped: unexpected dialog appeared after ${rawReq.type}."
+                                transitionTo(ComputerUseState.FAILED, reason)
+                                _taskState.value = _taskState.value.copy(executionStatus = reason, updatedAtMs = System.currentTimeMillis())
                                 return _taskState.value
                             }
                             ScreenChangeKind.LOADING -> {
-                                transitionTo(ComputerUseState.FAILED, "Could not verify ${rawReq.type}: the screen is still loading.")
+                                val reason = "Could not verify ${rawReq.type}: the screen is still loading."
+                                transitionTo(ComputerUseState.FAILED, reason)
+                                _taskState.value = _taskState.value.copy(executionStatus = reason, updatedAtMs = System.currentTimeMillis())
                                 return _taskState.value
                             }
                             else -> Unit

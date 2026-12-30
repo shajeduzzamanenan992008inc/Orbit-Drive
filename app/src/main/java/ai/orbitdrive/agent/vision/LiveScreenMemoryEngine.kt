@@ -126,7 +126,7 @@ object LiveScreenMemoryEngine {
             append('|')
             append(snap.compactTree)
         }
-        return java.security.MessageDigest.getInstance("SHA-1")
+        return java.security.MessageDigest.getInstance("SHA-256")
             .digest(payload.toByteArray(Charsets.UTF_8))
             .take(8).joinToString("") { "%02x".format(it) }
     }

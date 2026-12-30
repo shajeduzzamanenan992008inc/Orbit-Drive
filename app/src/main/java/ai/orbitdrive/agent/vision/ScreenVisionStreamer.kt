@@ -387,7 +387,7 @@ class ScreenVisionStreamer(
 
     private fun emitIfChanged(jpegBytes: ByteArray, force: Boolean) {
         if (released.get()) return
-        val hash = sha1Short(jpegBytes)
+        val hash = sha256Short(jpegBytes)
         if (!force && hash == lastFrameHash) return
         latestFrameBytes = jpegBytes
         lastFrameHash = hash
@@ -401,8 +401,8 @@ class ScreenVisionStreamer(
         }
     }
 
-    private fun sha1Short(bytes: ByteArray): String =
-        MessageDigest.getInstance("SHA-1").digest(bytes).take(8).joinToString("") { "%02x".format(it) }
+    private fun sha256Short(bytes: ByteArray): String =
+        MessageDigest.getInstance("SHA-256").digest(bytes).take(8).joinToString("") { "%02x".format(it) }
 
     fun stopStreaming() {
         running.set(false)

@@ -135,7 +135,7 @@ class NaturalVoicePipeline(
         volume: Float
     ): File {
         val raw = "$voiceId|$modelId|$langCode|${(speed * 100).toInt()}|${(volume * 100).toInt()}|${text.lowercase(Locale.US)}"
-        val hex = MessageDigest.getInstance("SHA-1")
+        val hex = MessageDigest.getInstance("SHA-256")
             .digest(raw.toByteArray(Charsets.UTF_8))
             .take(10)
             .joinToString("") { "%02x".format(it) }

@@ -43,8 +43,8 @@ internal class BriefingView(context: Context) : WebView(context) {
         isHorizontalScrollBarEnabled = false
         settings.apply {
             javaScriptEnabled = true
-            allowFileAccess = false
-            allowContentAccess = false
+            setAllowFileAccess(false)
+            setAllowContentAccess(false)
             domStorageEnabled = false
             mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
             javaScriptCanOpenWindowsAutomatically = false
@@ -151,7 +151,11 @@ internal class BriefingView(context: Context) : WebView(context) {
 
 @Composable
 internal fun BriefingPanel(model: VisualBrief, dark: Boolean, modifier: Modifier) {
-    AndroidView(factory={ BriefingView(it) }, modifier=modifier, onRelease={ it.dispose() },
+    AndroidView(factory = {
+        val view = BriefingView(it)
+        view.settings.setAllowContentAccess(false)
+        view
+    }, modifier=modifier, onRelease={ it.dispose() },
         update={ it.show(model,dark) })
 }
 
@@ -167,8 +171,11 @@ internal class FloatingBrief(private val context: Context, private val wm: Windo
         gravity=Gravity.TOP or Gravity.START
         y=px(72)
     }
-    private val panel=BriefingView(context)
+    private val panel: BriefingView
     init {
+        val view = BriefingView(context)
+        view.settings.setAllowContentAccess(false)
+        panel = view
         panel.resize={ h -> params.height=h; fit() }
         panel.move={ x,y -> params.x+=x;params.y+=y;fit() }
         try {

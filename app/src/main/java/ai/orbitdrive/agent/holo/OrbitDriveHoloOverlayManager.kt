@@ -101,7 +101,9 @@ class OrbitDriveHoloOverlayManager(
         }
         layoutParams = params
 
-        val wv = WebView(appCtx).apply {
+        val wv = WebView(appCtx)
+        wv.settings.setAllowContentAccess(false)
+        wv.apply {
             setBackgroundColor(Color.TRANSPARENT)
             setLayerType(View.LAYER_TYPE_HARDWARE, null)
             settings.apply {
@@ -110,7 +112,6 @@ class OrbitDriveHoloOverlayManager(
                 blockNetworkLoads = true
                 mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
                 allowFileAccess = false
-                allowContentAccess = false
                 javaScriptCanOpenWindowsAutomatically = false
                 builtInZoomControls = false
                 displayZoomControls = false

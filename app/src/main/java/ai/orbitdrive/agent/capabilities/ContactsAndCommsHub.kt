@@ -6,6 +6,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.provider.ContactsContract
+import android.provider.Telephony
 import android.telecom.TelecomManager
 import android.telephony.SmsManager
 import ai.orbitdrive.agent.accessibility.OrbitDriveAccessibilityService
@@ -329,6 +330,19 @@ object ContactsAndCommsHub {
     }
 
     /**
+     * Opens an SMS draft only in the user's default SMS app so the message body is never
+     * handed to an arbitrary implicit-intent receiver.
+     */
+    private fun openSmsDraft(context: Context, phone: String, message: String): Boolean {
+        val smsPackage = Telephony.Sms.getDefaultSmsPackage(context) ?: return false
+        val smsIntent = Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:${Uri.encode(phone)}"))
+        smsIntent.setPackage(smsPackage)
+        smsIntent.putExtra("sms_body", message)
+        smsIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        return runCatching { context.startActivity(smsIntent); true }.getOrDefault(false)
+    }
+
+    /**
      * Play-safe user-initiated message draft launcher (zero Accessibility / SEND_SMS required).
      * Works identically in Play Store, Voice Lite, and Sideload editions.
      */
@@ -349,11 +363,7 @@ object ContactsAndCommsHub {
         if (cleanApp == "sms") {
             val resolved = uniqueRecipient(context, recipient) ?: return WhatsAppActionResult(false, false, false, recipient, null, cleanMsg, "", "Give me one exact contact or number.")
             val phone = resolved?.number ?: recipient.trim()
-            val smsIntent = Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:${Uri.encode(phone)}")).apply {
-                putExtra("sms_body", cleanMsg)
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            }
-            val opened = runCatching { context.startActivity(smsIntent); true }.getOrDefault(false)
+            val opened = openSmsDraft(context, phone, cleanMsg)
             return WhatsAppActionResult(
                 ok = opened,
                 needsConfirmation = false,
@@ -532,11 +542,7 @@ object ContactsAndCommsHub {
                 "$action for $label ($phoneNumber)?", "Check the recipient and message on your phone.")
         }
         if (!directSmsAllowed) {
-            val smsIntent = Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:${Uri.encode(phoneNumber)}")).apply {
-                putExtra("sms_body", cleanMsg)
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            }
-            val opened = runCatching { context.startActivity(smsIntent); true }.getOrDefault(false)
+            val opened = openSmsDraft(context, phoneNumber, cleanMsg)
             val note = when {
                 !AutomationSettings.isBuildSupported() -> "Play-safe draft ready — tap Send."
                 !AutomationSettings.isEnabled(context, AutomationFeature.DIRECT_CALLS_SMS) -> "Direct SMS toggle is off — tap Send in Messages."

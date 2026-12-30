@@ -1,5 +1,9 @@
 buildscript {
-    repositories { google(); mavenCentral() }
+    repositories {
+        google()
+        maven("https://maven-central.storage-download.googleapis.com/maven2/") { name = "MavenCentralMirror" }
+        mavenCentral()
+    }
     dependencies {
         // Pin transitive build-tool libraries to patched releases (Dependabot alerts).
         classpath("io.netty:netty-buffer:4.1.137.Final")
@@ -19,6 +23,7 @@ buildscript {
         classpath("com.google.guava:guava:33.8.0-jre")
         classpath("com.google.protobuf:protobuf-java:3.25.5")
         classpath("com.google.protobuf:protobuf-java-util:3.25.5")
+        classpath("com.google.protobuf:protobuf-kotlin:3.25.5")
         classpath("commons-io:commons-io:2.22.0")
         classpath("org.apache.commons:commons-compress:1.28.0")
         classpath("org.bitbucket.b_c:jose4j:0.9.7")
@@ -45,6 +50,7 @@ allprojects {
                 "com.google.guava:guava:33.8.0-jre",
                 "com.google.protobuf:protobuf-java:3.25.5",
                 "com.google.protobuf:protobuf-java-util:3.25.5",
+                "com.google.protobuf:protobuf-kotlin:3.25.5",
                 "commons-io:commons-io:2.22.0",
                 "io.netty:netty-buffer:4.1.137.Final",
                 "io.netty:netty-codec:4.1.137.Final",

@@ -465,7 +465,7 @@ object MemoryStore {
         else BLOCK_REGEX.findAll(text).map { it.groupValues[1].trim() }.filter { it.isNotEmpty() }.toList()
 
     private fun blockKey(body: String): String {
-        val digest = MessageDigest.getInstance("SHA-1")
+        val digest = MessageDigest.getInstance("SHA-256")
             .digest(body.replace("\r", "").trim().toByteArray(Charsets.UTF_8))
         return digest.joinToString("") { "%02x".format(it) }
     }

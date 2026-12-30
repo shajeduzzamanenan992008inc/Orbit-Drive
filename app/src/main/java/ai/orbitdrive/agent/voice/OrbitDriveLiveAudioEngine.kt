@@ -888,7 +888,7 @@ class OrbitDriveLiveAudioEngine(
 
     private fun pushVideoFrame(jpegBytes: ByteArray, pkg: String = OrbitDriveAccessibilityService.foregroundPackage(), force:Boolean=false) {
         if (!visionAllowed(pkg)) return
-        val hash = "$pkg:" + sha1Short8(jpegBytes)
+        val hash = "$pkg:" + sha256Short8(jpegBytes)
         if (!force && hash == lastPushedFrameHash) return
         val packet = ScreenPacket(pkg, buildVideoFramePacket(jpegBytes))
         if (outboundVideoCh?.trySend(packet)?.isSuccess == true) lastPushedFrameHash = hash
@@ -939,8 +939,8 @@ class OrbitDriveLiveAudioEngine(
         }
     }
 
-    private fun sha1Short8(bytes: ByteArray): String =
-        java.security.MessageDigest.getInstance("SHA-1").digest(bytes)
+    private fun sha256Short8(bytes: ByteArray): String =
+        java.security.MessageDigest.getInstance("SHA-256").digest(bytes)
             .take(8).joinToString("") { "%02x".format(it) }
 
     private fun pushLiveScreenSnapshotIfChanged(

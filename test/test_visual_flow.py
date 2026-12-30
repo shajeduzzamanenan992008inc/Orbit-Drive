@@ -1,3 +1,5 @@
+import importlib.util
+import tempfile
 import unittest
 from unittest.mock import patch, Mock
 import sys
@@ -9,16 +11,25 @@ import antigem_live_listener as bridge
 
 class FlowTest(unittest.TestCase):
     def test_private_output_only(self):
-        from PIL import Image
         def renderer(command, cwd, **kw):
             self.assertIn("orbitdrive_generate", command[-1])
             self.assertIn("photosynthesis", command[-1])
-            Image.new("RGB", (64, 32), "green").save(Path(cwd) / "illustration.png")
+            (Path(cwd) / "illustration.png").write_bytes(b"\x89PNG\r\n\x1a\n")
             return Mock(returncode=0, stdout="Plants use light to make sugars.")
-        with patch.object(bridge.subprocess, "run", side_effect=renderer):
+        with patch.object(bridge.subprocess, "run", side_effect=renderer), \
+             patch.object(bridge, "_encode_illustration_jpeg", return_value="data:image/jpeg;base64,/9j/AAA") as encode:
             reply = bridge.flow_illustration("en|photosynthesis")
-            self.assertTrue(reply.startswith("data:image/jpeg;base64,/9j/"))
-            self.assertTrue(reply.endswith("Plants use light to make sugars."))
+            encode.assert_called_once()
+            self.assertEqual(reply, "data:image/jpeg;base64,/9j/AAA\nPlants use light to make sugars.")
+
+    @unittest.skipUnless(importlib.util.find_spec("PIL"), "Pillow not installed (optional visual dependency)")
+    def test_illustration_jpeg_encoding(self):
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "illustration.png"
+            Image.new("RGB", (64, 32), "green").save(path)
+            data_url = bridge._encode_illustration_jpeg(path)
+        self.assertTrue(data_url.startswith("data:image/jpeg;base64,/9j/"))
 
     def test_no_render_no_success(self):
         with patch.object(bridge.subprocess,"run",return_value=Mock(returncode=0,stdout="queued")) as run:

@@ -32,3 +32,32 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose") version "2.4.21" apply false
     id("org.jetbrains.kotlin.plugin.serialization") version "2.4.21" apply false
 }
+
+// AGP creates internal unified-test-platform configurations in :app whose
+// transitive dependencies resolve older copies of these libraries than the
+// app/buildscript pins. Force every project configuration onto patched
+// releases so builds and dependency-graph submissions never carry both
+// vulnerable and fixed versions (Dependabot alerts).
+allprojects {
+    configurations.configureEach {
+        resolutionStrategy {
+            force(
+                "com.google.guava:guava:33.8.0-jre",
+                "com.google.protobuf:protobuf-java:3.25.5",
+                "com.google.protobuf:protobuf-java-util:3.25.5",
+                "commons-io:commons-io:2.22.0",
+                "io.netty:netty-buffer:4.1.137.Final",
+                "io.netty:netty-codec:4.1.137.Final",
+                "io.netty:netty-codec-http:4.1.137.Final",
+                "io.netty:netty-codec-http2:4.1.137.Final",
+                "io.netty:netty-codec-socks:4.1.137.Final",
+                "io.netty:netty-common:4.1.137.Final",
+                "io.netty:netty-handler:4.1.137.Final",
+                "io.netty:netty-handler-proxy:4.1.137.Final",
+                "io.netty:netty-resolver:4.1.137.Final",
+                "io.netty:netty-transport:4.1.137.Final",
+                "io.netty:netty-transport-native-unix-common:4.1.137.Final",
+            )
+        }
+    }
+}

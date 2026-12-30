@@ -1,6 +1,8 @@
 # Development and Python test dependencies for Orbit-Drive.
 # Not required by the Android application (app/).
 # Pillow is imported lazily in antigem_live_listener._encode_illustration_jpeg() and is only
-# needed when running visual-flow illustration generation or test/test_visual_flow.py.
-Pillow==13.0.0
+# needed for visual-flow illustration processing. It is intentionally not pinned here:
+# Pillow <= 13.0.0 is affected by GHSA-rr9w-vmjp-9cg9 (ImageMath integer overflow) and no
+# fixed release is available yet. Install Pillow separately when available, or skip the
+# optional encoding test in test/test_visual_flow.py.
 pytest==9.2.0

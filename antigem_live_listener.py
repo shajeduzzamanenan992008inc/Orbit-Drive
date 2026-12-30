@@ -1733,7 +1733,7 @@ def _encode_illustration_jpeg(image_path: Path) -> str:
     except ModuleNotFoundError as exc:
         raise RuntimeError(
             "Pillow (PIL) is required for visual illustration processing. "
-            "Install Python dev dependencies with: python3 -m pip install -r requirements-dev.txt"
+            "Install a patched release with: python3 -m pip install Pillow"
         ) from exc
     with Image.open(image_path) as source:
         if source.format not in {"JPEG", "PNG", "WEBP"} or source.width * source.height > 20000000:

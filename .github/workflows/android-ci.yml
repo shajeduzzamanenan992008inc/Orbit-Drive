@@ -183,15 +183,15 @@ jobs:
 
       - name: Run Unit Tests
         timeout-minutes: 20
-        run: ./gradlew :app:testDebugUnitTest --continue --no-daemon --max-workers=2 --console=plain --stacktrace
+        run: bash tools/gradle-ci-retry.sh :app:testDebugUnitTest --continue --no-daemon --max-workers=2 --console=plain --stacktrace
 
       - name: Run Android Lint
         timeout-minutes: 15
-        run: ./gradlew :app:lintDebug --no-daemon --max-workers=2 --console=plain --stacktrace
+        run: bash tools/gradle-ci-retry.sh :app:lintDebug --no-daemon --max-workers=2 --console=plain --stacktrace
 
       - name: Assemble Default Play-Safe Debug APK
         timeout-minutes: 15
-        run: ./gradlew :app:assembleDebug --no-daemon --max-workers=2 --console=plain --stacktrace
+        run: bash tools/gradle-ci-retry.sh :app:assembleDebug --no-daemon --max-workers=2 --console=plain --stacktrace
 
       - name: Verify Default Play-Safe BuildConfig & Merged Manifest
         run: |
@@ -217,11 +217,11 @@ jobs:
 
       - name: Verify Opt-In Screen-Control Instrumentation Compilation
         timeout-minutes: 15
-        run: ./gradlew :app:compileDebugAndroidTestKotlin -Porbitdrive.enableScreenControl=true --no-daemon --max-workers=2 --console=plain --stacktrace
+        run: bash tools/gradle-ci-retry.sh :app:compileDebugAndroidTestKotlin -Porbitdrive.enableScreenControl=true --no-daemon --max-workers=2 --console=plain --stacktrace
 
       - name: Verify Release Java Compilation & R8 Shrinking
         timeout-minutes: 15
-        run: ./gradlew :app:compileReleaseJavaWithJavac :app:minifyReleaseWithR8 --no-daemon --max-workers=2 --console=plain --stacktrace
+        run: bash tools/gradle-ci-retry.sh :app:compileReleaseJavaWithJavac :app:minifyReleaseWithR8 --no-daemon --max-workers=2 --console=plain --stacktrace
 
       - name: Publish CI Summary (tests, lint, build outputs)
         if: always()

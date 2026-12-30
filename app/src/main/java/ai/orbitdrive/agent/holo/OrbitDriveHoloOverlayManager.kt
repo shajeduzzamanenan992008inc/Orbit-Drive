@@ -138,7 +138,7 @@ class OrbitDriveHoloOverlayManager(
                 if (view !== webView) return
                 pageReady = true
                 for (js in pendingJsCalls) {
-                    evaluateJavascript(js, null)
+                    wv.evaluateJavascript(js, null)
                 }
                 pendingJsCalls.clear()
             }

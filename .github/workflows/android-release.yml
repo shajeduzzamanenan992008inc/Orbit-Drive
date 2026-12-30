@@ -139,13 +139,18 @@ jobs:
           KEY_ALIAS: ${{ secrets.ANDROID_UPLOAD_KEY_ALIAS }}
           STORE_PASS: ${{ secrets.ANDROID_UPLOAD_STORE_PASSWORD }}
         run: |
-          set -euo pipefail
+          set -Eeuo pipefail
+          trap 'rc=$?; echo "::error title=Keystore materialization failed::Command exited with code ${rc} at line ${LINENO}: ${BASH_COMMAND}"' ERR
           umask 077
           KS_FILE="$RUNNER_TEMP/upload-keystore.jks"
           printf '%s' "$KEYSTORE_B64" | tr -d '\r\n ' | base64 -d > "$KS_FILE"
           chmod 600 "$KS_FILE"
           test -s "$KS_FILE"
-          CERT_INFO="$(keytool -list -v -keystore "$KS_FILE" -alias "$KEY_ALIAS" -storepass:env STORE_PASS)"
+          if ! CERT_INFO="$(keytool -list -v -keystore "$KS_FILE" -alias "$KEY_ALIAS" -storepass:env STORE_PASS 2>&1)"; then
+            echo "::error title=Keystore validation failed::Check ANDROID_UPLOAD_KEYSTORE_BASE64, ANDROID_UPLOAD_KEY_ALIAS, and ANDROID_UPLOAD_STORE_PASSWORD."
+            echo "$CERT_INFO"
+            exit 1
+          fi
           grep -E "Alias name:|Valid from:|SHA256:" <<<"$CERT_INFO"
           VALID_UNTIL="$(awk '/until:/ { sub(/.*until: /, ""); print; exit }' <<<"$CERT_INFO")"
           if EXPIRY_EPOCH="$(date -u -d "$VALID_UNTIL" +%s 2>/dev/null)"; then
@@ -266,9 +271,10 @@ jobs:
           fi
 
           echo "[5/11] Verifying release APK signature with apksigner..."
-          APKSIGNER="$(find "${ANDROID_SDK_ROOT:-$ANDROID_HOME}/build-tools" -name apksigner | sort -V | tail -n 1)"
-          if [ -z "$APKSIGNER" ] || [ ! -x "$APKSIGNER" ]; then
-            echo "::error title=Missing apksigner::Executable apksigner not found under ${ANDROID_SDK_ROOT:-$ANDROID_HOME}/build-tools."
+          SDK_DIR="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+          APKSIGNER="$(find "${SDK_DIR}/build-tools" -name apksigner 2>/dev/null | sort -V | tail -n 1 || true)"
+          if [ -z "$SDK_DIR" ] || [ -z "$APKSIGNER" ] || [ ! -x "$APKSIGNER" ]; then
+            echo "::error title=Missing apksigner::Executable apksigner not found under ${SDK_DIR:-<unset ANDROID_SDK_ROOT/ANDROID_HOME>}/build-tools."
             exit 1
           fi
           APK_SIG="$("$APKSIGNER" verify --verbose --print-certs "$APK")"
@@ -344,7 +350,12 @@ jobs:
           test -f "$APK" && test -f "$BC" && test -f "$MANIFEST"
           grep -q "ALLOW_DYNAMIC_SO_DOWNLOAD = false" "$BC"
           grep -q "ENABLE_SCREEN_CONTROL = false" "$BC"
-          APKSIGNER="$(find "${ANDROID_SDK_ROOT:-$ANDROID_HOME}/build-tools" -name apksigner | sort -V | tail -n 1)"
+          SDK_DIR="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+          APKSIGNER="$(find "${SDK_DIR}/build-tools" -name apksigner 2>/dev/null | sort -V | tail -n 1 || true)"
+          if [ -z "$SDK_DIR" ] || [ -z "$APKSIGNER" ] || [ ! -x "$APKSIGNER" ]; then
+            echo "::error title=Missing apksigner::Executable apksigner not found under ${SDK_DIR:-<unset ANDROID_SDK_ROOT/ANDROID_HOME>}/build-tools."
+            exit 1
+          fi
           "$APKSIGNER" verify --verbose --print-certs "$APK"
           sha256sum "$APK" > release-checksums.sha256
           sha256sum -c release-checksums.sha256
@@ -403,6 +414,8 @@ jobs:
           path: |
             app/build/reports/tests/testDebugUnitTest/
             app/build/test-results/testDebugUnitTest/
+            app/build/reports/lint-results-release.*
+            app/build/reports/OrbitDrive-release.json
           retention-days: 7
           if-no-files-found: ignore
 

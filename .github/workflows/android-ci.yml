@@ -212,7 +212,12 @@ jobs:
       - name: Verify Debug APK Signature & 16KB ELF Alignment
         run: |
           set -euo pipefail
-          APKSIGNER="$(find "${ANDROID_SDK_ROOT:-$ANDROID_HOME}/build-tools" -name apksigner | sort -V | tail -n 1)"
+          SDK_DIR="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+          APKSIGNER="$(find "${SDK_DIR}/build-tools" -name apksigner 2>/dev/null | sort -V | tail -n 1 || true)"
+          if [ -z "$SDK_DIR" ] || [ -z "$APKSIGNER" ] || [ ! -x "$APKSIGNER" ]; then
+            echo "::error title=Missing apksigner::Executable apksigner not found under ${SDK_DIR:-<unset ANDROID_SDK_ROOT/ANDROID_HOME>}/build-tools."
+            exit 1
+          fi
           "$APKSIGNER" verify --verbose --print-certs app/build/outputs/apk/debug/app-debug.apk
           python3 tools/verify_release.py --mode debug --require-elf
 

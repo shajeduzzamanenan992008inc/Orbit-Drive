@@ -1998,7 +1998,7 @@
       "id": "tool.action.file_controller",
       "args": {
         "action": "list",
-        "path": "C:\\Users\\Enan\\AppData\\Local\\Temp\\phaseh_yaqnx6yf"
+        "path": "<USER_TEMP>\\phaseh_yaqnx6yf"
       },
       "seconds": 0.01,
       "ok": true,
@@ -2013,7 +2013,7 @@
       "id": "tool.action.file_controller",
       "args": {
         "action": "read",
-        "path": "C:\\Users\\Enan\\AppData\\Local\\Temp\\phaseh_yaqnx6yf\\notes.txt"
+        "path": "<USER_TEMP>\\phaseh_yaqnx6yf\\notes.txt"
       },
       "seconds": 0.04,
       "ok": true,
@@ -2239,7 +2239,7 @@
       "id": "tool.action.file_controller",
       "args": {
         "action": "list",
-        "path": "C:\\Users\\Enan\\AppData\\Local\\Temp\\phaseh_yaqnx6yf"
+        "path": "<USER_TEMP>\\phaseh_yaqnx6yf"
       },
       "seconds": 0.01,
       "ok": true,
@@ -2298,7 +2298,7 @@
     "restore_success": true,
     "files_compared": 2,
     "all_hashes_match": true,
-    "target": "C:\\Users\\Enan\\AppData\\Local\\Temp\\phaseh_restore_6_j2onuf"
+    "target": "<USER_TEMP>\\phaseh_restore_6_j2onuf"
   },
   "agents": {
     "profiles": [

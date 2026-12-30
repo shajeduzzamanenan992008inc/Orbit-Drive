@@ -23,6 +23,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import kotlinx.coroutines.*
+import java.lang.ref.WeakReference
 import java.security.MessageDigest
 import java.util.concurrent.atomic.AtomicReference
 
@@ -42,7 +43,7 @@ internal object ScreenMarker {
     private data class Mark(val pkg: String, val epoch: Long, val x: Float, val y: Float,
                             val fingerprint: ByteArray, val outline: OverlayHighlight, val at: Long)
     private val mark = AtomicReference<Mark?>(null)
-    private var picker: View? = null
+    private var pickerRef: WeakReference<View>? = null
     private var timer: Job? = null
     private var selection: Job? = null
 
@@ -111,9 +112,11 @@ internal object ScreenMarker {
     }
 
     private fun removePicker() {
-        val view = picker ?: return
-        picker = null
-        runCatching { view.context.getSystemService(WindowManager::class.java).removeViewImmediate(view) }
+        val view = pickerRef?.get()
+        pickerRef = null
+        if (view != null) {
+            runCatching { view.context.getSystemService(WindowManager::class.java).removeViewImmediate(view) }
+        }
     }
 
     fun clear() {
@@ -165,7 +168,7 @@ internal object ScreenMarker {
         ).apply { gravity = Gravity.TOP or Gravity.START }
         if (runCatching { context.getSystemService(WindowManager::class.java).addView(view,params) }.isFailure)
             return notify("Couldn't show the marker.")
-        picker = view
+        pickerRef = WeakReference(view)
         val start = SystemClock.elapsedRealtime()
         timer = scope.launch {
             while (isActive) {

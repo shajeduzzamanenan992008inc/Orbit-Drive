@@ -1,5 +1,12 @@
 # Orbit-Drive — Changelog
 
+## v4.6.3 — Public Release Blocker Closure
+
+- **Fail-closed production signing (`app/build.gradle.kts`):** Removed the silent fallback from `signingConfigs.release` to `debugConfig`. Release packaging (`:app:assembleRelease`, `:app:bundleRelease`) now fails loudly unless all four `ORBITDRIVE_KEYSTORE_*` environment variables are set and point to an existing, non-empty keystore file.
+- **Release verification tooling (`tools/verify_release.py`, `.github/workflows/android-release.yml`):** Replaced obsolete flavor/DeepDive/`local.properties` checks with single-variant Orbit-Drive checks (`--mode debug|release|ci`). Added AAB signature verification (`jarsigner` + `keytool`), APK-vs-AAB certificate consistency verification, `CN=Android Debug` rejection for release artifacts, and `sha256sum -c` checksum checks.
+- **Public privacy cleanup:** Removed 12 legacy `tools/asi_research_evidence/*userdata*/` runtime directories (104 files) and 1 legacy desktop screenshot (`tools/_phaseh_evidence/app_window.png`), sanitized machine-specific local paths in preserved evidence JSON/XML files and legacy Python scripts, and updated `.gitignore`.
+- **Documentation & compliance materials:** Added `THIRD_PARTY_NOTICES.md` (flagging open licensing question between root `LICENSE` and `linux/stage/pyproject.toml`), `docs/GOOGLE_PLAY_READINESS.md`, `docs/RELEASE_NOTES_TEMPLATE.md`, and `docs/TROUBLESHOOTING.md`; updated `README.md` and `SECURITY.md`.
+
 ## v4.6.3 — Repository Structure, Migration & Documentation Standardization
 
 - Consolidated standalone Python and shell test files from root and `tools/` into `test/` and `test/tools/` (with `test/README.md`); Android Gradle tests remain in `app/src/test/` and `app/src/androidTest/`.
@@ -42,7 +49,7 @@
 3. **Deterministic Media Play/Pause (`SystemSettingsHub.kt`, `PhoneAgentBackend.kt`)**:
    - Mapped `"play"` to `KEYCODE_MEDIA_PLAY`, `"pause"` to `KEYCODE_MEDIA_PAUSE`, and `"play_pause"` to `KEYCODE_MEDIA_PLAY_PAUSE`, and exposed `"play"` / `"pause"` in the `media_control` MCP JSON schema enum.
 4. **Sensitive-Tool Confirmation Flow & Portable AntiGem Bridge (`antigem_live_listener.py`)**:
-   - Replaced the hardcoded `/Users/toshbritech/.local/bin/agy` binary path with automatic binary discovery (`AGY_BIN`, `PATH`, `~/.local/bin/agy`) plus fallback brains (`GEMINI_API_KEY` REST and local `OLLAMA_MODEL`).
+   - Replaced the hardcoded `<home>/.local/bin/agy` binary path with automatic binary discovery (`AGY_BIN`, `PATH`, `~/.local/bin/agy`) plus fallback brains (`GEMINI_API_KEY` REST and local `OLLAMA_MODEL`).
    - Replaced the unconditional Python-side `SENSITIVE_TOOLS` block with `CONFIRMATION_STAGED_TOOLS` (`confirmed=false`), allowing Android to pre-stage calls, WhatsApp messages, SMS, and file trash operations and display Skydive's native 1-tap `PendingConfirmation` bottom sheet.
 5. **Voice Orb `THINKING` Watchdog & Background TTS Persistence (`VoiceAssistantEngine.kt`, `McpService.kt`, `MainActivity.kt`)**:
    - Replaced the race-prone `hasPendingMessage(id)` check with monotonic `McpState.currentReplySeq()` tracking and a 26-second timeout watchdog so the voice orb never hangs in `THINKING`.

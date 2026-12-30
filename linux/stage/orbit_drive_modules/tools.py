@@ -1843,7 +1843,6 @@ def _ocr_fallback_pywin32(pil_img) -> str:
 
     # Auto-find Tesseract
     tess_paths = [
-        r"C:\Users\Vikas\AppData\Local\Programs\Tesseract-OCR\tesseract.exe",
         r"C:\Program Files\Tesseract-OCR\tesseract.exe",
         r"C:\Program Files (x86)\Tesseract-OCR\tesseract.exe",
         os.path.join(os.environ.get("LOCALAPPDATA",""),

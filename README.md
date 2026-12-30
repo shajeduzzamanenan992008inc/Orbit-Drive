@@ -3,9 +3,11 @@
 Orbit-Drive is an Android-only Kotlin / Jetpack Compose autonomous AI computer-use agent (unified `ai.orbitdrive.agent.computeruse` orchestration layer) with an optional Python loopback MCP bridge (`antigem_live_listener.py`).
 
 - **Android package / applicationId**: `ai.orbitdrive` (`namespace = "ai.orbitdrive.agent"`)
+- **Primary application**: Native Android app (`app/`) — `engine/`, `features/`, and `linux/` are legacy/optional companion components
 - **Bundled LiteRT-LM native libraries**: 64-bit only (`arm64-v8a`, `x86_64`); `armeabi-v7a` and `x86` include `libandroidx.graphics.path.so` only
 - **Current Android version**: `4.6.3` (`versionCode = 70`)
 - **Minimum / Target / Compile SDK**: `26` / `36` / `36`
+- **License**: Custom proprietary Non-Commercial license (`LICENSE`) — see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
 - **Repository**: https://github.com/shajeduzzamanenan992008inc/Orbit-Drive.git
 
 ## Repository Structure
@@ -67,7 +69,12 @@ To build the explicitly authorized screen-control configuration (merges `OrbitDr
 ./gradlew :app:assembleDebug -Porbitdrive.enableScreenControl=true
 ```
 
-Debug signing uses `${rootDir}/debug.keystore` (`debugConfig`). Release signing reads `ORBITDRIVE_KEYSTORE_PATH`, `ORBITDRIVE_KEYSTORE_PASSWORD`, `ORBITDRIVE_KEY_ALIAS`, and `ORBITDRIVE_KEY_PASSWORD` when set; otherwise it falls back to `debugConfig`.
+Debug signing uses `${rootDir}/debug.keystore` (`debugConfig`) strictly for `debug`/test builds. Production release packaging (`:app:assembleRelease`, `:app:bundleRelease`) **fails closed** unless all four env vars (`ORBITDRIVE_KEYSTORE_PATH`, `ORBITDRIVE_KEYSTORE_PASSWORD`, `ORBITDRIVE_KEY_ALIAS`, `ORBITDRIVE_KEY_PASSWORD`) are set and point to an existing, non-empty keystore file — it never falls back to debug signing.
+
+See [docs/GOOGLE_PLAY_READINESS.md](docs/GOOGLE_PLAY_READINESS.md) for the exact separation between:
+- **Track A:** Google Play distribution build (default Play-safe release, no restricted permissions/services)
+- **Track B:** Authorized opt-in screen-control build (`-Porbitdrive.enableScreenControl=true`, local/ADB only)
+- **Track C:** Debug/test build (`assembleDebug`, `debugConfig`)
 
 ## Running Tests
 
@@ -136,6 +143,12 @@ See [linux/README.md](linux/README.md) for install/update commands, supported fe
 
 ## Documentation
 
+- [Public Release Readiness Gate](docs/PUBLIC_RELEASE_READINESS.md)
+- [Google Play Release Readiness & Build Tracks](docs/GOOGLE_PLAY_READINESS.md)
+- [Third-Party Notices & License Inventory](THIRD_PARTY_NOTICES.md)
+- [Release Notes Template](docs/RELEASE_NOTES_TEMPLATE.md)
+- [Troubleshooting Guide](docs/TROUBLESHOOTING.md)
+- [Privacy & Data Lifecycle](docs/privacy-data-lifecycle.md)
 - [Orbit-Drive for Linux](linux/README.md)
 - [Architecture Overview](docs/architecture.md)
 - [Real Android Device Testing Guide](docs/device-testing.md)

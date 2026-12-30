@@ -26,8 +26,22 @@ jarvis_memory.md
 jarvis_mission.json
 jarvis_workflows.json
 *.log
+tools/asi_research_evidence/*userdata*/
+tools/*_evidence/*userdata*/
+tools/_phaseh_evidence/*.png
+
+# Signing, certificates & release staging
+*.idsig
+*.p12
+*.pfx
+*.pem
+*.key
+release-checksums.sha256
+SHA256SUMS.txt
 
 # Environment / secrets
 .env
 .env.local
+.env.*
+!.env.example
 .pytest_cache/

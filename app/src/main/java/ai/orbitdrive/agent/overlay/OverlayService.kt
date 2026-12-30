@@ -1220,6 +1220,14 @@ class OverlayService : Service() {
             isFakeBoldText = true
         }
 
+        private val defaultFreehandColor = Color.parseColor("#70EEFF")
+        private val freehandInkPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeCap = Paint.Cap.ROUND
+            strokeJoin = Paint.Join.ROUND
+        }
+        private val freehandPath = android.graphics.Path()
+
         fun updateTarget(next: OverlayHighlight?) {
             val prevEndX = endX
             val prevEndY = endY
@@ -1385,33 +1393,29 @@ class OverlayService : Service() {
                 val nowMs = System.currentTimeMillis()
                 val curRotation = context.getSystemService(android.hardware.display.DisplayManager::class.java)
                     ?.getDisplay(android.view.Display.DEFAULT_DISPLAY)?.rotation ?: android.view.Surface.ROTATION_0
-                val inkPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                    style = Paint.Style.STROKE
-                    strokeCap = Paint.Cap.ROUND
-                    strokeJoin = Paint.Join.ROUND
-                }
+                freehandInkPaint.style = Paint.Style.STROKE
                 for (st in activeFreehand) {
                     if (st.isEraser || st.expiresAtMs <= nowMs || st.points.isEmpty()) continue
-                    inkPaint.color = runCatching { Color.parseColor(st.colorHex) }.getOrDefault(Color.parseColor("#70EEFF"))
-                    inkPaint.strokeWidth = dp(st.widthDp.coerceIn(1.5f, 18.0f))
-                    val path = android.graphics.Path()
+                    freehandInkPaint.color = runCatching { Color.parseColor(st.colorHex) }.getOrDefault(defaultFreehandColor)
+                    freehandInkPaint.strokeWidth = dp(st.widthDp.coerceIn(1.5f, 18.0f))
+                    freehandPath.rewind()
                     st.points.forEachIndexed { idx, p ->
                         val (px, py) = ai.orbitdrive.agent.computeruse.FreehandDrawingState.projectPointForRotation(
                             p.xNorm, p.yNorm, st.displayRotation, curRotation
                         )
                         val sx = px * width
                         val sy = py * height
-                        if (idx == 0) path.moveTo(sx, sy) else path.lineTo(sx, sy)
+                        if (idx == 0) freehandPath.moveTo(sx, sy) else freehandPath.lineTo(sx, sy)
                     }
                     if (st.points.size == 1) {
                         val (px, py) = ai.orbitdrive.agent.computeruse.FreehandDrawingState.projectPointForRotation(
                             st.points[0].xNorm, st.points[0].yNorm, st.displayRotation, curRotation
                         )
-                        inkPaint.style = Paint.Style.FILL
-                        canvas.drawCircle(px * width, py * height, inkPaint.strokeWidth * 0.5f, inkPaint)
-                        inkPaint.style = Paint.Style.STROKE
+                        freehandInkPaint.style = Paint.Style.FILL
+                        canvas.drawCircle(px * width, py * height, freehandInkPaint.strokeWidth * 0.5f, freehandInkPaint)
+                        freehandInkPaint.style = Paint.Style.STROKE
                     } else {
-                        canvas.drawPath(path, inkPaint)
+                        canvas.drawPath(freehandPath, freehandInkPaint)
                     }
                 }
             }

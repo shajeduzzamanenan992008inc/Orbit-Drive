@@ -2585,7 +2585,7 @@ def generate_code_project(query: str) -> str:
                 return f"Code written at cursor position"
             except:
                 # Fallback: write to active file
-                active_file = r"c:\Users\Hp\Desktop\inp\run.py"
+                active_file = os.path.join(os.path.expanduser("~"), "run.py")
                 with open(active_file, 'a', encoding='utf-8') as f:
                     f.write('\n\n' + code + '\n')
                 return f"Code appended to run.py"

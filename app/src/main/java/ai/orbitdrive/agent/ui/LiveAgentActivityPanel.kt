@@ -34,6 +34,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -53,9 +54,12 @@ import ai.orbitdrive.agent.computeruse.AndroidScreenObservationProvider
 import ai.orbitdrive.agent.computeruse.ComputerUseSessionStore
 import ai.orbitdrive.agent.computeruse.ComputerUseState
 import ai.orbitdrive.agent.computeruse.ExecutionProfile
+import ai.orbitdrive.agent.control.AndroidControlShortcut
+import ai.orbitdrive.agent.control.AndroidControlShortcuts
 import ai.orbitdrive.agent.core.ActivityJournal
 import ai.orbitdrive.agent.core.AgentPrefs
 import ai.orbitdrive.agent.core.MemoryStore
+import ai.orbitdrive.agent.core.SkydiveUsageTracker
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -74,12 +78,18 @@ internal fun LiveAgentActivityPanel(context: Context) {
     val timeFmt = remember { SimpleDateFormat("HH:mm:ss", Locale.US) }
     var liveDirectionDraft by remember { mutableStateOf("") }
     var showCustomRules by remember { mutableStateOf(false) }
+    var showShortcuts by remember { mutableStateOf(false) }
+    var showQuickControls by remember { mutableStateOf(false) }
+    var showPrivacyUsage by remember { mutableStateOf(false) }
     var showOverlayCustomize by remember { mutableStateOf(false) }
     var showDrawingPad by remember { mutableStateOf(false) }
     var showStudio by remember { mutableStateOf(false) }
     var showResetMemoryDialog by remember { mutableStateOf(false) }
     var resetResultMessage by remember { mutableStateOf("") }
     var aiSpeedWire by remember { mutableStateOf(AgentPrefs.getAiResponseSpeed(context)) }
+    LaunchedEffect(Unit) {
+        AndroidComputerUseEngine.syncCustomInstructionsFromPrefs(context)
+    }
     var rulesDraft by remember(cuState.customInstructions) { mutableStateOf(cuState.customInstructions) }
 
     val activeSpeedResolution = remember(aiSpeedWire, cuState.liveAudioActive) {
@@ -259,26 +269,97 @@ internal fun LiveAgentActivityPanel(context: Context) {
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                Text(
+                    text = "Input:",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = colors.onSurfaceVariant
+                )
+                FilterChip(
+                    selected = cuState.inputModality.equals("VOICE", ignoreCase = true),
+                    onClick = { AndroidComputerUseEngine.switchModality("VOICE") },
+                    label = { Text("Voice") },
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .testTag("modality_voice_chip")
+                )
+                FilterChip(
+                    selected = !cuState.inputModality.equals("VOICE", ignoreCase = true),
+                    onClick = { AndroidComputerUseEngine.switchModality("TEXT") },
+                    label = { Text("Text") },
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .testTag("modality_text_chip")
+                )
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 ai.orbitdrive.agent.computeruse.InteractionSpeed.entries.forEach { speed ->
                     FilterChip(
                         selected = cuState.interactionSpeed.mode == speed,
                         onClick = {
-                            val nextCfg = if (speed == ai.orbitdrive.agent.computeruse.InteractionSpeed.CUSTOM) {
-                                cuState.interactionSpeed.copy(
-                                    mode = speed,
-                                    customDurationScale = 1.25f,
-                                    customSettleMs = 420L
-                                )
-                            } else {
-                                cuState.interactionSpeed.copy(mode = speed)
-                            }
+                            val nextCfg = cuState.interactionSpeed.copy(mode = speed)
                             AndroidComputerUseEngine.setInteractionSpeed(nextCfg)
+                            AndroidComputerUseEngine.persistSession(context)
                         },
                         label = { Text(speed.label) },
                         modifier = Modifier
                             .heightIn(min = 48.dp)
                             .testTag("interaction_speed_${speed.name.lowercase(Locale.US)}")
                     )
+                }
+            }
+
+            if (cuState.interactionSpeed.mode == ai.orbitdrive.agent.computeruse.InteractionSpeed.CUSTOM) {
+                val cfg = cuState.interactionSpeed
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = String.format(Locale.US, "Duration %.2fx", cfg.customDurationScale),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = colors.onSurfaceVariant
+                        )
+                        Slider(
+                            value = cfg.customDurationScale,
+                            onValueChange = {
+                                AndroidComputerUseEngine.setInteractionSpeed(cfg.copy(customDurationScale = it))
+                            },
+                            onValueChangeFinished = { AndroidComputerUseEngine.persistSession(context) },
+                            valueRange = 0.4f..2.5f,
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag("interaction_speed_duration_slider")
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "Settle ${cfg.customSettleMs}ms",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = colors.onSurfaceVariant
+                        )
+                        Slider(
+                            value = cfg.customSettleMs.toFloat(),
+                            onValueChange = {
+                                AndroidComputerUseEngine.setInteractionSpeed(cfg.copy(customSettleMs = it.toLong()))
+                            },
+                            onValueChangeFinished = { AndroidComputerUseEngine.persistSession(context) },
+                            valueRange = 80f..2_000f,
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag("interaction_speed_settle_slider")
+                        )
+                    }
                 }
             }
 
@@ -412,6 +493,30 @@ internal fun LiveAgentActivityPanel(context: Context) {
                         .heightIn(min = 48.dp)
                         .testTag("overlay_customize_toggle_chip")
                 )
+                FilterChip(
+                    selected = showShortcuts,
+                    onClick = { showShortcuts = !showShortcuts },
+                    label = { Text("Shortcuts") },
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .testTag("shortcuts_toggle_chip")
+                )
+                FilterChip(
+                    selected = showQuickControls,
+                    onClick = { showQuickControls = !showQuickControls },
+                    label = { Text("Quick Controls") },
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .testTag("quick_controls_toggle_chip")
+                )
+                FilterChip(
+                    selected = showPrivacyUsage,
+                    onClick = { showPrivacyUsage = !showPrivacyUsage },
+                    label = { Text("Privacy & Usage") },
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .testTag("privacy_usage_toggle_chip")
+                )
                 FilledTonalButton(
                     onClick = { showDrawingPad = true },
                     modifier = Modifier
@@ -465,6 +570,22 @@ internal fun LiveAgentActivityPanel(context: Context) {
                 color = colors.onSurfaceVariant,
                 modifier = Modifier.testTag("overlay_mode_status_text")
             )
+
+            if (showQuickControls) {
+                QuickDeviceControlsSection(
+                    context = context,
+                    screenControlBuildEnabled = capabilities.screenControlBuildEnabled
+                )
+            }
+
+            if (showPrivacyUsage) {
+                PrivacyUsageAndSessionSection(
+                    context = context,
+                    currentDraft = liveDirectionDraft,
+                    onRestoreDraft = { restored -> liveDirectionDraft = restored },
+                    onStatusNote = { msg -> resetResultMessage = msg }
+                )
+            }
 
             if (resetResultMessage.isNotBlank()) {
                 Text(
@@ -591,6 +712,7 @@ internal fun LiveAgentActivityPanel(context: Context) {
                         TextButton(
                             onClick = {
                                 AndroidComputerUseEngine.setCustomInstructions(rulesDraft)
+                                AgentPrefs.setCustomInstructions(context, rulesDraft)
                                 AndroidComputerUseEngine.persistSession(context)
                             },
                             modifier = Modifier
@@ -598,6 +720,40 @@ internal fun LiveAgentActivityPanel(context: Context) {
                                 .testTag("custom_rules_save_button")
                         ) {
                             Text("Save")
+                        }
+                    }
+                }
+            }
+
+            if (showShortcuts) {
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = colors.surface.copy(alpha = 0.65f),
+                    border = BorderStroke(1.dp, colors.outlineVariant.copy(alpha = 0.5f)),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("keyboard_shortcuts_panel")
+                ) {
+                    Column(
+                        modifier = Modifier.padding(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Text(
+                            text = "Hardware Keyboard Shortcuts",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        val configuredKey = AgentPrefs.getAssistantShortcutKey(context)
+                        AndroidControlShortcut.entries.forEach { sc ->
+                            val screenOnly = sc == AndroidControlShortcut.TOGGLE_SCREEN_SHARE ||
+                                sc == AndroidControlShortcut.TOGGLE_OVERLAY_ANNOTATIONS
+                            val unavailableNote = if (screenOnly && !capabilities.screenControlBuildEnabled) " (Screen-control build)" else ""
+                            val label = AndroidControlShortcuts.chordLabelFor(sc, configuredKey)
+                            Text(
+                                text = "$label — ${sc.description}$unavailableNote",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = colors.onSurfaceVariant
+                            )
                         }
                     }
                 }
@@ -623,6 +779,8 @@ internal fun LiveAgentActivityPanel(context: Context) {
                         if (text.isNotEmpty()) {
                             AndroidComputerUseEngine.switchModality("TEXT")
                             AndroidComputerUseEngine.applyLiveFeedback(text)
+                            SkydiveUsageTracker.recordTaskTurn(context)
+                            SkydiveUsageTracker.preserveDraft("")
                             liveDirectionDraft = ""
                         }
                     },
@@ -748,14 +906,34 @@ internal fun LiveAgentActivityPanel(context: Context) {
                 Surface(
                     shape = RoundedCornerShape(12.dp),
                     color = colors.tertiaryContainer,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("live_agent_confirmation_banner")
                 ) {
-                    Text(
-                        text = "Confirmation required: ${cuState.confirmationPrompt}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = colors.onTertiaryContainer,
-                        modifier = Modifier.padding(10.dp)
-                    )
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 10.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "Confirmation required: ${cuState.confirmationPrompt}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.onTertiaryContainer,
+                            modifier = Modifier.weight(1f)
+                        )
+                        TextButton(
+                            onClick = {
+                                AndroidComputerUseEngine.emergencyStop("Confirmation cancelled by user.")
+                            },
+                            modifier = Modifier
+                                .heightIn(min = 48.dp)
+                                .testTag("live_agent_confirmation_cancel_button")
+                        ) {
+                            Text("Cancel")
+                        }
+                    }
                 }
             }
             if (cuState.recoveryNote.isNotBlank()) {
@@ -897,7 +1075,7 @@ internal fun LiveAgentActivityPanel(context: Context) {
                         "• Recent media recall\n" +
                         "• Pinned notes, reminders & highlights\n" +
                         "• Computer Use task history\n\n" +
-                        "Your API keys, MCP bearer token, security policies, and app settings will NOT be affected."
+                        "Your API keys, MCP bearer token, security policies, app settings, unrelated app files, and external accounts will NOT be affected."
                 )
             },
             confirmButton = {

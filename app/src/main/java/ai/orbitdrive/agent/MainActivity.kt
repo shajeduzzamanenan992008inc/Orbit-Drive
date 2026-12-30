@@ -369,6 +369,9 @@ class MainActivity : ComponentActivity() {
 
                 val pipMuted by McpState.callMuted.collectAsState()
                 val autoRevision by McpState.automationRevision.collectAsState()
+                LaunchedEffect(Unit) {
+                    ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.syncCustomInstructionsFromPrefs(applicationContext)
+                }
                 LaunchedEffect(isInLiveCall, pipMuted, isInPip, autoRevision) {
                     syncPipAutoEnter(isInLiveCall)
                 }
@@ -1294,7 +1297,8 @@ class MainActivity : ComponentActivity() {
         val shortcut = if (event != null) {
             ai.orbitdrive.agent.control.AndroidControlShortcuts.match(
                 event = event,
-                screenControlEnabled = BuildConfig.ENABLE_SCREEN_CONTROL
+                screenControlEnabled = BuildConfig.ENABLE_SCREEN_CONTROL,
+                modalityKeyName = AgentPrefs.getAssistantShortcutKey(this)
             )
         } else {
             null
@@ -1317,6 +1321,12 @@ class MainActivity : ComponentActivity() {
                     val cur = ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.taskState.value.inputModality
                     val next = if (cur.equals("VOICE", ignoreCase = true)) "TEXT" else "VOICE"
                     ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.switchModality(next)
+                    if (McpState.isInLiveCall.value && ::voiceEngine.isInitialized) {
+                        val shouldMute = next == "TEXT"
+                        if (McpState.callMuted.value != shouldMute) {
+                            voiceEngine.toggleCallMute()
+                        }
+                    }
                     android.widget.Toast.makeText(this, "Mode switched to $next", android.widget.Toast.LENGTH_SHORT).show()
                 }
                 ai.orbitdrive.agent.control.AndroidControlShortcut.TOGGLE_SCREEN_SHARE -> {

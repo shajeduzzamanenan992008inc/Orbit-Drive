@@ -1589,6 +1589,17 @@ class VoiceAssistantEngine(
             if (partial.length >= 2) {
                 lastPartialTranscript = partial
                 OrbitDriveSessionManager.transitionTo(OrbitDriveSessionState.RECOGNIZING_SPEECH)
+                val partialIntent = ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.handlePartialSpeech(partial)
+                if (partialIntent is ai.orbitdrive.agent.computeruse.ParsedComputerIntent.Action &&
+                    partialIntent.request.type == ai.orbitdrive.agent.computeruse.ComputerActionType.CANCEL_ACTION
+                ) {
+                    bargeIn()
+                    McpState.recordLocalExchange(partial, "Stopped.", source = "voice")
+                    if (continuousMode.get() && !McpState.callMuted.value) {
+                        scheduleRetry(RETRY_IDLE_BACKOFF_MS)
+                    }
+                    return
+                }
             }
             McpState.setCaption(partial)
         }

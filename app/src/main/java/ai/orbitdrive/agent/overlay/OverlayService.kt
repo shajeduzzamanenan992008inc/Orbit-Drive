@@ -1419,6 +1419,56 @@ class OverlayService : Service() {
                     }
                 }
             }
+            // Render synced non-expired on-screen text annotations on opt-in floating overlay.
+            val activeTextAnnotations = ai.orbitdrive.agent.computeruse.FreehandDrawingState.textAnnotations.value
+            if (activeTextAnnotations.isNotEmpty() && width > 0 && height > 0) {
+                val nowMs = System.currentTimeMillis()
+                val curRotation = context.getSystemService(android.hardware.display.DisplayManager::class.java)
+                    ?.getDisplay(android.view.Display.DEFAULT_DISPLAY)?.rotation ?: android.view.Surface.ROTATION_0
+                val savedTextSize = chipTextPaint.textSize
+                val savedTextColor = chipTextPaint.color
+                val savedBorderColor = chipBorderPaint.color
+                val savedChipBgAlpha = chipBgPaint.alpha
+                val savedBorderAlpha = chipBorderPaint.alpha
+                val savedTextAlpha = chipTextPaint.alpha
+                chipBgPaint.alpha = 236
+                chipBorderPaint.alpha = 220
+                chipTextPaint.alpha = 255
+                for (ann in activeTextAnnotations) {
+                    if (ann.expiresAtMs <= nowMs || ann.text.isBlank()) continue
+                    val (px, py) = ai.orbitdrive.agent.computeruse.FreehandDrawingState.projectPointForRotation(
+                        ann.xNorm, ann.yNorm, ann.displayRotation, curRotation
+                    )
+                    val accent = runCatching { Color.parseColor(ann.colorHex) }.getOrDefault(defaultFreehandColor)
+                    chipBorderPaint.color = accent
+                    chipTextPaint.color = Color.WHITE
+                    chipTextPaint.textSize = TypedValue.applyDimension(
+                        TypedValue.COMPLEX_UNIT_SP,
+                        12f * ann.textScale.coerceIn(0.8f, 1.5f),
+                        resources.displayMetrics
+                    )
+                    val label = ann.text.take(80)
+                    val tw = chipTextPaint.measureText(label)
+                    val fm = chipTextPaint.fontMetrics
+                    val padH = dp(10f)
+                    val padV = dp(6f)
+                    val pillW = tw + padH * 2f
+                    val pillH = (fm.descent - fm.ascent) + padV * 2f
+                    val left = (px * width - pillW * 0.5f).coerceIn(dp(6f), (width - pillW - dp(6f)).coerceAtLeast(dp(6f)))
+                    val top = (py * height - pillH * 0.5f).coerceIn(dp(6f), (height - pillH - dp(6f)).coerceAtLeast(dp(6f)))
+                    rect.set(left, top, left + pillW, top + pillH)
+                    canvas.drawRoundRect(rect, dp(10f), dp(10f), chipBgPaint)
+                    canvas.drawRoundRect(rect, dp(10f), dp(10f), chipBorderPaint)
+                    val ty = rect.centerY() - (fm.descent + fm.ascent) * 0.5f
+                    canvas.drawText(label, left + padH, ty, chipTextPaint)
+                }
+                chipTextPaint.textSize = savedTextSize
+                chipTextPaint.color = savedTextColor
+                chipBorderPaint.color = savedBorderColor
+                chipBgPaint.alpha = savedChipBgAlpha
+                chipBorderPaint.alpha = savedBorderAlpha
+                chipTextPaint.alpha = savedTextAlpha
+            }
             val h = target ?: return
             val a = (expireAlpha * h.alpha.coerceIn(0.25f, 1f)).coerceIn(0f, 1f)
             if (a <= 0.02f) return

@@ -35,6 +35,7 @@ import androidx.compose.material.icons.automirrored.rounded.StopScreenShare
 import androidx.compose.material.icons.rounded.CallEnd
 import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.Keyboard
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.MicOff
 import androidx.compose.material3.Icon
@@ -99,6 +100,7 @@ fun LiveVoiceCallOverlay(
     onInterrupt: () -> Unit,
     onToggleMute: () -> Unit,
     onToggleScreenShare: (() -> Unit)? = null,
+    onSwitchToText: (() -> Unit)? = null,
     onFloatCall: () -> Unit,
     onEndCall: () -> Unit
 ) {
@@ -213,6 +215,16 @@ fun LiveVoiceCallOverlay(
                             color = Color.White
                         )
                         LiveTimer(callStartedAtMs)
+                        val streamState by ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.taskState.collectAsState()
+                        if (streamState.screenStreamState.startsWith("STREAMING")) {
+                            Text(
+                                text = "Screen ${streamState.screenStreamFrames}f",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontSize = 10.sp,
+                                color = Color(0xFF34D399),
+                                modifier = Modifier.testTag("live_call_screen_stream_badge")
+                            )
+                        }
                     }
                 }
 
@@ -472,6 +484,38 @@ fun LiveVoiceCallOverlay(
                             }
                             Text(
                                 text = if (sharingActive) "Stop Share" else "Share",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontSize = 10.5.sp,
+                                color = Color.White.copy(alpha = 0.80f)
+                            )
+                        }
+                    }
+
+                    if (onSwitchToText != null) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Surface(
+                                shape = CircleShape,
+                                color = Color.White.copy(alpha = 0.12f),
+                                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
+                                modifier = Modifier
+                                    .size(56.dp)
+                                    .testTag("live_call_switch_to_text_button")
+                                    .pressBounce {
+                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        onSwitchToText()
+                                    }
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Keyboard,
+                                        contentDescription = "Switch to text chat",
+                                        tint = Color.White,
+                                        modifier = Modifier.size(22.dp)
+                                    )
+                                }
+                            }
+                            Text(
+                                text = "Text",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontSize = 10.5.sp,
                                 color = Color.White.copy(alpha = 0.80f)

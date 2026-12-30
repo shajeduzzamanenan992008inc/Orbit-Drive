@@ -500,6 +500,7 @@ class OrbitDriveLiveAudioEngine(
     private val muted = AtomicBoolean(false)
     private val userClosed = AtomicBoolean(false)
     private val sessionSeq = AtomicLong(0L)
+    private val usageSessionStartedMs = AtomicLong(0L)
     private val reconnectAttempts = AtomicInteger(0)
 
     @Volatile private var ws: LightweightTlsWebSocket? = null
@@ -1085,6 +1086,7 @@ class OrbitDriveLiveAudioEngine(
         if (running.get()) {
             stopSession()
         }
+        usageSessionStartedMs.set(System.currentTimeMillis())
 
         val freshScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
         sessionScope = freshScope
@@ -2278,6 +2280,11 @@ class OrbitDriveLiveAudioEngine(
         liveMarkerFilter.reset()
         ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.onSessionTerminated("Live voice session ended.")
         running.set(false)
+        val startedMs = usageSessionStartedMs.getAndSet(0L)
+        if (startedMs > 0L) {
+            val elapsedSec = ((System.currentTimeMillis() - startedMs) / 1000L).coerceAtLeast(1L)
+            ai.orbitdrive.agent.core.SkydiveUsageTracker.recordListeningSeconds(appContext, elapsedSec)
+        }
         muted.set(false)
         sessionSeq.incrementAndGet()
         if (resetCallbacks) onFallbackRequired = null

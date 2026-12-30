@@ -162,6 +162,13 @@ object AndroidComputerUseEngine {
         )
     }
 
+    fun syncCustomInstructionsFromPrefs(context: Context, overwrite: Boolean = false) {
+        val prefRules = ai.orbitdrive.agent.core.AgentPrefs.getCustomInstructions(context)
+        if (prefRules.isNotBlank() && (overwrite || _taskState.value.customInstructions.isBlank())) {
+            setCustomInstructions(prefRules)
+        }
+    }
+
     /**
      * Returns the matched user-configured blocked keyword if [combinedText] violates an additive
      * custom boundary rule, or null if permitted.
@@ -412,21 +419,27 @@ object AndroidComputerUseEngine {
         lastObservation = null
         pendingRedirect.set(null)
         SafetyFloorAndTaintGuard.invalidateAllBoundTokens()
+        val prev = _taskState.value
         _taskState.value = ComputerUseTaskState(
             taskId = taskId,
             sessionId = sid,
             goal = goal.trim(),
             state = ComputerUseState.OBSERVING,
             inputModality = if (modality.equals("VOICE", ignoreCase = true)) "VOICE" else "TEXT",
-            liveAudioActive = _taskState.value.liveAudioActive,
+            liveAudioActive = prev.liveAudioActive,
             reasoningSummary = "Starting Android task observation.",
             stepNumber = 0,
             maxSteps = maxSteps,
             activeMultiAppPlan = plan,
             executionProfile = profile,
+            interactionSpeed = prev.interactionSpeed,
             overlaySettings = _overlaySettings.value,
-            customInstructions = _taskState.value.customInstructions,
-            blockedKeywords = _taskState.value.blockedKeywords,
+            customInstructions = prev.customInstructions,
+            blockedKeywords = prev.blockedKeywords,
+            screenStreamState = prev.screenStreamState,
+            screenStreamFrames = prev.screenStreamFrames,
+            screenStreamResolution = prev.screenStreamResolution,
+            screenStreamRotation = prev.screenStreamRotation,
             startedAtMs = nowMs,
             updatedAtMs = nowMs
         )
@@ -1067,6 +1080,8 @@ object AndroidComputerUseEngine {
         if (!cur.isRunning) return
         cancelEpoch.incrementAndGet()
         pendingRedirect.set(null)
+        SafetyFloorAndTaintGuard.notifyExternalHumanTouch()
+        SafetyFloorAndTaintGuard.invalidateAllBoundTokens()
         ExecutionControlGate.pauseByUserTakeover(reason = "user_interaction:$reason")
         OverlayAnnotationBridge.clear()
         _taskState.value = cur.copy(
@@ -1083,6 +1098,7 @@ object AndroidComputerUseEngine {
         resume(userConfirmed = userConfirmed, freshObservation = freshObservation)
 
     fun clearTaskHistory() {
+        val prev = _taskState.value
         lastObservation = null
         pendingRedirect.set(null)
         SafetyFloorAndTaintGuard.invalidateAllBoundTokens()
@@ -1090,12 +1106,17 @@ object AndroidComputerUseEngine {
         OverlayAnnotationBridge.clear()
         _taskState.value = ComputerUseTaskState(
             sessionId = activeSessionId,
-            executionProfile = _taskState.value.executionProfile,
+            executionProfile = prev.executionProfile,
+            interactionSpeed = prev.interactionSpeed,
             overlaySettings = _overlaySettings.value,
-            customInstructions = _taskState.value.customInstructions,
-            blockedKeywords = _taskState.value.blockedKeywords,
-            liveAudioActive = _taskState.value.liveAudioActive,
-            inputModality = _taskState.value.inputModality
+            customInstructions = prev.customInstructions,
+            blockedKeywords = prev.blockedKeywords,
+            liveAudioActive = prev.liveAudioActive,
+            inputModality = prev.inputModality,
+            screenStreamState = prev.screenStreamState,
+            screenStreamFrames = prev.screenStreamFrames,
+            screenStreamResolution = prev.screenStreamResolution,
+            screenStreamRotation = prev.screenStreamRotation
         )
     }
 

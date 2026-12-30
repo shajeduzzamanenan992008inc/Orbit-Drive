@@ -46,6 +46,22 @@ object AndroidControlShortcuts {
         lastEscapePressMs.set(0L)
     }
 
+    val SUPPORTED_MODALITY_KEYS = listOf("V", "A", "K", "SPACE")
+
+    fun modalityKeyCode(keyName: String): Int = when (keyName.trim().uppercase()) {
+        "A" -> KeyEvent.KEYCODE_A
+        "K" -> KeyEvent.KEYCODE_K
+        "SPACE" -> KeyEvent.KEYCODE_SPACE
+        else -> KeyEvent.KEYCODE_V
+    }
+
+    fun chordLabelFor(shortcut: AndroidControlShortcut, modalityKeyName: String): String =
+        if (shortcut == AndroidControlShortcut.TOGGLE_VOICE_TEXT_MODALITY) {
+            "Ctrl+Shift+${modalityKeyName.trim().uppercase().ifBlank { "V" }}"
+        } else {
+            shortcut.chordLabel
+        }
+
     fun match(
         action: Int,
         keyCode: Int,
@@ -53,29 +69,32 @@ object AndroidControlShortcuts {
         isShiftPressed: Boolean,
         isAltPressed: Boolean = false,
         repeatCount: Int = 0,
-        screenControlEnabled: Boolean = false
+        screenControlEnabled: Boolean = false,
+        modalityKeyName: String = "V"
     ): AndroidControlShortcut? {
         if (action != KeyEvent.ACTION_DOWN || repeatCount > 0) return null
         if (!isCtrlPressed || !isShiftPressed || isAltPressed) return null
 
+        val targetModalityCode = modalityKeyCode(modalityKeyName)
         return when (keyCode) {
             KeyEvent.KEYCODE_X -> AndroidControlShortcut.EMERGENCY_STOP
             KeyEvent.KEYCODE_P -> AndroidControlShortcut.PAUSE
             KeyEvent.KEYCODE_M -> AndroidControlShortcut.TOGGLE_MUTE
-            KeyEvent.KEYCODE_V -> AndroidControlShortcut.TOGGLE_VOICE_TEXT_MODALITY
+            targetModalityCode -> AndroidControlShortcut.TOGGLE_VOICE_TEXT_MODALITY
             KeyEvent.KEYCODE_S -> if (screenControlEnabled) AndroidControlShortcut.TOGGLE_SCREEN_SHARE else null
             KeyEvent.KEYCODE_O -> if (screenControlEnabled) AndroidControlShortcut.TOGGLE_OVERLAY_ANNOTATIONS else null
             else -> null
         }
     }
 
-    fun match(event: KeyEvent, screenControlEnabled: Boolean): AndroidControlShortcut? = match(
+    fun match(event: KeyEvent, screenControlEnabled: Boolean, modalityKeyName: String = "V"): AndroidControlShortcut? = match(
         action = event.action,
         keyCode = event.keyCode,
         isCtrlPressed = event.isCtrlPressed,
         isShiftPressed = event.isShiftPressed,
         isAltPressed = event.isAltPressed,
         repeatCount = event.repeatCount,
-        screenControlEnabled = screenControlEnabled
+        screenControlEnabled = screenControlEnabled,
+        modalityKeyName = modalityKeyName
     )
 }

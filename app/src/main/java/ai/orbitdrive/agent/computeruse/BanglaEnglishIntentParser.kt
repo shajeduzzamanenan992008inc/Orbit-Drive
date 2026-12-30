@@ -162,26 +162,67 @@ object BanglaEnglishIntentParser {
             return ParsedComputerIntent.SelectOrdinal(ord, text)
         }
 
-        // Scroll commands (Bangla + English)
-        if ((low.contains("নিচে") && (low.contains("scroll") || low.contains("নামাও") || low.contains("স্ক্রল"))) ||
-            low.contains("scroll down")
-        ) {
+        // Scroll / swipe commands (Bangla + English, all 4 directions)
+        val swipeDir = when {
+            (low.contains("নিচে") && (low.contains("scroll") || low.contains("নামাও") || low.contains("স্ক্রল") || low.contains("সোয়াইপ"))) ||
+                low.contains("scroll down") || low.contains("swipe down") -> "down"
+            (low.contains("উপরে") && (low.contains("scroll") || low.contains("তোলো") || low.contains("স্ক্রল") || low.contains("সোয়াইপ"))) ||
+                low.contains("scroll up") || low.contains("swipe up") -> "up"
+            (low.contains("বামে") && (low.contains("scroll") || low.contains("স্ক্রল") || low.contains("সোয়াইপ") || low.contains("swipe"))) ||
+                low.contains("scroll left") || low.contains("swipe left") -> "left"
+            (low.contains("ডানে") && (low.contains("scroll") || low.contains("স্ক্রল") || low.contains("সোয়াইপ") || low.contains("swipe"))) ||
+                low.contains("scroll right") || low.contains("swipe right") -> "right"
+            else -> null
+        }
+        if (swipeDir != null) {
+            val isSwipe = low.contains("swipe") || low.contains("সোয়াইপ")
             return ParsedComputerIntent.Action(
                 ComputerActionRequest(
-                    type = ComputerActionType.SCROLL,
-                    direction = "down",
-                    humanExplanation = "Scroll down on the current screen."
+                    type = if (isSwipe) ComputerActionType.SWIPE else ComputerActionType.SCROLL,
+                    direction = swipeDir,
+                    humanExplanation = "${if (isSwipe) "Swipe" else "Scroll"} $swipeDir on the current screen."
                 )
             )
         }
-        if ((low.contains("উপরে") && (low.contains("scroll") || low.contains("তোলো") || low.contains("স্ক্রল"))) ||
-            low.contains("scroll up")
+
+        // Screenshot intent
+        if (low.contains("take screenshot") || low == "screenshot" || low.contains("স্ক্রিনশট")) {
+            return ParsedComputerIntent.Action(
+                ComputerActionRequest(
+                    type = ComputerActionType.CAPTURE_SCREEN,
+                    humanExplanation = "Capture a screenshot of the current screen."
+                )
+            )
+        }
+
+        // Phone mode / quick settings shortcuts (English + Bangla)
+        val modeSettingKey = when {
+            low.contains("wifi") || low.contains("wi-fi") || low.contains("ওয়াইফাই") -> "wifi"
+            low.contains("bluetooth") || low.contains("ব্লুটুথ") -> "bluetooth"
+            low.contains("hotspot") || low.contains("হটস্পট") -> "hotspot"
+            low.contains("airplane") || low.contains("flight mode") || low.contains("ফ্লাইট মোড") || low.contains("এয়ারপ্লেন মোড") -> "airplane"
+            low.contains("mobile data") || low.contains("মোবাইল ডেটা") -> "internet"
+            low.contains("battery saver") || low.contains("ব্যাটারি সেভার") -> "battery saver"
+            low.contains("dark mode") || low.contains("ডার্ক মোড") -> "display"
+            low.contains("dnd") || low.contains("do not disturb") -> "dnd"
+            low.contains("nfc") -> "nfc"
+            low.contains("vpn") -> "vpn"
+            low.contains("location") || low.contains("gps") -> "location"
+            else -> null
+        }
+        if (modeSettingKey != null && (
+                low.contains("open") || low.contains("turn on") || low.contains("turn off") ||
+                    low.contains("enable") || low.contains("disable") || low.contains("toggle") ||
+                    low.contains("খোলো") || low.contains("চালু") || low.contains("বন্ধ") ||
+                    low == modeSettingKey || low == "wi-fi"
+                )
         ) {
             return ParsedComputerIntent.Action(
                 ComputerActionRequest(
-                    type = ComputerActionType.SCROLL,
-                    direction = "up",
-                    humanExplanation = "Scroll up on the current screen."
+                    type = ComputerActionType.OPEN_SETTING,
+                    settingKey = modeSettingKey,
+                    appName = "Settings",
+                    humanExplanation = "Open $modeSettingKey controls."
                 )
             )
         }

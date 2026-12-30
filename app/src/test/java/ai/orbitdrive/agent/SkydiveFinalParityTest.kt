@@ -3,16 +3,22 @@ package ai.orbitdrive.agent
 import ai.orbitdrive.agent.brain.AiResponseSpeed
 import ai.orbitdrive.agent.brain.ModelSpeedResolver
 import ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine
+import ai.orbitdrive.agent.computeruse.BanglaEnglishIntentParser
 import ai.orbitdrive.agent.computeruse.ComputerActionRequest
 import ai.orbitdrive.agent.computeruse.ComputerActionType
 import ai.orbitdrive.agent.computeruse.ComputerUseSessionStore
 import ai.orbitdrive.agent.computeruse.ComputerUseState
+import ai.orbitdrive.agent.computeruse.ParsedComputerIntent
 import ai.orbitdrive.agent.computeruse.DrawPoint
 import ai.orbitdrive.agent.computeruse.DrawStroke
 import ai.orbitdrive.agent.computeruse.FreehandDrawingState
+import ai.orbitdrive.agent.computeruse.InteractionSpeed
+import ai.orbitdrive.agent.computeruse.InteractionSpeedConfig
 import ai.orbitdrive.agent.computeruse.OverlayVisualSettings
+import ai.orbitdrive.agent.computeruse.TextAnnotation
 import ai.orbitdrive.agent.control.AndroidControlShortcuts
 import ai.orbitdrive.agent.control.ExecutionControlGate
+import ai.orbitdrive.agent.security.SafetyFloorAndTaintGuard
 import ai.orbitdrive.agent.core.AgentPrefs
 import ai.orbitdrive.agent.core.BrainProviderType
 import ai.orbitdrive.agent.core.ExplicitVaultStore
@@ -406,5 +412,295 @@ class SkydiveFinalParityTest {
         assertTrue(AndroidControlShortcuts.registerEscapePress(nowMs = 2_400L))
         // Immediately following 3rd press starts a fresh window (must NOT double-fire)
         assertFalse(AndroidControlShortcuts.registerEscapePress(nowMs = 2_500L))
+    }
+
+    @Test
+    fun textAnnotationsSupportSanitizationUndoRedoExpiryAndClearAll() {
+        val permanent = TextAnnotation(
+            id = "t1",
+            text = "Tap\nhere\rnow",
+            xNorm = -0.5f,
+            yNorm = 1.4f,
+            colorHex = "not-a-color",
+            textScale = 3.0f,
+            createdAtMs = 1_000L
+        )
+        val expiring = TextAnnotation(
+            id = "t_ai",
+            text = "AI hint",
+            xNorm = 0.5f,
+            yNorm = 0.5f,
+            colorHex = "#34d399",
+            isAiGenerated = true,
+            createdAtMs = 1_000L,
+            expiresAtMs = 5_000L
+        )
+        val stroke = DrawStroke(
+            id = "s_mix",
+            points = listOf(DrawPoint(0.2f, 0.2f), DrawPoint(0.4f, 0.4f))
+        )
+
+        assertFalse(FreehandDrawingState.addTextAnnotation(TextAnnotation(text = "   \n  ", xNorm = 0.5f, yNorm = 0.5f)))
+        assertTrue(FreehandDrawingState.addTextAnnotation(permanent))
+        assertTrue(FreehandDrawingState.addStroke(stroke))
+        assertTrue(FreehandDrawingState.addTextAnnotation(expiring))
+
+        val saved = FreehandDrawingState.textAnnotations.value.first()
+        assertEquals("Tap here now", saved.text)
+        assertEquals(0.03f, saved.xNorm, 0.001f)
+        assertEquals(0.96f, saved.yNorm, 0.001f)
+        assertEquals("#70EEFF", saved.colorHex)
+        assertEquals(1.5f, saved.textScale, 0.001f)
+        assertEquals(2, FreehandDrawingState.textAnnotations.value.size)
+        assertEquals(1, FreehandDrawingState.strokes.value.size)
+
+        // Undo/Redo spans both strokes and text annotations
+        assertTrue(FreehandDrawingState.undo())
+        assertEquals(1, FreehandDrawingState.textAnnotations.value.size)
+        assertTrue(FreehandDrawingState.redo())
+        assertEquals(2, FreehandDrawingState.textAnnotations.value.size)
+
+        // Expiry removes only stale AI annotation
+        assertEquals(1, FreehandDrawingState.pruneExpired(nowMs = 6_000L))
+        assertEquals(listOf("t1"), FreehandDrawingState.textAnnotations.value.map { it.id })
+
+        // Clear all clears both and is undoable
+        FreehandDrawingState.clearAll()
+        assertTrue(FreehandDrawingState.strokes.value.isEmpty())
+        assertTrue(FreehandDrawingState.textAnnotations.value.isEmpty())
+        assertTrue(FreehandDrawingState.undo())
+        assertEquals(1, FreehandDrawingState.strokes.value.size)
+        assertEquals(1, FreehandDrawingState.textAnnotations.value.size)
+    }
+
+    @Test
+    fun startTaskAndClearHistoryPreserveInteractionSpeedAndScreenStreamStatus() {
+        val customSpeed = InteractionSpeedConfig(
+            mode = InteractionSpeed.CUSTOM,
+            customDurationScale = 1.6f,
+            customSettleMs = 640L
+        )
+        AndroidComputerUseEngine.setInteractionSpeed(customSpeed)
+        AndroidComputerUseEngine.updateScreenStreamStatus(
+            state = "STREAMING_ACTIVE",
+            frames = 42L,
+            resolution = "720x1280",
+            rotation = 1
+        )
+
+        AndroidComputerUseEngine.startTask("Open calculator")
+        var state = AndroidComputerUseEngine.taskState.value
+        assertEquals(InteractionSpeed.CUSTOM, state.interactionSpeed.mode)
+        assertEquals(1.6f, state.interactionSpeed.customDurationScale, 0.001f)
+        assertEquals(640L, state.interactionSpeed.customSettleMs)
+        assertEquals("STREAMING_ACTIVE", state.screenStreamState)
+        assertEquals(42L, state.screenStreamFrames)
+        assertEquals("720x1280", state.screenStreamResolution)
+        assertEquals(1, state.screenStreamRotation)
+
+        AndroidComputerUseEngine.clearTaskHistory()
+        state = AndroidComputerUseEngine.taskState.value
+        assertEquals(InteractionSpeed.CUSTOM, state.interactionSpeed.mode)
+        assertEquals(640L, state.interactionSpeed.customSettleMs)
+        assertEquals("STREAMING_ACTIVE", state.screenStreamState)
+        assertEquals(42L, state.screenStreamFrames)
+    }
+
+    @Test
+    fun userInteractionDetectedYieldsHumanPriorityAndInvalidatesBoundTokens() {
+        SafetyFloorAndTaintGuard.clearAllTokensForTest()
+        SafetyFloorAndTaintGuard.resetYieldFlag()
+        ExecutionControlGate.resetForTest()
+
+        val token = SafetyFloorAndTaintGuard.mintBoundApprovalToken(
+            actionKey = "tap_send",
+            packageName = "com.example.chat",
+            fingerprintFnv1a = 12345L
+        )
+        assertEquals(1, SafetyFloorAndTaintGuard.activeBoundTokenCount())
+
+        AndroidComputerUseEngine.startTask("Send draft")
+        // Mint again after startTask (since startTask clears stale tokens)
+        val activeToken = SafetyFloorAndTaintGuard.mintBoundApprovalToken(
+            actionKey = "tap_send",
+            packageName = "com.example.chat",
+            fingerprintFnv1a = 12345L
+        )
+        assertTrue(activeToken.isNotBlank() && token != activeToken)
+        assertEquals(1, SafetyFloorAndTaintGuard.activeBoundTokenCount())
+
+        AndroidComputerUseEngine.onUserInteractionDetected("Real human touch")
+        assertTrue(SafetyFloorAndTaintGuard.hasHumanYielded())
+        assertEquals(0, SafetyFloorAndTaintGuard.activeBoundTokenCount())
+        assertTrue(ExecutionControlGate.timeline.value.userPaused)
+        SafetyFloorAndTaintGuard.resetYieldFlag()
+        ExecutionControlGate.resetForTest()
+    }
+
+    @Test
+    fun syncCustomInstructionsFromPrefsRespectsOverwriteFlag() {
+        val ctx = RuntimeEnvironment.getApplication()
+        AgentPrefs.setCustomInstructions(ctx, "Block: delete, uninstall")
+        AndroidComputerUseEngine.setCustomInstructions("")
+
+        AndroidComputerUseEngine.syncCustomInstructionsFromPrefs(ctx, overwrite = false)
+        assertEquals("Block: delete, uninstall", AndroidComputerUseEngine.taskState.value.customInstructions)
+        assertTrue(AndroidComputerUseEngine.taskState.value.blockedKeywords.contains("delete"))
+
+        // Non-overwrite keeps existing live rules
+        AndroidComputerUseEngine.setCustomInstructions("Avoid: reset")
+        AndroidComputerUseEngine.syncCustomInstructionsFromPrefs(ctx, overwrite = false)
+        assertEquals("Avoid: reset", AndroidComputerUseEngine.taskState.value.customInstructions)
+
+        // Overwrite replaces from preferences
+        AndroidComputerUseEngine.syncCustomInstructionsFromPrefs(ctx, overwrite = true)
+        assertEquals("Block: delete, uninstall", AndroidComputerUseEngine.taskState.value.customInstructions)
+    }
+
+    @Test
+    fun banglaEnglishParserSupportsSwipeScreenshotAndPhoneModes() {
+        val swipeLeft = BanglaEnglishIntentParser.parse("swipe left")
+        assertTrue(swipeLeft is ParsedComputerIntent.Action)
+        assertEquals(ComputerActionType.SWIPE, (swipeLeft as ParsedComputerIntent.Action).request.type)
+        assertEquals("left", swipeLeft.request.direction)
+
+        val bnSwipeRight = BanglaEnglishIntentParser.parse("ডানে সোয়াইপ করো")
+        assertTrue(bnSwipeRight is ParsedComputerIntent.Action)
+        assertEquals(ComputerActionType.SWIPE, (bnSwipeRight as ParsedComputerIntent.Action).request.type)
+        assertEquals("right", bnSwipeRight.request.direction)
+
+        val screenshot = BanglaEnglishIntentParser.parse("স্ক্রিনশট নাও")
+        assertTrue(screenshot is ParsedComputerIntent.Action)
+        assertEquals(ComputerActionType.CAPTURE_SCREEN, (screenshot as ParsedComputerIntent.Action).request.type)
+
+        val wifi = BanglaEnglishIntentParser.parse("ওয়াইফাই চালু করো")
+        assertTrue(wifi is ParsedComputerIntent.Action)
+        assertEquals(ComputerActionType.OPEN_SETTING, (wifi as ParsedComputerIntent.Action).request.type)
+        assertEquals("wifi", wifi.request.settingKey)
+
+        val airplane = BanglaEnglishIntentParser.parse("turn on airplane mode")
+        assertTrue(airplane is ParsedComputerIntent.Action)
+        assertEquals(ComputerActionType.OPEN_SETTING, (airplane as ParsedComputerIntent.Action).request.type)
+        assertEquals("airplane", airplane.request.settingKey)
+
+        val hotspot = BanglaEnglishIntentParser.parse("open hotspot")
+        assertTrue(hotspot is ParsedComputerIntent.Action)
+        assertEquals(ComputerActionType.OPEN_SETTING, (hotspot as ParsedComputerIntent.Action).request.type)
+        assertEquals("hotspot", hotspot.request.settingKey)
+    }
+
+    @Test
+    fun liveToolsDispatcherDeclaresAllRequestedPhoneControlTools() {
+        val ctx = RuntimeEnvironment.getApplication()
+        val db = OrbitDriveBrainMemoryDb(ctx)
+        val backend = ai.orbitdrive.agent.agent.PhoneAgentBackend(ctx)
+        val dispatcher = ai.orbitdrive.agent.voice.OrbitDriveLiveToolsDispatcher(
+            context = ctx,
+            memoryDb = db,
+            backend = backend
+        )
+        val declaredNames = dispatcher.buildFunctionDeclarations()
+            .mapNotNull { (it as? kotlinx.serialization.json.JsonObject)?.get("name") }
+            .mapNotNull { (it as? kotlinx.serialization.json.JsonPrimitive)?.content }
+            .toSet()
+
+        val required = setOf(
+            "scroll", "swipe", "pinch_zoom", "capture_photo", "switch_camera",
+            "screen_record", "set_volume", "global_action", "call_contact_request",
+            "set_flashlight", "set_dnd", "set_auto_rotate", "set_screen_timeout",
+            "open_settings_page"
+        )
+        assertTrue("Missing tools: ${required - declaredNames}", declaredNames.containsAll(required))
+        val backendToolNames = backend.listTools().map { it.name }.toSet()
+        assertTrue(backendToolNames.contains("switch_camera"))
+        assertTrue(backendToolNames.contains("screen_record"))
+    }
+
+    @Test
+    fun freehandIndividualDeletionAndSelectiveClearSupportUndo() {
+        val s1 = DrawStroke(id = "s_a", points = listOf(DrawPoint(0.1f, 0.1f), DrawPoint(0.3f, 0.3f)))
+        val s2 = DrawStroke(id = "s_b", points = listOf(DrawPoint(0.2f, 0.2f), DrawPoint(0.4f, 0.4f)))
+        val n1 = TextAnnotation(id = "n_a", text = "First", xNorm = 0.2f, yNorm = 0.2f)
+        val n2 = TextAnnotation(id = "n_b", text = "Second", xNorm = 0.6f, yNorm = 0.6f)
+
+        assertTrue(FreehandDrawingState.addStroke(s1))
+        assertTrue(FreehandDrawingState.addStroke(s2))
+        assertTrue(FreehandDrawingState.addTextAnnotation(n1))
+        assertTrue(FreehandDrawingState.addTextAnnotation(n2))
+
+        assertTrue(FreehandDrawingState.removeStroke("s_a"))
+        assertEquals(listOf("s_b"), FreehandDrawingState.strokes.value.map { it.id })
+        assertTrue(FreehandDrawingState.removeTextAnnotation("n_a"))
+        assertEquals(listOf("n_b"), FreehandDrawingState.textAnnotations.value.map { it.id })
+
+        // Undo restores n_a without losing s_b
+        assertTrue(FreehandDrawingState.undo())
+        assertEquals(listOf("n_a", "n_b"), FreehandDrawingState.textAnnotations.value.map { it.id })
+
+        // Selective clear removes only notes while keeping drawings
+        assertEquals(2, FreehandDrawingState.clearTextAnnotationsOnly())
+        assertTrue(FreehandDrawingState.textAnnotations.value.isEmpty())
+        assertEquals(1, FreehandDrawingState.strokes.value.size)
+
+        // Selective clear removes only drawings
+        assertEquals(1, FreehandDrawingState.clearDrawingsOnly())
+        assertTrue(FreehandDrawingState.strokes.value.isEmpty())
+
+        // Undo restores drawings cleanly
+        assertTrue(FreehandDrawingState.undo())
+        assertEquals(1, FreehandDrawingState.strokes.value.size)
+
+        // Clear pointer does not throw on headless JVM
+        FreehandDrawingState.clearPointer()
+    }
+
+    @Test
+    fun skydiveUsageTrackerPausesAtThresholdAndPreservesDraft() {
+        val ctx = RuntimeEnvironment.getApplication()
+        ai.orbitdrive.agent.core.SkydiveUsageTracker.resetDailyCounters(ctx)
+        ai.orbitdrive.agent.core.SkydiveUsageTracker.setThresholdMinutes(ctx, 15)
+
+        val pausedBefore = ai.orbitdrive.agent.core.SkydiveUsageTracker.recordListeningSeconds(
+            ctx, seconds = 600L, inBackground = true, currentDraft = "Open Settings"
+        )
+        assertFalse(pausedBefore)
+        assertEquals(600L, ai.orbitdrive.agent.core.SkydiveUsageTracker.state.value.backgroundSecondsToday)
+
+        val pausedAt = ai.orbitdrive.agent.core.SkydiveUsageTracker.recordListeningSeconds(
+            ctx, seconds = 360L, inBackground = false, currentDraft = "Send report draft"
+        )
+        assertTrue(pausedAt)
+        assertEquals("Send report draft", ai.orbitdrive.agent.core.SkydiveUsageTracker.state.value.preservedDraft)
+
+        val restored = ai.orbitdrive.agent.core.SkydiveUsageTracker.continueAfterThreshold(ctx)
+        assertEquals("Send report draft", restored)
+        assertFalse(ai.orbitdrive.agent.core.SkydiveUsageTracker.state.value.pausedForThreshold)
+    }
+
+    @Test
+    fun configurableAssistantShortcutKeyPersistsAndMatches() {
+        val ctx = RuntimeEnvironment.getApplication()
+        AgentPrefs.setAssistantShortcutKey(ctx, "k")
+        assertEquals("K", AgentPrefs.getAssistantShortcutKey(ctx))
+
+        // Invalid key safely falls back to V
+        AgentPrefs.setAssistantShortcutKey(ctx, "INVALID")
+        assertEquals("V", AgentPrefs.getAssistantShortcutKey(ctx))
+
+        val matchedA = AndroidControlShortcuts.match(
+            action = android.view.KeyEvent.ACTION_DOWN,
+            keyCode = android.view.KeyEvent.KEYCODE_A,
+            isCtrlPressed = true,
+            isShiftPressed = true,
+            modalityKeyName = "A"
+        )
+        assertEquals(ai.orbitdrive.agent.control.AndroidControlShortcut.TOGGLE_VOICE_TEXT_MODALITY, matchedA)
+        assertEquals(
+            "Ctrl+Shift+A",
+            AndroidControlShortcuts.chordLabelFor(
+                ai.orbitdrive.agent.control.AndroidControlShortcut.TOGGLE_VOICE_TEXT_MODALITY,
+                "A"
+            )
+        )
     }
 }

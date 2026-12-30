@@ -1912,6 +1912,9 @@ fun ConnectedHomeScreen(
                                 if (tab != HomeTab.VOICE && activeTab == HomeTab.VOICE) {
                                     onLeaveVoiceTab()
                                 }
+                                ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.switchModality(
+                                    if (tab == HomeTab.VOICE) "VOICE" else "TEXT"
+                                )
                                 activeTabName = tab.name
                             }
                         ) {
@@ -2696,6 +2699,7 @@ fun ConnectedHomeScreen(
                             onValueChange = {
                                 customInstructionsInput = it
                                 AgentPrefs.setCustomInstructions(context, it)
+                                ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.setCustomInstructions(it)
                             },
                             label = { Text("Custom instructions") },
                             placeholder = { Text("e.g. Reply in Hinglish, keep answers short, be friendly") },
@@ -4568,6 +4572,11 @@ fun ConnectedHomeScreen(
             onInterrupt = onInterruptLiveCall,
             onToggleMute = onToggleCallMute,
             onToggleScreenShare = onToggleScreenShare,
+            onSwitchToText = {
+                ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.switchModality("TEXT")
+                activeTabName = HomeTab.CHAT.name
+                onEndLiveCall()
+            },
             onFloatCall = onFloatCall,
             onEndCall = onEndLiveCall
         )

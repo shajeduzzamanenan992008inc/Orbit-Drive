@@ -856,5 +856,18 @@ PARALLEL DUAL-BRAIN PROTOCOL (WORK ALONGSIDE GEMINI API KEY, NEVER COLLIDE):
         return sb.toString()
     }
 
+    private const val KEY_ASSISTANT_SHORTCUT = "assistant_shortcut_key"
+
+    fun getAssistantShortcutKey(context: Context): String {
+        val raw = prefs(context).getString(KEY_ASSISTANT_SHORTCUT, "V").orEmpty().uppercase()
+        return if (raw in setOf("V", "A", "K", "SPACE")) raw else "V"
+    }
+
+    fun setAssistantShortcutKey(context: Context, key: String) {
+        val safe = key.trim().uppercase()
+        val chosen = if (safe in setOf("V", "A", "K", "SPACE")) safe else "V"
+        prefs(context).edit().putString(KEY_ASSISTANT_SHORTCUT, chosen).apply()
+    }
+
     private val HEX_CHARS = "0123456789abcdef".toCharArray()
 }

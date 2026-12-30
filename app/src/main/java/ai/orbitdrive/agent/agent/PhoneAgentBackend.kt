@@ -877,10 +877,28 @@ class PhoneAgentBackend(internal val context: Context) : McpBackend {
         ),
         tool(
             "capture_photo",
-            "Open the Camera app and optionally tap the shutter button automatically (and optionally set the captured photo as wallpaper).",
+            "Open the Camera app (optionally front or back lens) and optionally tap the shutter button automatically (and optionally set the captured photo as wallpaper).",
             schema(
                 required = emptyList(),
-                "set_wallpaper" to prop("boolean", "Also apply the captured photo as wallpaper once saved (default false)")
+                "set_wallpaper" to prop("boolean", "Also apply the captured photo as wallpaper once saved (default false)"),
+                "camera_facing" to prop("string", "Optional lens: front or back"),
+                "auto_shutter" to prop("boolean", "Tap the shutter button automatically when Screen Control is active (default true)")
+            )
+        ),
+        tool(
+            "switch_camera",
+            "Switch between front (selfie) and rear camera inside the open Camera app, or launch Camera facing the requested lens.",
+            schema(
+                required = emptyList(),
+                "facing" to prop("string", "Optional: front, back, or toggle (default toggle)")
+            )
+        ),
+        tool(
+            "screen_record",
+            "Open Android Quick Settings Screen Record control (user confirms Android's recording prompt; never records silently).",
+            schema(
+                required = emptyList(),
+                "action" to prop("string", "start, stop, or toggle (default toggle)")
             )
         ),
         tool(
@@ -1454,6 +1472,8 @@ class PhoneAgentBackend(internal val context: Context) : McpBackend {
         "send_reply" -> handleSendReply(args)
         "show_image" -> handleShowImage(args)
         "capture_photo" -> handleCapturePhoto(args)
+        "switch_camera" -> handleSwitchCamera(args)
+        "screen_record" -> handleScreenRecord(args)
         "set_wallpaper" -> handleSetWallpaper(args)
         "send_email" -> handleSendEmail(args)
         "speak" -> handleSpeak(args)
@@ -4218,8 +4238,11 @@ class PhoneAgentBackend(internal val context: Context) : McpBackend {
     private fun handleCapturePhoto(args: JsonObject): JsonObject {
         requireActMode()
         val setWallpaper = args.optBoolean("set_wallpaper", false)
+        val facing = args.optString("camera_facing").orEmpty().trim().lowercase(Locale.US)
+        val autoShutter = args.optBoolean("auto_shutter", true)
         val beforeLatestUri = if (setWallpaper) MediaAndFileHub.listMediaFiles(context, "image", 1).firstOrNull()?.contentUri else null
         val camIntent = Intent(android.provider.MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA).apply {
+            applyCameraFacingExtras(this, facing)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         var expectedCamera = camIntent.resolveActivity(context.packageManager)?.packageName?.takeUnless { it == "android" }
@@ -4230,6 +4253,7 @@ class PhoneAgentBackend(internal val context: Context) : McpBackend {
             val fallback = context.packageManager.getLaunchIntentForPackage("com.android.camera")
                 ?: context.packageManager.getLaunchIntentForPackage("com.google.android.GoogleCamera")
                 ?: throw ToolError("Could not open the Camera app on this device.", "camera_launch_failed")
+            applyCameraFacingExtras(fallback, facing)
             expectedCamera = fallback.component?.packageName
             OrbitDriveAccessibilityService.markExpectedTransition(expectedCamera, 4500L)
             fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -4240,7 +4264,7 @@ class PhoneAgentBackend(internal val context: Context) : McpBackend {
 
         val svc = OrbitDriveAccessibilityService.instance
         var captured = false
-        if (svc != null && AutomationSettings.isEnabled(context, AutomationFeature.SCREEN_CONTROL)) {
+        if (autoShutter && svc != null && AutomationSettings.isEnabled(context, AutomationFeature.SCREEN_CONTROL)) {
             val epoch = OrbitDriveAccessibilityService.takeoverEpoch()
             val deadline = android.os.SystemClock.elapsedRealtime() + 3000L
             while (android.os.SystemClock.elapsedRealtime() < deadline &&
@@ -4288,6 +4312,122 @@ class PhoneAgentBackend(internal val context: Context) : McpBackend {
             put("shutter_pressed", captured)
             if (saved || !captured) put("captured", saved)
             put("wallpaper_set", wallpaperSet)
+            put("detail", detail)
+        }
+    }
+
+    private fun applyCameraFacingExtras(intent: Intent, facing: String) {
+        when (facing) {
+            "front", "selfie" -> {
+                intent.putExtra("android.intent.extras.CAMERA_FACING", 1)
+                intent.putExtra("android.intent.extras.LENS_FACING_FRONT", 1)
+                intent.putExtra("android.intent.extra.USE_FRONT_CAMERA", true)
+                intent.putExtra("com.google.assistant.extra.USE_FRONT_CAMERA", true)
+            }
+            "back", "rear" -> {
+                intent.putExtra("android.intent.extras.CAMERA_FACING", 0)
+                intent.putExtra("android.intent.extras.LENS_FACING_BACK", 1)
+                intent.putExtra("android.intent.extra.USE_FRONT_CAMERA", false)
+                intent.putExtra("com.google.assistant.extra.USE_FRONT_CAMERA", false)
+            }
+        }
+    }
+
+    private fun handleSwitchCamera(args: JsonObject): JsonObject {
+        requireActMode()
+        val facing = args.optString("facing").orEmpty().trim().lowercase(Locale.US).ifBlank { "toggle" }
+        val svc = OrbitDriveAccessibilityService.instance
+        val screenControlOn = svc != null && AutomationSettings.isEnabled(context, AutomationFeature.SCREEN_CONTROL)
+        val fg = OrbitDriveAccessibilityService.foregroundPackage().lowercase(Locale.US)
+        val inCamera = fg.contains("camera") || fg.contains("snapcam") || fg.contains("opencamera")
+        if (screenControlOn && inCamera) {
+            val candidates = when (facing) {
+                "front", "selfie" -> listOf("front camera", "switch to front", "switch camera", "flip camera", "rotate camera", "selfie")
+                "back", "rear" -> listOf("rear camera", "back camera", "switch to rear", "switch to back", "switch camera", "flip camera", "rotate camera")
+                else -> listOf("switch camera", "flip camera", "rotate camera", "switch to front", "switch to rear", "front camera", "rear camera", "back camera")
+            }
+            for (q in candidates) {
+                val res = svc!!.tapByText(query = q, exact = false, guideOnly = false, expectedEpoch = null)
+                if (res.ok) {
+                    val detail = when (facing) {
+                        "front", "selfie" -> "Switched to the front camera."
+                        "back", "rear" -> "Switched to the back camera."
+                        else -> "Switched the camera lens."
+                    }
+                    McpState.setCaption(detail)
+                    return buildJsonObject {
+                        put("ok", true)
+                        put("method", "ui_switch")
+                        put("facing", facing)
+                        put("detail", detail)
+                    }
+                }
+            }
+        }
+        val camIntent = Intent(android.provider.MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA).apply {
+            applyCameraFacingExtras(this, if (facing == "toggle") "front" else facing)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        val launched = runCatching { context.startActivity(camIntent); true }.getOrDefault(false)
+        if (!launched) {
+            throw ToolError("Could not open the Camera app to switch lenses.", "camera_switch_failed")
+        }
+        val detail = when {
+            facing == "front" || facing == "selfie" -> "Opened the front camera."
+            facing == "back" || facing == "rear" -> "Opened the back camera."
+            !screenControlOn -> "Opened Camera. Turn on Screen Control to flip the active lens directly."
+            else -> "Opened Camera ready to switch lenses."
+        }
+        McpState.setCaption(detail)
+        return buildJsonObject {
+            put("ok", true)
+            put("method", "intent")
+            put("facing", facing)
+            put("detail", detail)
+        }
+    }
+
+    private fun handleScreenRecord(args: JsonObject): JsonObject {
+        requireActMode()
+        val action = args.optString("action").orEmpty().trim().lowercase(Locale.US).ifBlank { "toggle" }
+        val svc = OrbitDriveAccessibilityService.instance
+        val screenControlOn = svc != null && AutomationSettings.isEnabled(context, AutomationFeature.SCREEN_CONTROL)
+        if (!screenControlOn) {
+            val detail = "Pull down Quick Settings and tap Screen record. Turn on Screen Control in a sideload build to open it automatically."
+            McpState.setCaption(detail)
+            return buildJsonObject {
+                put("ok", true)
+                put("action", action)
+                put("opened_quick_settings", false)
+                put("detail", detail)
+            }
+        }
+        val qsOutcome = svc!!.performGlobal("quick_settings", null)
+        if (!qsOutcome.ok) {
+            throw ToolError(qsOutcome.detail, "screen_record_failed")
+        }
+        var tileTapped = false
+        if (action != "stop") {
+            val tileCandidates = listOf("screen record", "screen recorder", "record screen")
+            for (q in tileCandidates) {
+                val res = svc.tapByText(query = q, exact = false, guideOnly = false, expectedEpoch = null)
+                if (res.ok) {
+                    tileTapped = true
+                    break
+                }
+            }
+        }
+        val detail = when {
+            action == "stop" -> "Opened Quick Settings — tap Stop on the Screen record banner to finish recording."
+            tileTapped -> "Opened Android's Screen recorder — tap Start to confirm recording."
+            else -> "Opened Quick Settings — tap Screen record (swipe left/right if it's on page 2)."
+        }
+        McpState.setCaption(detail)
+        return buildJsonObject {
+            put("ok", true)
+            put("action", action)
+            put("opened_quick_settings", true)
+            put("tile_tapped", tileTapped)
             put("detail", detail)
         }
     }

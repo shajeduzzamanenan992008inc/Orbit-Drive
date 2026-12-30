@@ -202,26 +202,31 @@ jobs:
           test -f "$MANIFEST"
           grep -q "ALLOW_DYNAMIC_SO_DOWNLOAD = false" "$BC"
           grep -q "ENABLE_SCREEN_CONTROL = false" "$BC"
-          if grep -Eq "BIND_ACCESSIBILITY_SERVICE|SYSTEM_ALERT_WINDOW|QUERY_ALL_PACKAGES|REQUEST_INSTALL_PACKAGES|MANAGE_EXTERNAL_STORAGE|FOREGROUND_SERVICE_MEDIA_PROJECTION|READ_SMS|RECEIVE_SMS|READ_MEDIA_IMAGES|READ_MEDIA_VIDEO" "$MANIFEST"; then
+          if grep -Eq "BIND_ACCESSIBILITY_SERVICE|BIND_NOTIFICATION_LISTENER_SERVICE|SYSTEM_ALERT_WINDOW|QUERY_ALL_PACKAGES|REQUEST_INSTALL_PACKAGES|MANAGE_EXTERNAL_STORAGE|FOREGROUND_SERVICE_MEDIA_PROJECTION|READ_SMS|RECEIVE_SMS|SEND_SMS|CALL_PHONE|READ_CONTACTS|READ_MEDIA_IMAGES|READ_MEDIA_VIDEO|READ_MEDIA_AUDIO|READ_EXTERNAL_STORAGE|WRITE_EXTERNAL_STORAGE" "$MANIFEST"; then
             echo "::error title=Play-safe manifest violation::Restricted permission or service leaked into default merged manifest."
-            grep -En "BIND_ACCESSIBILITY_SERVICE|SYSTEM_ALERT_WINDOW|QUERY_ALL_PACKAGES|REQUEST_INSTALL_PACKAGES|MANAGE_EXTERNAL_STORAGE|FOREGROUND_SERVICE_MEDIA_PROJECTION|READ_SMS|RECEIVE_SMS|READ_MEDIA_IMAGES|READ_MEDIA_VIDEO" "$MANIFEST"
+            grep -En "BIND_ACCESSIBILITY_SERVICE|BIND_NOTIFICATION_LISTENER_SERVICE|SYSTEM_ALERT_WINDOW|QUERY_ALL_PACKAGES|REQUEST_INSTALL_PACKAGES|MANAGE_EXTERNAL_STORAGE|FOREGROUND_SERVICE_MEDIA_PROJECTION|READ_SMS|RECEIVE_SMS|SEND_SMS|CALL_PHONE|READ_CONTACTS|READ_MEDIA_IMAGES|READ_MEDIA_VIDEO|READ_MEDIA_AUDIO|READ_EXTERNAL_STORAGE|WRITE_EXTERNAL_STORAGE" "$MANIFEST"
             exit 1
           fi
           echo "Play-safe BuildConfig and merged manifest checks passed."
 
-      - name: Verify Debug APK Signature
+      - name: Verify Debug APK Signature & 16KB ELF Alignment
         run: |
           set -euo pipefail
           APKSIGNER="$(find "${ANDROID_SDK_ROOT:-$ANDROID_HOME}/build-tools" -name apksigner | sort -V | tail -n 1)"
           "$APKSIGNER" verify --verbose --print-certs app/build/outputs/apk/debug/app-debug.apk
+          python3 tools/verify_release.py --mode debug --require-elf
 
       - name: Verify Opt-In Screen-Control Instrumentation Compilation
         timeout-minutes: 15
         run: bash tools/gradle-ci-retry.sh :app:compileDebugAndroidTestKotlin -Porbitdrive.enableScreenControl=true --no-daemon --max-workers=2 --console=plain --stacktrace
 
-      - name: Verify Release Java Compilation & R8 Shrinking
+      - name: Verify Release Java Compilation
         timeout-minutes: 15
-        run: bash tools/gradle-ci-retry.sh :app:compileReleaseJavaWithJavac :app:minifyReleaseWithR8 --no-daemon --max-workers=2 --console=plain --stacktrace
+        run: bash tools/gradle-ci-retry.sh :app:compileReleaseJavaWithJavac --no-daemon --max-workers=2 --console=plain --stacktrace
+
+      - name: Verify Release R8 Shrinking
+        timeout-minutes: 15
+        run: bash tools/gradle-ci-retry.sh :app:minifyReleaseWithR8 --no-daemon --max-workers=2 --console=plain --stacktrace
 
       - name: Publish CI Summary (tests, lint, build outputs)
         if: always()

@@ -182,6 +182,7 @@ def verify_lint(variant: str, report: dict, required: bool) -> None:
     counts["watched"] = watched
     require(counts["Error"] == 0 and counts["Fatal"] == 0, f"Lint errors detected: {counts}")
     require(not any(watched.values()), f"Watched lint issues detected: {watched}")
+    counts["variant"] = variant
     counts["status"] = "PASS"
     report["lint"] = counts
 
@@ -332,7 +333,7 @@ def main() -> int:
     parser.add_argument("--sdk", default=None, help="Android SDK path (defaults to ANDROID_SDK_ROOT/ANDROID_HOME)")
     parser.add_argument("--expected-signer-sha256", default=None, help="Expected upload cert SHA-256 (release mode)")
     parser.add_argument("--checksums", default=str(ROOT / "release-checksums.sha256"))
-    parser.add_argument("--require-elf", action="store_true", help="Fail if llvm-readelf is unavailable")
+    parser.add_argument("--require-elf", action="store_true", help="Fail if 16 KB ELF PT_LOAD alignment verification does not pass (pure-Python parser + llvm-readelf cross-check when NDK is present)")
     args = parser.parse_args()
 
     sdk = find_sdk(args.sdk)
@@ -359,7 +360,7 @@ def main() -> int:
             pkg_info["signature_verified"] = False
         pkg_info["elf"] = inspect_elf_alignment(apk, readelf)
         if args.require_elf:
-            require(pkg_info["elf"]["status"] == "PASS", "ELF verification required but llvm-readelf not available")
+            require(pkg_info["elf"]["status"] == "PASS", "16 KB ELF alignment verification failed")
         report["packages"]["debug_apk"] = pkg_info
 
     elif args.mode == "ci":

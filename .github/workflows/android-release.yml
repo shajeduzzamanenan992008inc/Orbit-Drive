@@ -185,9 +185,22 @@ jobs:
         run: ./gradlew :app:testDebugUnitTest --continue --no-daemon --max-workers=2 --console=plain --stacktrace
 
       # app/build.gradle.kts reads ORBITDRIVE_KEYSTORE_* env vars for signingConfigs.release.
-      - name: Build Signed Play-Safe Release APK, AAB & Lint
+      - name: Run Release Lint (Play-Safe)
         if: steps.mode.outputs.build_mode == 'signed_release'
-        timeout-minutes: 30
+        timeout-minutes: 15
+        run: ./gradlew :app:lintRelease --no-daemon --max-workers=2 --console=plain --stacktrace
+
+      - name: Compile Release Java & Run R8 Shrinking
+        if: steps.mode.outputs.build_mode == 'signed_release'
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          ./gradlew :app:compileReleaseJavaWithJavac --no-daemon --max-workers=2 --console=plain --stacktrace
+          ./gradlew :app:minifyReleaseWithR8 --no-daemon --max-workers=2 --console=plain --stacktrace
+
+      - name: Build Signed Play-Safe Release APK & AAB
+        if: steps.mode.outputs.build_mode == 'signed_release'
+        timeout-minutes: 25
         env:
           ORBITDRIVE_KEYSTORE_PATH: ${{ runner.temp }}/upload-keystore.jks
           ORBITDRIVE_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_UPLOAD_STORE_PASSWORD }}
@@ -196,7 +209,7 @@ jobs:
         run: |
           set -euo pipefail
           test -s "$ORBITDRIVE_KEYSTORE_PATH"
-          ./gradlew :app:lintRelease :app:assembleRelease :app:bundleRelease --no-daemon --max-workers=2 --console=plain --stacktrace
+          ./gradlew :app:assembleRelease :app:bundleRelease --no-daemon --max-workers=2 --console=plain --stacktrace
 
       - name: Build Installable Play-Safe Test APK (Debug-Signed)
         if: steps.mode.outputs.build_mode == 'test_apk'
@@ -217,8 +230,12 @@ jobs:
           test -f "$APK" && test -f "$AAB" && test -f "$BC" && test -f "$MANIFEST"
           grep -q "ALLOW_DYNAMIC_SO_DOWNLOAD = false" "$BC"
           grep -q "ENABLE_SCREEN_CONTROL = false" "$BC"
-          if grep -Eq "BIND_ACCESSIBILITY_SERVICE|SYSTEM_ALERT_WINDOW|QUERY_ALL_PACKAGES|REQUEST_INSTALL_PACKAGES|MANAGE_EXTERNAL_STORAGE|FOREGROUND_SERVICE_MEDIA_PROJECTION|READ_SMS|RECEIVE_SMS|SEND_SMS|CALL_PHONE|READ_CONTACTS|READ_MEDIA_IMAGES|READ_MEDIA_VIDEO|READ_MEDIA_AUDIO|READ_EXTERNAL_STORAGE|WRITE_EXTERNAL_STORAGE" "$MANIFEST"; then
+          if grep -Eq "BIND_ACCESSIBILITY_SERVICE|BIND_NOTIFICATION_LISTENER_SERVICE|SYSTEM_ALERT_WINDOW|QUERY_ALL_PACKAGES|REQUEST_INSTALL_PACKAGES|MANAGE_EXTERNAL_STORAGE|FOREGROUND_SERVICE_MEDIA_PROJECTION|READ_SMS|RECEIVE_SMS|SEND_SMS|CALL_PHONE|READ_CONTACTS|READ_MEDIA_IMAGES|READ_MEDIA_VIDEO|READ_MEDIA_AUDIO|READ_EXTERNAL_STORAGE|WRITE_EXTERNAL_STORAGE" "$MANIFEST"; then
             echo "::error title=Play-safe release manifest violation::Restricted permission or service found in release manifest."
+            exit 1
+          fi
+          if ! [[ "${EXPECTED_UPLOAD_CERT_SHA256:-}" =~ ^[0-9a-f]{64}$ ]]; then
+            echo "::error title=Missing pinned certificate::EXPECTED_UPLOAD_CERT_SHA256 must be set to a 64-character lowercase hex SHA-256."
             exit 1
           fi
           APKSIGNER="$(find "${ANDROID_SDK_ROOT:-$ANDROID_HOME}/build-tools" -name apksigner | sort -V | tail -n 1)"
@@ -227,13 +244,13 @@ jobs:
             echo "::error title=Debug certificate rejected::Release APK must not be signed with the Android Debug certificate."
             exit 1
           fi
-          KS_SHA="$(keytool -list -v -keystore "$RUNNER_TEMP/upload-keystore.jks" -alias "$KEY_ALIAS" -storepass:env STORE_PASS | awk -F': ' '/SHA256:/ {print $2; exit}' | tr -d ':' | tr 'A-F' 'a-f')"
-          if [ -n "${EXPECTED_UPLOAD_CERT_SHA256:-}" ] && [ "$KS_SHA" != "$EXPECTED_UPLOAD_CERT_SHA256" ]; then
+          KS_SHA="$(keytool -list -v -keystore "$RUNNER_TEMP/upload-keystore.jks" -alias "$KEY_ALIAS" -storepass:env STORE_PASS | awk -F': ' '/SHA256:/ {print $2; exit}' | tr -d ':' | tr -d '[:space:]' | tr 'A-F' 'a-f')"
+          if [ "$KS_SHA" != "$EXPECTED_UPLOAD_CERT_SHA256" ]; then
             echo "::error title=Upload certificate mismatch::Keystore SHA-256 (${KS_SHA}) does not match pinned EXPECTED_UPLOAD_CERT_SHA256."
             exit 1
           fi
-          if ! echo "$APK_SIG" | tr 'A-F' 'a-f' | grep -q "$KS_SHA"; then
-            echo "::error title=APK signature mismatch::Release APK certificate SHA-256 does not match upload keystore."
+          if ! echo "$APK_SIG" | tr 'A-F' 'a-f' | grep -q "$EXPECTED_UPLOAD_CERT_SHA256"; then
+            echo "::error title=APK signature mismatch::Release APK certificate SHA-256 does not match pinned upload certificate."
             exit 1
           fi
           jarsigner -verify -strict "$AAB" >/dev/null
@@ -242,15 +259,15 @@ jobs:
             echo "::error title=Debug certificate rejected::Release AAB must not be signed with the Android Debug certificate."
             exit 1
           fi
-          AAB_SHA="$(awk -F': ' '/SHA256:/ {print $2; exit}' <<<"$AAB_CERT" | tr -d ':' | tr 'A-F' 'a-f')"
-          if [ "$AAB_SHA" != "$KS_SHA" ]; then
-            echo "::error title=AAB signature mismatch::Release AAB certificate SHA-256 does not match upload keystore / APK."
+          AAB_SHA="$(awk -F': ' '/SHA256:/ {print $2; exit}' <<<"$AAB_CERT" | tr -d ':' | tr -d '[:space:]' | tr 'A-F' 'a-f')"
+          if [ "$AAB_SHA" != "$EXPECTED_UPLOAD_CERT_SHA256" ]; then
+            echo "::error title=AAB signature mismatch::Release AAB certificate SHA-256 does not match pinned upload certificate / APK."
             exit 1
           fi
           sha256sum "$APK" "$AAB" > release-checksums.sha256
           sha256sum -c release-checksums.sha256
           cat release-checksums.sha256
-          python3 tools/verify_release.py --mode release --require-elf --expected-signer-sha256 "$KS_SHA" --checksums release-checksums.sha256
+          python3 tools/verify_release.py --mode release --require-elf --expected-signer-sha256 "$EXPECTED_UPLOAD_CERT_SHA256" --checksums release-checksums.sha256
 
       - name: Verify Test APK Signature, BuildConfig, Manifest, 16KB ELF & Checksums
         if: steps.mode.outputs.build_mode == 'test_apk'

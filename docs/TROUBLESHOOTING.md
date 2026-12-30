@@ -14,9 +14,9 @@ This is **intentional fail-closed protection** in `app/build.gradle.kts`. Produc
 
 Never commit keystores, `.jks`, `.p12`, `.pem`, or passwords to Git.
 
-## 2. `tools/verify_release.py` Reports `llvm-readelf not found`
+## 2. `llvm-readelf` Cross-Check Unavailable in `tools/verify_release.py`
 
-The Android NDK is optional in minimal build containers. `tools/verify_release.py` marks 16 KB ELF alignment as `NOT_VERIFIED` unless NDK is installed under `$ANDROID_SDK_ROOT/ndk/*` (or pass `--require-elf` in full release CI to make it fatal).
+The Android NDK is optional in minimal build containers. `tools/verify_release.py` always verifies 16 KB `PT_LOAD` alignment, ELF class, ABI/`e_machine`, and `ZIP_STORED` packaging with its built-in pure-Python ELF64/ELF32 parser (`"verifier": "python-elf"`), and automatically cross-checks against `llvm-readelf` when NDK is installed under `$ANDROID_SDK_ROOT/ndk/*` (`"verifier": "python-elf+llvm-readelf"`).
 
 ## 3. `test/test_visual_flow.py` Skips `test_illustration_jpeg_encoding`
 

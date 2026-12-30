@@ -1,6 +1,6 @@
 # Orbit-Drive
 
-Orbit-Drive is an Android-only Kotlin / Jetpack Compose autonomous AI computer-use agent (unified `ai.orbitdrive.agent.computeruse` orchestration layer) with an optional Python loopback MCP bridge (`antigem_live_listener.py`).
+Orbit-Drive is an Android-primary Kotlin / Jetpack Compose autonomous AI computer-use agent (unified `ai.orbitdrive.agent.computeruse` orchestration layer) with an optional Python loopback MCP bridge (`antigem_live_listener.py`) and a separately attributed optional Linux desktop companion (`linux/`).
 
 - **Android package / applicationId**: `ai.orbitdrive` (`namespace = "ai.orbitdrive.agent"`)
 - **Primary application**: Native Android app (`app/`) — `engine/`, `features/`, and `linux/` are legacy/optional companion components
@@ -16,9 +16,9 @@ Orbit-Drive is an Android-only Kotlin / Jetpack Compose autonomous AI computer-u
 .
 ├── app/                          # Native Android app (Kotlin, Jetpack Compose, Gradle KTS)
 │   ├── src/main/                 # Core application source, assets, resources, and manifest
-│   ├── src/test/                 # Android local JVM unit & Robolectric tests (68 classes)
+│   ├── src/test/                 # Android local JVM unit & Robolectric tests (71 Kotlin files)
 │   ├── src/androidTest/          # Instrumented probe (DeviceProbe.kt)
-│   └── src/{playStore,sideload,voiceLite}/  # Legacy flavor source sets (retained for reference)
+│   └── src/{playStore,sideload,voiceLite}/  # Optional overlays (`sideload/AndroidManifest.xml` active only with `-Porbitdrive.enableScreenControl=true`)
 ├── antigem_live_listener.py      # Optional Python MCP bridge listener (phone ↔ desktop/CLI)
 ├── server/                       # Optional TTS server & macOS launch-agent autostart helper
 │   ├── chatterbox_tts_server.py
@@ -96,7 +96,7 @@ To run the MCP end-to-end verification script against a running Orbit-Drive phon
 ORBITDRIVE_TOKEN="<your-token>" bash test/test_orbitdrive_mcp.sh
 ```
 
-### Android Unit Tests (`app/src/test/`, 71 classes / 430 tests: 430 passed, 0 failed)
+### Android Unit Tests (`app/src/test/`, 72 test suites / 448 tests: 448 passed, 0 failed)
 
 ```bash
 ./gradlew :app:testDebugUnitTest

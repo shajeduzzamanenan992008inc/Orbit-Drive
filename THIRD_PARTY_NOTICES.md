@@ -21,15 +21,19 @@ This document inventories the repository's primary license, third-party dependen
 
 ### Open Legal / Licensing Questions (Action Required by Maintainer)
 
-1. **`linux/stage/pyproject.toml` License & Author Conflict:**
-   - `linux/stage/pyproject.toml` declares `authors = [{ name = "Vikash Kumar", email = "support@codeninjavik.in" }]` and classifier `"License :: OSI Approved :: MIT License"`, while root `LICENSE` declares the custom non-commercial Orbit-Drive license © 2026 Shajeduzzaman Enan.
-   - **Action needed:** Maintainer must confirm provenance of `linux/stage/`, preserve any upstream MIT copyright/license notice if derived from MIT-licensed code, and clarify whether `linux/` is distributed under MIT separately from `app/`.
+1. **`linux/stage/` (`pyproject.toml` & desktop modules) License & Author Conflict:**
+   - **Classification:** **C — Separately attributed optional desktop component** (invoked by `Start-OrbitDrive-Linux.sh` and `linux/build_linux.py`; **never** bundled into the Android APK).
+   - `linux/stage/pyproject.toml` declares `authors = [{ name = "Vikash Kumar", email = "support@codeninjavik.in" }]`, classifier `"License :: OSI Approved :: MIT License"`, `"Backend API" = "https://api.codeninjavik.in"`, and `"Support" = "https://t.me/codeninjavik1"`.
+   - `linux/stage/requirements.txt` starts with `# TITAN Project Dependencies` and lists GPL/AGPL desktop packages (`PyQt5`, `PyQtWebEngine`, `PyMuPDF`).
+   - `linux/stage/orbit_drive_pages.py` references `NOVA_Assistant`, `Vikash "Codeninjavik"`, `Krishna "Nextdeveloper"`, and `codeninjavik` social links.
+   - Root `LICENSE` declares the custom non-commercial Orbit-Drive license © 2026 Shajeduzzaman Enan.
+   - **Maintainer decision required:** Confirm provenance/license rights for `linux/stage/`, preserve any upstream MIT copyright/license notice if derived from MIT-licensed code, and clarify whether `linux/` is distributed separately from `app/`. No upstream attribution has been removed and root `LICENSE` has **not** been modified.
 2. **Non-Commercial Restriction vs. Google Play Distribution:**
    - Root `LICENSE` restricts commercial use (including monetization via ads, subscriptions, or paid access). Publishing a free, non-monetized build is separate from monetized distribution; if any monetization is planned, the Licensor controls commercial rights and should clarify terms explicitly (and confirm no third-party contributor code lacks a commercial grant).
 3. **Share-Alike vs. Custom Proprietary License:**
    - Confirm all third-party libraries (Apache-2.0, MIT, BSD, Google Play Services Terms, SIL OFL 1.1) are clearly kept separate as third-party components under Section 9 of `LICENSE`. Note that SIL OFL 1.1 forbids bundling fonts under a *different* license (fonts themselves remain SIL OFL 1.1, not Orbit-Drive Non-Commercial).
-4. **Custom Visual & Media Assets Provenance:**
-   - Bundled assets below (`app/src/main/assets/{aero,aura,lumi,nova,pulse,winged_visor}/*.webp`, `res/drawable-nodpi/creator_whatsapp.jpg`, `creator_youtube.jpg`, `jarvis_*_body.png`, `res/raw/orbitdrive_intro.mp4`) have no bundled attribution/license text files. Maintainer should confirm ownership or redistribution rights before public release.
+4. **Custom Visual & Media Assets Provenance (`NEEDS RIGHTS CONFIRMATION`):**
+   - Bundled assets listed in Section 5 below have no bundled attribution/license text files. Repository cannot be claimed fully license-cleared until the maintainer confirms ownership or redistribution rights for every flagged file.
 
 ---
 
@@ -81,25 +85,28 @@ This document inventories the repository's primary license, third-party dependen
 
 ### Compose Font Resources (`app/src/main/res/font/`)
 
-| Asset | Expected Upstream License | Notice Status |
+Metadata below was inspected directly from each `.ttf` file's OpenType `name` table.
+
+| Asset | Embedded Copyright / Author Notice | License / Status |
 | --- | --- | --- |
-| `manrope_bold.ttf`, `manrope_semibold.ttf` | SIL OFL 1.1 | License text present in `assets/manrope-license.txt` |
-| `montserrat_bold.ttf` | SIL OFL 1.1 | Verify upstream copyright text included in notices before distribution |
-| `noto_sans_devanagari_bold.ttf`, `noto_sans_devanagari_vf.ttf` | SIL OFL 1.1 | Verify upstream copyright text included in notices before distribution |
-| `noto_serif_regular.ttf` | SIL OFL 1.1 | Verify upstream copyright text included in notices before distribution |
-| `playfair_display_bold.ttf` | SIL OFL 1.1 | Verify upstream copyright text included in notices before distribution |
-| `space_mono_bold.ttf` | SIL OFL 1.1 | Verify upstream copyright text included in notices before distribution |
+| `manrope_bold.ttf`, `manrope_semibold.ttf` | `Copyright 2019 The Manrope Project Authors (https://github.com/googlefonts/manrope)` | SIL OFL 1.1 (`openfontlicense.org`); note `assets/manrope-license.txt` carries 2018 text — verify matching OFL text included |
+| `montserrat_bold.ttf` | `Copyright 2011 The Montserrat Project Authors (https://github.com/JulietaUla/Montserrat)` | SIL OFL 1.1 (`openfontlicense.org`); **add full OFL text file** before distribution |
+| `noto_sans_devanagari_bold.ttf` | `Copyright 2022 The Noto Project Authors (https://github.com/notofonts/devanagari)` | SIL OFL 1.1 (`openfontlicense.org`); **add full OFL text file** before distribution |
+| `noto_sans_devanagari_vf.ttf` | `Copyright 2015 Google Inc. All Rights Reserved.` (Monotype Imaging Inc. / Jelle Bosma) | SIL OFL 1.1 (`scripts.sil.org/OFL`) embedded in font |
+| `noto_serif_regular.ttf` | `Copyright 2012 Google Inc. All Rights Reserved.` (Monotype Imaging Inc. / Jelle Bosma) | SIL OFL 1.1 (`scripts.sil.org/OFL`) embedded in font |
+| `playfair_display_bold.ttf` | `Copyright 2017 The Playfair Display Project Authors (https://github.com/clauseggers/Playfair-Display), with Reserved Font Name "Playfair Display".` | SIL OFL 1.1 (`scripts.sil.org/OFL`); **add full OFL text file** before distribution |
+| `space_mono_bold.ttf` | `Copyright 2016 The Space Mono Project Authors (https://github.com/googlefonts/spacemono)` (Colophon Foundry + Benjamin Critton) | SIL OFL 1.1 (`openfontlicense.org`) embedded in font |
 
 ---
 
 ## 5. Bundled Visual & Audio-Visual Assets
 
-| Path | Count / Details | Provenance / License Status |
-| --- | --- | --- |
-| `app/src/main/assets/{aero,aura,lumi,nova,pulse,winged_visor}/*.webp` | 60 WebP persona frames | **Confirm ownership / generation rights** before commercial or public Play redistribution |
-| `app/src/main/res/drawable-nodpi/jarvis_*_body.png` | 4 PNG body sprites | **Confirm ownership / generation rights** |
-| `app/src/main/res/drawable-nodpi/creator_whatsapp.jpg`, `creator_youtube.jpg` | 2 JPEG thumbnails | **Confirm trademark/image rights** (names reference WhatsApp/YouTube) |
-| `app/src/main/res/raw/orbitdrive_intro.mp4` | 1 intro video | **Confirm ownership / audio-visual rights** |
+| Path | Count / Details | Provenance / License Status | Maintainer Decision Needed |
+| --- | --- | --- | --- |
+| `app/src/main/assets/{aero,aura,lumi,nova,pulse,winged_visor}/*.webp` | 60 WebP persona frames | **NEEDS RIGHTS CONFIRMATION** | Confirm original authorship, AI-generation terms, or commercial redistribution license |
+| `app/src/main/res/drawable-nodpi/jarvis_bot_body.png`, `jarvis_lumi_body.png`, `jarvis_nova_body.png`, `jarvis_pulse_body.png` | 4 PNG body sprites | **NEEDS RIGHTS CONFIRMATION** | Confirm original authorship / redistribution license |
+| `app/src/main/res/drawable-nodpi/creator_whatsapp.jpg`, `creator_youtube.jpg` | 2 JPEG thumbnails | **NEEDS RIGHTS CONFIRMATION** | Confirm photo/artwork copyright and trademark usage (WhatsApp / YouTube references) |
+| `app/src/main/res/raw/orbitdrive_intro.mp4` | 1 intro video (`3,145,776` bytes) | **NEEDS RIGHTS CONFIRMATION** | Confirm video and audio track ownership / redistribution license |
 
 ---
 

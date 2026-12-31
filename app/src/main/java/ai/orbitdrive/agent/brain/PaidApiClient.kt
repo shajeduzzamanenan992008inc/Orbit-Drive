@@ -266,7 +266,9 @@ object PaidApiClient {
                     message = GeminiModelDiscovery.httpError(code, "paid-key-verify")
                 )
             }
-            val body = conn.inputStream.bufferedReader().use { it.readText() }
+            val body = conn.inputStream.use {
+                ai.orbitdrive.agent.providers.DefaultHttpTransport.readBoundedTextOrThrow(it, 2 * 1024 * 1024, "Gemini models")
+            }
             val root = Json.parseToJsonElement(body) as? JsonObject
             val names = root?.get("models")?.jsonArray?.mapNotNull { el ->
                 (el as? JsonObject)?.get("name")?.jsonPrimitive?.contentOrNull?.removePrefix("models/")
@@ -345,8 +347,12 @@ object PaidApiClient {
                 }
                 bytesSent = true
                 val code = conn.responseCode
-                val stream = if (code in 200..299) conn.inputStream else conn.errorStream
-                val text = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
+                val isOk = code in 200..299
+                val stream = if (isOk) conn.inputStream else conn.errorStream
+                val text = stream?.use {
+                    if (isOk) ai.orbitdrive.agent.providers.DefaultHttpTransport.readBoundedTextOrThrow(it, 8 * 1024 * 1024, "Gemini Paid API")
+                    else ai.orbitdrive.agent.providers.DefaultHttpTransport.readBoundedText(it, 64 * 1024)
+                }.orEmpty()
                 if (code in 200..299) {
                     if (resolved.isPaidSlot) {
                         AgentPrefs.recordPaidRequestUsage(context)

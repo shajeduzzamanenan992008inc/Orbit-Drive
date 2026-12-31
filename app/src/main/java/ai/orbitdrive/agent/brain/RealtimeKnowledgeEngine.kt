@@ -318,7 +318,9 @@ object RealtimeKnowledgeEngine {
                 conn.disconnect()
                 return null
             }
-            val body = conn.inputStream.bufferedReader(StandardCharsets.UTF_8).use { it.readText() }
+            val body = conn.inputStream.use {
+                ai.orbitdrive.agent.providers.DefaultHttpTransport.readBoundedTextOrThrow(it, 4 * 1024 * 1024, "Gemini grounded search")
+            }
             conn.disconnect()
             val root = json.parseToJsonElement(body).jsonObject
             val cand = root["candidates"]?.jsonArray?.firstOrNull()?.jsonObject ?: return null
@@ -344,16 +346,19 @@ object RealtimeKnowledgeEngine {
         val enc = URLEncoder.encode(query, StandardCharsets.UTF_8.name())
         val conn = (URL("https://api.duckduckgo.com/?q=$enc&format=json&no_html=1&skip_disambig=1").openConnection() as HttpURLConnection).apply {
             requestMethod = "GET"
+            instanceFollowRedirects = false
             connectTimeout = 3_000
             readTimeout = 4_500
             setRequestProperty("User-Agent", "OrbitDrive/3.27 (Android)")
         }
-        if (conn.responseCode !in 200..299) {
+        val body = try {
+            if (conn.responseCode !in 200..299) return@runCatching null
+            conn.inputStream.use {
+                ai.orbitdrive.agent.providers.DefaultHttpTransport.readBoundedTextOrThrow(it, 1 * 1024 * 1024, "DuckDuckGo")
+            }
+        } finally {
             conn.disconnect()
-            return null
         }
-        val body = conn.inputStream.bufferedReader(StandardCharsets.UTF_8).use { it.readText() }
-        conn.disconnect()
         val obj = json.parseToJsonElement(body).jsonObject
         obj["AbstractText"]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() }
             ?: obj["Answer"]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() }

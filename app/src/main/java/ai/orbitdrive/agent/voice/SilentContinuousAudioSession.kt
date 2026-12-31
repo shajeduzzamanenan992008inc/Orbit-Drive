@@ -173,7 +173,11 @@ class SilentContinuousAudioSession(
                         conn.outputStream.use { it.write(payload) }
                         val code = conn.responseCode
                         if (code !in 200..299) {
-                            val errBody = runCatching { conn.errorStream?.bufferedReader(StandardCharsets.UTF_8)?.use { it.readText() } }.getOrNull().orEmpty()
+                            val errBody = runCatching {
+                                conn.errorStream?.use {
+                                    ai.orbitdrive.agent.providers.DefaultHttpTransport.readBoundedText(it, 64 * 1024)
+                                }
+                            }.getOrNull().orEmpty()
                             val retryAfter = conn.getHeaderField("Retry-After")
                             ai.orbitdrive.agent.brain.GeminiModelDiscovery.httpError(code, model)
                             if (context != null) {
@@ -193,7 +197,9 @@ class SilentContinuousAudioSession(
                             }
                             continue
                         }
-                        val body = conn.inputStream.bufferedReader(StandardCharsets.UTF_8).use { it.readText() }
+                        val body = conn.inputStream.use {
+                            ai.orbitdrive.agent.providers.DefaultHttpTransport.readBoundedTextOrThrow(it, 1 * 1024 * 1024, "Audio transcribe")
+                        }
                         if (context != null) {
                             ai.orbitdrive.agent.providers.CentralAiOrchestrator.recordSpecializedGeminiSuccess(
                                 context = context,

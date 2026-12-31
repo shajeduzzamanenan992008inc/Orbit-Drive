@@ -248,14 +248,17 @@ object QwenLocalHub {
     private fun httpGetFast(urlStr: String): String? = runCatching {
         val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
             requestMethod = "GET"
+            instanceFollowRedirects = false
             connectTimeout = PROBE_TIMEOUT_MS
             readTimeout = PROBE_TIMEOUT_MS
         }
-        val code = conn.responseCode
-        val body = if (code in 200..299) {
-            conn.inputStream.bufferedReader(StandardCharsets.UTF_8).use { it.readText() }
-        } else null
-        conn.disconnect()
-        body
+        try {
+            if (conn.responseCode !in 200..299) return@runCatching null
+            conn.inputStream.use {
+                ai.orbitdrive.agent.providers.DefaultHttpTransport.readBoundedTextOrThrow(it, 1 * 1024 * 1024, "Local LLM probe")
+            }
+        } finally {
+            conn.disconnect()
+        }
     }.getOrNull()
 }

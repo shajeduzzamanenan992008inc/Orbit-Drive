@@ -369,4 +369,42 @@ class AuditRegressionTest {
         assertTrue(ai.orbitdrive.agent.providers.AiEndpointValidator.validateBaseUrl("http://127.0.0.1:11434/v1/chat/completions").valid)
         assertTrue(ai.orbitdrive.agent.providers.AiEndpointValidator.validateBaseUrl("https://api.example.com/v1").valid)
     }
+
+    @Test
+    fun readBoundedTextOrThrow_preservesUtf8AndThrowsWhileReadingOversizedStream() {
+        val utf8Sample = "नमस्ते Orbit-Drive — OK"
+        val valid = DefaultHttpTransport.readBoundedTextOrThrow(
+            ByteArrayInputStream(utf8Sample.toByteArray(Charsets.UTF_8)),
+            maxBytes = 1024,
+            label = "Test UTF-8"
+        )
+        assertEquals(utf8Sample, valid)
+
+        // Track bytes pulled from a simulated 10 MB infinite-like stream to prove cap triggers while reading.
+        val bytesRead = AtomicInteger(0)
+        val totalSimulatedBytes = 10 * 1024 * 1024
+        val countingStream = object : java.io.InputStream() {
+            override fun read(): Int = if (bytesRead.incrementAndGet() <= totalSimulatedBytes) 'X'.code else -1
+            override fun read(b: ByteArray, off: Int, len: Int): Int {
+                val remaining = totalSimulatedBytes - bytesRead.get()
+                if (remaining <= 0) return -1
+                val n = minOf(len, remaining)
+                java.util.Arrays.fill(b, off, off + n, 'X'.code.toByte())
+                bytesRead.addAndGet(n)
+                return n
+            }
+        }
+        val cap = 32 * 1024
+        var threw = false
+        try {
+            DefaultHttpTransport.readBoundedTextOrThrow(countingStream, cap, "Oversized")
+        } catch (e: IOException) {
+            threw = e.message?.contains("exceeded") == true
+        }
+        assertTrue("Expected IOException when stream exceeds cap", threw)
+        assertTrue(
+            "Expected stream read to stop promptly near cap, read=${bytesRead.get()}",
+            bytesRead.get() <= cap + 8192
+        )
+    }
 }

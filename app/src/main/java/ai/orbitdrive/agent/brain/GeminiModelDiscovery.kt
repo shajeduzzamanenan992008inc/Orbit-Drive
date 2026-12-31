@@ -105,8 +105,14 @@ internal object GeminiModelDiscovery {
                 conn.readTimeout=4500
                 conn.setRequestProperty("x-goog-api-key",key.trim())
                 val code=conn.responseCode
-                if(code !in 200..299) throw java.io.IOException(httpError(code,"models"))
-                val page=conn.inputStream.bufferedReader().use { Json.parseToJsonElement(it.readText()).jsonObject }
+                if(code !in 200..299) {
+                    runCatching { conn.errorStream?.close() }
+                    throw java.io.IOException(httpError(code,"models"))
+                }
+                val rawPage = conn.inputStream.use {
+                    ai.orbitdrive.agent.providers.DefaultHttpTransport.readBoundedTextOrThrow(it, 2 * 1024 * 1024, "Gemini model catalog")
+                }
+                val page=Json.parseToJsonElement(rawPage).jsonObject
                 pages.add(page)
                 token=page["nextPageToken"]?.jsonPrimitive?.contentOrNull.orEmpty()
             } finally { conn.disconnect() }

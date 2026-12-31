@@ -165,7 +165,11 @@ class HoloImageEngine(
                         conn.outputStream.use { it.write(payload.toByteArray(StandardCharsets.UTF_8)) }
                         val code = conn.responseCode
                         if (code !in 200..299) {
-                            val errBody = runCatching { conn.errorStream?.bufferedReader(StandardCharsets.UTF_8)?.use { it.readText() } }.getOrNull().orEmpty()
+                            val errBody = runCatching {
+                                conn.errorStream?.use {
+                                    ai.orbitdrive.agent.providers.DefaultHttpTransport.readBoundedText(it, 64 * 1024)
+                                }
+                            }.getOrNull().orEmpty()
                             val retryAfter = conn.getHeaderField("Retry-After")
                             ai.orbitdrive.agent.brain.GeminiModelDiscovery.httpError(code, model)
                             lastCat = ai.orbitdrive.agent.providers.CentralAiOrchestrator.recordSpecializedGeminiHttpFailure(
@@ -181,7 +185,9 @@ class HoloImageEngine(
                             }
                             return@runCatching null
                         }
-                        val body = conn.inputStream.bufferedReader(StandardCharsets.UTF_8).use { it.readText() }
+                        val body = conn.inputStream.use {
+                            ai.orbitdrive.agent.providers.DefaultHttpTransport.readBoundedTextOrThrow(it, 16 * 1024 * 1024, "Holo image generation")
+                        }
                         ai.orbitdrive.agent.providers.CentralAiOrchestrator.recordSpecializedGeminiSuccess(
                             context = context,
                             keyId = currentKeyId,

@@ -1235,7 +1235,9 @@ Return 2 to 4 clear sequential beats. Never include markdown or extra commentary
             opened.outputStream.use { it.write(payload.toByteArray(StandardCharsets.UTF_8)) }
             val code = opened.responseCode
             val body = if (code in 200..299) {
-                opened.inputStream.use { ai.orbitdrive.agent.providers.DefaultHttpTransport.readBoundedText(it, 2 * 1024 * 1024) }
+                opened.inputStream.use {
+                    ai.orbitdrive.agent.providers.DefaultHttpTransport.readBoundedTextOrThrow(it, 2 * 1024 * 1024, "Gemini vision")
+                }
             } else {
                 val errBody = opened.errorStream?.use { ai.orbitdrive.agent.providers.DefaultHttpTransport.readBoundedText(it, 64 * 1024) }.orEmpty()
                 val retryAfter = opened.getHeaderField("Retry-After")

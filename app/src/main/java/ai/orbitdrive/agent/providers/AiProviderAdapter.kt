@@ -105,8 +105,10 @@ object DefaultHttpTransport : AiHttpTransport {
             } else {
                 val isOk = code in 200..299
                 val stream = if (isOk) conn.inputStream else conn.errorStream
-                val cap = if (isOk) MAX_BODY_BYTES else MAX_ERROR_BODY_BYTES
-                val body = stream?.use { readBoundedText(it, cap) }.orEmpty()
+                val body = stream?.use {
+                    if (isOk) readBoundedTextOrThrow(it, MAX_BODY_BYTES, "Provider")
+                    else readBoundedText(it, MAX_ERROR_BODY_BYTES)
+                }.orEmpty()
                 AdapterHttpResponse(code, body, retryAfter, rlHeaders, System.currentTimeMillis() - t0)
             }
         } finally {
@@ -127,6 +129,32 @@ object DefaultHttpTransport : AiHttpTransport {
         }
         return String(out.toByteArray(), StandardCharsets.UTF_8)
     }
+
+    internal fun readBoundedBytesOrThrow(
+        stream: java.io.InputStream,
+        maxBytes: Int,
+        label: String = "HTTP"
+    ): ByteArray {
+        val out = java.io.ByteArrayOutputStream()
+        val buf = ByteArray(8192)
+        var total = 0
+        while (true) {
+            val n = stream.read(buf)
+            if (n <= 0) break
+            total += n
+            if (total > maxBytes) {
+                throw java.io.IOException("$label response exceeded $maxBytes byte safety limit")
+            }
+            out.write(buf, 0, n)
+        }
+        return out.toByteArray()
+    }
+
+    internal fun readBoundedTextOrThrow(
+        stream: java.io.InputStream,
+        maxBytes: Int,
+        label: String = "HTTP"
+    ): String = String(readBoundedBytesOrThrow(stream, maxBytes, label), StandardCharsets.UTF_8)
 }
 
 /**

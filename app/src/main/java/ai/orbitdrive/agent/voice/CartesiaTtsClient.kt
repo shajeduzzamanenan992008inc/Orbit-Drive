@@ -214,8 +214,10 @@ object CartesiaTtsClient {
             val code = conn.responseCode
             val isOk = code in 200..299
             val stream = if (isOk) conn.inputStream else conn.errorStream
-            val cap = if (isOk) 2 * 1024 * 1024 else 64 * 1024
-            val body = stream?.use { ai.orbitdrive.agent.providers.DefaultHttpTransport.readBoundedText(it, cap) }.orEmpty()
+            val body = stream?.use {
+                if (isOk) ai.orbitdrive.agent.providers.DefaultHttpTransport.readBoundedTextOrThrow(it, 2 * 1024 * 1024, "Cartesia voices")
+                else ai.orbitdrive.agent.providers.DefaultHttpTransport.readBoundedText(it, 64 * 1024)
+            }.orEmpty()
 
             if (code !in 200..299) {
                 conn.disconnect()

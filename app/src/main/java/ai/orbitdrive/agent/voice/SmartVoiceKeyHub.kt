@@ -477,7 +477,9 @@ object SmartVoiceKeyHub {
                         )
                         return@runCatching null to safeErr
                     }
-                    val body = conn.inputStream.bufferedReader(StandardCharsets.UTF_8).use { it.readText() }
+                    val body = conn.inputStream.use {
+                        ai.orbitdrive.agent.providers.DefaultHttpTransport.readBoundedTextOrThrow(it, 16 * 1024 * 1024, "Gemini TTS")
+                    }
 
                     val root = json.parseToJsonElement(body).jsonObject
                     val parts = root["candidates"]?.jsonArray?.firstOrNull()?.jsonObject

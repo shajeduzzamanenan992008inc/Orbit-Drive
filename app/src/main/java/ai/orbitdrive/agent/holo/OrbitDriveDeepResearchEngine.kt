@@ -117,7 +117,11 @@ class OrbitDriveDeepResearchEngine(
                         conn.outputStream.use { it.write(payload.toByteArray()) }
                         val status=conn.responseCode
                         if(status !in 200..299) {
-                            val errBody = runCatching { conn.errorStream?.bufferedReader()?.use { it.readText() } }.getOrNull().orEmpty()
+                            val errBody = runCatching {
+                                conn.errorStream?.use {
+                                    ai.orbitdrive.agent.providers.DefaultHttpTransport.readBoundedText(it, 64 * 1024)
+                                }
+                            }.getOrNull().orEmpty()
                             val retryAfter = conn.getHeaderField("Retry-After")
                             lastErr=GeminiModelDiscovery.httpError(status,model)
                             if (context != null) {
@@ -137,7 +141,9 @@ class OrbitDriveDeepResearchEngine(
                             if(status==404 || status==400) continue
                             return@withContext failure(lastErr)
                         }
-                        conn.inputStream.bufferedReader().use { it.readText() }
+                        conn.inputStream.use {
+                            ai.orbitdrive.agent.providers.DefaultHttpTransport.readBoundedTextOrThrow(it, 4 * 1024 * 1024, "Deep Research")
+                        }
                     } finally { conn.disconnect() }
                     val root=json.parseToJsonElement(body).jsonObject
                     val candidate=root["candidates"]?.jsonArray?.firstOrNull()?.jsonObject ?: return@withContext failure("Missing research response")

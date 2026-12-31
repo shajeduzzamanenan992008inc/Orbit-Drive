@@ -57,6 +57,11 @@ class OrbitDriveApplication : Application() {
             runCatching {
                 ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.persistSession(this)
                 ai.orbitdrive.agent.computeruse.OverlayAnnotationBridge.clear()
+                ai.orbitdrive.agent.overlay.PrismaticCursorPackManager.onTrimMemory(level)
+            }
+        } else {
+            runCatching {
+                ai.orbitdrive.agent.overlay.PrismaticCursorPackManager.onTrimMemory(level)
             }
         }
     }

@@ -81,6 +81,7 @@ internal fun LiveAgentActivityPanel(context: Context) {
     var showShortcuts by remember { mutableStateOf(false) }
     var showQuickControls by remember { mutableStateOf(false) }
     var showPrivacyUsage by remember { mutableStateOf(false) }
+    var showPrismaticCursor by remember { mutableStateOf(false) }
     var showOverlayCustomize by remember { mutableStateOf(false) }
     var showDrawingPad by remember { mutableStateOf(false) }
     var showStudio by remember { mutableStateOf(false) }
@@ -517,6 +518,14 @@ internal fun LiveAgentActivityPanel(context: Context) {
                         .heightIn(min = 48.dp)
                         .testTag("privacy_usage_toggle_chip")
                 )
+                FilterChip(
+                    selected = showPrismaticCursor,
+                    onClick = { showPrismaticCursor = !showPrismaticCursor },
+                    label = { Text("Cursor") },
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .testTag("prismatic_cursor_toggle_chip")
+                )
                 FilledTonalButton(
                     onClick = { showDrawingPad = true },
                     modifier = Modifier
@@ -585,6 +594,10 @@ internal fun LiveAgentActivityPanel(context: Context) {
                     onRestoreDraft = { restored -> liveDirectionDraft = restored },
                     onStatusNote = { msg -> resetResultMessage = msg }
                 )
+            }
+
+            if (showPrismaticCursor) {
+                PrismaticCursorSettingsSection(context = context)
             }
 
             if (resetResultMessage.isNotBlank()) {

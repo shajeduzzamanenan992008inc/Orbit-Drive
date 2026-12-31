@@ -409,7 +409,7 @@ class OrbitDriveAccessibilityService : AccessibilityService() {
                     cursorOverlayView?.let { cv ->
                         if (cv.visibility != android.view.View.VISIBLE) cv.visibility = android.view.View.VISIBLE
                         cv.alpha = 1f
-                        cv.point(ev.xPx, ev.yPx, ev.press, ev.travelMs, ev.label, ev.longPress)
+                        cv.point(ev.xPx, ev.yPx, ev.press, ev.travelMs, ev.label, ev.longPress, ev.role, ev.feedback)
                     }
                 }
             }
@@ -420,10 +420,26 @@ class OrbitDriveAccessibilityService : AccessibilityService() {
             }
         }
         overlayUiScope.launch {
+            ai.orbitdrive.agent.overlay.PrismaticCursorPreferences.state.collectLatest { prefs ->
+                cursorOverlayView?.applySettings(prefs)
+            }
+        }
+        overlayUiScope.launch {
+            ai.orbitdrive.agent.overlay.PrismaticCursorRoleRouter.currentRole.collectLatest { role ->
+                cursorOverlayView?.setRole(role)
+            }
+        }
+        overlayUiScope.launch {
+            ai.orbitdrive.agent.overlay.PrismaticCursorRoleRouter.actionFeedback.collectLatest { fb ->
+                cursorOverlayView?.setFeedback(fb)
+            }
+        }
+        overlayUiScope.launch {
             combine(McpState.appInForeground, McpState.inPipMode) { inApp, inPip ->
                 inApp && !inPip
             }.collectLatest { suppressed ->
                 cursorOverlayView?.visibility = if (suppressed) android.view.View.GONE else android.view.View.VISIBLE
+                cursorOverlayView?.setAnimationsPaused(suppressed)
                 if (suppressed) cursorOverlayView?.hideNow()
             }
         }

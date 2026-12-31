@@ -458,6 +458,18 @@ object AndroidComputerUseEngine {
         if (next.isTerminal) {
             OverlayAnnotationBridge.clear()
         }
+        ai.orbitdrive.agent.overlay.PrismaticCursorRoleRouter.updateRole(
+            ai.orbitdrive.agent.overlay.PrismaticCursorRoleRouter.resolveForEngineState(
+                state = next,
+                isProtectedScreen = lastObservation?.isProtected == true
+            ),
+            nowMs = nowMs
+        )
+        if (next == ComputerUseState.CANCELLED || next == ComputerUseState.PAUSED || next == ComputerUseState.USER_TAKEOVER) {
+            ai.orbitdrive.agent.overlay.PrismaticCursorRoleRouter.setFeedback(
+                ai.orbitdrive.agent.overlay.CursorActionFeedback.NONE
+            )
+        }
         return true
     }
 
@@ -1266,6 +1278,16 @@ object AndroidComputerUseEngine {
         val effectiveReq = if (req.type in setOf(ComputerActionType.SWIPE, ComputerActionType.DRAG_DROP, ComputerActionType.LONG_PRESS)) {
             req.copy(durationMs = _taskState.value.interactionSpeed.effectiveGestureDurationMs(req.durationMs))
         } else req
+        ai.orbitdrive.agent.overlay.PrismaticCursorRoleRouter.updateRole(
+            ai.orbitdrive.agent.overlay.PrismaticCursorRoleRouter.resolveForAction(
+                effectiveReq.type, effectiveReq.direction
+            ),
+            nowMs = tExec,
+            forceImmediate = true
+        )
+        ai.orbitdrive.agent.overlay.PrismaticCursorRoleRouter.setFeedback(
+            ai.orbitdrive.agent.overlay.CursorActionFeedback.DISPATCHING
+        )
         val outcome = executor.execute(effectiveReq, observation)
 
         // Never overwrite CANCELLED/PAUSED or flash a Verified overlay if stopped during execute().
@@ -1340,6 +1362,10 @@ object AndroidComputerUseEngine {
                 else -> "no_observable_change"
             }
         }
+        ai.orbitdrive.agent.overlay.PrismaticCursorRoleRouter.reportActionOutcome(
+            dispatched = outcome.dispatched,
+            verified = stepVerified
+        )
 
         if (stepVerified && req.target != null) {
             recordAnnotation(

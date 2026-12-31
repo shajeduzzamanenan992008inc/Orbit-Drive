@@ -63,7 +63,10 @@ data class CursorEvent(
     val travelMs: Long = 100L,
     val label: String = "",
     val longPress: Boolean = false,
-    val seq: Long = System.nanoTime()
+    val seq: Long = System.nanoTime(),
+    val role: ai.orbitdrive.agent.overlay.PrismaticCursorRole? = null,
+    val feedback: ai.orbitdrive.agent.overlay.CursorActionFeedback =
+        ai.orbitdrive.agent.overlay.CursorActionFeedback.NONE
 )
 
 data class OverlayHighlight(
@@ -404,7 +407,10 @@ object McpState {
         press: Boolean = false,
         travelMs: Long = 155L,
         label: String = "",
-        longPress: Boolean = false
+        longPress: Boolean = false,
+        role: ai.orbitdrive.agent.overlay.PrismaticCursorRole? = null,
+        feedback: ai.orbitdrive.agent.overlay.CursorActionFeedback =
+            ai.orbitdrive.agent.overlay.CursorActionFeedback.NONE
     ) {
         if (!xPx.isFinite() || !yPx.isFinite()) return
         val ev = CursorEvent(
@@ -413,7 +419,9 @@ object McpState {
             press = press,
             travelMs = travelMs,
             label = label.trim().take(28),
-            longPress = longPress
+            longPress = longPress,
+            role = role,
+            feedback = feedback
         )
         cursorEvent.value = ev
         _cursorEvents.tryEmit(ev)

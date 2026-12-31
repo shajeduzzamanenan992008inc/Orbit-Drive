@@ -219,7 +219,7 @@ class OverlayService : Service() {
                     cursorView?.let { cv ->
                         if (cv.visibility != View.VISIBLE) cv.visibility = View.VISIBLE
                         cv.alpha = 1f
-                        cv.point(ev.xPx, ev.yPx, ev.press, ev.travelMs, ev.label, ev.longPress)
+                        cv.point(ev.xPx, ev.yPx, ev.press, ev.travelMs, ev.label, ev.longPress, ev.role, ev.feedback)
                     }
                 }
             }
@@ -227,6 +227,21 @@ class OverlayService : Service() {
         observeJobs += scope.launch {
             McpState.cursorClearSignal.collectLatest {
                 cursorView?.hideNow()
+            }
+        }
+        observeJobs += scope.launch {
+            PrismaticCursorPreferences.state.collectLatest { prefs ->
+                cursorView?.applySettings(prefs)
+            }
+        }
+        observeJobs += scope.launch {
+            PrismaticCursorRoleRouter.currentRole.collectLatest { role ->
+                cursorView?.setRole(role)
+            }
+        }
+        observeJobs += scope.launch {
+            PrismaticCursorRoleRouter.actionFeedback.collectLatest { fb ->
+                cursorView?.setFeedback(fb)
             }
         }
         observeJobs += scope.launch {
@@ -377,6 +392,7 @@ class OverlayService : Service() {
             }
         }
         cursorView?.visibility = vis
+        cursorView?.setAnimationsPaused(appInForeground)
         if (appInForeground) {
             ScreenMarker.clear()
             setDrawerExpanded(false)
@@ -394,6 +410,7 @@ class OverlayService : Service() {
         super.onConfigurationChanged(newConfig)
         ScreenMarker.clear()
         ai.orbitdrive.agent.computeruse.OverlayAnnotationBridge.clear()
+        cursorView?.hideNow()
         floatingBrief?.fit()
         clampPillToScreen()
         highlightView?.postInvalidate()

@@ -203,6 +203,7 @@ object CartesiaTtsClient {
         return runCatching {
             val conn = (URL("$BASE_URL/voices?limit=$capped").openConnection() as HttpURLConnection).apply {
                 requestMethod = "GET"
+                instanceFollowRedirects = false
                 connectTimeout = 4500
                 readTimeout = 7000
                 setRequestProperty("X-API-Key", cleanKey)
@@ -211,8 +212,10 @@ object CartesiaTtsClient {
                 setRequestProperty("Connection", "keep-alive")
             }
             val code = conn.responseCode
-            val stream = if (code in 200..299) conn.inputStream else conn.errorStream
-            val body = stream?.bufferedReader(StandardCharsets.UTF_8)?.use { it.readText() }.orEmpty()
+            val isOk = code in 200..299
+            val stream = if (isOk) conn.inputStream else conn.errorStream
+            val cap = if (isOk) 2 * 1024 * 1024 else 64 * 1024
+            val body = stream?.use { ai.orbitdrive.agent.providers.DefaultHttpTransport.readBoundedText(it, cap) }.orEmpty()
 
             if (code !in 200..299) {
                 conn.disconnect()
@@ -265,6 +268,7 @@ object CartesiaTtsClient {
         return runCatching {
             val conn = (URL("$BASE_URL/tts/bytes").openConnection() as HttpURLConnection).apply {
                 requestMethod = "POST"
+                instanceFollowRedirects = false
                 connectTimeout = 3500
                 readTimeout = 8000
                 doOutput = true
@@ -277,7 +281,9 @@ object CartesiaTtsClient {
 
             val code = conn.responseCode
             if (code !in 200..299) {
-                val errBody = conn.errorStream?.bufferedReader(StandardCharsets.UTF_8)?.use { it.readText() }.orEmpty()
+                val errBody = conn.errorStream?.use {
+                    ai.orbitdrive.agent.providers.DefaultHttpTransport.readBoundedText(it, 64 * 1024)
+                }.orEmpty()
                 conn.disconnect()
                 return@runCatching CartesiaSynthResult(
                     ok = false,
@@ -344,6 +350,7 @@ object CartesiaTtsClient {
             try {
                 val opened = (URL("$BASE_URL/tts/bytes").openConnection() as HttpURLConnection).apply {
                     requestMethod = "POST"
+                    instanceFollowRedirects = false
                     connectTimeout = 4500
                     readTimeout = 9000
                     doOutput = true
@@ -364,7 +371,9 @@ object CartesiaTtsClient {
                 if (code !in 200..299 || cancelled.get()) {
                     if (code !in 200..299) {
                         val errBody = runCatching {
-                            opened.errorStream?.bufferedReader(StandardCharsets.UTF_8)?.use { it.readText() }.orEmpty()
+                            opened.errorStream?.use {
+                                ai.orbitdrive.agent.providers.DefaultHttpTransport.readBoundedText(it, 64 * 1024)
+                            }.orEmpty()
                         }.getOrDefault("")
                         lastErr = parseErrorJson(code, errBody)
                     }

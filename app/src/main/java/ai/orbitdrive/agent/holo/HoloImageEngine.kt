@@ -139,43 +139,100 @@ class HoloImageEngine(
             })
         }.toString()
 
-        for (model in ai.orbitdrive.agent.brain.GeminiModelDiscovery.imageModels(cleanKey).take(3)) {
-            val urlStr = "https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent"
-            val generated = runCatching {
-                val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
-                    requestMethod = "POST"
-                    doOutput = true
-                    connectTimeout = 10_000
-                    readTimeout = 45_000
-                    setRequestProperty("x-goog-api-key", cleanKey)
-                    setRequestProperty("Content-Type", "application/json; charset=UTF-8")
-                }
-                conn.outputStream.use { it.write(payload.toByteArray(StandardCharsets.UTF_8)) }
-                val code = conn.responseCode
-                if (code !in 200..299) {
-                    ai.orbitdrive.agent.brain.GeminiModelDiscovery.httpError(code,model)
-                    conn.disconnect()
-                    return@runCatching null
-                }
-                val body = conn.inputStream.bufferedReader(StandardCharsets.UTF_8).use { it.readText() }
-                conn.disconnect()
-
-                val root = json.parseToJsonElement(body).jsonObject
-                val parts = root["candidates"]?.jsonArray?.firstOrNull()?.jsonObject
-                    ?.get("content")?.jsonObject
-                    ?.get("parts")?.jsonArray ?: return@runCatching null
-
-                for (el in parts) {
-                    val inline = el.jsonObject["inlineData"]?.jsonObject ?: continue
-                    val mime = inline["mimeType"]?.jsonPrimitive?.contentOrNull.orEmpty()
-                    val data = inline["data"]?.jsonPrimitive?.contentOrNull.orEmpty()
-                    if (mime.startsWith("image/") && data.isNotEmpty()) {
-                        return@runCatching "data:$mime;base64,$data"
+        // Gemini-native IMAGE modality generation (specialized protocol exception).
+        // Telemetry and failover credential rotation flow through CentralAiOrchestrator.
+        val attemptedIds = LinkedHashSet<String>()
+        var currentKey = cleanKey
+        var currentKeyId = ai.orbitdrive.agent.core.GeminiApiKeyManager.findKeyIdBySecret(context, currentKey)
+        while (currentKey.isNotEmpty()) {
+            currentKeyId?.let { attemptedIds.add(it) }
+            var rotate = false
+            var lastCat = ai.orbitdrive.agent.core.GeminiKeyErrorCategory.NONE
+            for (model in ai.orbitdrive.agent.brain.GeminiModelDiscovery.imageModels(currentKey).take(3)) {
+                val urlStr = "https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent"
+                val tStart = System.currentTimeMillis()
+                val generated = runCatching {
+                    val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
+                        requestMethod = "POST"
+                        instanceFollowRedirects = false
+                        doOutput = true
+                        connectTimeout = 10_000
+                        readTimeout = 45_000
+                        setRequestProperty("x-goog-api-key", currentKey)
+                        setRequestProperty("Content-Type", "application/json; charset=UTF-8")
                     }
-                }
-                null
-            }.getOrNull()
-            if (generated != null) return@withContext generated
+                    try {
+                        conn.outputStream.use { it.write(payload.toByteArray(StandardCharsets.UTF_8)) }
+                        val code = conn.responseCode
+                        if (code !in 200..299) {
+                            val errBody = runCatching { conn.errorStream?.bufferedReader(StandardCharsets.UTF_8)?.use { it.readText() } }.getOrNull().orEmpty()
+                            val retryAfter = conn.getHeaderField("Retry-After")
+                            ai.orbitdrive.agent.brain.GeminiModelDiscovery.httpError(code, model)
+                            lastCat = ai.orbitdrive.agent.providers.CentralAiOrchestrator.recordSpecializedGeminiHttpFailure(
+                                context = context,
+                                keyId = currentKeyId,
+                                statusCode = code,
+                                errorBody = errBody,
+                                retryAfterHeader = retryAfter,
+                                endpointKind = "holo_image_gen"
+                            )
+                            if (code == 401 || code == 403 || code == 429) {
+                                rotate = true
+                            }
+                            return@runCatching null
+                        }
+                        val body = conn.inputStream.bufferedReader(StandardCharsets.UTF_8).use { it.readText() }
+                        ai.orbitdrive.agent.providers.CentralAiOrchestrator.recordSpecializedGeminiSuccess(
+                            context = context,
+                            keyId = currentKeyId,
+                            model = model,
+                            latencyMs = System.currentTimeMillis() - tStart,
+                            endpointKind = "holo_image_gen"
+                        )
+                        val root = json.parseToJsonElement(body).jsonObject
+                        val parts = root["candidates"]?.jsonArray?.firstOrNull()?.jsonObject
+                            ?.get("content")?.jsonObject
+                            ?.get("parts")?.jsonArray ?: return@runCatching null
+
+                        for (el in parts) {
+                            val inline = el.jsonObject["inlineData"]?.jsonObject ?: continue
+                            val mime = inline["mimeType"]?.jsonPrimitive?.contentOrNull.orEmpty()
+                            val data = inline["data"]?.jsonPrimitive?.contentOrNull.orEmpty()
+                            if (mime.startsWith("image/") && data.isNotEmpty()) {
+                                return@runCatching "data:$mime;base64,$data"
+                            }
+                        }
+                        null
+                    } finally {
+                        conn.disconnect()
+                    }
+                }.onFailure { err ->
+                    ai.orbitdrive.agent.providers.CentralAiOrchestrator.recordSpecializedGeminiNetworkFailure(
+                        context = context,
+                        keyId = currentKeyId,
+                        error = err,
+                        endpointKind = "holo_image_gen"
+                    )
+                }.getOrNull()
+                if (generated != null) return@withContext generated
+                if (rotate) break
+            }
+            if (!rotate) break
+            val next = ai.orbitdrive.agent.providers.CentralAiOrchestrator.resolveSpecializedGeminiCredential(
+                context = context,
+                endpointKind = "holo_image_gen",
+                excludedKeyIds = attemptedIds
+            ) ?: break
+            ai.orbitdrive.agent.providers.CentralAiOrchestrator.recordSpecializedGeminiSwitch(
+                context = context,
+                fromKeyId = currentKeyId,
+                toKey = next,
+                category = lastCat,
+                endpointKind = "holo_image_gen",
+                reason = "Rotated image generation credential after HTTP failure"
+            )
+            currentKeyId = next.id
+            currentKey = next.apiKey
         }
         null
     }

@@ -477,7 +477,11 @@ object OrbitDriveCommandRouter {
                 Regex("""(?i)research|रिसर्च|latest|trending""").containsMatchIn(trimmed) &&
                 !Regex("""(?i)password|private|my messages|api key|secret|@""").containsMatchIn(trimmed)) {
                 preview = previews.launch {
-                    val result = RealtimeKnowledgeEngine.groundedFallback(trimmed,AgentPrefs.getEffectiveGeminiApiKey(context))
+                    val key = ai.orbitdrive.agent.providers.CentralAiOrchestrator.resolveSpecializedGeminiCredential(
+                        context = context,
+                        endpointKind = "web_grounding"
+                    )?.apiKey ?: AgentPrefs.getEffectiveGeminiApiKey(context)
+                    val result = RealtimeKnowledgeEngine.groundedFallback(trimmed, key)
                     if (result?.ok == true && result.answer.isNotBlank() && revision == voiceRevision.get() &&
                         seqBefore == McpState.currentReplySeq() && !ai.orbitdrive.agent.core.OrbitDrivePolicy.sleeping) {
                         McpState.recordLocalExchange("", result.answer, source)
@@ -508,7 +512,10 @@ object OrbitDriveCommandRouter {
         if (!offline && !jarvisLive && heavyTask=="deep_task" && oneTaskOverride==OneTaskModelOverride.AUTO &&
             Regex("""(?i)research|रिसर्च""").containsMatchIn(trimmed) &&
             !Regex("""(?i)password|private|my messages|api key|secret|@|my emails|मेरे|मेरी|otp|clipboard|screen|contact|https?://""").containsMatchIn(trimmed)) {
-            val key = AgentPrefs.getEffectiveGeminiApiKey(context)
+            val key = ai.orbitdrive.agent.providers.CentralAiOrchestrator.resolveSpecializedGeminiCredential(
+                context = context,
+                endpointKind = "web_grounding"
+            )?.apiKey ?: AgentPrefs.getEffectiveGeminiApiKey(context)
             if (key.isNotBlank()) {
                 val answer = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                     RealtimeKnowledgeEngine.groundedFallback(trimmed,key)

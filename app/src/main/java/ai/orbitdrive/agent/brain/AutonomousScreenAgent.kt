@@ -700,53 +700,24 @@ Rules:
             timeoutMs = 8_000L
         )?.let { raw -> parseJsonObj(raw)?.let { return it } }
 
-        // 2. Fallback to built-in Gemini planner when configured
-        val apiKey = AgentPrefs.getEffectiveGeminiApiKey(context)
-        if (apiKey.isEmpty()) return null
-        val payload = buildJsonObject {
-            put("contents", buildJsonArray {
-                add(buildJsonObject {
-                    put("role", "user")
-                    put("parts", buildJsonArray {
-                        add(buildJsonObject { put("text", prompt) })
-                    })
-                })
-            })
-            put("generationConfig", buildJsonObject {
-                put("temperature", 0.15)
-                put("maxOutputTokens", 180)
-                put("responseMimeType", "application/json")
-            })
-        }.toString()
-
-        for (model in GeminiModelDiscovery.searchModels(apiKey)) {
-            val res = runCatching {
-                val conn = (URL("https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent").openConnection() as HttpURLConnection).apply {
-                    requestMethod = "POST"
-                    doOutput = true
-                    connectTimeout = 3_500
-                    readTimeout = 9_000
-                    setRequestProperty("x-goog-api-key", apiKey)
-                    setRequestProperty("Content-Type", "application/json; charset=UTF-8")
-                }
-                try {
-                    conn.outputStream.use { it.write(payload.toByteArray(StandardCharsets.UTF_8)) }
-                    if (conn.responseCode !in 200..299) {
-                        GeminiModelDiscovery.httpError(conn.responseCode, model)
-                        return@runCatching null
-                    }
-                    val body = conn.inputStream.bufferedReader(StandardCharsets.UTF_8).use { it.readText() }
-                    val txt = json.parseToJsonElement(body).jsonObject["candidates"]?.jsonArray?.firstOrNull()
-                        ?.jsonObject?.get("content")?.jsonObject?.get("parts")?.jsonArray?.firstOrNull()
-                        ?.jsonObject?.get("text")?.jsonPrimitive?.contentOrNull.orEmpty()
-                    parseJsonObj(txt)
-                } finally {
-                    conn.disconnect()
-                }
-            }.getOrNull()
-            if (res != null) return res
+        // 2. Authoritative Central AI Orchestrator (Gemini -> Claude -> DeepSeek -> OpenAI -> Custom)
+        val routed = ai.orbitdrive.agent.providers.CentralAiOrchestrator.executeStructuredJson(
+            context = context,
+            correlationId = "planner-${System.nanoTime()}",
+            systemPrompt = "You are an expert Android UI navigator. Output strict JSON only.",
+            prompt = prompt,
+            maxOutputTokens = 220,
+            temperature = 0.15,
+            endpointKind = "computer_use_planner",
+            isIdempotent = false
+        )
+        return when (routed) {
+            is ai.orbitdrive.agent.providers.AiRouteOutcome.Success -> parseJsonObj(routed.value.text)
+            is ai.orbitdrive.agent.providers.AiRouteOutcome.ReconcileRequired -> null
+            is ai.orbitdrive.agent.providers.AiRouteOutcome.BlockedBySafetyOrRequest -> null
+            is ai.orbitdrive.agent.providers.AiRouteOutcome.DuplicateBlocked -> null
+            is ai.orbitdrive.agent.providers.AiRouteOutcome.Exhausted -> null
         }
-        return null
     }
 
     private fun parseJsonObj(raw: String): JsonObject? {

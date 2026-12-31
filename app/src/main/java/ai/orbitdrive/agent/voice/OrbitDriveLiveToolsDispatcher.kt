@@ -76,7 +76,7 @@ class OrbitDriveLiveToolsDispatcher(
     private val observationProvider: ai.orbitdrive.agent.computeruse.ScreenObservationProvider? = null,
     private val actionExecutor: ai.orbitdrive.agent.computeruse.ComputerActionExecutor? = null
 ) {
-    private val deepResearchEngine by lazy { OrbitDriveDeepResearchEngine(apiKeyProvider) }
+    private val deepResearchEngine by lazy { OrbitDriveDeepResearchEngine(apiKeyProvider, context) }
     private val holoImageEngine by lazy { HoloImageEngine(context.applicationContext, apiKeyProvider) }
     private val holoOverlay by lazy { OrbitDriveHoloOverlayManager(context.applicationContext, holoImageEngine) }
 

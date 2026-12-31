@@ -96,6 +96,7 @@ object PrismaticCursorPreferences {
         persist(context, defaults)
         _state.value = defaults
         loaded = true
+        PrismaticCursorRoleRouter.resetToDefault()
         return defaults
     }
 

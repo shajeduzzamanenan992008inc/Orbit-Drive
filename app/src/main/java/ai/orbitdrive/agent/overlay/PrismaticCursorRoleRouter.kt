@@ -14,11 +14,14 @@ object PrismaticCursorRoleRouter {
 
     private const val DEFAULT_MIN_HOLD_MS = 180L
 
-    private val _currentRole = MutableStateFlow(PrismaticCursorRole.NORMAL_SELECT)
+    private val _currentRole = MutableStateFlow(PrismaticCursorRole.DEFAULT)
     val currentRole: StateFlow<PrismaticCursorRole> = _currentRole.asStateFlow()
 
     private val _actionFeedback = MutableStateFlow(CursorActionFeedback.NONE)
     val actionFeedback: StateFlow<CursorActionFeedback> = _actionFeedback.asStateFlow()
+
+    @Volatile
+    private var baseRole: PrismaticCursorRole = PrismaticCursorRole.DEFAULT
 
     @Volatile
     private var lastRoleChangeMs: Long = 0L
@@ -54,7 +57,7 @@ object PrismaticCursorRoleRouter {
         }
 
         return when (state) {
-            ComputerUseState.IDLE -> PrismaticCursorRole.NORMAL_SELECT
+            ComputerUseState.IDLE -> PrismaticCursorRole.DEFAULT
             ComputerUseState.LISTENING -> PrismaticCursorRole.HELP_SELECT
             ComputerUseState.WAITING_CONFIRMATION -> PrismaticCursorRole.HELP_SELECT
             ComputerUseState.PLANNING,
@@ -66,7 +69,7 @@ object PrismaticCursorRoleRouter {
             ComputerUseState.USER_TAKEOVER,
             ComputerUseState.FAILED,
             ComputerUseState.CANCELLED -> PrismaticCursorRole.UNAVAILABLE
-            ComputerUseState.COMPLETED -> PrismaticCursorRole.NORMAL_SELECT
+            ComputerUseState.COMPLETED -> PrismaticCursorRole.DEFAULT
         }
     }
 
@@ -91,7 +94,7 @@ object PrismaticCursorRoleRouter {
             ComputerActionType.OPEN_APP,
             ComputerActionType.OPEN_SETTING -> PrismaticCursorRole.LOCATION_SELECT
             ComputerActionType.PRESS_BACK,
-            ComputerActionType.PRESS_HOME -> PrismaticCursorRole.NORMAL_SELECT
+            ComputerActionType.PRESS_HOME -> PrismaticCursorRole.DEFAULT
             ComputerActionType.WAIT_FOR_STATE -> PrismaticCursorRole.WORKING_IN_BACKGROUND
             ComputerActionType.READ_SCREEN,
             ComputerActionType.CAPTURE_SCREEN -> PrismaticCursorRole.PRECISION_SELECT
@@ -152,18 +155,50 @@ object PrismaticCursorRoleRouter {
         }
     }
 
+    /**
+     * Updates the resting engine-state role and applies it immediately or with debounce.
+     * When temporary action/event overrides finish, [endTemporaryRole] restores this role
+     * (which is [PrismaticCursorRole.WORKING_IN_BACKGROUND] when idle/observing/completed).
+     */
+    fun setEngineStateRole(
+        next: PrismaticCursorRole,
+        nowMs: Long = System.currentTimeMillis(),
+        forceImmediate: Boolean = false,
+        minHoldMs: Long = DEFAULT_MIN_HOLD_MS
+    ): Boolean {
+        baseRole = next
+        return updateRole(next, nowMs = nowMs, forceImmediate = forceImmediate, minHoldMs = minHoldMs)
+    }
+
+    /**
+     * Ends a temporary interaction/event override and returns to the active base role
+     * ([PrismaticCursorRole.WORKING_IN_BACKGROUND] by default).
+     */
+    fun endTemporaryRole(nowMs: Long = System.currentTimeMillis()): Boolean {
+        if (manualPreviewRole != null) return false
+        val target = baseRole
+        if (_currentRole.value == target) return false
+        _currentRole.value = target
+        lastRoleChangeMs = nowMs
+        return true
+    }
+
+    /** Resets router state and active cursor role to the default Working In Background cursor. */
+    fun resetToDefault() {
+        manualPreviewRole = null
+        baseRole = PrismaticCursorRole.DEFAULT
+        lastRoleChangeMs = 0L
+        _currentRole.value = PrismaticCursorRole.DEFAULT
+        _actionFeedback.value = CursorActionFeedback.NONE
+    }
+
     fun setManualPreviewRole(role: PrismaticCursorRole?) {
         manualPreviewRole = role
-        if (role != null) {
-            _currentRole.value = role
-            lastRoleChangeMs = System.currentTimeMillis()
-        }
+        _currentRole.value = role ?: baseRole
+        lastRoleChangeMs = System.currentTimeMillis()
     }
 
     fun resetForTest() {
-        manualPreviewRole = null
-        lastRoleChangeMs = 0L
-        _currentRole.value = PrismaticCursorRole.NORMAL_SELECT
-        _actionFeedback.value = CursorActionFeedback.NONE
+        resetToDefault()
     }
 }

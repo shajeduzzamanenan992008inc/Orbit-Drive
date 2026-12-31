@@ -687,6 +687,51 @@ class VoiceAssistantEngine(
                         reason.contains("permission", ignoreCase = true) ||
                         reason.contains("HTTP 401", ignoreCase = true) ||
                         reason.contains("HTTP 403", ignoreCase = true)
+                    val backupLiveKey = if (permanentAuthErr && !reason.contains("Missing Gemini", ignoreCase = true)) {
+                        val liveCandidate = ai.orbitdrive.agent.providers.CentralAiOrchestrator.resolveLiveSession(
+                            context = appContext,
+                            reason = reason,
+                            failureStatusCode = when {
+                                reason.contains("HTTP 401", ignoreCase = true) -> 401
+                                reason.contains("HTTP 403", ignoreCase = true) -> 403
+                                else -> null
+                            }
+                        )
+                        if (liveCandidate != null && liveCandidate.credential.secret != geminiKey) {
+                            ai.orbitdrive.agent.core.ResolvedGeminiKey(
+                                id = liveCandidate.credential.id,
+                                label = liveCandidate.credential.label,
+                                apiKey = liveCandidate.credential.secret,
+                                isPaidSlot = liveCandidate.credential.isPaidTier,
+                                maskedFingerprint = liveCandidate.credential.maskedFingerprint,
+                                projectScope = liveCandidate.credential.projectScope
+                            )
+                        } else {
+                            ai.orbitdrive.agent.core.GeminiApiKeyManager.resolveNextKeyForLiveReconnect(
+                                context = appContext,
+                                currentRawKey = geminiKey,
+                                failureReason = reason,
+                                statusCode = when {
+                                    reason.contains("HTTP 401", ignoreCase = true) -> 401
+                                    reason.contains("HTTP 403", ignoreCase = true) -> 403
+                                    else -> null
+                                }
+                            )
+                        }
+                    } else null
+                    if (backupLiveKey != null && preferredGeminiLive && !McpState.callMuted.value) {
+                        McpState.appendLog("Gemini Live auth failed — reconnecting WebSocket with '${backupLiveKey.label}'")
+                        McpState.setCaption("Reconnecting Gemini Live with backup key…")
+                        mainHandler.postDelayed({
+                            if (continuousMode.get() && McpState.isInLiveCall.value && preferredGeminiLive &&
+                                !liveAudioActive.get() && !McpState.callMuted.value &&
+                                ai.orbitdrive.agent.brain.FastRoute.online(appContext)
+                            ) {
+                                startGeminiLiveWithRecovery(backupLiveKey.apiKey, null)
+                            }
+                        }, 1_000L)
+                        return@runOnMain
+                    }
                     if (!permanentAuthErr && preferredGeminiLive && !McpState.callMuted.value) {
                         McpState.appendLog("Gemini Live interrupted ($reason) — scheduling auto-retry")
                         McpState.setCaption("Reconnecting Gemini Live…")
@@ -1063,7 +1108,8 @@ class VoiceAssistantEngine(
                             val text = SilentContinuousAudioSession.transcribeWavWithGemini(
                                 apiKey = activeKey,
                                 wavBytes = wavBytes,
-                                langPref = McpState.voiceLanguage.value
+                                langPref = McpState.voiceLanguage.value,
+                                context = appContext
                             )
                             runOnMain {
                                 if (revision != OrbitDriveCommandRouter.voiceRevision.get() || McpState.callMuted.value ||

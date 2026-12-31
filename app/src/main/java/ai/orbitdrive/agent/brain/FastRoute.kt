@@ -27,9 +27,22 @@ internal object FastRoute {
 
     fun preferNetwork(context: Context, mode: OneTaskModelOverride): Boolean {
         val provider = AgentPrefs.getBrainProvider(context)
+        if (provider == BrainProviderType.LOCAL_OPENAI) return false
         val key = if (provider == BrainProviderType.GEMINI_FREE) AgentPrefs.getEffectiveGeminiApiKey(context)
             else AgentPrefs.getBrainApiKey(context)
-        return preferNetwork(mode,provider,key.isNotBlank(),key.isNotBlank() && online(context))
+        if (key.isNotBlank()) {
+            return preferNetwork(mode, provider, hasKey = true, connected = online(context))
+        }
+        val orchestratorReady = runCatching {
+            ai.orbitdrive.agent.providers.CentralAiOrchestrator.hasEligibleProvider(
+                context = context,
+                requiredCapabilities = setOf(ai.orbitdrive.agent.providers.AiCapability.TEXT_GENERATION)
+            )
+        }.getOrDefault(false)
+        if (orchestratorReady) {
+            return preferNetwork(mode, BrainProviderType.GEMINI_FREE, hasKey = true, connected = online(context))
+        }
+        return preferNetwork(mode, provider, false, false)
     }
 
     private val current = Regex("""(?i)\b(?:weather|temperature|forecast|price|prices|exchange rate|score|scores|stock price|right now|latest|today|current|live|aaj|abhi|mausam|bhav)\b|मौसम|आज|अभी|तापमान|भाव|कीमत|स्कोर|ताज़ा|ताजा|लेटेस्ट""")

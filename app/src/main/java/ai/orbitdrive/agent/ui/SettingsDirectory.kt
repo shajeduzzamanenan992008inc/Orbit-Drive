@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.dp
 internal enum class PrefPage(val group:String, val title:String, val hint:String, val icon:ImageVector, val tags:String="") {
     GUIDE("Help","Quick guide","Try a voice command or check access.",Icons.Rounded.HelpOutline,"reels auto scroll notifications phone screen messages permissions"),
     MCP("Connections","AntiGem MCP","Let AntiGem help with research, coding and images.",Icons.Rounded.Devices,"pc mac computer listener server port connect pairing laptop"),
-    AI("Voice & AI","Online AI","Connect your API key and choose a voice.",Icons.Rounded.AutoAwesome,"api key google studio groq openrouter"),
+    AI("Voice & AI","AI Provider Center","Gemini, Claude, DeepSeek, OpenAI, Custom & fallback.",Icons.Rounded.Hub,"api key google studio gemini claude anthropic deepseek openai groq openrouter custom provider fallback router"),
     OFFLINE("Voice & AI","On-device AI","Download a model for offline conversations.",Icons.Rounded.CloudDownload,"qwen gemma speed cpu gpu ollama"),
     PHONE("Phone & privacy","Phone controls","Choose what OrbitDrive can tap, read or do in other apps.",Icons.Rounded.TouchApp,"automation studio whatsapp messages notifications reply reels scroll ads routines macros floating visual robot"),
     ACCESS("Phone & privacy","Permissions",if (ai.orbitdrive.agent.BuildConfig.ENABLE_SCREEN_CONTROL) "Files, Screen Control, notifications, calls and overlay." else "Microphone, Notifications & Battery.",Icons.Rounded.Lock,"files storage microphone accessibility screen control notification access contacts calls sms battery overlay privacy permissions स्क्रीन फाइल अनुमति"),

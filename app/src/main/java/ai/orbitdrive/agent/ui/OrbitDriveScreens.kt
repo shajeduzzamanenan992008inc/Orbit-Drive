@@ -1,6 +1,8 @@
 package ai.orbitdrive.agent.ui
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.material.icons.rounded.Hub
+import androidx.compose.ui.platform.testTag
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -1838,6 +1840,7 @@ fun ConnectedHomeScreen(
     val adaptiveBrief = activeHoloDossier?.brief?.takeIf { it.presentable }
     var draftText by rememberSaveable { mutableStateOf("") }
     var showSettingsSheet by remember { mutableStateOf(false) }
+    var initialSettingsPage by remember { mutableStateOf<PrefPage?>(null) }
     var showCharacterPicker by remember { mutableStateOf(false) }
     var showQuickToolsSheet by remember { mutableStateOf(false) }
     var showMacrosSheet by remember { mutableStateOf(false) }
@@ -1940,7 +1943,28 @@ fun ConnectedHomeScreen(
                     shadowElevation = 4.dp,
                     darkMode = isDarkStudio,
                     modifier = Modifier
-                        .size(40.dp)
+                        .size(48.dp)
+                        .pressBounce {
+                            initialSettingsPage = PrefPage.AI
+                            showSettingsSheet = true
+                        }
+                        .testTag("open_ai_provider_center_button")
+                ) {
+                    Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+                        Icon(
+                            imageVector = Icons.Rounded.Hub,
+                            contentDescription = "AI Provider Center",
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(19.dp)
+                        )
+                    }
+                }
+                LiquidGlassSurface(
+                    shape = CircleShape,
+                    shadowElevation = 4.dp,
+                    darkMode = isDarkStudio,
+                    modifier = Modifier
+                        .size(48.dp)
                         .pressBounce { showQuickToolsSheet = true }
                 ) {
                     Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
@@ -1959,8 +1983,11 @@ fun ConnectedHomeScreen(
                         shadowElevation = 4.dp,
                         darkMode = isDarkStudio,
                         modifier = Modifier
-                            .size(40.dp)
-                            .pressBounce { showSettingsSheet = true }
+                            .size(48.dp)
+                            .pressBounce {
+                                initialSettingsPage = null
+                                showSettingsSheet = true
+                            }
                     ) {
                         Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
                             Icon(
@@ -2107,7 +2134,7 @@ fun ConnectedHomeScreen(
     // Compose only the selected section. Opening Settings must not load every model and history panel.
     if (showSettingsSheet) {
         val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-        var page by remember { mutableStateOf<PrefPage?>(null) }
+        var page by remember(initialSettingsPage) { mutableStateOf<PrefPage?>(initialSettingsPage) }
         var query by remember { mutableStateOf("") }
         val indexScroll = rememberScrollState()
         val sectionScroll = androidx.compose.runtime.key(page) { rememberScrollState() }
@@ -2333,6 +2360,8 @@ fun ConnectedHomeScreen(
                     } // end MCP card
                     // Card 2: Gemini API Key & Smart Voice
                 if (page == PrefPage.AI) {
+                AiProviderCenterScreen(context = context)
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                 // Shared background helper that cleans, detects & verifies Google AI Studio (Gemini API) keys
                 fun triggerSmartVoiceConnect(rawKeyInput: String, manualTap: Boolean) {
                     val cleaned = SmartVoiceKeyHub.cleanPastedKey(rawKeyInput)
@@ -2649,6 +2678,7 @@ fun ConnectedHomeScreen(
                         }
                     }
                 }
+                GeminiKeyPoolAdminCard(context = context)
                 PaidApiCapabilitiesCard(context = context)
                     } // end AI card
                     // Card 3: About you and your preferences

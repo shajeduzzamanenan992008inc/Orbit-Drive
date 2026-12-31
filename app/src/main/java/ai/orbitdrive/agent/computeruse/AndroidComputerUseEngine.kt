@@ -458,7 +458,7 @@ object AndroidComputerUseEngine {
         if (next.isTerminal) {
             OverlayAnnotationBridge.clear()
         }
-        ai.orbitdrive.agent.overlay.PrismaticCursorRoleRouter.updateRole(
+        ai.orbitdrive.agent.overlay.PrismaticCursorRoleRouter.setEngineStateRole(
             ai.orbitdrive.agent.overlay.PrismaticCursorRoleRouter.resolveForEngineState(
                 state = next,
                 isProtectedScreen = lastObservation?.isProtected == true

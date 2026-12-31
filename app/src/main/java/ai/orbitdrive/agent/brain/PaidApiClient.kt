@@ -313,34 +313,90 @@ object PaidApiClient {
             return PaidApiResult.DailyLimitReached(used = used, limit = limit)
         }
         val safePath = path.trimStart('/')
-        val conn = (URL("$BASE_URL/$safePath").openConnection() as HttpURLConnection)
-        return try {
-            conn.requestMethod = "POST"
-            conn.doOutput = true
-            conn.instanceFollowRedirects = false
-            conn.connectTimeout = 8_000
-            conn.readTimeout = 30_000
-            conn.setRequestProperty("Content-Type", "application/json; charset=UTF-8")
-            conn.setRequestProperty("x-goog-api-key", keyRes.apiKey)
-            conn.setRequestProperty("User-Agent", USER_AGENT)
-            conn.outputStream.use { out ->
-                out.write(bodyJson.toString().toByteArray(Charsets.UTF_8))
+        val requestId = "paid_${capability.name}_${System.nanoTime()}"
+        val isIdempotent = capability !in setOf(PaidCapabilityId.VIDEO_GEN, PaidCapabilityId.MUSIC_GEN)
+        val failover = ai.orbitdrive.agent.core.GeminiApiKeyManager.executeWithFailover(
+            context = context,
+            requestId = requestId,
+            isIdempotent = isIdempotent,
+            requiresPaid = capability.requiresPaidKey,
+            endpointKind = "paid_api"
+        ) { resolved ->
+            if (resolved.isPaidSlot && !AgentPrefs.canMakePaidRequest(context)) {
+                val limit = AgentPrefs.getPaidDailyLimit(context)
+                val used = AgentPrefs.getPaidUsageToday(context)
+                return@executeWithFailover ai.orbitdrive.agent.core.GeminiApiKeyManager.AttemptOutcome.Succeeded(
+                    PaidApiResult.DailyLimitReached(used = used, limit = limit)
+                )
             }
-            val code = conn.responseCode
-            val stream = if (code in 200..299) conn.inputStream else conn.errorStream
-            val text = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
-            if (code in 200..299) {
-                if (keyRes.isPaidSlot) {
-                    AgentPrefs.recordPaidRequestUsage(context)
+            val conn = (URL("$BASE_URL/$safePath").openConnection() as HttpURLConnection)
+            var bytesSent = false
+            try {
+                conn.requestMethod = "POST"
+                conn.doOutput = true
+                conn.instanceFollowRedirects = false
+                conn.connectTimeout = 8_000
+                conn.readTimeout = 30_000
+                conn.setRequestProperty("Content-Type", "application/json; charset=UTF-8")
+                conn.setRequestProperty("x-goog-api-key", resolved.apiKey)
+                conn.setRequestProperty("User-Agent", USER_AGENT)
+                conn.outputStream.use { out ->
+                    out.write(bodyJson.toString().toByteArray(Charsets.UTF_8))
                 }
-                PaidApiResult.Success(capability.primaryModel, text, keyRes.isPaidSlot)
-            } else {
-                PaidApiResult.HttpError(code, GeminiModelDiscovery.httpError(code, capability.primaryModel))
+                bytesSent = true
+                val code = conn.responseCode
+                val stream = if (code in 200..299) conn.inputStream else conn.errorStream
+                val text = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
+                if (code in 200..299) {
+                    if (resolved.isPaidSlot) {
+                        AgentPrefs.recordPaidRequestUsage(context)
+                    }
+                    ai.orbitdrive.agent.core.GeminiApiKeyManager.AttemptOutcome.Succeeded(
+                        PaidApiResult.Success(capability.primaryModel, text, resolved.isPaidSlot)
+                    )
+                } else {
+                    val retryAfter = conn.getHeaderField("Retry-After")
+                    val rlHeaders = buildMap {
+                        conn.getHeaderField("x-ratelimit-remaining-requests")?.let { put("x-ratelimit-remaining-requests", it) }
+                        conn.getHeaderField("x-ratelimit-limit-requests")?.let { put("x-ratelimit-limit-requests", it) }
+                        conn.getHeaderField("x-ratelimit-reset-requests")?.let { put("x-ratelimit-reset-requests", it) }
+                    }
+                    ai.orbitdrive.agent.core.GeminiApiKeyManager.AttemptOutcome.HttpFailed(
+                        statusCode = code,
+                        errorBody = text,
+                        retryAfterHeader = retryAfter,
+                        rateLimitHeaders = rlHeaders,
+                        sideEffectPossiblyDispatched = !isIdempotent && code >= 500
+                    )
+                }
+            } catch (e: Exception) {
+                ai.orbitdrive.agent.core.GeminiApiKeyManager.AttemptOutcome.NetworkFailed(
+                    error = e,
+                    sideEffectPossiblyDispatched = bytesSent && !isIdempotent
+                )
+            } finally {
+                conn.disconnect()
             }
-        } catch (e: Exception) {
-            PaidApiResult.Error("Request failed: ${e.javaClass.simpleName}")
-        } finally {
-            conn.disconnect()
+        }
+        return when (failover) {
+            is ai.orbitdrive.agent.core.GeminiFailoverResult.Success -> failover.value
+            is ai.orbitdrive.agent.core.GeminiFailoverResult.ReconcileRequired ->
+                PaidApiResult.Error(failover.reason)
+            is ai.orbitdrive.agent.core.GeminiFailoverResult.DuplicateBlocked ->
+                PaidApiResult.Error("Duplicate request prevented while previous request is active.")
+            is ai.orbitdrive.agent.core.GeminiFailoverResult.Exhausted -> {
+                if (failover.lastErrorCategory == ai.orbitdrive.agent.core.GeminiKeyErrorCategory.RATE_LIMIT_429 ||
+                    failover.lastErrorCategory == ai.orbitdrive.agent.core.GeminiKeyErrorCategory.PROJECT_QUOTA_SHARED
+                ) {
+                    PaidApiResult.HttpError(429, failover.reason)
+                } else if (failover.lastErrorCategory == ai.orbitdrive.agent.core.GeminiKeyErrorCategory.AUTH_401_403 ||
+                    failover.lastErrorCategory == ai.orbitdrive.agent.core.GeminiKeyErrorCategory.INVALID_OR_REVOKED
+                ) {
+                    PaidApiResult.HttpError(403, failover.reason)
+                } else {
+                    PaidApiResult.Error(failover.reason)
+                }
+            }
         }
     }
 }

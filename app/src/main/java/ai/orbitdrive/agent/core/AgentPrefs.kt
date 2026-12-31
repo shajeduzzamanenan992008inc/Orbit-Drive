@@ -350,15 +350,41 @@ object AgentPrefs {
         secrets.read(context, KEY_BRAIN_API_KEY).trim()
 
     fun setBrainApiKey(context: Context, apiKey: String) {
-        secrets.write(context, KEY_BRAIN_API_KEY, apiKey.trim())
+        val trimmed = apiKey.trim()
+        secrets.write(context, KEY_BRAIN_API_KEY, trimmed)
+        if (trimmed.startsWith("AIza") || trimmed.startsWith("AQ.") ||
+            getBrainProvider(context) == BrainProviderType.GEMINI_FREE
+        ) {
+            if (getDedicatedGeminiApiKey(context).isBlank()) {
+                GeminiApiKeyManager.syncLegacySlot(context, GeminiApiKeyManager.LEGACY_FREE_SLOT, trimmed, isPaidSlot = false)
+            }
+        }
     }
 
     fun getDedicatedGeminiApiKey(context: Context): String =
         secrets.read(context, KEY_DEDICATED_GEMINI_API_KEY).trim()
 
     fun setDedicatedGeminiApiKey(context: Context, apiKey: String) {
-        secrets.write(context, KEY_DEDICATED_GEMINI_API_KEY, apiKey.trim())
+        val trimmed = apiKey.trim()
+        secrets.write(context, KEY_DEDICATED_GEMINI_API_KEY, trimmed)
+        GeminiApiKeyManager.syncLegacySlot(context, GeminiApiKeyManager.LEGACY_FREE_SLOT, trimmed, isPaidSlot = false)
     }
+
+    internal fun readLegacyGeminiFreeKey(context: Context): String {
+        val dedicated = secrets.read(context, KEY_DEDICATED_GEMINI_API_KEY).trim()
+        if (dedicated.isNotEmpty()) return dedicated
+        val brainKey = secrets.read(context, KEY_BRAIN_API_KEY).trim()
+        if ((brainKey.startsWith("AIza") && brainKey.length >= 30) ||
+            (brainKey.startsWith("AQ.") && brainKey.length >= 24) ||
+            (getBrainProvider(context) == BrainProviderType.GEMINI_FREE && brainKey.isNotEmpty())
+        ) {
+            return brainKey
+        }
+        return ""
+    }
+
+    internal fun readLegacyPaidGeminiKey(context: Context): String =
+        secrets.read(context, KEY_PAID_GEMINI_API_KEY).trim()
 
     // Optional BYOK slots for Reddit official OAuth Data API & custom RapidAPI plug-in endpoint
     fun getRedditOAuthToken(context: Context): String =
@@ -394,29 +420,30 @@ object AgentPrefs {
      * primary TTS voice, enabling dual Gemini Brain + Zero-Beep Mic + Cartesia Sonic 3.6 Voice.
      */
     fun getEffectiveGeminiApiKey(context: Context): String {
-        val dedicated = getDedicatedGeminiApiKey(context)
-        if (dedicated.isNotEmpty()) return dedicated
-        val brainKey = getBrainApiKey(context)
-        if ((brainKey.startsWith("AIza") && brainKey.length >= 30) ||
-            (brainKey.startsWith("AQ.") && brainKey.length >= 24) ||
-            (getBrainProvider(context) == BrainProviderType.GEMINI_FREE && brainKey.isNotEmpty())
-        ) {
-            return brainKey
+        GeminiApiKeyManager.peekBestKey(context, requiresPaid = false, allowPaidFallback = false)?.let {
+            return it.apiKey
         }
-        return ""
+        return readLegacyGeminiFreeKey(context)
     }
 
     // Optional Paid Gemini API Key slot (stored in Android Keystore-backed SecurePreferences).
     // Empty by default until the user purchases and saves a paid key.
-    fun getPaidGeminiApiKey(context: Context): String =
-        secrets.read(context, KEY_PAID_GEMINI_API_KEY).trim()
+    fun getPaidGeminiApiKey(context: Context): String {
+        GeminiApiKeyManager.peekBestKey(context, requiresPaid = true)?.let {
+            return it.apiKey
+        }
+        return secrets.read(context, KEY_PAID_GEMINI_API_KEY).trim()
+    }
 
     fun setPaidGeminiApiKey(context: Context, apiKey: String) {
-        secrets.write(context, KEY_PAID_GEMINI_API_KEY, apiKey.trim())
+        val trimmed = apiKey.trim()
+        secrets.write(context, KEY_PAID_GEMINI_API_KEY, trimmed)
+        GeminiApiKeyManager.syncLegacySlot(context, GeminiApiKeyManager.LEGACY_PAID_SLOT, trimmed, isPaidSlot = true)
     }
 
     fun clearPaidGeminiApiKey(context: Context) {
         secrets.write(context, KEY_PAID_GEMINI_API_KEY, "", revokeOld = true)
+        GeminiApiKeyManager.syncLegacySlot(context, GeminiApiKeyManager.LEGACY_PAID_SLOT, "", isPaidSlot = true)
         prefs(context).edit()
             .remove(KEY_PAID_LAST_STATUS)
             .remove(KEY_PAID_LAST_VERIFIED_MS)
@@ -424,7 +451,8 @@ object AgentPrefs {
     }
 
     fun hasPaidGeminiApiKey(context: Context): Boolean =
-        getPaidGeminiApiKey(context).isNotEmpty()
+        GeminiApiKeyManager.peekBestKey(context, requiresPaid = true) != null ||
+            secrets.read(context, KEY_PAID_GEMINI_API_KEY).trim().isNotEmpty()
 
     fun getPaidApiTierMode(context: Context): PaidApiTierMode =
         PaidApiTierMode.fromWire(prefs(context).getString(KEY_PAID_API_TIER_MODE, null))
@@ -487,17 +515,26 @@ object AgentPrefs {
      */
     fun resolveGeminiKeyForCapability(context: Context, requiresPaid: Boolean): GeminiKeyResolution {
         val tier = getPaidApiTierMode(context)
-        val paidKey = getPaidGeminiApiKey(context)
-        val freeKey = getEffectiveGeminiApiKey(context)
+        if (requiresPaid && tier == PaidApiTierMode.FREE_ONLY) {
+            return GeminiKeyResolution("", "blocked_by_free_only", false)
+        }
+        val poolCandidate = GeminiApiKeyManager.peekBestKey(
+            context = context,
+            requiresPaid = requiresPaid,
+            allowPaidFallback = !requiresPaid && tier != PaidApiTierMode.FREE_ONLY
+        )
+        if (poolCandidate != null) {
+            val source = if (poolCandidate.isPaidSlot) "paid_slot" else "free_slot"
+            return GeminiKeyResolution(poolCandidate.apiKey, source, poolCandidate.isPaidSlot)
+        }
+        val paidKey = secrets.read(context, KEY_PAID_GEMINI_API_KEY).trim()
+        val freeKey = readLegacyGeminiFreeKey(context)
 
         if (requiresPaid) {
-            return when {
-                tier == PaidApiTierMode.FREE_ONLY ->
-                    GeminiKeyResolution("", "blocked_by_free_only", false)
-                paidKey.isNotEmpty() ->
-                    GeminiKeyResolution(paidKey, "paid_slot", true)
-                else ->
-                    GeminiKeyResolution("", "none", false)
+            return if (paidKey.isNotEmpty()) {
+                GeminiKeyResolution(paidKey, "paid_slot", true)
+            } else {
+                GeminiKeyResolution("", "none", false)
             }
         }
         return when {
@@ -794,9 +831,18 @@ object AgentPrefs {
 
     fun hasLiveHybridBrainConfigured(context: Context): Boolean {
         val provider = getBrainProvider(context)
-        return provider == BrainProviderType.LOCAL_OPENAI ||
+        if (provider == BrainProviderType.LOCAL_OPENAI ||
             getBrainApiKey(context).isNotEmpty() ||
             getEffectiveGeminiApiKey(context).isNotEmpty()
+        ) {
+            return true
+        }
+        return runCatching {
+            ai.orbitdrive.agent.providers.CentralAiOrchestrator.hasEligibleProvider(
+                context = context,
+                requiredCapabilities = setOf(ai.orbitdrive.agent.providers.AiCapability.TEXT_GENERATION)
+            )
+        }.getOrDefault(false)
     }
 
     fun endpointUrl(context: Context): String =

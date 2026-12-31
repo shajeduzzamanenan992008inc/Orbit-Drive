@@ -1148,7 +1148,11 @@ class OrbitDriveLiveAudioEngine(
         }
     }
 
-    private suspend fun connectWithModelFallback(mySeq: Long, isReconnect: Boolean): Boolean {
+    private suspend fun connectWithModelFallback(
+        mySeq: Long,
+        isReconnect: Boolean,
+        attemptedKeyIds: Set<String> = emptySet()
+    ): Boolean {
         val userName = vault.cachedUserName ?: AgentPrefs.getUserName(appContext)
         val taskModeNote = if (activeVoiceMode == LiveVoiceMode.GEMINI_TEXT_WITH_CARTESIA) {
             "\nREAL-TIME PRECISION: Answer in the very first syllable with zero filler, zero apology, and instant mid-sentence language switching (Hindi, Hinglish, Urdu, Bengali, Nepali, English) whenever requested — even inside the same book page. Act decisively on the exact visible target immediately." +
@@ -1234,7 +1238,34 @@ class OrbitDriveLiveAudioEngine(
                 val status = socket.handshakeStatus
                 lastErrorMessage = if (status == null) "Network handshake failed for $model" else "Gemini Live HTTP $status for $model"
                 McpState.appendLog(lastErrorMessage)
-                if (status in listOf(401, 403)) return false
+                if (status in listOf(401, 403, 429)) {
+                    val currentId = ai.orbitdrive.agent.core.GeminiApiKeyManager.findKeyIdBySecret(appContext, activeApiKey)
+                    val updatedAttempted = if (currentId != null) attemptedKeyIds + currentId else attemptedKeyIds
+                    val rotated = ai.orbitdrive.agent.core.GeminiApiKeyManager.resolveNextKeyForLiveReconnect(
+                        context = appContext,
+                        currentRawKey = activeApiKey,
+                        failureReason = lastErrorMessage,
+                        statusCode = status
+                    )
+                    if (rotated != null && rotated.id !in updatedAttempted && rotated.apiKey != activeApiKey) {
+                        ai.orbitdrive.agent.providers.CentralAiOrchestrator.recordLiveReconnect(
+                            context = appContext,
+                            fromCredentialId = currentId.orEmpty(),
+                            toCredentialId = rotated.id,
+                            toLabel = "Google Gemini · ${rotated.label} (${rotated.maskedFingerprint})",
+                            reason = "HTTP $status — reopening Live WebSocket with rotated credential",
+                            failureStatusCode = status
+                        )
+                        McpState.appendLog("Gemini Live switching to '${rotated.label}' (${rotated.maskedFingerprint}) — reopening WebSocket")
+                        activeApiKey = rotated.apiKey
+                        return connectWithModelFallback(
+                            mySeq,
+                            isReconnect = true,
+                            attemptedKeyIds = updatedAttempted + rotated.id
+                        )
+                    }
+                    if (status in listOf(401, 403)) return false
+                }
                 // On 429 (per-model rate limit), try the next Live model in the chain instead of dying!
                 continue
             }
@@ -2147,7 +2178,25 @@ class OrbitDriveLiveAudioEngine(
         if (userClosed.get() || sessionSeq.get() != mySeq) return
         if (!running.get()) return
         ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.recoverFromProviderError("Live socket dropped: $reason")
-        McpState.appendLog("Live socket closed ($reason) — reconnecting…")
+        val prevId = ai.orbitdrive.agent.core.GeminiApiKeyManager.findKeyIdBySecret(appContext, activeApiKey).orEmpty()
+        val nextKey = ai.orbitdrive.agent.core.GeminiApiKeyManager.resolveNextKeyForLiveReconnect(
+            context = appContext,
+            currentRawKey = activeApiKey,
+            failureReason = reason
+        )
+        if (nextKey != null && nextKey.apiKey != activeApiKey) {
+            ai.orbitdrive.agent.providers.CentralAiOrchestrator.recordLiveReconnect(
+                context = appContext,
+                fromCredentialId = prevId,
+                toCredentialId = nextKey.id,
+                toLabel = "Google Gemini · ${nextKey.label} (${nextKey.maskedFingerprint})",
+                reason = "Socket closed ($reason) — reopening Live WebSocket"
+            )
+            activeApiKey = nextKey.apiKey
+            McpState.appendLog("Live socket closed ($reason) — reconnecting WebSocket with '${nextKey.label}'")
+        } else {
+            McpState.appendLog("Live socket closed ($reason) — reconnecting…")
+        }
         scheduleReconnect(mySeq)
     }
 

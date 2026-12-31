@@ -128,8 +128,28 @@ class PrismaticCursorSystemTest {
     @Test
     fun context_router_maps_all_engine_states_actions_and_debounces_flicker() {
         assertEquals(
-            PrismaticCursorRole.NORMAL_SELECT,
+            PrismaticCursorRole.WORKING_IN_BACKGROUND,
+            PrismaticCursorRole.DEFAULT
+        )
+        assertEquals(
+            PrismaticCursorRole.WORKING_IN_BACKGROUND,
+            PrismaticCursorRole.fromWire(null)
+        )
+        assertEquals(
+            PrismaticCursorRole.WORKING_IN_BACKGROUND,
+            PrismaticCursorRole.fromWire("unknown_role")
+        )
+        assertEquals(
+            PrismaticCursorRole.WORKING_IN_BACKGROUND,
+            PrismaticCursorRoleRouter.currentRole.value
+        )
+        assertEquals(
+            PrismaticCursorRole.WORKING_IN_BACKGROUND,
             PrismaticCursorRoleRouter.resolveForEngineState(ComputerUseState.IDLE)
+        )
+        assertEquals(
+            PrismaticCursorRole.WORKING_IN_BACKGROUND,
+            PrismaticCursorRoleRouter.resolveForEngineState(ComputerUseState.COMPLETED)
         )
         assertEquals(
             PrismaticCursorRole.HELP_SELECT,
@@ -174,6 +194,8 @@ class PrismaticCursorSystemTest {
         assertEquals(PrismaticCursorRole.DIAGONAL_RESIZE_1, PrismaticCursorRoleRouter.resolveForAction(ComputerActionType.SWIPE, "nw"))
         assertEquals(PrismaticCursorRole.DIAGONAL_RESIZE_2, PrismaticCursorRoleRouter.resolveForAction(ComputerActionType.SWIPE, "ne"))
         assertEquals(PrismaticCursorRole.LOCATION_SELECT, PrismaticCursorRoleRouter.resolveForAction(ComputerActionType.OPEN_APP))
+        assertEquals(PrismaticCursorRole.WORKING_IN_BACKGROUND, PrismaticCursorRoleRouter.resolveForAction(ComputerActionType.PRESS_HOME))
+        assertEquals(PrismaticCursorRole.WORKING_IN_BACKGROUND, PrismaticCursorRoleRouter.resolveForAction(ComputerActionType.PRESS_BACK))
 
         // Debounce prevents rapid non-priority flicker; UNAVAILABLE overrides immediately
         assertTrue(PrismaticCursorRoleRouter.updateRole(PrismaticCursorRole.LINK_SELECT, nowMs = 1_000L))
@@ -181,6 +203,16 @@ class PrismaticCursorSystemTest {
         assertEquals(PrismaticCursorRole.LINK_SELECT, PrismaticCursorRoleRouter.currentRole.value)
         assertTrue(PrismaticCursorRoleRouter.updateRole(PrismaticCursorRole.UNAVAILABLE, nowMs = 1_060L))
         assertEquals(PrismaticCursorRole.UNAVAILABLE, PrismaticCursorRoleRouter.currentRole.value)
+
+        // Ending a temporary override automatically returns to Working In Background
+        assertTrue(PrismaticCursorRoleRouter.endTemporaryRole(nowMs = 1_500L))
+        assertEquals(PrismaticCursorRole.WORKING_IN_BACKGROUND, PrismaticCursorRoleRouter.currentRole.value)
+
+        // Manual preview overrides temporarily and clearing it returns to Working In Background
+        PrismaticCursorRoleRouter.setManualPreviewRole(PrismaticCursorRole.BUSY)
+        assertEquals(PrismaticCursorRole.BUSY, PrismaticCursorRoleRouter.currentRole.value)
+        PrismaticCursorRoleRouter.setManualPreviewRole(null)
+        assertEquals(PrismaticCursorRole.WORKING_IN_BACKGROUND, PrismaticCursorRoleRouter.currentRole.value)
     }
 
     @Test
@@ -224,14 +256,17 @@ class PrismaticCursorSystemTest {
         assertEquals("full_glow", reloaded.variantFor(PrismaticCursorRole.BUSY))
         assertEquals("tron", reloaded.variantFor(PrismaticCursorRole.WORKING_IN_BACKGROUND))
 
+        PrismaticCursorRoleRouter.updateRole(PrismaticCursorRole.BUSY, forceImmediate = true)
         val restored = PrismaticCursorPreferences.restoreDefaults(ctx)
         assertEquals(PrismaticCursorTheme.PRISMATIC, restored.theme)
         assertEquals(1.0f, restored.animationSpeed, 0.001f)
         assertEquals(1.0f, restored.sizeScale, 0.001f)
         assertEquals(1.0f, restored.opacity, 0.001f)
         assertTrue(restored.glowEnabled)
+        assertTrue(restored.shouldAnimate())
         assertFalse(restored.reducedMotion)
         assertEquals("default", restored.variantFor(PrismaticCursorRole.BUSY))
+        assertEquals(PrismaticCursorRole.WORKING_IN_BACKGROUND, PrismaticCursorRoleRouter.currentRole.value)
     }
 
     @Test

@@ -74,6 +74,12 @@ internal class OrbitDriveCursorView(context: Context) : FrameLayout(context) {
     private var calloutAlpha: Float = 0f
     private var calloutFadeAnim: ValueAnimator? = null
     private val autoHide = Runnable { hideGracefully() }
+    private val returnToDefaultRole = Runnable {
+        if (PrismaticCursorRoleRouter.endTemporaryRole()) {
+            activeRole = PrismaticCursorRoleRouter.currentRole.value
+            pointer.invalidate()
+        }
+    }
 
     private val pointerCanvasSizePx = (80f * d).toInt().coerceAtLeast(120)
     private val baseCursorSizePx = 34f * d
@@ -333,11 +339,16 @@ internal class OrbitDriveCursorView(context: Context) : FrameLayout(context) {
         feedback: CursorActionFeedback = CursorActionFeedback.NONE
     ) {
         if (!settings.enabled || !x.isFinite() || !y.isFinite()) return
-        val resolvedRole = role
+        val inferredOrExplicit = role
             ?: PrismaticCursorRoleRouter.inferFromCursorEvent(label, longPress, press)
-            ?: PrismaticCursorRoleRouter.currentRole.value
+        val resolvedRole = inferredOrExplicit ?: PrismaticCursorRoleRouter.currentRole.value
+        val isTemporaryOverride = inferredOrExplicit != null &&
+            inferredOrExplicit != PrismaticCursorRole.DEFAULT
         activeRole = resolvedRole
-        PrismaticCursorRoleRouter.updateRole(resolvedRole)
+        if (inferredOrExplicit != null) {
+            PrismaticCursorRoleRouter.updateRole(resolvedRole)
+        }
+        removeCallbacks(returnToDefaultRole)
         if (feedback != CursorActionFeedback.NONE) {
             activeFeedback = feedback
         } else if (press) {
@@ -352,6 +363,9 @@ internal class OrbitDriveCursorView(context: Context) : FrameLayout(context) {
         }
         removeCallbacks(autoHide)
         postDelayed(autoHide, AUTO_HIDE_MS)
+        if (isTemporaryOverride) {
+            postDelayed(returnToDefaultRole, if (longPress) TEMP_ROLE_LONG_PRESS_HOLD_MS else TEMP_ROLE_HOLD_MS)
+        }
         latest = java.lang.ref.WeakReference(this)
         origin = ai.orbitdrive.agent.accessibility.OrbitDriveAccessibilityService.instance?.cursorWindow()
         originRotation = display?.rotation ?: -1
@@ -506,6 +520,7 @@ internal class OrbitDriveCursorView(context: Context) : FrameLayout(context) {
     fun hideNow() {
         previewFrame = null
         removeCallbacks(autoHide)
+        removeCallbacks(returnToDefaultRole)
         pendingPoints.clear()
         onArrival = null
         glideAnim?.cancel(); glideAnim = null
@@ -522,6 +537,8 @@ internal class OrbitDriveCursorView(context: Context) : FrameLayout(context) {
         destX = Float.NaN; destY = Float.NaN
         glideProgress = 1f
         activeFeedback = CursorActionFeedback.NONE
+        PrismaticCursorRoleRouter.endTemporaryRole()
+        activeRole = PrismaticCursorRoleRouter.currentRole.value
         trailView.invalidate()
         calloutView.invalidate()
         idle.reset()
@@ -529,7 +546,11 @@ internal class OrbitDriveCursorView(context: Context) : FrameLayout(context) {
     }
 
     private fun hideGracefully() {
-        pointer.animate().alpha(0f).setDuration(220L).start()
+        removeCallbacks(returnToDefaultRole)
+        pointer.animate().alpha(0f).setDuration(220L).withEndAction {
+            PrismaticCursorRoleRouter.endTemporaryRole()
+            activeRole = PrismaticCursorRoleRouter.currentRole.value
+        }.start()
         calloutFadeAnim?.cancel()
         calloutFadeAnim = ValueAnimator.ofFloat(calloutAlpha, 0f).apply {
             duration = 180L
@@ -565,5 +586,7 @@ internal class OrbitDriveCursorView(context: Context) : FrameLayout(context) {
         const val PRESS_MS = 40L
         const val RIPPLE_MS = 125L
         const val AUTO_HIDE_MS = 6_000L
+        const val TEMP_ROLE_HOLD_MS = 900L
+        const val TEMP_ROLE_LONG_PRESS_HOLD_MS = 1_100L
     }
 }

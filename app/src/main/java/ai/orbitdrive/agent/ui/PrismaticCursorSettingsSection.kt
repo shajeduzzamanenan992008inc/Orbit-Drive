@@ -81,7 +81,7 @@ internal fun PrismaticCursorSettingsSection(
 
     val settings by PrismaticCursorPreferences.state.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
-    var previewRole by remember { mutableStateOf(PrismaticCursorRole.NORMAL_SELECT) }
+    var previewRole by remember { mutableStateOf(PrismaticCursorRole.DEFAULT) }
     var statusMessage by remember { mutableStateOf("") }
     var isImporting by remember { mutableStateOf(false) }
 
@@ -430,9 +430,9 @@ internal fun PrismaticCursorSettingsSection(
                 OutlinedButton(
                     onClick = {
                         PrismaticCursorPreferences.restoreDefaults(context)
-                        PrismaticCursorRoleRouter.setManualPreviewRole(null)
-                        previewRole = PrismaticCursorRole.NORMAL_SELECT
-                        statusMessage = "Prismatic cursor settings restored to defaults."
+                        PrismaticCursorRoleRouter.resetToDefault()
+                        previewRole = PrismaticCursorRole.DEFAULT
+                        statusMessage = "Prismatic cursor settings restored to defaults (Working In Background)."
                     },
                     modifier = Modifier
                         .heightIn(min = 48.dp)
@@ -471,7 +471,7 @@ internal fun PrismaticCursorSettingsSection(
 
 private class PrismaticPreviewView(context: Context) : View(context) {
     private val renderer = PrismaticCursorRenderer()
-    private var role: PrismaticCursorRole = PrismaticCursorRole.NORMAL_SELECT
+    private var role: PrismaticCursorRole = PrismaticCursorRole.DEFAULT
     private var settings: PrismaticCursorSettings = PrismaticCursorSettings()
     private val originMs: Long = SystemClock.uptimeMillis()
 
@@ -492,8 +492,12 @@ private class PrismaticPreviewView(context: Context) : View(context) {
         val tipX = width * 0.5f
         val tipY = height * 0.5f
         // Center drawn cursor inside preview frame by offsetting from hotspot to visual center
-        val normHx = role.defaultHotspotX.toFloat() / role.defaultFrameWidth.toFloat()
-        val normHy = role.defaultHotspotY.toFloat() / role.defaultFrameHeight.toFloat()
+        val hx = atlas?.hotspotX ?: role.defaultHotspotX
+        val hy = atlas?.hotspotY ?: role.defaultHotspotY
+        val fw = atlas?.frameWidth ?: role.defaultFrameWidth
+        val fh = atlas?.frameHeight ?: role.defaultFrameHeight
+        val normHx = hx.toFloat() / fw.coerceAtLeast(1).toFloat()
+        val normHy = hy.toFloat() / fh.coerceAtLeast(1).toFloat()
         val drawn = sizePx * settings.sizeScale.coerceIn(0.6f, 2.0f)
         val adjustedTipX = tipX + (normHx - 0.5f) * drawn
         val adjustedTipY = tipY + (normHy - 0.5f) * drawn

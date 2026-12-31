@@ -25,7 +25,7 @@ enum class PrismaticCursorRole(
         displayLabel = "Normal Select",
         defaultHotspotX = 5,
         defaultHotspotY = 3,
-        purposeSummary = "Default AI pointer & idle hover"
+        purposeSummary = "Standard arrow pointer & temporary selection"
     ),
     HELP_SELECT(
         wireId = "HELP_SELECT",
@@ -41,7 +41,7 @@ enum class PrismaticCursorRole(
         displayLabel = "Working In Background",
         defaultHotspotX = 5,
         defaultHotspotY = 3,
-        purposeSummary = "Observing screen, planning & background reasoning"
+        purposeSummary = "Default AI pointer, observing screen & background reasoning"
     ),
     BUSY(
         wireId = "BUSY",
@@ -158,8 +158,10 @@ enum class PrismaticCursorRole(
     );
 
     companion object {
+        val DEFAULT: PrismaticCursorRole = WORKING_IN_BACKGROUND
+
         fun fromWire(raw: String?): PrismaticCursorRole =
-            entries.firstOrNull { it.wireId.equals(raw?.trim(), ignoreCase = true) } ?: NORMAL_SELECT
+            entries.firstOrNull { it.wireId.equals(raw?.trim(), ignoreCase = true) } ?: DEFAULT
     }
 }
 

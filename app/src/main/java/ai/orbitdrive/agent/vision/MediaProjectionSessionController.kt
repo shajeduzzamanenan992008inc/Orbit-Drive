@@ -74,6 +74,10 @@ class MediaProjectionSessionController(
     @Volatile private var onStopService: (() -> Unit)? = null
     @Volatile private var pendingRequestId: Long = 0L
     @Volatile private var stoppedActiveHandle: Boolean = false
+    @Volatile private var latestLiveFrameBytes: ByteArray? = null
+    @Volatile private var latestLiveFrameAtMs: Long = 0L
+    @Volatile private var latestLiveFrameResolution: String = ""
+    @Volatile private var latestLiveFrameRotation: Int = 0
 
     fun bindHooks(
         attachProjection: (MediaProjection) -> Unit,
@@ -102,6 +106,61 @@ class MediaProjectionSessionController(
 
     fun currentProjection(): MediaProjection? = synchronized(lock) {
         if (stoppedActiveHandle) null else activeProjection
+    }
+
+    /**
+     * Publishes a fresh rendered frame from the active MediaProjection VirtualDisplay.
+     * Strictly ignored when disabled (Play-safe build) or projection is not active.
+     */
+    fun publishLiveFrame(
+        jpegBytes: ByteArray,
+        resolution: String = "",
+        rotation: Int = 0,
+        nowMs: Long = System.currentTimeMillis()
+    ): Boolean {
+        if (jpegBytes.isEmpty()) return false
+        synchronized(lock) {
+            if (!enabledProvider() || stoppedActiveHandle ||
+                _snapshot.value.state != ScreenCaptureState.ACTIVE_MEDIA_PROJECTION
+            ) {
+                return false
+            }
+            latestLiveFrameBytes = jpegBytes
+            latestLiveFrameAtMs = nowMs
+            latestLiveFrameResolution = resolution
+            latestLiveFrameRotation = rotation
+            return true
+        }
+    }
+
+    /**
+     * Returns the latest rendered MediaProjection JPEG bytes only when explicitly consented,
+     * active, enabled in this build, and no older than [maxAgeMs].
+     */
+    fun getFreshLiveFrame(
+        maxAgeMs: Long = 1_500L,
+        nowMs: Long = System.currentTimeMillis()
+    ): ByteArray? = synchronized(lock) {
+        if (!enabledProvider() || stoppedActiveHandle ||
+            _snapshot.value.state != ScreenCaptureState.ACTIVE_MEDIA_PROJECTION
+        ) {
+            return null
+        }
+        val bytes = latestLiveFrameBytes ?: return null
+        val age = nowMs - latestLiveFrameAtMs
+        if (age !in 0L..maxAgeMs.coerceAtLeast(0L)) return null
+        bytes
+    }
+
+    fun clearLiveFrame() = synchronized(lock) {
+        latestLiveFrameBytes = null
+        latestLiveFrameAtMs = 0L
+        latestLiveFrameResolution = ""
+        latestLiveFrameRotation = 0
+    }
+
+    fun liveFrameMeta(): Pair<String, Int> = synchronized(lock) {
+        latestLiveFrameResolution to latestLiveFrameRotation
     }
 
     /**
@@ -335,6 +394,10 @@ class MediaProjectionSessionController(
             activeProjection = null
             activeStopHandle = null
             pendingRequestId = 0L
+            latestLiveFrameBytes = null
+            latestLiveFrameAtMs = 0L
+            latestLiveFrameResolution = ""
+            latestLiveFrameRotation = 0
             val nextState = if (fallbackEngaged) {
                 ScreenCaptureState.ACTIVE_ACCESSIBILITY_FALLBACK
             } else {
@@ -375,6 +438,10 @@ class MediaProjectionSessionController(
             activeProjection = null
             activeStopHandle = null
             pendingRequestId = 0L
+            latestLiveFrameBytes = null
+            latestLiveFrameAtMs = 0L
+            latestLiveFrameResolution = ""
+            latestLiveFrameRotation = 0
             if (shouldTransition) {
                 _snapshot.value = ScreenCaptureSnapshot(
                     state = ScreenCaptureState.STOPPED,

@@ -243,6 +243,53 @@ object AndroidComputerUseEngine {
     }
 
     /**
+     * Returns true only in Sideload builds when explicit MediaProjection user consent is active.
+     */
+    fun isLiveMediaProjectionActive(): Boolean =
+        ai.orbitdrive.agent.BuildConfig.ENABLE_SCREEN_CONTROL &&
+            ai.orbitdrive.agent.vision.MediaProjectionSessionController.shared.isMediaProjectionActive()
+
+    /**
+     * Unified AnyDesk-style global navigation helper (`back`, `home`, `recents`, `notifications`,
+     * `quick_settings`) routed through the authoritative [executeAuthorizedStep] pipeline.
+     * Strictly gated behind [ai.orbitdrive.agent.BuildConfig.ENABLE_SCREEN_CONTROL].
+     */
+    suspend fun performGlobalNavigation(
+        action: String,
+        observation: ScreenObservation,
+        observer: ScreenObservationProvider,
+        executor: ComputerActionExecutor
+    ): StepExecutionResult {
+        if (!ai.orbitdrive.agent.BuildConfig.ENABLE_SCREEN_CONTROL) {
+            return StepExecutionResult(
+                outcome = ActionExecutionOutcome(false, false, "Global navigation disabled in Play-Safe build", "play_safe_disabled"),
+                blocked = true
+            )
+        }
+        val normalized = AnyDeskGestureMath.normalizeGlobalAction(action)
+            ?: return StepExecutionResult(
+                outcome = ActionExecutionOutcome(false, false, "Unsupported global action: $action", "invalid_global_action"),
+                blocked = true
+            )
+        val req = when (normalized) {
+            "back" -> ComputerActionRequest(type = ComputerActionType.PRESS_BACK, humanExplanation = "Navigate Back")
+            "home" -> ComputerActionRequest(type = ComputerActionType.PRESS_HOME, humanExplanation = "Navigate Home")
+            else -> ComputerActionRequest(
+                type = ComputerActionType.OPEN_SETTING,
+                settingKey = normalized,
+                humanExplanation = "Perform $normalized"
+            )
+        }
+        return executeAuthorizedStep(
+            stepNumber = (_taskState.value.stepNumber + 1).coerceAtLeast(1),
+            rawReq = req,
+            observation = observation,
+            observer = observer,
+            executor = executor
+        )
+    }
+
+    /**
      * Transitions an active task cleanly into RECOVERING on transient audio/provider disconnects,
      * preserving completed step progress while invalidating stale bound approvals and overlays.
      */
@@ -758,7 +805,7 @@ object AndroidComputerUseEngine {
                 )
             }
         }
-        return SafetyFloorAndTaintGuard.evaluateAction(
+        val baseAssessment = SafetyFloorAndTaintGuard.evaluateAction(
             toolName = safetyTool,
             targetLabel = label,
             typedText = if (request.type == ComputerActionType.TYPE_TEXT) request.text else "",
@@ -767,6 +814,19 @@ object AndroidComputerUseEngine {
             humanApprovalToken = humanApprovalToken,
             enforceStrictHumanToken = true
         )
+        if (baseAssessment.decision == SafetyFloorAndTaintGuard.GateDecision.ALLOW &&
+            request.type == ComputerActionType.TYPE_TEXT
+        ) {
+            val takeoverReason = AppNavigationAdapters.detectTakeoverReason(observation)
+            if (takeoverReason != null) {
+                return SafetyFloorAndTaintGuard.GateAssessment(
+                    SafetyFloorAndTaintGuard.GateDecision.REQUIRE_HUMAN_CONFIRMATION,
+                    takeoverReason,
+                    "takeover_required"
+                )
+            }
+        }
+        return baseAssessment
     }
 
     /**
@@ -1431,6 +1491,15 @@ object AndroidComputerUseEngine {
             ),
             reasoningSummary = req.humanExplanation
         )
+        StepTraceBuffer.record(
+            stepNumber = stepNumber,
+            actionType = req.type,
+            packageName = afterObs.packageName,
+            targetLabel = req.target?.label ?: req.targetQuery.ifBlank { req.appName },
+            outcome = if (stepVerified) "verified" else if (outcome.dispatched) "unconfirmed" else "failed",
+            latencyMs = groundingToActionMs + verifyMs,
+            typedTextLength = if (req.type == ComputerActionType.TYPE_TEXT) req.text.length else 0
+        )
         onAuditLog?.invoke(
             if (stepVerified) "cu_verified" else "cu_step",
             "${req.type} ${req.target?.label ?: req.targetQuery.ifBlank { req.appName }} -> $evidence",
@@ -1470,6 +1539,8 @@ object AndroidComputerUseEngine {
             val runEpoch = cancelEpoch.get()
             val tStart = System.currentTimeMillis()
             val seenNoOpSignatures = HashSet<String>()
+            var lastFingerprint = 0L
+            var stuckCount = 0
             var executedSteps = 0
 
             for ((idx, rawReq) in plannedActions.withIndex()) {
@@ -1499,7 +1570,7 @@ object AndroidComputerUseEngine {
                     observer.observe().also { recordObservation(it) }
                 }
 
-                val noOpSig = "${obs.packageName}|${obs.fingerprintFnv1a}|${rawReq.type}|${rawReq.targetQuery}|${rawReq.nodeId}|${rawReq.xNorm}:${rawReq.yNorm}|${rawReq.appName}|${rawReq.settingKey}|${rawReq.text}"
+                val noOpSig = "${obs.packageName}|${obs.fingerprintFnv1a}|${rawReq.type}|${rawReq.targetQuery}|${rawReq.nodeId}|${rawReq.xNorm}:${rawReq.yNorm}|${rawReq.appName}|${rawReq.settingKey}|${rawReq.text.length}"
                 if (noOpSig in seenNoOpSignatures) {
                     _taskState.value = _taskState.value.copy(
                         state = ComputerUseState.FAILED,
@@ -1508,6 +1579,23 @@ object AndroidComputerUseEngine {
                         updatedAtMs = System.currentTimeMillis()
                     )
                     return _taskState.value
+                }
+                if (obs.fingerprintFnv1a != 0L && obs.fingerprintFnv1a == lastFingerprint) {
+                    stuckCount++
+                    if (stuckCount >= 3) {
+                        transitionTo(
+                            ComputerUseState.USER_TAKEOVER,
+                            "Screen stayed unchanged across $stuckCount consecutive steps — tap Take Over or Resume after checking."
+                        )
+                        _taskState.value = _taskState.value.copy(
+                            executionStatus = "Stuck screen — Take Over",
+                            updatedAtMs = System.currentTimeMillis()
+                        )
+                        return _taskState.value
+                    }
+                } else {
+                    lastFingerprint = obs.fingerprintFnv1a
+                    stuckCount = 0
                 }
 
                 val retries = rawReq.maxRetries.coerceAtMost(profile.maxRetriesPerStep).coerceAtLeast(0)

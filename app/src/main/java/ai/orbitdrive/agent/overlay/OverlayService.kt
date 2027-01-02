@@ -68,6 +68,9 @@ class OverlayService : Service() {
     companion object {
         private const val CHANNEL_ID = "jarvis_overlay_silent_v4"
         private const val NOTIFICATION_ID = 4102
+        const val ACTION_STOP_TAKEOVER = "ai.orbitdrive.agent.overlay.ACTION_STOP_TAKEOVER"
+        const val ACTION_PAUSE = "ai.orbitdrive.agent.overlay.ACTION_PAUSE"
+        const val ACTION_RESUME = "ai.orbitdrive.agent.overlay.ACTION_RESUME"
         private const val DRAG_SLOP_PX = 12f
         @Volatile private var running = false
         fun ensureStarted(context: Context) {
@@ -122,6 +125,35 @@ class OverlayService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        when (intent?.action) {
+            ACTION_STOP_TAKEOVER -> {
+                ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.triggerUserTakeover("Stopped from HUD notification.")
+                McpState.setHighlight(null)
+                McpState.setMode(AgentMode.PAUSE)
+                AgentPrefs.setMode(applicationContext, AgentMode.PAUSE)
+                showFloatingToast("Stopped — manual control")
+                return START_NOT_STICKY
+            }
+            ACTION_PAUSE -> {
+                ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.pause("Paused from HUD notification.")
+                McpState.setHighlight(null)
+                McpState.setMode(AgentMode.PAUSE)
+                AgentPrefs.setMode(applicationContext, AgentMode.PAUSE)
+                showFloatingToast("Paused — tap Resume to continue")
+                return START_NOT_STICKY
+            }
+            ACTION_RESUME -> {
+                val resumed = ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.resume(userConfirmed = true)
+                if (resumed) {
+                    McpState.setMode(AgentMode.ACT)
+                    AgentPrefs.setMode(applicationContext, AgentMode.ACT)
+                    showFloatingToast("Resumed — revalidating screen")
+                } else {
+                    showFloatingToast("Resume blocked — confirm inside app")
+                }
+                return START_NOT_STICKY
+            }
+        }
         if (ai.orbitdrive.agent.core.OrbitDrivePolicy.asleep(this)) { stopSelf(); return START_NOT_STICKY }
         if (!Settings.canDrawOverlays(this)) {
             McpState.appendLog("Floating Helper paused until overlay permission is granted")
@@ -286,6 +318,40 @@ class OverlayService : Service() {
         observeJobs += scope.launch {
             suppressOverlay.collectLatest { suppressed ->
                 updateOverlayVisibility(suppressed)
+            }
+        }
+        observeJobs += scope.launch {
+            combine(
+                ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.taskState,
+                suppressOverlay
+            ) { task, suppressed ->
+                if (suppressed) null else task
+            }.collectLatest { task ->
+                if (task == null) return@collectLatest
+                val needsTakeover = task.state == ai.orbitdrive.agent.computeruse.ComputerUseState.WAITING_CONFIRMATION ||
+                    task.state == ai.orbitdrive.agent.computeruse.ComputerUseState.USER_TAKEOVER
+                if (task.isRunning || needsTakeover) {
+                    val stepTag = if (task.maxSteps > 0) "Step ${task.stepNumber.coerceAtLeast(1)}/${task.maxSteps} • " else ""
+                    val label = when {
+                        needsTakeover -> "Take Over: ${task.confirmationPrompt.ifBlank { task.reasoningSummary }.take(36)}"
+                        task.plannedAction.isNotBlank() -> "$stepTag${task.plannedAction.take(36)}"
+                        task.executionStatus.isNotBlank() -> "$stepTag${task.executionStatus.take(36)}"
+                        else -> "${stepTag}${task.state.name}"
+                    }
+                    jarvisRobotView?.setProgressPercent(
+                        if (task.maxSteps > 0) ((task.stepNumber.coerceAtLeast(1) * 100) / task.maxSteps).coerceIn(0, 100) else null,
+                        label
+                    )
+                    if (needsTakeover) {
+                        drawerPauseChip?.text = "Take Over"
+                        drawerPauseChip?.setTextColor(Color.parseColor("#FBBF24"))
+                    } else {
+                        drawerPauseChip?.text = "Stop"
+                        drawerPauseChip?.setTextColor(Color.parseColor("#F87171"))
+                    }
+                } else {
+                    updatePillAppearance(McpState.mode.value)
+                }
             }
         }
     }
@@ -1099,16 +1165,39 @@ class OverlayService : Service() {
         }.getOrDefault(false)
     }
 
-    private fun buildNotification(): Notification =
-        NotificationCompat.Builder(this, CHANNEL_ID)
+    private fun buildNotification(): Notification {
+        val piFlags = android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE
+        val pausePi = android.app.PendingIntent.getService(
+            this,
+            4104,
+            Intent(this, OverlayService::class.java).apply { action = ACTION_PAUSE },
+            piFlags
+        )
+        val resumePi = android.app.PendingIntent.getService(
+            this,
+            4105,
+            Intent(this, OverlayService::class.java).apply { action = ACTION_RESUME },
+            piFlags
+        )
+        val stopPi = android.app.PendingIntent.getService(
+            this,
+            4103,
+            Intent(this, OverlayService::class.java).apply { action = ACTION_STOP_TAKEOVER },
+            piFlags
+        )
+        return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_orbitdrive_notif)
             .setContentTitle("OrbitDrive Floating HUD")
-            .setContentText("Quick OCR, Torch, Ad-Skip & 1-tap Stop button ready.")
+            .setContentText("Live step badges, Quick OCR & instant Pause, Resume or Stop / Take Over.")
             .setOngoing(true)
             .setSilent(true)
             .setOnlyAlertOnce(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)
+            .addAction(0, "Pause", pausePi)
+            .addAction(0, "Resume", resumePi)
+            .addAction(0, "Stop / Take Over", stopPi)
             .build()
+    }
 
     private fun ensureNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {

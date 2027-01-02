@@ -3112,7 +3112,212 @@ class OrbitDriveAccessibilityService : AccessibilityService() {
         }
     }
 
+    /**
+     * AnyDesk-style normalized single tap derived from current display resolution.
+     * Strictly gated behind [ai.orbitdrive.agent.BuildConfig.ENABLE_SCREEN_CONTROL].
+     */
+    fun tapNormalizedPoint(
+        xNorm: Int,
+        yNorm: Int,
+        expectedEpoch: Long? = null
+    ): ActionOutcome {
+        if (!ai.orbitdrive.agent.BuildConfig.ENABLE_SCREEN_CONTROL) {
+            return ActionOutcome(false, "play_safe_disabled", "Direct gesture injection is disabled in Play-Safe builds.", currentEpoch())
+        }
+        checkEpochOrReturn(expectedEpoch)?.let { return it }
+        markExpectedTransition(null, 1200L)
+        val (w, h) = screenSize(this)
+        val (cx, cy) = ai.orbitdrive.agent.computeruse.AnyDeskGestureMath.normalizedToPixel(xNorm, yNorm, w, h)
+        McpState.notifyCursorPoint(cx, cy, press = true, travelMs = 55L, label = "Tap")
+        val ok = dispatchGestureSync(buildNonDegenerateTapPath(cx, cy), TAP_STROKE_DURATION_MS)
+        return ActionOutcome(
+            ok = ok,
+            method = "anydesk_tap",
+            detail = if (ok) "Tapped (${cx.roundToInt()}, ${cy.roundToInt()})" else "Tap gesture was interrupted.",
+            epochId = currentEpoch()
+        )
+    }
+
+    /**
+     * AnyDesk-style normalized double-tap injected as a single atomic two-stroke GestureDescription.
+     */
+    fun doubleTapNormalized(
+        xNorm: Int,
+        yNorm: Int,
+        expectedEpoch: Long? = null
+    ): ActionOutcome {
+        if (!ai.orbitdrive.agent.BuildConfig.ENABLE_SCREEN_CONTROL) {
+            return ActionOutcome(false, "play_safe_disabled", "Direct double-tap is disabled in Play-Safe builds.", currentEpoch())
+        }
+        val (w, h) = screenSize(this)
+        val (cx, cy) = ai.orbitdrive.agent.computeruse.AnyDeskGestureMath.normalizedToPixel(xNorm, yNorm, w, h)
+        return doubleTap(nodeId = null, xPx = cx, yPx = cy, expectedEpoch = expectedEpoch)
+    }
+
+    /**
+     * AnyDesk-style normalized long-press gesture with configurable hold duration (`420..2500ms`).
+     */
+    fun longPressNormalized(
+        xNorm: Int,
+        yNorm: Int,
+        durationMs: Long = 650L,
+        expectedEpoch: Long? = null
+    ): ActionOutcome {
+        if (!ai.orbitdrive.agent.BuildConfig.ENABLE_SCREEN_CONTROL) {
+            return ActionOutcome(false, "play_safe_disabled", "Direct long-press is disabled in Play-Safe builds.", currentEpoch())
+        }
+        val (w, h) = screenSize(this)
+        val (cx, cy) = ai.orbitdrive.agent.computeruse.AnyDeskGestureMath.normalizedToPixel(xNorm, yNorm, w, h)
+        return longPress(
+            nodeId = null,
+            textQuery = null,
+            xPx = cx,
+            yPx = cy,
+            durationMs = durationMs.coerceIn(420L, 2500L),
+            expectedEpoch = expectedEpoch
+        )
+    }
+
+    /**
+     * AnyDesk-style smooth continuous multi-waypoint drag/swipe executed as one atomic
+     * `AccessibilityService.dispatchGesture()` Path so Android never breaks the touch stream.
+     */
+    fun smoothDragAndSwipe(
+        waypointsNorm: List<Pair<Int, Int>>,
+        durationMs: Long = 320L,
+        expectedEpoch: Long? = null
+    ): ActionOutcome {
+        if (!ai.orbitdrive.agent.BuildConfig.ENABLE_SCREEN_CONTROL) {
+            return ActionOutcome(false, "play_safe_disabled", "Direct drag/swipe is disabled in Play-Safe builds.", currentEpoch())
+        }
+        checkEpochOrReturn(expectedEpoch)?.let { return it }
+        if (waypointsNorm.size < 2) {
+            return ActionOutcome(false, "anydesk_drag", "At least two waypoints are required.", currentEpoch())
+        }
+        markExpectedTransition(null, 1500L)
+        val (w, h) = screenSize(this)
+        val pts = ai.orbitdrive.agent.computeruse.AnyDeskGestureMath.resolveWaypointsToPixels(waypointsNorm, w, h)
+        val path = Path().apply {
+            moveTo(pts.first().first, pts.first().second)
+            for (i in 1 until pts.size) {
+                val prev = pts[i - 1]
+                val cur = pts[i]
+                if (i < pts.lastIndex) {
+                    val midX = (prev.first + cur.first) * 0.5f
+                    val midY = (prev.second + cur.second) * 0.5f
+                    quadTo(prev.first, prev.second, midX, midY)
+                } else {
+                    lineTo(cur.first, cur.second)
+                }
+            }
+        }
+        val safeDuration = durationMs.coerceIn(120L, 2500L)
+        McpState.notifyCursorPoint(pts.first().first, pts.first().second, press = true, travelMs = 50L, label = "Drag")
+        McpState.notifyCursorPoint(pts.last().first, pts.last().second, press = false, travelMs = safeDuration)
+        val ok = dispatchGestureSync(path, safeDuration)
+        return ActionOutcome(
+            ok = ok,
+            method = "anydesk_smooth_drag",
+            detail = if (ok) "Dragged along ${pts.size} points." else "Smooth drag was interrupted.",
+            epochId = currentEpoch()
+        )
+    }
+
+    /**
+     * AnyDesk-style directional scroll whose stroke path is derived from current screen resolution.
+     */
+    fun scrollScreenNormalized(
+        direction: String,
+        fraction: Float = 0.52f,
+        durationMs: Long = 220L,
+        expectedEpoch: Long? = null
+    ): ActionOutcome {
+        if (!ai.orbitdrive.agent.BuildConfig.ENABLE_SCREEN_CONTROL) {
+            return ActionOutcome(false, "play_safe_disabled", "Direct scroll is disabled in Play-Safe builds.", currentEpoch())
+        }
+        checkEpochOrReturn(expectedEpoch)?.let { return it }
+        val (w, h) = screenSize(this)
+        val seg = ai.orbitdrive.agent.computeruse.AnyDeskGestureMath.resolveScrollSegment(direction, w, h, fraction)
+            ?: return ActionOutcome(false, "scroll", "Please pick up, down, left, or right.", currentEpoch())
+        return swipe(seg.startX, seg.startY, seg.endX, seg.endY, durationMs.coerceIn(120L, 480L), expectedEpoch)
+    }
+
+    /**
+     * AnyDesk-style atomic triple-tap (3 timed strokes in one GestureDescription) for text paragraph
+     * selection or rapid canvas controls. Strictly gated by BuildConfig.ENABLE_SCREEN_CONTROL.
+     */
+    fun tripleTapNormalized(
+        xNorm: Int,
+        yNorm: Int,
+        expectedEpoch: Long? = null
+    ): ActionOutcome {
+        if (!ai.orbitdrive.agent.BuildConfig.ENABLE_SCREEN_CONTROL) {
+            return ActionOutcome(false, "play_safe_disabled", "Triple-tap is disabled in Play-Safe builds.", currentEpoch())
+        }
+        checkEpochOrReturn(expectedEpoch)?.let { return it }
+        val (w, h) = screenSize(this)
+        val (cx, cy) = ai.orbitdrive.agent.computeruse.AnyDeskGestureMath.normalizedToPixel(xNorm, yNorm, w, h)
+        McpState.notifyCursorPoint(cx, cy, press = true, travelMs = 50L, label = "3x Tap")
+        val builder = GestureDescription.Builder()
+        repeat(3) { idx ->
+            builder.addStroke(
+                GestureDescription.StrokeDescription(
+                    buildNonDegenerateTapPath(cx, cy),
+                    idx * 115L,
+                    TAP_STROKE_DURATION_MS
+                )
+            )
+        }
+        val ok = dispatchBuiltGestureSync(builder.build(), 380L)
+        return ActionOutcome(
+            ok = ok,
+            method = "anydesk_triple_tap",
+            detail = if (ok) "Triple-tapped (${cx.roundToInt()}, ${cy.roundToInt()})" else "Triple-tap interrupted.",
+            epochId = currentEpoch()
+        )
+    }
+
+    /**
+     * AnyDesk-style high-velocity directional fling gesture derived from active screen resolution.
+     */
+    fun flingNormalized(
+        direction: String,
+        durationMs: Long = 110L,
+        expectedEpoch: Long? = null
+    ): ActionOutcome {
+        if (!ai.orbitdrive.agent.BuildConfig.ENABLE_SCREEN_CONTROL) {
+            return ActionOutcome(false, "play_safe_disabled", "Fling gesture is disabled in Play-Safe builds.", currentEpoch())
+        }
+        checkEpochOrReturn(expectedEpoch)?.let { return it }
+        val (w, h) = screenSize(this)
+        val seg = ai.orbitdrive.agent.computeruse.AnyDeskGestureMath.resolveScrollSegment(direction, w, h, fraction = 0.68f)
+            ?: return ActionOutcome(false, "fling", "Please pick up, down, left, or right.", currentEpoch())
+        val flingDur = ai.orbitdrive.agent.computeruse.AnyDeskGestureMath.computeFlingDurationMs(durationMs)
+        return swipe(seg.startX, seg.startY, seg.endX, seg.endY, flingDur, expectedEpoch)
+    }
+
+    /**
+     * Normalized 2-finger simultaneous pinch/zoom wrapper gated behind BuildConfig.ENABLE_SCREEN_CONTROL.
+     */
+    fun pinchZoomNormalized(
+        scale: Float,
+        centerXNorm: Int = 500,
+        centerYNorm: Int = 500,
+        durationMs: Long = 220L,
+        expectedEpoch: Long? = null
+    ): ActionOutcome {
+        if (!ai.orbitdrive.agent.BuildConfig.ENABLE_SCREEN_CONTROL) {
+            return ActionOutcome(false, "play_safe_disabled", "Pinch/zoom gesture is disabled in Play-Safe builds.", currentEpoch())
+        }
+        val (w, h) = screenSize(this)
+        val (cx, cy) = ai.orbitdrive.agent.computeruse.AnyDeskGestureMath.normalizedToPixel(centerXNorm, centerYNorm, w, h)
+        return pinchZoom(scale = scale, centerX = cx, centerY = cy, durationMs = durationMs, expectedEpoch = expectedEpoch)
+    }
+
     fun performGlobal(actionName: String, expectedEpoch: Long? = null): ActionOutcome {
+        if (!ai.orbitdrive.agent.BuildConfig.ENABLE_SCREEN_CONTROL) {
+            return ActionOutcome(false, "play_safe_disabled", "Global navigation actions are disabled in Play-Safe builds.", currentEpoch())
+        }
         checkEpochOrReturn(expectedEpoch)?.let { return it }
         markExpectedTransition(null, 2000L)
         val globalId = when (actionName.trim().lowercase()) {

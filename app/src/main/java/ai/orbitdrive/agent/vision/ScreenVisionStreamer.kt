@@ -78,8 +78,10 @@ class ScreenVisionStreamer(
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val running = AtomicBoolean(false)
+    private val paused = AtomicBoolean(false)
     private val released = AtomicBoolean(false)
     private val frameCounter = AtomicLong(0L)
+    private val consecutiveBlackFrames = AtomicLong(0L)
     private val configLock = Any()
 
     @Volatile private var healthState: StreamHealthState = StreamHealthState.IDLE
@@ -93,7 +95,26 @@ class ScreenVisionStreamer(
 
     fun isRunning(): Boolean = running.get()
 
+    fun isPaused(): Boolean = paused.get()
+
     fun isReleased(): Boolean = released.get()
+
+    fun pauseCapture(reason: String = "Paused by user") {
+        paused.set(true)
+        clearRetainedFrame()
+        updateState(StreamHealthState.PAUSED_PROTECTED, reason)
+    }
+
+    fun resumeCapture() {
+        if (released.get()) return
+        paused.set(false)
+        consecutiveBlackFrames.set(0L)
+        if (running.get()) {
+            val next = if (mediaProjection != null) StreamHealthState.STREAMING_MEDIA_PROJECTION
+            else StreamHealthState.STREAMING_ACCESSIBILITY_FALLBACK
+            updateState(next, "Resumed ${resolutionLabel()}")
+        }
+    }
 
     fun currentState(): StreamHealthState = healthState
 
@@ -117,6 +138,7 @@ class ScreenVisionStreamer(
     private fun clearRetainedFrame() {
         latestFrameBytes = null
         lastFrameHash = ""
+        MediaProjectionSessionController.shared.clearLiveFrame()
     }
 
     /**
@@ -251,10 +273,10 @@ class ScreenVisionStreamer(
             while (isActive && running.get() && !released.get()) {
                 val waitMs = (adaptiveIntervalProvider?.invoke() ?: intervalMs).coerceAtLeast(180L)
                 delay(waitMs)
-                if (!canCapture()) {
+                if (paused.get() || !canCapture()) {
                     clearRetainedFrame()
                     if (healthState != StreamHealthState.PAUSED_PROTECTED) {
-                        updateState(StreamHealthState.PAUSED_PROTECTED, "Protected or paused screen")
+                        updateState(StreamHealthState.PAUSED_PROTECTED, if (paused.get()) "Capture paused" else "Protected or paused screen")
                     }
                     continue
                 }
@@ -371,6 +393,37 @@ class ScreenVisionStreamer(
             } else {
                 rawBitmap
             }
+            // Sample luminance across a grid to detect FLAG_SECURE / blacked-out frames cleanly.
+            val sampleW = finalBmp.width
+            val sampleH = finalBmp.height
+            var nonBlackSamples = 0
+            var totalSamples = 0
+            val stepX = (sampleW / 8).coerceAtLeast(1)
+            val stepY = (sampleH / 8).coerceAtLeast(1)
+            var y = stepY / 2
+            while (y < sampleH) {
+                var x = stepX / 2
+                while (x < sampleW) {
+                    val px = finalBmp.getPixel(x, y)
+                    val r = (px shr 16) and 0xFF
+                    val g = (px shr 8) and 0xFF
+                    val b = px and 0xFF
+                    if (r > 8 || g > 8 || b > 8) nonBlackSamples++
+                    totalSamples++
+                    x += stepX
+                }
+                y += stepY
+            }
+            if (totalSamples > 0 && nonBlackSamples == 0) {
+                val streak = consecutiveBlackFrames.incrementAndGet()
+                if (streak >= 2L) {
+                    clearRetainedFrame()
+                    updateState(StreamHealthState.PAUSED_PROTECTED, "Black frame / FLAG_SECURE window detected — yielded control")
+                }
+                return null
+            }
+            consecutiveBlackFrames.set(0L)
+
             val out = ByteArrayOutputStream(32 * 1024)
             finalBmp.compress(Bitmap.CompressFormat.JPEG, jpegQuality.coerceIn(35, 90), out)
             out.toByteArray()
@@ -392,6 +445,13 @@ class ScreenVisionStreamer(
         latestFrameBytes = jpegBytes
         lastFrameHash = hash
         frameCounter.incrementAndGet()
+        if (ai.orbitdrive.agent.BuildConfig.ENABLE_SCREEN_CONTROL && mediaProjection != null) {
+            MediaProjectionSessionController.shared.publishLiveFrame(
+                jpegBytes = jpegBytes,
+                resolution = resolutionLabel(),
+                rotation = currentRotation
+            )
+        }
         runCatching { onFrameCaptured(jpegBytes) }.onFailure { err ->
             clearRetainedFrame()
             updateState(

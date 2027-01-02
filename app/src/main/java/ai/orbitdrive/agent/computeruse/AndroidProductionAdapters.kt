@@ -89,19 +89,34 @@ class AndroidScreenObservationProvider(
 
         val elements = tree.nodes.mapIndexed { idx, n -> ScreenElement.fromUiNodeSnapshot(n, idx) }
         val hasPasswordFocused = elements.any { it.password && it.focused }
-        val shotBytes = if (includeScreenshotOnDemand &&
+        val mediaProjectionActive = BuildConfig.ENABLE_SCREEN_CONTROL &&
+            ai.orbitdrive.agent.vision.MediaProjectionSessionController.shared.isMediaProjectionActive()
+        val liveProjectionFrame = if (mediaProjectionActive &&
+            !McpState.appInForeground.value &&
+            AutomationSettings.isEnabled(context, AutomationFeature.SCREEN_CONTROL)
+        ) {
+            ai.orbitdrive.agent.vision.MediaProjectionSessionController.shared.getFreshLiveFrame(maxAgeMs = 1_500L)
+        } else null
+        val missingNodesFallback = elements.isEmpty() && BuildConfig.ENABLE_SCREEN_CONTROL
+        val shotBytes = liveProjectionFrame ?: if ((includeScreenshotOnDemand || missingNodesFallback) &&
             !McpState.appInForeground.value &&
             AutomationSettings.isEnabled(context, AutomationFeature.SCREEN_CONTROL)
         ) {
             runCatching { svc.captureScreenJpeg(reuseIfFreshMs = 150L)?.first?.readBytes() }.getOrNull()
         } else null
+        val effectiveSource = when {
+            liveProjectionFrame != null && elements.isEmpty() -> ObservationSource.MEDIA_PROJECTION
+            elements.isNotEmpty() -> ObservationSource.ACCESSIBILITY_TREE
+            shotBytes != null -> ObservationSource.MEDIA_PROJECTION
+            else -> ObservationSource.ACCESSIBILITY_TREE
+        }
 
         val obs = VisualGroundingAndObservation.buildObservation(
             packageName = pkg,
             windowId = tree.epochId.hashCode(),
             elements = elements,
             epochId = tree.epochId,
-            source = ObservationSource.ACCESSIBILITY_TREE,
+            source = effectiveSource,
             timestampMs = nowMs,
             isProtected = false,
             hasPasswordFocused = hasPasswordFocused,
@@ -195,8 +210,21 @@ class AndroidComputerActionExecutor(
         return runCatching {
             when (request.type) {
                 ComputerActionType.OPEN_SETTING -> {
-                    val (ok, msg) = DeviceCornerAtlas.openSettingsCorner(context, request.settingKey.ifBlank { request.appName })
-                    ActionExecutionOutcome(dispatched = ok, verified = false, detail = msg, evidence = if (ok) "settings_intent" else "settings_failed")
+                    val globalAction = AnyDeskGestureMath.normalizeGlobalAction(request.settingKey.ifBlank { request.appName })
+                    if (globalAction != null) {
+                        if (!BuildConfig.ENABLE_SCREEN_CONTROL) {
+                            return@runCatching ActionExecutionOutcome(false, false, "Global navigation disabled in Play-Safe build", "play_safe_disabled")
+                        }
+                        val r = backend.call("global_action", buildJsonObject {
+                            put("action", globalAction)
+                            put("epoch_id", observation.epochId)
+                        })
+                        val ok = !r.isError
+                        ActionExecutionOutcome(ok, false, if (ok) "Performed $globalAction" else "Failed to perform $globalAction", if (ok) "global_$globalAction" else "global_failed")
+                    } else {
+                        val (ok, msg) = DeviceCornerAtlas.openSettingsCorner(context, request.settingKey.ifBlank { request.appName })
+                        ActionExecutionOutcome(dispatched = ok, verified = false, detail = msg, evidence = if (ok) "settings_intent" else "settings_failed")
+                    }
                 }
                 ComputerActionType.OPEN_APP -> {
                     val r = backend.call("open_app", buildJsonObject { put("app", request.appName) })
@@ -210,6 +238,59 @@ class AndroidComputerActionExecutor(
                 ComputerActionType.TAP, ComputerActionType.SELECT_ELEMENT, ComputerActionType.FOCUS_FIELD -> {
                     val targetNodeId = request.nodeId.ifBlank { request.target?.elementId.orEmpty() }
                     val tapRepeats = request.tapCount.coerceIn(1, 3)
+                    if (tapRepeats == 2 && BuildConfig.ENABLE_SCREEN_CONTROL) {
+                        val (tx, ty) = when {
+                            request.xNorm != null && request.yNorm != null -> {
+                                val rot = if (request.rotationAware) observation.displayRotation else Surface.ROTATION_0
+                                VisualGroundingAndObservation.mapNormalizedToDisplayPixels(
+                                    request.xNorm, request.yNorm, observation.screenWidth, observation.screenHeight, rot
+                                )
+                            }
+                            request.target != null -> request.target.bounds.centerX to request.target.bounds.centerY
+                            else -> (observation.screenWidth * 0.5f) to (observation.screenHeight * 0.5f)
+                        }
+                        val r = backend.call("double_tap", buildJsonObject {
+                            if (targetNodeId.startsWith("#P")) put("node_id", targetNodeId)
+                            put("x", tx)
+                            put("y", ty)
+                            put("epoch_id", observation.epochId)
+                        })
+                        val ok = !r.isError
+                        return@runCatching ActionExecutionOutcome(
+                            dispatched = ok,
+                            verified = false,
+                            detail = if (ok) "Double-tapped target" else "Double-tap rejected",
+                            evidence = if (ok) "double_tap_dispatched" else "double_tap_error"
+                        )
+                    }
+                    if (tapRepeats == 3 && BuildConfig.ENABLE_SCREEN_CONTROL && svc != null) {
+                        val (nx, ny) = when {
+                            request.xNorm != null && request.yNorm != null -> {
+                                if (request.rotationAware && observation.displayRotation != Surface.ROTATION_0) {
+                                    val (px, py) = VisualGroundingAndObservation.mapNormalizedToDisplayPixels(
+                                        request.xNorm, request.yNorm, observation.screenWidth, observation.screenHeight, observation.displayRotation
+                                    )
+                                    ((px / observation.screenWidth.coerceAtLeast(1)) * 1000f).toInt().coerceIn(0, 1000) to
+                                        ((py / observation.screenHeight.coerceAtLeast(1)) * 1000f).toInt().coerceIn(0, 1000)
+                                } else {
+                                    request.xNorm.coerceIn(0, 1000) to request.yNorm.coerceIn(0, 1000)
+                                }
+                            }
+                            request.target != null -> {
+                                val rx = (request.target.bounds.centerX / observation.screenWidth.coerceAtLeast(1)) * 1000f
+                                val ry = (request.target.bounds.centerY / observation.screenHeight.coerceAtLeast(1)) * 1000f
+                                rx.toInt().coerceIn(0, 1000) to ry.toInt().coerceIn(0, 1000)
+                            }
+                            else -> 500 to 500
+                        }
+                        val out = svc.tripleTapNormalized(nx, ny, observation.epochId)
+                        return@runCatching ActionExecutionOutcome(
+                            dispatched = out.ok,
+                            verified = false,
+                            detail = out.detail,
+                            evidence = if (out.ok) "triple_tap_dispatched" else out.method
+                        )
+                    }
                     var lastOk = false
                     repeat(tapRepeats) { attempt ->
                         if (attempt > 0) {
@@ -303,6 +384,7 @@ class AndroidComputerActionExecutor(
                         if (request.nodeId.startsWith("#P")) put("node_id", request.nodeId)
                         put("x", tx)
                         put("y", ty)
+                        put("duration_ms", request.durationMs.coerceIn(450L, 2_000L))
                         put("text", request.target?.label.orEmpty().ifBlank { request.targetQuery })
                         put("epoch_id", observation.epochId)
                     })
@@ -318,6 +400,19 @@ class AndroidComputerActionExecutor(
                         request.endXNorm ?: 500, request.endYNorm ?: 260, observation.screenWidth, observation.screenHeight, rot
                     )
                     if (request.multiStepWaypoints.size >= 2) {
+                        if (BuildConfig.ENABLE_SCREEN_CONTROL && svc != null) {
+                            val outcome = svc.smoothDragAndSwipe(
+                                waypointsNorm = request.multiStepWaypoints,
+                                durationMs = request.durationMs.coerceIn(120L, 2_500L),
+                                expectedEpoch = observation.epochId
+                            )
+                            return@runCatching ActionExecutionOutcome(
+                                dispatched = outcome.ok,
+                                verified = false,
+                                detail = outcome.detail,
+                                evidence = if (outcome.ok) "anydesk_smooth_swipe" else "swipe_error"
+                            )
+                        }
                         var segOk = true
                         val pts = request.multiStepWaypoints
                         for (i in 0 until pts.lastIndex) {
@@ -356,6 +451,16 @@ class AndroidComputerActionExecutor(
                 }
                 ComputerActionType.SCROLL -> {
                     val dir = request.direction.ifBlank { "down" }
+                    if (BuildConfig.ENABLE_SCREEN_CONTROL && svc != null) {
+                        val outcome = svc.scrollScreenNormalized(
+                            direction = dir,
+                            durationMs = request.durationMs.coerceIn(120L, 480L),
+                            expectedEpoch = observation.epochId
+                        )
+                        if (outcome.ok) {
+                            return@runCatching ActionExecutionOutcome(true, false, "Scrolled $dir", "scroll_$dir")
+                        }
+                    }
                     val r = backend.call("scroll", buildJsonObject {
                         put("direction", dir)
                         put("epoch_id", observation.epochId)
@@ -419,6 +524,14 @@ class AndroidComputerActionExecutor(
                     }
                 }
                 ComputerActionType.TYPE_TEXT -> {
+                    if (request.expectedState == "paste_clipboard") {
+                        val r = backend.call("paste_text", buildJsonObject {
+                            if (request.nodeId.startsWith("#P")) put("node_id", request.nodeId)
+                            put("epoch_id", observation.epochId)
+                        })
+                        val ok = !r.isError
+                        return@runCatching ActionExecutionOutcome(ok, false, if (ok) "Pasted clipboard text" else "Clipboard paste failed", if (ok) "clipboard_pasted" else "paste_error")
+                    }
                     if (request.replaceExisting) {
                         val clr = backend.call("type_text", buildJsonObject {
                             if (request.nodeId.startsWith("#P")) put("node_id", request.nodeId)
@@ -489,17 +602,34 @@ class AndroidComputerActionExecutor(
                 ComputerActionType.CAPTURE_SCREEN -> {
                     if (observation.isProtected) {
                         ActionExecutionOutcome(false, false, "Blocked on protected screen", "protected_screen")
+                    } else if (!BuildConfig.ENABLE_SCREEN_CONTROL) {
+                        ActionExecutionOutcome(false, false, "Screen capture disabled in Play-Safe build", "play_safe_disabled")
                     } else if (!request.captureAuthorized) {
                         ActionExecutionOutcome(false, false, "Screen capture not authorized", "unauthorized")
                     } else {
-                        val shot = svc?.captureScreenJpeg(reuseIfFreshMs = 100L)
-                        ActionExecutionOutcome(
-                            dispatched = shot != null,
-                            verified = shot != null,
-                            detail = if (shot != null) "Captured authorized screenshot" else "Screenshot unavailable",
-                            evidence = if (shot != null) "capture_ok" else "capture_unavailable",
-                            nextObservation = if (shot != null) observation.copy(screenshotBytes = shot.first.readBytes()) else null
-                        )
+                        val liveBytes = ai.orbitdrive.agent.vision.MediaProjectionSessionController.shared
+                            .getFreshLiveFrame(maxAgeMs = 1_500L)
+                        if (liveBytes != null && liveBytes.isNotEmpty()) {
+                            ActionExecutionOutcome(
+                                dispatched = true,
+                                verified = true,
+                                detail = "Captured live MediaProjection frame",
+                                evidence = "media_projection_frame",
+                                nextObservation = observation.copy(
+                                    source = ObservationSource.MEDIA_PROJECTION,
+                                    screenshotBytes = liveBytes
+                                )
+                            )
+                        } else {
+                            val shot = svc?.captureScreenJpeg(reuseIfFreshMs = 100L)
+                            ActionExecutionOutcome(
+                                dispatched = shot != null,
+                                verified = shot != null,
+                                detail = if (shot != null) "Captured authorized screenshot" else "Screenshot unavailable",
+                                evidence = if (shot != null) "capture_ok" else "capture_unavailable",
+                                nextObservation = if (shot != null) observation.copy(screenshotBytes = shot.first.readBytes()) else null
+                            )
+                        }
                     }
                 }
                 ComputerActionType.CANCEL_ACTION ->

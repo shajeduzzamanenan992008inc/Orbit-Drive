@@ -304,4 +304,98 @@ object PermissionChecker {
             )
         )
     }
+
+    /**
+     * Opens App Info with a clear Android 13+ hint so sideload users can tap
+     * `⋮ -> Allow restricted settings` before enabling Accessibility or Notification access.
+     */
+    fun openRestrictedSettingsShortcut(context: Context) {
+        runCatching {
+            Toast.makeText(
+                context,
+                "Android 13+: Tap ⋮ (top right) → Allow restricted settings",
+                Toast.LENGTH_LONG
+            ).show()
+        }
+        openAppInfoSettings(context)
+    }
+
+    fun buildSideloadReadinessReport(context: Context): SideloadReadinessReport {
+        val perms = checkAll(context)
+        val (enabledModules, availableModules) = ai.orbitdrive.agent.core.AutomationSettings.countEnabled(context)
+        if (!BuildConfig.ENABLE_SCREEN_CONTROL) {
+            return SideloadReadinessReport(
+                isSideloadBuild = false,
+                enabledModules = enabledModules,
+                availableModules = availableModules,
+                grantedPermissions = perms.grantedCount,
+                totalPermissions = perms.totalAvailableCount,
+                items = emptyList()
+            )
+        }
+        val items = listOf(
+            SideloadReadinessItem(
+                key = "accessibility",
+                label = "Accessibility Screen Control",
+                ready = perms.screenControl,
+                detail = if (perms.screenControl) "Connected — UI nodes & gestures active" else "Tap to enable OrbitDrive Screen Control"
+            ),
+            SideloadReadinessItem(
+                key = "overlay",
+                label = "Floating Overlay HUD",
+                ready = perms.floatingHelper,
+                detail = if (perms.floatingHelper) "Ready — Prismatic Cursor & Stop pill active" else "Tap to allow Display Over Other Apps"
+            ),
+            SideloadReadinessItem(
+                key = "notification_listener",
+                label = "Notification Listener",
+                ready = perms.notificationReader,
+                detail = if (perms.notificationReader) "Ready — reply & alert awareness active" else "Tap to enable Notification Access"
+            ),
+            SideloadReadinessItem(
+                key = "battery",
+                label = "Unrestricted Battery",
+                ready = perms.batteryUnrestricted,
+                detail = if (perms.batteryUnrestricted) "Unrestricted — background keep-alive active" else "Tap to prevent Android from pausing agent"
+            ),
+            SideloadReadinessItem(
+                key = "restricted_settings",
+                label = "Android 13+ Restricted Settings",
+                ready = perms.screenControl || perms.notificationReader || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU,
+                detail = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    "App Info → ⋮ → Allow restricted settings"
+                } else {
+                    "Not required below Android 13"
+                }
+            )
+        )
+        return SideloadReadinessReport(
+            isSideloadBuild = true,
+            enabledModules = enabledModules,
+            availableModules = availableModules,
+            grantedPermissions = perms.grantedCount,
+            totalPermissions = perms.totalAvailableCount,
+            items = items
+        )
+    }
 }
+
+data class SideloadReadinessItem(
+    val key: String,
+    val label: String,
+    val ready: Boolean,
+    val detail: String
+)
+
+data class SideloadReadinessReport(
+    val isSideloadBuild: Boolean,
+    val enabledModules: Int,
+    val availableModules: Int,
+    val grantedPermissions: Int,
+    val totalPermissions: Int,
+    val items: List<SideloadReadinessItem>
+) {
+    val allReady: Boolean get() = isSideloadBuild && items.all { it.ready }
+    val readyCount: Int get() = items.count { it.ready }
+}
+

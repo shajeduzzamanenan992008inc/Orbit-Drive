@@ -4554,6 +4554,89 @@ fun ConnectedHomeScreen(
                                     }
                                 }
                             }
+                            if (ai.orbitdrive.agent.BuildConfig.ENABLE_SCREEN_CONTROL) {
+                                val readiness = remember(permissions, context) {
+                                    ai.orbitdrive.agent.permissions.PermissionChecker.buildSideloadReadinessReport(context)
+                                }
+                                Surface(
+                                    shape = RoundedCornerShape(18.dp),
+                                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                    border = BorderStroke(
+                                        1.dp,
+                                        if (readiness.allReady) SoftGreen.copy(alpha = 0.45f)
+                                        else MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)
+                                    ),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .testTag("sideload_readiness_card")
+                                ) {
+                                    Column(
+                                        modifier = Modifier.padding(14.dp),
+                                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Text(
+                                                text = "1-Tap Readiness Checker",
+                                                style = MaterialTheme.typography.titleSmall,
+                                                fontWeight = FontWeight.Bold
+                                            )
+                                            Text(
+                                                text = "${readiness.readyCount}/${readiness.items.size} READY • ${readiness.availableModules} mod",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = if (readiness.allReady) SoftGreen else MaterialTheme.colorScheme.primary,
+                                                fontWeight = FontWeight.SemiBold
+                                            )
+                                        }
+                                        readiness.items.forEach { item ->
+                                            val openAction: () -> Unit = when (item.key) {
+                                                "accessibility" -> onRequestPermissionScreen
+                                                "overlay" -> onRequestPermissionOverlay
+                                                "notification_listener" -> onRequestPermissionNotifReader
+                                                "battery" -> onRequestPermissionBattery
+                                                else -> {
+                                                    {
+                                                        ai.orbitdrive.agent.permissions.PermissionChecker
+                                                            .openRestrictedSettingsShortcut(context)
+                                                    }
+                                                }
+                                            }
+                                            Row(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .heightIn(min = 48.dp)
+                                                    .testTag("readiness_item_${item.key}")
+                                                    .pressBounce(onClick = openAction)
+                                                    .padding(vertical = 4.dp),
+                                                horizontalArrangement = Arrangement.SpaceBetween,
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+                                                    Text(
+                                                        text = item.label,
+                                                        style = MaterialTheme.typography.bodyMedium,
+                                                        fontWeight = FontWeight.Medium
+                                                    )
+                                                    Text(
+                                                        text = item.detail,
+                                                        style = MaterialTheme.typography.bodySmall,
+                                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                    )
+                                                }
+                                                Text(
+                                                    text = if (item.ready) "READY" else "FIX",
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = if (item.ready) SoftGreen else MaterialTheme.colorScheme.primary
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
                             PermissionCard(
                                 icon = Icons.Rounded.Mic,
                                 title = "Microphone",

@@ -288,6 +288,7 @@ object AutomationSettings {
     private const val KEY_AUTO_SCROLL_DIRECTION = "auto_scroll_direction"
     private const val KEY_REELS_AUTO_LOOP = "reels_auto_loop"
     private const val KEY_CALL_SPEAKERPHONE = "call_speakerphone_default"
+    private const val KEY_AUTO_SEND_TRUSTED_WORKFLOW = "auto_send_trusted_workflow"
 
     const val DEFAULT_SCROLL_INTERVAL_MS = 2_600L
     const val MIN_SCROLL_INTERVAL_MS = 700L
@@ -394,6 +395,19 @@ object AutomationSettings {
         prefs(context).edit().putBoolean(KEY_CALL_SPEAKERPHONE, enabled).apply()
     }
 
+    /**
+     * Draft-First default (`false`): high-impact message sends stage a draft and wait for
+     * explicit confirmation unless the user opts in for trusted workflows on Sideload builds.
+     */
+    fun isAutoSendTrustedWorkflow(context: Context): Boolean =
+        isBuildSupported() && prefs(context).getBoolean(KEY_AUTO_SEND_TRUSTED_WORKFLOW, false)
+
+    fun setAutoSendTrustedWorkflow(context: Context, enabled: Boolean): Boolean {
+        if (!isBuildSupported()) return false
+        prefs(context).edit().putBoolean(KEY_AUTO_SEND_TRUSTED_WORKFLOW, enabled).apply()
+        return true
+    }
+
     fun snapshotMap(context: Context): Map<AutomationFeature, Boolean> =
         AutomationFeature.entries.associateWith { isEnabled(context, it) }
 
@@ -414,6 +428,7 @@ object AutomationSettings {
         put("reels_advance_mode", "playback_completion")
         put("reels_auto_loop", isReelsAutoLoop(context))
         put("call_speakerphone_default", isCallSpeakerphoneDefault(context))
+        put("auto_send_trusted_workflow", isAutoSendTrustedWorkflow(context))
         put("play_safe_actions", "dialer_call, sms_draft, whatsapp_draft, social_share_draft, open_reels, timers, alarms, clipboard, torch, volume, media, ocr, draw_pad, cursor_preview, macros")
     }
 }

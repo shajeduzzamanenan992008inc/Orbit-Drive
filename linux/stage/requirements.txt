@@ -68,7 +68,7 @@ pywin32>=300
 wmi>=1.5.0
 
 # Development & Building
-PyInstaller>=5.0.0
+PyInstaller>=6.22.3
 pyinstaller-hooks-contrib>=2020.0
 jaraco.packaging>=3.0.0
 

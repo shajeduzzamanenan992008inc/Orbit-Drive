@@ -72,11 +72,40 @@ object UniversalActionRouter {
         "back" to Regex("""(?i)^(?:go\s+)?back$|^ব্যাক$|^পিছনে\s+যাও$""")
     )
 
+    private val GOOGLE_ACCOUNT_PATTERN = Regex(
+        """(?i)\b(?:create|add|make|open|new)\s+(?:a\s+)?google\s+account\b|গুগল\s*(?:অ্যাকাউন্ট|একাউন্ট)\s*(?:তৈরি|খোলো|খুলুন|যোগ)"""
+    )
+    private val FACTORY_RESET_PATTERN = Regex(
+        """(?i)\b(?:factory\s+reset|erase\s+(?:the\s+)?phone|phone\s+erase|wipe\s+(?:the\s+)?phone|reset\s+(?:the\s+)?phone)\b|ফ্যাক্টরি\s*রিসেট|ফোন\s*(?:রিসেট|ইরেজ|মুছে)"""
+    )
+    private val ACCESSIBILITY_PATTERN = Regex(
+        """(?i)\b(?:open\s+)?accessibility(?:\s+(?:settings|control|menu))?\b|অ্যাক্সেসিবিলিটি(?:\s*সেটিংস)?"""
+    )
+    private val REMOTE_CONTROL_PATTERN = Regex(
+        """(?i)\b(?:start|open|enable)?\s*remote\s+control\b|রিমোট\s*কন্ট্রোল"""
+    )
+    private val FLASHLIGHT_ON_PATTERN = Regex(
+        """(?i)\b(?:turn|switch)\s+on\s+(?:the\s+)?(?:flashlight|torch)\b|\b(?:flashlight|torch)\s+on\b|(?:flashlight|torch|ফ্ল্যাশলাইট|টর্চ)\s*(?:চালু|অন|জ্বালাও)"""
+    )
+    private val FLASHLIGHT_OFF_PATTERN = Regex(
+        """(?i)\b(?:turn|switch)\s+off\s+(?:the\s+)?(?:flashlight|torch)\b|\b(?:flashlight|torch)\s+off\b|(?:flashlight|torch|ফ্ল্যাশলাইট|টর্চ)\s*(?:বন্ধ|অফ|নেভাও)"""
+    )
+    private val FIND_PDF_DOWNLOADS_PATTERN = Regex(
+        """(?i)\b(?:find|search|show|list)\s+(?:a\s+|my\s+)?pdf(?:\s+files?)?(?:\s+in\s+downloads?)?\b|downloads?.*\bpdf\b|ডাউনলোড(?:স)?.*(?:pdf|পিডিএফ)|(?:pdf|পিডিএফ)\s*খুঁজে\s*দাও"""
+    )
+    private val PREPARE_SHARE_IMAGE_PATTERN = Regex(
+        """(?i)\bprepare\s+(?:this\s+|an?\s+|the\s+)?(?:image|photo|picture)\s+(?:to|for)\s+share\b|ছবি(?:টা)?\s*(?:share|শেয়ার|শেয়ার)\s*করার\s*জন্য\s*প্রস্তুত"""
+    )
+    private val DRAFT_REVIEW_PATTERN = Regex(
+        """(?i)\b(?:show\s+me\s+before\s+sending|preview\s+before\s+send(?:ing)?|review\s+before\s+sending|draft\s+only)\b|পাঠানোর\s*আগে\s*(?:আমাকে\s*)?দেখাও"""
+    )
+
     private val HIGH_RISK_KEYWORDS = listOf(
         "send", "submit", "pay", "payment", "purchase", "buy", "transfer", "wire",
         "otp", "pin", "password", "passcode", "cvv", "delete", "remove", "erase",
         "wipe", "uninstall", "format", "factory reset", "grant permission", "allow all",
         "sudo", "rm -rf", "drop table", "shutdown", "reboot", "confirm order",
+        "google account", "create account", "ফ্যাক্টরি রিসেট", "ফোন রিসেট", "ইরেজ",
         "পাঠাও", "সেন্ড", "পেমেন্ট", "টাকা", "মুছে", "ডিলিট", "পাসওয়ার্ড", "ওটিপি", "পিন"
     )
 
@@ -143,6 +172,150 @@ object UniversalActionRouter {
             val inferredDevice = detectTargetDevice(clause, activeDevice)
             if (inferredDevice != TargetDevice.AUTO) activeDevice = inferredDevice
             val risk = isHighRiskAction(clause)
+
+            if (FACTORY_RESET_PATTERN.containsMatchIn(clause)) {
+                steps.add(
+                    UniversalRoutedStep(
+                        index = idx,
+                        device = TargetDevice.ANDROID,
+                        actionType = ComputerActionType.OPEN_SETTING,
+                        targetAppOrWindow = "Settings",
+                        targetQuery = "factory_reset",
+                        requiresConfirmation = true,
+                        riskCategory = "destructive_confirm",
+                        explanation = "Confirm before opening Phone Erase / Factory Reset settings (manual OS confirmation required)"
+                    )
+                )
+                continue
+            }
+
+            if (GOOGLE_ACCOUNT_PATTERN.containsMatchIn(clause)) {
+                steps.add(
+                    UniversalRoutedStep(
+                        index = idx,
+                        device = TargetDevice.ANDROID,
+                        actionType = ComputerActionType.OPEN_SETTING,
+                        targetAppOrWindow = "Google Account",
+                        targetQuery = "add_google_account",
+                        requiresConfirmation = true,
+                        riskCategory = "account_flow",
+                        explanation = "Open Google Account setup with pointer guide (password/OTP/CAPTCHA require manual input)"
+                    )
+                )
+                continue
+            }
+
+            if (ACCESSIBILITY_PATTERN.containsMatchIn(clause)) {
+                steps.add(
+                    UniversalRoutedStep(
+                        index = idx,
+                        device = TargetDevice.ANDROID,
+                        actionType = ComputerActionType.OPEN_SETTING,
+                        targetAppOrWindow = "Accessibility",
+                        targetQuery = "accessibility_control",
+                        requiresConfirmation = false,
+                        riskCategory = "standard",
+                        explanation = "Open Accessibility Control settings"
+                    )
+                )
+                continue
+            }
+
+            if (REMOTE_CONTROL_PATTERN.containsMatchIn(clause)) {
+                steps.add(
+                    UniversalRoutedStep(
+                        index = idx,
+                        device = activeDevice,
+                        actionType = ComputerActionType.OPEN_SETTING,
+                        targetAppOrWindow = "Remote Control",
+                        targetQuery = "remote_control",
+                        requiresConfirmation = true,
+                        riskCategory = "system_confirm",
+                        explanation = "Check/open signed remote control session readiness"
+                    )
+                )
+                continue
+            }
+
+            if (FLASHLIGHT_ON_PATTERN.containsMatchIn(clause)) {
+                steps.add(
+                    UniversalRoutedStep(
+                        index = idx,
+                        device = TargetDevice.ANDROID,
+                        actionType = ComputerActionType.OPEN_SETTING,
+                        targetAppOrWindow = "Flashlight",
+                        targetQuery = "flashlight_on",
+                        requiresConfirmation = false,
+                        riskCategory = "hardware",
+                        explanation = "Turn on hardware flashlight via CameraManager"
+                    )
+                )
+                continue
+            }
+
+            if (FLASHLIGHT_OFF_PATTERN.containsMatchIn(clause)) {
+                steps.add(
+                    UniversalRoutedStep(
+                        index = idx,
+                        device = TargetDevice.ANDROID,
+                        actionType = ComputerActionType.OPEN_SETTING,
+                        targetAppOrWindow = "Flashlight",
+                        targetQuery = "flashlight_off",
+                        requiresConfirmation = false,
+                        riskCategory = "hardware",
+                        explanation = "Turn off hardware flashlight via CameraManager"
+                    )
+                )
+                continue
+            }
+
+            if (FIND_PDF_DOWNLOADS_PATTERN.containsMatchIn(clause)) {
+                steps.add(
+                    UniversalRoutedStep(
+                        index = idx,
+                        device = TargetDevice.ANDROID,
+                        actionType = ComputerActionType.READ_SCREEN,
+                        targetAppOrWindow = "Files",
+                        targetQuery = "downloads_pdf",
+                        requiresConfirmation = false,
+                        riskCategory = "storage_saf",
+                        explanation = "Find PDF files in Downloads using SAF/MediaStore picker"
+                    )
+                )
+                continue
+            }
+
+            if (PREPARE_SHARE_IMAGE_PATTERN.containsMatchIn(clause)) {
+                steps.add(
+                    UniversalRoutedStep(
+                        index = idx,
+                        device = TargetDevice.ANDROID,
+                        actionType = ComputerActionType.OPEN_SETTING,
+                        targetAppOrWindow = "Share",
+                        targetQuery = "prepare_share_image",
+                        requiresConfirmation = true,
+                        riskCategory = "confirm_required",
+                        explanation = "Prepare image for Android Sharesheet (user confirms destination)"
+                    )
+                )
+                continue
+            }
+
+            if (DRAFT_REVIEW_PATTERN.containsMatchIn(clause)) {
+                steps.add(
+                    UniversalRoutedStep(
+                        index = idx,
+                        device = activeDevice,
+                        actionType = ComputerActionType.READ_SCREEN,
+                        targetAppOrWindow = activeApp,
+                        targetQuery = "preview_before_send",
+                        requiresConfirmation = true,
+                        riskCategory = "draft_only",
+                        explanation = "Pause and show draft preview before sending"
+                    )
+                )
+                continue
+            }
 
             val globalHit = GLOBAL_PATTERNS.firstOrNull { (_, rx) -> rx.containsMatchIn(clause) }?.first
             if (globalHit != null) {

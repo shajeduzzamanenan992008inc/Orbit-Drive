@@ -130,6 +130,8 @@ android {
         sourceSets {
             getByName("debug").manifest.srcFile("src/sideload/AndroidManifest.xml")
             getByName("release").manifest.srcFile("src/sideload/AndroidManifest.xml")
+            getByName("debug").assets.srcDir("src/sideload/assets")
+            getByName("release").assets.srcDir("src/sideload/assets")
         }
     }
 }

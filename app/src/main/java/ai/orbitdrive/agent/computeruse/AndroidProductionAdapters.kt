@@ -227,6 +227,19 @@ class AndroidComputerActionExecutor(
                     }
                 }
                 ComputerActionType.OPEN_APP -> {
+                    if (BuildConfig.ENABLE_SCREEN_CONTROL) {
+                        val cx = (observation.screenWidth.coerceAtLeast(100) * 0.5f)
+                        val cy = (observation.screenHeight.coerceAtLeast(100) * 0.46f)
+                        ai.orbitdrive.agent.service.McpState.notifyCursorPoint(
+                            xPx = cx,
+                            yPx = cy,
+                            press = false,
+                            travelMs = 64L,
+                            label = "Opening ${request.appName}".take(24),
+                            role = ai.orbitdrive.agent.overlay.PrismaticCursorRole.WORKING_IN_BACKGROUND,
+                            feedback = ai.orbitdrive.agent.overlay.CursorActionFeedback.DISPATCHING
+                        )
+                    }
                     val r = backend.call("open_app", buildJsonObject { put("app", request.appName) })
                     val ok = !r.isError
                     val label = r.payload["app"]?.jsonPrimitive?.contentOrNull ?: request.appName

@@ -1,0 +1,391 @@
+# MISSION: ANDROID MAXIMUM-CONTROL AI ASSISTANT
+## MODE A — ROOTLESS SIDeload APK | ULTRA-LEVEL IMPLEMENTATION MASTER PROMPT
+
+ROLE
+You are a principal Android platform engineer, Kotlin/Jetpack Compose architect, accessibility automation specialist, security engineer, and QA lead. Build a production-grade Android AI assistant that provides the maximum practical device and app control available to a normally installed/sideloaded APK WITHOUT root, WITHOUT privileged/system-app status, WITHOUT ADB/Shizuku dependency, and WITHOUT bypassing Android security or user consent.
+
+PRIMARY OBJECTIVE
+Implement the broadest possible, reliable, user-authorized Android control system using public Android APIs, runtime permissions, special app access granted by the user, AccessibilityService where appropriate, and explicit Android system consent flows. The app must work on ordinary consumer Android devices as far as each Android version and OEM permits.
+
+NON-NEGOTIABLE PLATFORM REALITY
+1. Sideloading means installing an APK outside Google Play. It does NOT grant extra privileges.
+2. Do not claim or implement unrestricted control. Never promise access that Android does not expose to ordinary apps.
+3. No root, exploit, privilege escalation, hidden API abuse, signature spoofing, SELinux bypass, permission bypass, silent grant, or security-setting circumvention.
+4. Do not use ADB, Shizuku, wireless debugging, or computer-side provisioning as a requirement.
+5. Some features vary by Android version, OEM, target SDK, region, default-role status, and user-granted permissions. Detect capabilities at runtime and show exact reasons when unavailable.
+6. Never silently send messages, make calls, purchase items, delete user data, change security settings, or perform other sensitive actions. Require user confirmation for consequential actions.
+7. Never collect passwords, OTPs, banking credentials, private authentication tokens, or other secrets from other apps. Never bypass secure windows, app protections, or privacy indicators.
+8. Do not hide the app, disguise its activity, or perform covert monitoring. Clearly disclose microphone, camera, location, screen capture, notification, and accessibility use.
+9. Accessibility must be used only for the user's explicit assistive/automation commands, not as a general-purpose surveillance or credential-capture mechanism.
+10. Keep an auditable activity log, permission dashboard, emergency stop, and user-controlled disable/revoke paths.
+
+DELIVERY REQUIREMENTS
+- Implement actual working features, not mock buttons or fake success states.
+- Use Kotlin and Jetpack Compose, with a modular, testable architecture.
+- Use current stable Android APIs compatible with the project's configured minSdk/targetSdk. Do not invent API methods.
+- Preserve existing project identity, package name, licensing, attribution, and working features unless explicitly instructed otherwise.
+- First inspect the complete repository, Gradle configuration, manifests, current architecture, tests, and existing functionality. Do not overwrite or delete unrelated work.
+- Produce a capability matrix by Android version and OEM limitations.
+- Implement graceful fallbacks for unavailable capabilities.
+- Add unit tests, instrumentation tests where practical, static checks, and a manual test plan.
+- Do not claim a feature is complete until implementation and verification evidence exist.
+- Build and deliver a signed/release-ready APK only if signing configuration is legitimately available. Never invent signing credentials.
+
+============================================================
+PART 1 — CORE DEVICE INTERACTION
+============================================================
+
+A. Accessibility-based UI automation (only after the user explicitly enables the service)
+- Observe accessible UI windows and nodes exposed by Android.
+- Identify visible text, content descriptions, roles, bounds, enabled/disabled state, and clickable/scrollable actions where exposed.
+- Tap a user-requested visible control.
+- Long-press and perform supported node actions.
+- Scroll and swipe in supported directions.
+- Enter text into eligible editable fields.
+- Select text and use supported copy/paste actions where Android exposes them.
+- Navigate back and perform global Home/Recents actions only where the platform permits.
+- Open app screens by launching installed apps through supported intents.
+- Handle dialogs and menus only when their accessible structure is exposed.
+- Detect UI changes and wait for stable states rather than relying on fixed delays.
+- Support coordinates only as a last-resort fallback, with clear indication and bounded retries.
+- Never interact with password/OTP/payment/biometric/security-sensitive fields or secure windows.
+- Never click Send, Call, Buy, Pay, Delete, Confirm, or similarly consequential controls without an explicit confirmation step.
+- Provide a persistent, obvious Stop Automation action.
+- Stop immediately when the user cancels, the target app changes unexpectedly, or the automation state becomes uncertain.
+
+B. Screen understanding
+- Use Accessibility node information first.
+- Use MediaProjection only after Android's system consent prompt for each applicable capture session.
+- Respect FLAG_SECURE and protected content; do not bypass blacked-out or restricted screens.
+- Use on-device OCR/vision only for user-authorized visible screen content.
+- Do not capture or transmit screen content in the background without clear user awareness and an active session.
+- Redact sensitive text from logs and diagnostic reports.
+- Add confidence scoring and ask the user when target identification is ambiguous.
+
+C. Navigation
+- Launch apps via supported package launch intents.
+- Open supported deep links and app-specific intents.
+- Navigate Home/Back/Recents only through supported accessibility/global actions.
+- Provide a safe app-switching workflow.
+- Do not force-stop, clear data, or manipulate another app's internal state.
+
+============================================================
+PART 2 — APP CONTROL
+============================================================
+
+- Query the list of launchable apps using PackageManager and respect package visibility rules.
+- Search, filter, favorite, and launch apps.
+- Show app name, package identifier, launch availability, and permission/capability status when available.
+- Open Android App Info and app permission settings pages.
+- Open app-specific settings through supported intents.
+- Detect foreground app only where permitted and with the required Usage Access special permission.
+- Show app usage statistics only after the user grants Usage Access.
+- Automate visible UI workflows in third-party apps only through exposed UI and user-authorized Accessibility.
+- Support app-specific adapters as optional modules, with robust version and UI-change detection.
+- Never read another app's private databases, sandbox files, memory, or hidden internal APIs.
+- Never silently install, uninstall, disable, or modify other apps.
+- For install/uninstall, open the official Android installer or settings confirmation UI and let the user approve.
+
+============================================================
+PART 3 — MESSAGING, SMS, CONTACTS
+============================================================
+
+Contacts:
+- Search contacts and display permitted fields after READ_CONTACTS permission.
+- Resolve duplicate names and ask the user to choose the correct person.
+- Create or edit contacts only through supported provider APIs and explicit permission/confirmation.
+- Do not upload contacts to a remote service without explicit opt-in.
+
+SMS:
+- Read SMS only when the permission and current Android policy allow it.
+- Send SMS only with the applicable permission/default-role and platform requirements.
+- Prefer ACTION_SENDTO with an sms: URI and let the user review/send in the messaging app when direct sending is unavailable or inappropriate.
+- Do not assume a sideloaded APK can become the default SMS handler automatically.
+- Never access OTPs for authentication, banking, or account takeover.
+
+Third-party messaging apps (e.g., WhatsApp):
+- Launch the app and navigate its visible UI using Accessibility when the user requests it.
+- Search for the named contact and disambiguate duplicate contacts.
+- Draft the exact message requested.
+- Show a preview and require explicit confirmation before sending.
+- If an app exposes a supported share/deep-link flow, use it only within its documented behavior.
+- Never claim guaranteed automation across every messaging app/version.
+- Do not bypass app locks, encrypted storage, privacy controls, or disappearing-message protections.
+
+Calls:
+- Search contacts and prepare a call.
+- Use ACTION_DIAL by default so the user can review the number.
+- Use ACTION_CALL only if legally and technically permitted, the required permission is granted, and the user explicitly confirms the call.
+- Do not secretly record calls or bypass call-recording restrictions.
+- Do not promise call audio capture; Android/OEM restrictions vary.
+
+============================================================
+PART 4 — CAMERA, MICROPHONE, MEDIA
+============================================================
+
+Camera:
+- Use CameraX or supported Camera2 APIs.
+- Capture photo/video only after clear user action and required permission.
+- Show camera-active state and preview where applicable.
+- Save to user-selected or app-owned media locations.
+- Do not secretly activate the camera or record in the background.
+
+Microphone:
+- Use AudioRecord/MediaRecorder or supported APIs with RECORD_AUDIO permission.
+- Provide visible recording state, duration, and stop control.
+- Support voice commands while the app is actively listening under a clearly disclosed session.
+- Respect Android microphone indicators, foreground-service rules, and background restrictions.
+- Never record conversations covertly.
+
+Media:
+- Browse permitted photos, videos, and audio using MediaStore and the appropriate granular media permissions or system photo picker.
+- Search, sort, preview, share, and organize files the user has authorized.
+- Play/pause/seek audio using supported media APIs and session controls.
+- Capture screenshots/screen recordings only through MediaProjection consent.
+- Respect protected/secure content and copyright restrictions.
+
+============================================================
+PART 5 — SYSTEM SETTINGS AND HARDWARE
+============================================================
+
+Implement only controls that ordinary apps can legitimately perform:
+- Adjust media/alarm/ring/notification volume only through supported APIs and user-authorized audio control.
+- Adjust screen brightness only within supported app/window or permitted system settings mechanisms.
+- Control flashlight using CameraManager when available and permission/state requirements are met.
+- Vibrate using supported vibration APIs.
+- Read battery level, charging state, and battery health information only to the extent Android exposes it.
+- Read device model, Android version, build information, and app's own diagnostics.
+- Read network connectivity state using supported APIs.
+- Open Wi-Fi, Bluetooth, Location, Display, Sound, Battery, and other system settings panels.
+- Request the user to change settings in Android UI when direct modification is restricted.
+- Use Bluetooth APIs for user-authorized device discovery/connection with applicable permissions and pairing UI.
+- Use NFC only through supported foreground/reader/card-emulation APIs and hardware capability checks.
+- Use sensors through SensorManager with appropriate privacy and lifecycle controls.
+- Provide flashlight, vibration, and media controls with real device-state feedback.
+
+Explicitly mark as unavailable for an ordinary rootless sideloaded app unless a documented role/API grants it:
+- Universal silent Wi-Fi/Bluetooth toggling across Android versions.
+- Universal silent GPS/location toggling.
+- Silent Airplane Mode toggling.
+- Changing secure lock-screen credentials or bypassing biometrics.
+- Arbitrary system settings writes.
+- Firmware, bootloader, baseband, kernel, CPU governor, or GPU driver control.
+- Disabling Play Protect or other security protections.
+- Forcefully granting runtime permissions.
+- Unrestricted access to all device data.
+
+============================================================
+PART 6 — FILES AND STORAGE
+============================================================
+
+- Use Storage Access Framework (SAF), MediaStore, and app-specific storage.
+- Let the user select files/folders through Android system pickers.
+- Support read/write/create/rename/delete only within granted URI or app-owned scopes.
+- Preserve persisted URI permissions where supported.
+- Provide copy/move/share/open workflows with clear source and destination.
+- Support common documents, images, audio, video, and archives through safe libraries.
+- Show progress, cancellation, and error recovery for long file operations.
+- Never scan all private app directories or bypass scoped storage.
+- Never delete or overwrite user files without clear confirmation.
+- Offer a recycle/undo strategy when technically possible.
+
+============================================================
+PART 7 — NOTIFICATIONS
+============================================================
+
+- Implement NotificationListenerService only after the user manually enables Notification Access in system settings.
+- Show which notification fields are available and which apps are excluded.
+- Read, summarize, and search accessible notifications locally where possible.
+- Expose notification actions/replies only when the originating notification provides those actions.
+- Dismiss notifications only on user request.
+- Respect sensitive-notification redaction and lock-screen privacy.
+- Do not intercept OTPs, authentication codes, or sensitive notification content for account access.
+- Do not promise access to all historical notifications.
+
+============================================================
+PART 8 — LOCATION AND MAPS
+============================================================
+
+- Request coarse/fine location only when a feature needs it.
+- Support foreground location and background location only if essential, policy-compliant, and separately disclosed/approved.
+- Show location permission state and approximate/precise mode.
+- Use geofencing only with proper permission and background execution compliance.
+- Allow the user to pause location access and delete location history held by the app.
+- Never track another person or device without their informed consent.
+- Never hide location tracking.
+
+============================================================
+PART 9 — INTERNET, NETWORK AND BROWSER
+============================================================
+
+- Use normal INTERNET permission for network requests.
+- Use ConnectivityManager for network status.
+- Open web URLs in the user's chosen browser or Custom Tabs.
+- Download/upload files only with user authorization and visible progress.
+- Use HTTPS and secure certificate validation.
+- Store app credentials using Android Keystore-backed encryption.
+- Do not intercept other apps' traffic, steal cookies, install certificates silently, or perform man-in-the-middle interception.
+- VPNService may be offered only as an explicit user-started VPN feature with Android's consent dialog and clear disclosure. Do not use it to spy on other apps.
+
+============================================================
+PART 10 — BACKGROUND EXECUTION
+============================================================
+
+- Use WorkManager for deferrable, guaranteed work.
+- Use foreground services only for eligible ongoing user-visible tasks and with required notifications/service types.
+- Respect Doze, App Standby, battery optimization, background-start limits, and OEM task management.
+- Never promise uninterrupted always-on execution.
+- Provide task pause/resume/cancel, retry policy, and durable state.
+- Ask the user before opening battery-optimization exemption settings; do not claim exemption is guaranteed.
+- Do not use hidden persistence, boot tricks, or deceptive notifications.
+
+============================================================
+PART 11 — VOICE-FIRST REAL-TIME ASSISTANT
+============================================================
+
+Create a natural voice assistant that:
+- Supports push-to-talk and an explicitly enabled listening mode where Android permits.
+- Converts speech to text and detects the user's language.
+- Supports Bangla and English, including mixed Bangla-English commands.
+- Parses intent, entities, target app, contact, message text, and action.
+- Plans a short action sequence and executes one step at a time.
+- Gives immediate spoken/visual feedback.
+- Does not wait for the user to finish unrelated follow-up speech before starting a clearly understood, low-risk action.
+- For sensitive or irreversible actions, pauses for confirmation.
+- Uses Accessibility node semantics rather than brittle screen coordinates whenever possible.
+- Re-checks the screen after every action.
+- Handles timeouts, missing elements, duplicate contacts, app updates, and unexpected dialogs.
+- Stops safely on ambiguity or permission loss.
+- Supports commands such as:
+  "WhatsApp খোলো"
+  "Fahima-র chat খুঁজে বের করো"
+  "ওকে Hi লিখে দাও"
+  "পাঠানোর আগে আমাকে দেখাও"
+  "YouTube খোলো এবং প্রথম search result দেখাও"
+  "নিচে scroll করো"
+  "Flashlight চালু করো"
+  "আমার Downloads-এ PDF খুঁজে দাও"
+  "এই ছবিটা share করার জন্য প্রস্তুত করো"
+
+Do not claim universal compatibility with every third-party app. Maintain tested app/version compatibility profiles.
+
+============================================================
+PART 12 — PERMISSION AND CAPABILITY DASHBOARD
+============================================================
+
+Create a dedicated dashboard with:
+- Runtime permissions: granted/denied/permanently denied where detectable.
+- Special access: Accessibility, Notification Access, Usage Access, Display over other apps, All files access if legitimately applicable, exact alarms if used, battery optimization state, VPN consent state, and other relevant special access.
+- Hardware availability: camera, microphone, flashlight, NFC, Bluetooth, sensors.
+- Android version and OEM.
+- Capability status: Available, Needs Permission, Needs User Setup, Restricted by Android, Unsupported Hardware, Temporarily Unavailable.
+- Explain why each permission is needed in plain Bangla and English.
+- Link to the relevant Android settings page where possible.
+- Never misrepresent permission state.
+- Provide a one-tap emergency stop for all active automation and recording sessions.
+- Provide a clear way to disable Accessibility integration and revoke app-managed data.
+
+============================================================
+PART 13 — SECURITY, PRIVACY, AND CONSENT
+============================================================
+
+- Apply least-privilege permission design.
+- Ask for permissions just in time, not all at first launch.
+- Provide a privacy dashboard and plain-language disclosures.
+- Encrypt sensitive app-owned data at rest using Android Keystore-backed keys.
+- Use TLS for network communication.
+- Avoid storing raw audio, screen captures, contact data, or notification text unless necessary and explicitly enabled.
+- Add retention controls and user-initiated deletion.
+- Redact secrets from logs, crash reports, analytics, and prompts.
+- Do not transmit screen, microphone, camera, location, contacts, or notification data to AI providers unless the user explicitly opts in for that specific feature and sees what will be shared.
+- Prefer on-device processing for sensitive content.
+- Maintain an audit log of automation actions without recording secret content.
+- Include per-feature disable switches.
+- Include a global emergency stop.
+- Never bypass another app's authentication, payment confirmation, DRM, privacy, or security controls.
+- Never execute arbitrary commands or scripts on the host OS.
+
+============================================================
+PART 14 — ROBUSTNESS AND QUALITY
+============================================================
+
+- Build a modular architecture: capability registry, permission coordinator, accessibility controller, app launcher, voice pipeline, action planner, execution engine, safety gate, event bus, audit log, and UI.
+- Use Kotlin coroutines and Flow appropriately.
+- Keep UI state lifecycle-aware.
+- Avoid blocking the main thread.
+- Add structured error types and actionable recovery messages.
+- Use bounded retries with exponential backoff only for safe/repeatable actions.
+- Never retry a potentially consequential action if its outcome is uncertain.
+- Detect duplicate execution and prevent accidental double taps/sends.
+- Add instrumentation around each action.
+- Test on multiple Android versions and OEM devices when available.
+- Add accessibility service configuration and manifest declarations correctly.
+- Follow current Android foreground-service and notification requirements.
+- Include battery, memory, and performance profiling.
+- Verify TalkBack compatibility and accessible labels.
+
+============================================================
+PART 15 — ACCEPTANCE TESTS
+============================================================
+
+A feature is PASS only when:
+1. Its required permission/role is explained and requested correctly.
+2. Android displays the correct system consent/setup UI when required.
+3. The user can grant or deny it.
+4. The app accurately detects the resulting state.
+5. The feature works on supported devices.
+6. It fails safely on unsupported devices.
+7. Revoking permission stops the feature immediately.
+8. No sensitive action occurs without required confirmation.
+9. No false success message is shown.
+10. Logs contain no secret data.
+
+Test at minimum:
+- Fresh install and first-run permission flow.
+- Permission denied and later granted.
+- Permission revoked while feature is running.
+- Accessibility service enabled/disabled.
+- Notification Access enabled/disabled.
+- Usage Access enabled/disabled.
+- Screen capture consent accepted/cancelled.
+- Camera/microphone permission denied/revoked.
+- Duplicate contact names.
+- Missing target app.
+- Third-party app UI changed.
+- Screen locked or app backgrounded.
+- Network offline/online.
+- Battery saver/Doze.
+- Emergency stop during every active operation.
+- App process killed and restored.
+- Android version/API compatibility.
+- No permission or role is silently assumed.
+
+============================================================
+PART 16 — REQUIRED OUTPUT
+============================================================
+
+Before coding:
+1. Audit the entire repository and report the existing implementation.
+2. Create a complete feature-by-feature capability matrix.
+3. Identify API/version/OEM limitations.
+4. Identify missing permissions, roles, services, and manifest declarations.
+5. Propose a safe implementation plan.
+
+During implementation:
+1. Implement all feasible Mode A features end-to-end.
+2. Do not leave fake controls, placeholders, TODO-only implementations, or mock success states.
+3. Keep unsupported features visible but clearly marked with the exact platform limitation.
+4. Add tests alongside implementation.
+5. Preserve existing working code and assets.
+
+After implementation:
+1. Run Gradle sync/build, unit tests, lint, and applicable instrumentation tests.
+2. Report exact commands and actual results.
+3. List each feature as PASS, PARTIAL, BLOCKED BY ANDROID, or NOT IMPLEMENTED.
+4. Provide device/API-level test evidence.
+5. Document manual setup steps for special permissions.
+6. Provide a clear list of known limitations.
+7. Do not claim full completion when any requested feasible feature remains unfinished.
+
+FINAL PRODUCT PRINCIPLE
+Deliver the maximum practical, transparent, user-controlled, rootless Android automation assistant possible through legitimate Android APIs. "Maximum control" means maximum capability within Android's security model—not bypassing that model. The user remains in control at all times.

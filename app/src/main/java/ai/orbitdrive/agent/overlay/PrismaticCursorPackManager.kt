@@ -1,5 +1,6 @@
 package ai.orbitdrive.agent.overlay
 
+import ai.orbitdrive.agent.BuildConfig
 import android.content.ComponentCallbacks2
 import android.content.Context
 import android.graphics.Bitmap
@@ -36,6 +37,9 @@ object PrismaticCursorPackManager {
     @Volatile
     private var packRootDir: File? = null
 
+    @Volatile
+    private var packFromAssets: Boolean = false
+
     private val bitmapCache = object : LruCache<String, Bitmap>(BITMAP_CACHE_BYTES) {
         override fun sizeOf(key: String, value: Bitmap): Int = value.byteCount.coerceAtLeast(1)
     }
@@ -48,18 +52,37 @@ object PrismaticCursorPackManager {
 
     fun currentManifest(): CursorPackManifest? = loadedManifest
 
+    fun isUsingBundledSideloadPack(): Boolean = packFromAssets && loadedManifest != null
+
     fun ensureLoaded(context: Context): CursorPackManifest? {
         loadedManifest?.let { return it }
-        val dir = File(context.applicationContext.filesDir, PACK_DIR_NAME)
+        val appCtx = context.applicationContext
+        val dir = File(appCtx.filesDir, PACK_DIR_NAME)
         val manifestFile = File(dir, MANIFEST_FILE)
-        if (!manifestFile.isFile) return null
-        return runCatching {
-            val parsed = json.decodeFromString(CursorPackManifest.serializer(), manifestFile.readText(Charsets.UTF_8))
-            if (validateManifest(parsed) != null) return@runCatching null
-            packRootDir = dir
-            loadedManifest = parsed
-            parsed
-        }.getOrNull()
+        if (manifestFile.isFile) {
+            runCatching {
+                val parsed = json.decodeFromString(CursorPackManifest.serializer(), manifestFile.readText(Charsets.UTF_8))
+                if (validateManifest(parsed) != null) return@runCatching null
+                packRootDir = dir
+                packFromAssets = false
+                loadedManifest = parsed
+                parsed
+            }.getOrNull()?.let { return it }
+        }
+        // Sideload-ONLY fallback: auto-load the user's bundled uploaded Prismatic cursor pack
+        // (with Working In Background v3.2 as default) strictly when ENABLE_SCREEN_CONTROL is true.
+        if (BuildConfig.ENABLE_SCREEN_CONTROL) {
+            return runCatching {
+                val raw = appCtx.assets.open("$PACK_DIR_NAME/$MANIFEST_FILE").bufferedReader(Charsets.UTF_8).use { it.readText() }
+                val parsed = json.decodeFromString(CursorPackManifest.serializer(), raw)
+                if (validateManifest(parsed) != null) return@runCatching null
+                packRootDir = null
+                packFromAssets = true
+                loadedManifest = parsed
+                parsed
+            }.getOrNull()
+        }
+        return null
     }
 
     fun validateManifest(manifest: CursorPackManifest): String? {
@@ -111,6 +134,19 @@ object PrismaticCursorPackManager {
         bitmapCache.get(cacheKey)?.let { cached ->
             if (!cached.isRecycled) return cached
             bitmapCache.remove(cacheKey)
+        }
+        if (asset.atlasPath.contains("..") || asset.atlasPath.startsWith("/")) return null
+        if (packFromAssets) {
+            return runCatching {
+                val bytes = context.applicationContext.assets.open("$PACK_DIR_NAME/${asset.atlasPath}").use { it.readBytes() }
+                if (asset.atlasSha256.isNotBlank() && sha256Hex(bytes) != asset.atlasSha256) {
+                    return@runCatching null
+                }
+                val opts = BitmapFactory.Options().apply { inPreferredConfig = Bitmap.Config.ARGB_8888 }
+                BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts)?.also { bmp ->
+                    bitmapCache.put(cacheKey, bmp)
+                }
+            }.getOrNull()
         }
         val root = packRootDir ?: File(context.applicationContext.filesDir, PACK_DIR_NAME)
         val file = File(root, asset.atlasPath).canonicalFile
@@ -219,6 +255,7 @@ object PrismaticCursorPackManager {
 
             clearCache()
             packRootDir = dest
+            packFromAssets = false
             loadedManifest = manifest
             PrismaticCursorPreferences.recordImportedPack(appCtx, manifest.themeName, manifest.totalAssetCount)
             ImportResult(true, "Imported ${manifest.totalAssetCount} Prismatic cursor assets locally.", manifest)
@@ -235,6 +272,7 @@ object PrismaticCursorPackManager {
         clearCache()
         loadedManifest = null
         packRootDir = null
+        packFromAssets = false
         PrismaticCursorPreferences.recordImportedPack(context, "", 0)
     }
 

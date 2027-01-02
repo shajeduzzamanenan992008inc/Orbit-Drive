@@ -106,6 +106,7 @@ import androidx.compose.ui.graphics.luminance
 import ai.orbitdrive.agent.core.ExplicitVaultStore
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -4634,9 +4635,126 @@ fun ConnectedHomeScreen(
                                                 )
                                             }
                                         }
+                                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
+                                        var showResetConfirm by remember { mutableStateOf(false) }
+                                        var lastControlStatus by remember { mutableStateOf("") }
+                                        val isBundledCursorLoaded = remember(context) {
+                                            ai.orbitdrive.agent.overlay.PrismaticCursorPackManager.ensureLoaded(context) != null
+                                        }
+                                        Text(
+                                            text = "Sideload Full Control • Default Pointer: Working" +
+                                                if (isBundledCursorLoaded) " (Uploaded Pack Ready)" else "",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.primary,
+                                            fontWeight = FontWeight.SemiBold
+                                        )
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                        ) {
+                                            OutlinedButton(
+                                                onClick = {
+                                                    val res = ai.orbitdrive.agent.capabilities.SideloadFullControlHub
+                                                        .openAddGoogleAccount(context)
+                                                    lastControlStatus = res.detail
+                                                },
+                                                modifier = Modifier
+                                                    .weight(1f)
+                                                    .heightIn(min = 48.dp)
+                                                    .testTag("sideload_google_account_btn")
+                                            ) {
+                                                Text("Google Account", maxLines = 1, style = MaterialTheme.typography.labelMedium)
+                                            }
+                                            OutlinedButton(
+                                                onClick = {
+                                                    val res = ai.orbitdrive.agent.capabilities.SideloadFullControlHub
+                                                        .openAccessibilityControl(context)
+                                                    lastControlStatus = res.detail
+                                                },
+                                                modifier = Modifier
+                                                    .weight(1f)
+                                                    .heightIn(min = 48.dp)
+                                                    .testTag("sideload_accessibility_btn")
+                                            ) {
+                                                Text("Accessibility", maxLines = 1, style = MaterialTheme.typography.labelMedium)
+                                            }
+                                        }
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                        ) {
+                                            OutlinedButton(
+                                                onClick = {
+                                                    val res = ai.orbitdrive.agent.capabilities.SideloadFullControlHub
+                                                        .openPowerSettings(context, "developer_options")
+                                                    lastControlStatus = res.detail
+                                                },
+                                                modifier = Modifier
+                                                    .weight(1f)
+                                                    .heightIn(min = 48.dp)
+                                                    .testTag("sideload_dev_options_btn")
+                                            ) {
+                                                Text("Dev Options", maxLines = 1, style = MaterialTheme.typography.labelMedium)
+                                            }
+                                            OutlinedButton(
+                                                onClick = {
+                                                    showResetConfirm = true
+                                                },
+                                                modifier = Modifier
+                                                    .weight(1f)
+                                                    .heightIn(min = 48.dp)
+                                                    .testTag("sideload_factory_reset_btn")
+                                            ) {
+                                                Text(
+                                                    "Reset / Erase",
+                                                    maxLines = 1,
+                                                    color = MaterialTheme.colorScheme.error,
+                                                    style = MaterialTheme.typography.labelMedium
+                                                )
+                                            }
+                                        }
+                                        if (lastControlStatus.isNotBlank()) {
+                                            Text(
+                                                text = lastControlStatus,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                        if (showResetConfirm) {
+                                            androidx.compose.material3.AlertDialog(
+                                                onDismissRequest = { showResetConfirm = false },
+                                                title = { Text("Open Factory Reset Settings?") },
+                                                text = {
+                                                    Text(
+                                                        "This opens Android's official Reset / Privacy screen. OrbitDrive will never erase your phone silently — you must confirm your PIN and erase manually inside System Settings."
+                                                    )
+                                                },
+                                                confirmButton = {
+                                                    TextButton(
+                                                        onClick = {
+                                                            showResetConfirm = false
+                                                            val tok = ai.orbitdrive.agent.security.SafetyFloorAndTaintGuard
+                                                                .mintHumanApprovalToken()
+                                                            val res = ai.orbitdrive.agent.capabilities.SideloadFullControlHub
+                                                                .openFactoryResetSettings(context, tok)
+                                                            lastControlStatus = res.detail
+                                                        },
+                                                        modifier = Modifier.testTag("sideload_reset_confirm_btn")
+                                                    ) {
+                                                        Text("Open Reset Screen", color = MaterialTheme.colorScheme.error)
+                                                    }
+                                                },
+                                                dismissButton = {
+                                                    TextButton(onClick = { showResetConfirm = false }) {
+                                                        Text("Cancel")
+                                                    }
+                                                }
+                                            )
+                                        }
                                     }
                                 }
                             }
+                            ModeADashboardSection(context = context)
                             PermissionCard(
                                 icon = Icons.Rounded.Mic,
                                 title = "Microphone",

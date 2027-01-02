@@ -1,5 +1,6 @@
 package ai.orbitdrive.agent.overlay
 
+import ai.orbitdrive.agent.BuildConfig
 import ai.orbitdrive.agent.computeruse.ActionExecutionOutcome
 import ai.orbitdrive.agent.computeruse.ComputerActionRequest
 import ai.orbitdrive.agent.computeruse.ComputerActionType
@@ -93,6 +94,22 @@ object PrismaticCursorActionBridge {
                 role = role,
                 feedback = CursorActionFeedback.DISPATCHING
             )
+        } else if (BuildConfig.ENABLE_SCREEN_CONTROL &&
+            (request.type == ComputerActionType.OPEN_APP || request.type == ComputerActionType.OPEN_SETTING)
+        ) {
+            // Sideload-ONLY ultra SkyDive pointer glide on app/setting launch using the default Working pointer.
+            val cx = (observation.screenWidth.coerceAtLeast(100) * 0.5f)
+            val cy = (observation.screenHeight.coerceAtLeast(100) * 0.46f)
+            McpState.notifyCursorPoint(
+                xPx = cx,
+                yPx = cy,
+                press = false,
+                travelMs = 68L,
+                label = "Opening $label".take(24),
+                role = PrismaticCursorRole.DEFAULT,
+                feedback = CursorActionFeedback.DISPATCHING
+            )
+            return CursorPoint(cx, cy)
         } else {
             PrismaticCursorRoleRouter.setFeedback(CursorActionFeedback.DISPATCHING)
         }

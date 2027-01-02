@@ -4,12 +4,13 @@ on:
   workflow_dispatch:
     inputs:
       build_mode:
-        description: "Build mode (use test_apk for a debug-signed APK without upload secrets)"
+        description: "Build mode (signed_release=Play-Safe release, test_apk=Play-Safe debug, sideload_apk=Sideload with ENABLE_SCREEN_CONTROL=true)"
         type: choice
         default: signed_release
         options:
           - signed_release
           - test_apk
+          - sideload_apk
   push:
     tags:
       - "v*"
@@ -35,6 +36,7 @@ env:
 jobs:
   build:
     name: Build, Sign & Verify Release APK and AAB
+    if: github.event_name != 'workflow_dispatch' || inputs.build_mode != 'sideload_apk'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     outputs:
@@ -61,7 +63,20 @@ jobs:
               ;;
           esac
           echo "build_mode=${EFFECTIVE_MODE}" >> "$GITHUB_OUTPUT"
-          echo "**Build mode:** \`${EFFECTIVE_MODE}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "=== Build Mode Summary ==="
+          echo "build_mode=${EFFECTIVE_MODE}"
+          echo "ENABLE_SCREEN_CONTROL=false"
+          echo "sideload_manifest_merged=false"
+          echo "profile=play-safe"
+          {
+            echo "### Build mode summary"
+            echo "| Setting | Value |"
+            echo "| --- | --- |"
+            echo "| \`build_mode\` | \`${EFFECTIVE_MODE}\` |"
+            echo "| \`ENABLE_SCREEN_CONTROL\` | \`false\` |"
+            echo "| \`sideload_manifest_merged\` | \`false\` |"
+            echo "| \`profile\` | \`play-safe\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Validate release signing secrets exist
         if: steps.mode.outputs.build_mode == 'signed_release'
@@ -416,6 +431,296 @@ jobs:
             app/build/test-results/testDebugUnitTest/
             app/build/reports/lint-results-release.*
             app/build/reports/OrbitDrive-release.json
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Securely clean up temporary signing keystore
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/upload-keystore.jks" ]; then
+            shred -u "$RUNNER_TEMP/upload-keystore.jks" 2>/dev/null || rm -f "$RUNNER_TEMP/upload-keystore.jks"
+          fi
+
+  # ── Sideload: on-demand APK with -Porbitdrive.enableScreenControl=true (never published) ──
+  sideload:
+    name: Build & Verify On-Demand Sideload APK
+    if: github.event_name == 'workflow_dispatch' && inputs.build_mode == 'sideload_apk'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Resolve sideload signing mode & flag summary
+        id: sideload_mode
+        env:
+          HAS_KEYSTORE: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 != '' }}
+          HAS_STORE_PASS: ${{ secrets.ANDROID_UPLOAD_STORE_PASSWORD != '' }}
+          HAS_KEY_ALIAS: ${{ secrets.ANDROID_UPLOAD_KEY_ALIAS != '' }}
+          HAS_KEY_PASS: ${{ secrets.ANDROID_UPLOAD_KEY_PASSWORD != '' }}
+        run: |
+          set -euo pipefail
+          present=0
+          missing=()
+          [ "$HAS_KEYSTORE" = "true" ] && present=$((present + 1)) || missing+=("ANDROID_UPLOAD_KEYSTORE_BASE64")
+          [ "$HAS_STORE_PASS" = "true" ] && present=$((present + 1)) || missing+=("ANDROID_UPLOAD_STORE_PASSWORD")
+          [ "$HAS_KEY_ALIAS" = "true" ] && present=$((present + 1)) || missing+=("ANDROID_UPLOAD_KEY_ALIAS")
+          [ "$HAS_KEY_PASS" = "true" ] && present=$((present + 1)) || missing+=("ANDROID_UPLOAD_KEY_PASSWORD")
+
+          if [ "$present" -eq 4 ]; then
+            SIGNING_MODE="signed_release"
+            SIDELOAD_VARIANT="release"
+            APK_PATH="app/build/outputs/apk/release/app-release.apk"
+          elif [ "$present" -eq 0 ]; then
+            SIGNING_MODE="debug_fallback"
+            SIDELOAD_VARIANT="debug"
+            APK_PATH="app/build/outputs/apk/debug/app-debug.apk"
+            echo "::warning title=Release signing secrets absent::No upload signing secrets configured (ANDROID_UPLOAD_KEYSTORE_BASE64/STORE_PASSWORD/KEY_ALIAS/KEY_PASSWORD -> ORBITDRIVE_KEYSTORE_PATH/PASSWORD/KEY_ALIAS/KEY_PASSWORD). Keeping :app:assembleRelease fail-closed and falling back to a debug-signed Sideload APK."
+          else
+            echo "::error title=Partial release signing secrets::Only ${present}/4 ANDROID_UPLOAD_* signing secrets are set (missing: ${missing[*]}). Refusing to fall back silently on partial configuration."
+            exit 1
+          fi
+
+          {
+            echo "signing_mode=${SIGNING_MODE}"
+            echo "variant=${SIDELOAD_VARIANT}"
+            echo "apk_path=${APK_PATH}"
+          } >> "$GITHUB_OUTPUT"
+
+          echo "=== Build Mode Summary ==="
+          echo "build_mode=sideload_apk"
+          echo "ENABLE_SCREEN_CONTROL=true"
+          echo "sideload_manifest_merged=true (src/sideload/AndroidManifest.xml)"
+          echo "variant=${SIDELOAD_VARIANT}"
+          echo "signing_mode=${SIGNING_MODE}"
+          {
+            echo "### Build mode summary"
+            echo "| Setting | Value |"
+            echo "| --- | --- |"
+            echo "| \`build_mode\` | \`sideload_apk\` |"
+            echo "| \`ENABLE_SCREEN_CONTROL\` | \`true\` |"
+            echo "| \`sideload_manifest_merged\` | \`true\` (\`app/src/sideload/AndroidManifest.xml\`) |"
+            echo "| \`variant\` | \`${SIDELOAD_VARIANT}\` |"
+            echo "| \`signing_mode\` | \`${SIGNING_MODE}\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up JDK ${{ env.JAVA_VERSION }}
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+
+      - name: Validate Gradle Wrapper JAR
+        uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+
+      - name: Ensure Gradle Wrapper is executable
+        run: chmod +x gradlew
+
+      - name: Set up Gradle (cache disabled)
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-disabled: true
+          validate-wrappers: false
+
+      - name: Materialize and validate ephemeral upload keystore (signed sideload release)
+        if: steps.sideload_mode.outputs.signing_mode == 'signed_release'
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 }}
+          ORBITDRIVE_KEYSTORE_PATH: ${{ runner.temp }}/upload-keystore.jks
+          ORBITDRIVE_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_UPLOAD_STORE_PASSWORD }}
+          ORBITDRIVE_KEY_ALIAS: ${{ secrets.ANDROID_UPLOAD_KEY_ALIAS }}
+        run: |
+          set -Eeuo pipefail
+          umask 077
+          printf '%s' "$KEYSTORE_B64" | tr -d '\r\n ' | base64 -d > "$ORBITDRIVE_KEYSTORE_PATH"
+          chmod 600 "$ORBITDRIVE_KEYSTORE_PATH"
+          test -s "$ORBITDRIVE_KEYSTORE_PATH"
+          if ! CERT_INFO="$(keytool -list -v -keystore "$ORBITDRIVE_KEYSTORE_PATH" -alias "$ORBITDRIVE_KEY_ALIAS" -storepass:env ORBITDRIVE_KEYSTORE_PASSWORD 2>&1)"; then
+            echo "::error title=Keystore validation failed::Check ANDROID_UPLOAD_KEYSTORE_BASE64, ANDROID_UPLOAD_KEY_ALIAS, and ANDROID_UPLOAD_STORE_PASSWORD (mapped to ORBITDRIVE_KEYSTORE_*)."
+            echo "$CERT_INFO"
+            exit 1
+          fi
+          grep -E "Alias name:|Valid from:|SHA256:" <<<"$CERT_INFO"
+
+      - name: Materialize debug keystore for sideload debug fallback APK
+        if: steps.sideload_mode.outputs.signing_mode == 'debug_fallback'
+        run: |
+          set -euo pipefail
+          HOME_DEBUG_KS="$HOME/.android/debug.keystore"
+          mkdir -p "$HOME/.android"
+          if [ ! -f "$HOME_DEBUG_KS" ]; then
+            if [ -f debug.keystore ] && [ -s debug.keystore ]; then
+              cp debug.keystore "$HOME_DEBUG_KS"
+            elif [ -f debug.keystore.base64 ] && [ -s debug.keystore.base64 ]; then
+              tr -d '\r\n ' < debug.keystore.base64 | base64 -d > "$HOME_DEBUG_KS"
+            else
+              keytool -genkeypair \
+                -keystore "$HOME_DEBUG_KS" \
+                -storepass android \
+                -alias androiddebugkey \
+                -keypass android \
+                -keyalg RSA \
+                -keysize 2048 \
+                -validity 10000 \
+                -dname "CN=Android Debug,O=Android,C=US"
+            fi
+          fi
+          chmod 600 "$HOME_DEBUG_KS"
+          keytool -list -keystore "$HOME_DEBUG_KS" -alias androiddebugkey -storepass android >/dev/null
+          # Sync to ./debug.keystore so app/build.gradle.kts signingConfigs.debugConfig resolves the same key.
+          if [ ! -f debug.keystore ] || [ ! -s debug.keystore ]; then
+            cp "$HOME_DEBUG_KS" debug.keystore
+          fi
+          keytool -list -keystore debug.keystore -alias androiddebugkey -storepass android >/dev/null
+
+      # Runs WITHOUT -Porbitdrive.enableScreenControl=true to guarantee gradle.properties stays default-safe.
+      - name: Run Default Play-Safe Unit Tests
+        timeout-minutes: 20
+        run: ./gradlew :app:testDebugUnitTest --continue --no-daemon --max-workers=2 --console=plain --stacktrace
+
+      - name: Build Signed Sideload Release APK
+        if: steps.sideload_mode.outputs.signing_mode == 'signed_release'
+        timeout-minutes: 25
+        env:
+          ORBITDRIVE_KEYSTORE_PATH: ${{ runner.temp }}/upload-keystore.jks
+          ORBITDRIVE_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_UPLOAD_STORE_PASSWORD }}
+          ORBITDRIVE_KEY_ALIAS: ${{ secrets.ANDROID_UPLOAD_KEY_ALIAS }}
+          ORBITDRIVE_KEY_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -s "$ORBITDRIVE_KEYSTORE_PATH"
+          test -n "$ORBITDRIVE_KEYSTORE_PASSWORD"
+          test -n "$ORBITDRIVE_KEY_ALIAS"
+          test -n "$ORBITDRIVE_KEY_PASSWORD"
+          ./gradlew :app:assembleRelease -Porbitdrive.enableScreenControl=true --no-daemon --max-workers=2 --console=plain --stacktrace
+
+      - name: Build Debug-Signed Sideload APK (Fallback — secrets absent)
+        if: steps.sideload_mode.outputs.signing_mode == 'debug_fallback'
+        timeout-minutes: 20
+        run: ./gradlew :app:assembleDebug -Porbitdrive.enableScreenControl=true --no-daemon --max-workers=2 --console=plain --stacktrace
+
+      - name: Verify Sideload BuildConfig, Merged Manifest, Signature & Checksums
+        env:
+          VARIANT: ${{ steps.sideload_mode.outputs.variant }}
+          SIGNING_MODE: ${{ steps.sideload_mode.outputs.signing_mode }}
+          APK: ${{ steps.sideload_mode.outputs.apk_path }}
+          EXPECTED_CERT_SHA256: ${{ secrets.ANDROID_UPLOAD_CERT_SHA256 || env.EXPECTED_UPLOAD_CERT_SHA256 }}
+        run: |
+          set -Eeuo pipefail
+          if [ "$VARIANT" = "release" ]; then
+            BC="app/build/generated/source/buildConfig/release/ai/orbitdrive/agent/BuildConfig.java"
+            MANIFEST="app/build/intermediates/merged_manifests/release/processReleaseManifest/AndroidManifest.xml"
+          else
+            BC="app/build/generated/source/buildConfig/debug/ai/orbitdrive/agent/BuildConfig.java"
+            MANIFEST="app/build/intermediates/merged_manifests/debug/processDebugManifest/AndroidManifest.xml"
+          fi
+
+          for f in "$APK" "$BC" "$MANIFEST"; do
+            if [ ! -f "$f" ]; then
+              echo "::error title=Missing sideload output::Expected file not found: ${f}"
+              exit 1
+            fi
+          done
+
+          echo "[1/4] Verifying Sideload BuildConfig flags in ${BC}..."
+          grep -q "ALLOW_DYNAMIC_SO_DOWNLOAD = false" "$BC" || {
+            echo "::error title=BuildConfig violation::ALLOW_DYNAMIC_SO_DOWNLOAD is not false in ${BC}."
+            exit 1
+          }
+          grep -q "ENABLE_SCREEN_CONTROL = true" "$BC" || {
+            echo "::error title=Sideload BuildConfig violation::ENABLE_SCREEN_CONTROL is not true in ${BC}."
+            grep -n "ENABLE_SCREEN_CONTROL" "$BC" || true
+            exit 1
+          }
+
+          echo "[2/4] Verifying app/src/sideload/AndroidManifest.xml merged into ${MANIFEST}..."
+          REQUIRED_SIDELOAD_TOKENS=(
+            "SYSTEM_ALERT_WINDOW"
+            "FOREGROUND_SERVICE_MEDIA_PROJECTION"
+            "MANAGE_EXTERNAL_STORAGE"
+            "OrbitDriveAccessibilityService"
+            "OverlayService"
+            "MediaProjectionForegroundService"
+            "OrbitDriveNotificationService"
+          )
+          for token in "${REQUIRED_SIDELOAD_TOKENS[@]}"; do
+            if ! grep -q "$token" "$MANIFEST"; then
+              echo "::error title=Sideload manifest merge failed::Missing expected token '${token}' in ${MANIFEST}."
+              exit 1
+            fi
+          done
+
+          echo "[3/4] Verifying Sideload APK signature with apksigner..."
+          SDK_DIR="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+          APKSIGNER="$(find "${SDK_DIR}/build-tools" -name apksigner 2>/dev/null | sort -V | tail -n 1 || true)"
+          if [ -z "$SDK_DIR" ] || [ -z "$APKSIGNER" ] || [ ! -x "$APKSIGNER" ]; then
+            echo "::error title=Missing apksigner::Executable apksigner not found under ${SDK_DIR:-<unset ANDROID_SDK_ROOT/ANDROID_HOME>}/build-tools."
+            exit 1
+          fi
+          APK_SIG="$("$APKSIGNER" verify --verbose --print-certs "$APK")"
+          echo "$APK_SIG" | grep -E "Verifies|Signer #|certificate SHA-256|DN:" || true
+          if [ "$SIGNING_MODE" = "signed_release" ]; then
+            if grep -q "CN=Android Debug" <<<"$APK_SIG"; then
+              echo "::error title=Debug certificate rejected::Signed sideload release APK must not use Android Debug certificate."
+              exit 1
+            fi
+            EXPECTED_SHA_NORM="$(printf '%s' "${EXPECTED_CERT_SHA256:-}" | tr -d ':[:space:]' | tr 'A-F' 'a-f')"
+            if [ -n "$EXPECTED_SHA_NORM" ]; then
+              if ! [[ "$EXPECTED_SHA_NORM" =~ ^[0-9a-f]{64}$ ]]; then
+                echo "::error title=Invalid pinned certificate::EXPECTED_CERT_SHA256 must be a 64-character hex SHA-256."
+                exit 1
+              fi
+              if ! echo "$APK_SIG" | tr 'A-F' 'a-f' | grep -q "$EXPECTED_SHA_NORM"; then
+                echo "::error title=APK signature mismatch::Sideload release APK certificate SHA-256 does not match EXPECTED_CERT_SHA256."
+                exit 1
+              fi
+            else
+              echo "::warning title=Pinned certificate unset::Neither secrets.ANDROID_UPLOAD_CERT_SHA256 nor EXPECTED_UPLOAD_CERT_SHA256 is set; skipping SHA-256 pin check."
+            fi
+          fi
+
+          echo "[4/4] Generating and verifying Sideload SHA-256 checksums..."
+          sha256sum "$APK" > sideload-checksums.sha256
+          sha256sum -c sideload-checksums.sha256
+          cat sideload-checksums.sha256
+
+          apk_sha="$(sha256sum "$APK" | cut -d' ' -f1)"
+          {
+            echo "### Sideload APK artifact"
+            echo "| Field | Value |"
+            echo "| --- | --- |"
+            echo "| File | \`${APK}\` |"
+            echo "| Size | $(du -h "$APK" | cut -f1) |"
+            echo "| SHA-256 | \`${apk_sha}\` |"
+            echo "| \`ENABLE_SCREEN_CONTROL\` | \`true\` |"
+            echo "| Sideload manifest merged | \`true\` |"
+            echo "| Signing mode | \`${SIGNING_MODE}\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Sideload APK Artifact
+        if: success()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: orbitdrive-sideload-apk
+          path: |
+            ${{ steps.sideload_mode.outputs.apk_path }}
+            sideload-checksums.sha256
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Upload sideload failure diagnostics (test reports only, no binaries)
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: orbitdrive-sideload-diagnostics
+          path: |
+            app/build/reports/tests/testDebugUnitTest/
+            app/build/test-results/testDebugUnitTest/
           retention-days: 7
           if-no-files-found: ignore
 

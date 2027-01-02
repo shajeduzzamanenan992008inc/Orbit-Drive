@@ -28,7 +28,7 @@
 <path class="routeMint" d="M1092 275V330"/>
 <path class="blocked" d="M710 295H790V360H885V395M1025 250H990V480H885V460"/>
 <path class="static" d="M800 372H815V500H1085V460M1160 250H1185V480H1085V460"/>
-<path class="static" d="M510 275V360H680M710 275V420H870"/>
+
 <g><rect class="node core" x="55" y="175" width="140" height="100" rx="18"/><text class="txt" x="125" y="215">VOICE / TEXT</text><text class="sub" x="125" y="241">User goal</text></g>
 <g><rect class="node" x="245" y="175" width="145" height="100" rx="18"/><text class="txt" x="317" y="215">OBSERVE</text><text class="sub" x="317" y="241">Android context</text></g>
 <g><rect class="node" x="440" y="175" width="145" height="100" rx="18"/><text class="txt" x="512" y="215">PLAN</text><text class="sub" x="512" y="241">Bounded step</text></g>

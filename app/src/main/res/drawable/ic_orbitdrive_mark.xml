@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+
+    <!-- Deep space nebula disk -->
+    <path android:pathData="M256,12 A244,244 0 1,1 255.99,12 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="256"
+                android:centerY="256"
+                android:gradientRadius="244">
+                <item android:color="#1B2A80" android:offset="0" />
+                <item android:color="#0B1230" android:offset="0.62" />
+                <item android:color="#060A1A" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Gradient orbital rim -->
+    <path
+        android:pathData="M256,12 A244,244 0 1,1 255.99,12 Z"
+        android:strokeWidth="10">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:type="linear"
+                android:startX="12"
+                android:startY="12"
+                android:endX="500"
+                android:endY="500">
+                <item android:color="#FF7A1A" android:offset="0" />
+                <item android:color="#6C8CFF" android:offset="0.5" />
+                <item android:color="#3D5AFE" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Subtle inner telemetry track -->
+    <path
+        android:pathData="M256,34 A222,222 0 1,1 255.99,34 Z"
+        android:strokeColor="#66D6E4FF"
+        android:strokeWidth="3.5" />
+
+    <!-- Split-horizon top arc (white -> periwinkle) -->
+    <path
+        android:pathData="M132,248 A124,124 0 0,1 380,248"
+        android:strokeWidth="42"
+        android:strokeLineCap="butt">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:type="linear"
+                android:startX="132"
+                android:startY="140"
+                android:endX="380"
+                android:endY="248">
+                <item android:color="#F4F7FF" android:offset="0" />
+                <item android:color="#9DB2FF" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Split-horizon bottom arc (bright blue -> electric indigo) -->
+    <path
+        android:pathData="M380,264 A124,124 0 0,1 132,264"
+        android:strokeWidth="42"
+        android:strokeLineCap="butt">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:type="linear"
+                android:startX="132"
+                android:startY="264"
+                android:endX="380"
+                android:endY="380">
+                <item android:color="#7C98FF" android:offset="0" />
+                <item android:color="#3D5AFE" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Signature white-outlined solar-orange cursor arrow -->
+    <path
+        android:pathData="M218,198 L218,300 L245,275 L262,314 L278,307 L261,269 L295,269 Z"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="9"
+        android:strokeLineJoin="round">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="218"
+                android:startY="198"
+                android:endX="295"
+                android:endY="314">
+                <item android:color="#FFC27A" android:offset="0" />
+                <item android:color="#FF6A10" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Orbiting solar beacon dot -->
+    <path
+        android:pathData="M416,184 m-22,0 a22,22 0 1,0 44,0 a22,22 0 1,0 -44,0"
+        android:fillColor="#48FF7A1A" />
+    <path
+        android:pathData="M416,184 m-11,0 a11,11 0 1,0 22,0 a11,11 0 1,0 -22,0"
+        android:fillColor="#FF7A1A" />
+    <path
+        android:pathData="M416,184 m-4.5,0 a4.5,4.5 0 1,0 9,0 a4.5,4.5 0 1,0 -9,0"
+        android:fillColor="#FFFFFF" />
+</vector>

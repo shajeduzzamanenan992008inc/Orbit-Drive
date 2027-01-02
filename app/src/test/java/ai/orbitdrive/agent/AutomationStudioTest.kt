@@ -32,8 +32,8 @@ class AutomationStudioTest {
 
     @Test
     fun defaultFloatingIconIsAnimatedAura3D() {
-        assertEquals("aura", AgentPrefs.DEFAULT_JARVIS_CHARACTER)
-        assertEquals("aura", AgentPrefs.getOrbitDriveCharacter(context))
+        assertEquals("orbit_drive_prime", AgentPrefs.DEFAULT_JARVIS_CHARACTER)
+        assertEquals("orbit_drive_prime", AgentPrefs.getOrbitDriveCharacter(context))
     }
 
     @Test

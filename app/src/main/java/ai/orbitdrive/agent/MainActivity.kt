@@ -340,6 +340,7 @@ class MainActivity : ComponentActivity() {
             var fontPresetId by rememberSaveable { mutableStateOf(AgentPrefs.getFontPreset(applicationContext)) }
             var showA11yDisclosureDialog by rememberSaveable { mutableStateOf(false) }
             var showRestrictedGuide by rememberSaveable { mutableStateOf(false) }
+            var showStartupAnimation by rememberSaveable { mutableStateOf(true) }
 
             OrbitDriveTheme(
                 themePreference = themePref,
@@ -1263,6 +1264,12 @@ class MainActivity : ComponentActivity() {
                                 Text("Not Now")
                             }
                         }
+                    )
+                }
+                if (showStartupAnimation && !isInPip) {
+                    ai.orbitdrive.agent.ui.OrbitDriveStartupOverlay(
+                        versionName = BuildConfig.VERSION_NAME,
+                        onFinished = { showStartupAnimation = false }
                     )
                 }
             }

@@ -131,14 +131,35 @@ object AgentPrefs {
     val COLOR_PALETTE_IDS: Set<String> = setOf("winged_visor", "cobalt", "jade", "paper", "slate")
     val FONT_PRESET_IDS: Set<String> = setOf("modern", "editorial", "studio", "hud")
 
-    const val DEFAULT_JARVIS_CHARACTER = "aura"
+    const val DEFAULT_JARVIS_CHARACTER = "orbit_drive_prime"
     val JARVIS_CHARACTERS: List<Triple<String, String, String>> = listOf(
+        Triple("orbit_drive_prime", "Orbit drive", "Ultra-premium branded"),
         Triple("aura", "AURA 3D", "Ceramic glass bot"),
-        Triple("winged_visor", "Winged Visor 3D", "Cyber-falcon crest"),
+        Triple("winged_visor", "Orbit-Drive", "Official branded bot"),
         Triple("aero", "Aero 3D", "Amber drone explorer"),
         Triple("nova", "Nova 3D", "Cat-ear porcelain pet"),
         Triple("lumi", "Lumi 3D", "Crystal astrolabe orb"),
-        Triple("pulse", "Pulse 3D", "Titanium hover mecha")
+        Triple("pulse", "Pulse 3D", "Titanium hover mecha"),
+        Triple("od_solaris", "Solaris", "Sun-crown hover bot"),
+        Triple("od_cobalt", "Cobalt", "Hex-armor knight bot"),
+        Triple("od_aurora", "Aurora", "Wing-ear prism bot"),
+        Triple("od_zephyr", "Zephyr", "Jet-wing scout bot"),
+        Triple("od_apex", "Apex", "Orange delta mecha"),
+        Triple("od_quasar", "Quasar", "Cat-ear pulsar bot"),
+        Triple("od_vortex", "Vortex", "Turbine drone bot"),
+        Triple("od_emerald", "Emerald", "Guardian shield bot"),
+        Triple("od_crimson", "Crimson", "Tactical visor mecha"),
+        Triple("od_prism", "Prism", "Crystal bunny bot"),
+        Triple("od_comet", "Comet", "Blazing astro bot"),
+        Triple("od_nebula", "Nebula", "Starlight pod bot"),
+        Triple("od_titan", "Titan", "Heavy boxy mecha"),
+        Triple("od_spark", "Spark", "Electric mini bot"),
+        Triple("od_horizon", "Horizon", "Sunset pilot bot"),
+        Triple("od_atlas", "Atlas", "Explorer globe bot"),
+        Triple("od_cipher", "Cipher", "Cyber wave CRT bot"),
+        Triple("od_echo", "Echo", "Sonic headphone bot"),
+        Triple("od_stratos", "Stratos", "Rocket-crest bot"),
+        Triple("od_chrono", "Chrono", "Cyclops dial bot")
     )
 
     const val LOOPBACK_HOST = "127.0.0.1"

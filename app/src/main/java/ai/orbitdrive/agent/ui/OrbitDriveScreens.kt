@@ -41,9 +41,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -192,11 +196,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-enum class HomeTab {
-    VOICE,
-    CHAT,
-    MACROS
-}
+// Home navigation now uses OrbitDriveCommandTab in OrbitDriveShell.kt (COMMAND, CHAT, STUDIO, CONTROL).
 
 @Composable
 fun OrbitDriveRobotCompanion(
@@ -212,11 +212,62 @@ fun OrbitDriveRobotCompanion(
     bounceTrigger: Int = 0,
     animate: Boolean = true
 ) {
+    val cleanId = characterId.trim().lowercase()
+    val mappedSessionState = when {
+        mode == AgentMode.PAUSE -> ai.orbitdrive.agent.voice.OrbitDriveSessionState.PAUSED
+        orbState == VoiceOrbState.LISTENING -> ai.orbitdrive.agent.voice.OrbitDriveSessionState.LISTENING
+        orbState == VoiceOrbState.SPEAKING -> ai.orbitdrive.agent.voice.OrbitDriveSessionState.SPEAKING
+        orbState == VoiceOrbState.THINKING -> ai.orbitdrive.agent.voice.OrbitDriveSessionState.PROCESSING
+        else -> ai.orbitdrive.agent.voice.OrbitDriveSessionState.IDLE
+    }
+    val liveLevel = maxOf(micRmsAmplitude, speakAmplitude).coerceIn(0f, 1f)
+
+    if (isOrbitDrivePrime(cleanId)) {
+        BoxWithConstraints(modifier = modifier, contentAlignment = Alignment.Center) {
+            val robotDim = minOf(maxWidth, maxHeight).let { if (it.value.isFinite() && it > 0.dp) it else 62.dp }
+            OrbitDriveUltraPrimeRobot(
+                orbState = orbState,
+                audioLevel = liveLevel,
+                animate = animate,
+                bounceTrigger = bounceTrigger,
+                robotSize = robotDim
+            )
+        }
+        return
+    }
+
+    if (cleanId == "winged_visor") {
+        BoxWithConstraints(modifier = modifier, contentAlignment = Alignment.Center) {
+            val robotDim = minOf(maxWidth, maxHeight).let { if (it.value.isFinite() && it > 0.dp) it else 62.dp }
+            OrbitDriveBrandedRobot(
+                orbState = orbState,
+                audioLevel = liveLevel,
+                animate = animate,
+                robotSize = robotDim
+            )
+        }
+        return
+    }
+
+    if (isOrbitDriveVectorBot(cleanId)) {
+        BoxWithConstraints(modifier = modifier, contentAlignment = Alignment.Center) {
+            val emblemDim = minOf(maxWidth, maxHeight).let { if (it.value.isFinite() && it > 0.dp) it else 62.dp }
+            OrbitDriveVectorBotEmblem(
+                characterId = cleanId,
+                orbState = orbState,
+                audioLevel = liveLevel,
+                animate = animate,
+                emblemSize = emblemDim
+            )
+        }
+        return
+    }
+
     AndroidView(
         modifier = modifier,
         factory = { ctx ->
             OrbitDriveRobotView(ctx).apply {
-                setCharacter(characterId)
+                setCharacter(cleanId)
                 setShowStatusJewel(showStatusJewel)
                 updateState(mode, orbState, micRmsAmplitude, speakAmplitude)
                 setProgressPercent(progressPercent)
@@ -227,7 +278,7 @@ fun OrbitDriveRobotCompanion(
             }
         },
         update = { view ->
-            view.setCharacter(characterId)
+            view.setCharacter(cleanId)
             view.setShowStatusJewel(showStatusJewel)
             view.updateState(mode, orbState, micRmsAmplitude, speakAmplitude)
             view.setProgressPercent(progressPercent)
@@ -247,30 +298,60 @@ fun OrbitDriveRobotCompanion(
 }
 
 @Composable
-private fun CharacterSelectorRow(
-    selectedId: String,
-    onSelect: (String) -> Unit
+private fun CompanionCardItem(
+    id: String,
+    name: String,
+    desc: String,
+    selected: Boolean,
+    onSelect: (String) -> Unit,
+    modifier: Modifier = Modifier
 ) {
-    LazyRow(
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        modifier = Modifier.fillMaxWidth()
+    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.45f
+    val cardBg = if (selected) {
+        if (isDark) OrbitDriveBrandColors.OrbitIndigo.copy(alpha = 0.28f) else MaterialTheme.colorScheme.primaryContainer
+    } else {
+        if (isDark) OrbitDriveBrandColors.DeepNavy.copy(alpha = 0.90f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f)
+    }
+    val cardBorder = if (selected) {
+        OrbitDriveBrandColors.DriveOrange
+    } else {
+        if (isDark) OrbitDriveBrandColors.OrbitBorder.copy(alpha = 0.72f) else MaterialTheme.colorScheme.outline.copy(alpha = 0.28f)
+    }
+
+    Surface(
+        shape = RoundedCornerShape(18.dp),
+        color = cardBg,
+        border = BorderStroke(if (selected) 2.dp else 1.dp, cardBorder),
+        modifier = modifier
+            .height(118.dp)
+            .clip(RoundedCornerShape(18.dp))
+            .pressBounce { onSelect(id) }
+            .testTag("bot_card_$id")
     ) {
-        items(AgentPrefs.JARVIS_CHARACTERS) { (id, name, desc) ->
-            val selected = selectedId == id
-            Surface(
-                shape = RoundedCornerShape(18.dp),
-                color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f),
-                border = BorderStroke(
-                    if (selected) 2.dp else 1.dp,
-                    if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(alpha = 0.28f)
-                ),
+        Box(modifier = Modifier.fillMaxSize()) {
+            if (selected) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(7.dp)
+                        .size(8.dp)
+                        .clip(CircleShape)
+                        .background(OrbitDriveBrandColors.DriveOrange)
+                )
+            }
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
                 modifier = Modifier
-                    .width(96.dp)
-                    .pressBounce { onSelect(id) }
+                    .fillMaxSize()
+                    .padding(horizontal = 6.dp, vertical = 8.dp)
             ) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.padding(vertical = 8.dp, horizontal = 6.dp)
+                // Strictly clipped preview frame prevents aura/glow rings from bleeding across cards!
+                Box(
+                    modifier = Modifier
+                        .size(64.dp)
+                        .clip(RoundedCornerShape(14.dp)),
+                    contentAlignment = Alignment.Center
                 ) {
                     OrbitDriveRobotCompanion(
                         modifier = Modifier.size(62.dp),
@@ -279,23 +360,58 @@ private fun CharacterSelectorRow(
                         showStatusJewel = false,
                         animate = selected
                     )
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text = name,
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                        color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1
-                    )
-                    Text(
-                        text = desc,
-                        style = MaterialTheme.typography.labelSmall,
-                        fontSize = 9.5.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1
-                    )
                 }
+                Spacer(modifier = Modifier.height(5.dp))
+                Text(
+                    text = name,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                    color = if (selected) {
+                        if (isDark) OrbitDriveBrandColors.OrbitWhite else MaterialTheme.colorScheme.onPrimaryContainer
+                    } else MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = desc,
+                    style = MaterialTheme.typography.labelSmall,
+                    fontSize = 9.2.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
+        }
+    }
+}
+
+@Composable
+private fun CharacterSelectorRow(
+    selectedId: String,
+    onSelect: (String) -> Unit
+) {
+    val listState = rememberLazyListState()
+    val characters = AgentPrefs.JARVIS_CHARACTERS
+    LaunchedEffect(selectedId) {
+        val idx = characters.indexOfFirst { it.first == selectedId }
+        if (idx >= 0) {
+            listState.animateScrollToItem(idx)
+        }
+    }
+    LazyRow(
+        state = listState,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        items(characters, key = { it.first }) { (id, name, desc) ->
+            CompanionCardItem(
+                id = id,
+                name = name,
+                desc = desc,
+                selected = selectedId == id,
+                onSelect = onSelect,
+                modifier = Modifier.width(102.dp)
+            )
         }
     }
 }
@@ -308,6 +424,16 @@ private fun CharacterPickerBottomSheet(
     onDismiss: () -> Unit
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    var filterMode by rememberSaveable { mutableStateOf("all") } // "all", "orbit", "classic"
+    val allChars = AgentPrefs.JARVIS_CHARACTERS
+    val filteredChars = remember(filterMode, allChars) {
+        when (filterMode) {
+            "orbit" -> allChars.filter { isOrbitDrivePrime(it.first) || it.first == "winged_visor" || isOrbitDriveVectorBot(it.first) }
+            "classic" -> allChars.filter { !isOrbitDrivePrime(it.first) && it.first != "winged_visor" && !isOrbitDriveVectorBot(it.first) }
+            else -> allChars
+        }
+    }
+
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
@@ -316,29 +442,68 @@ private fun CharacterPickerBottomSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 10.dp)
+                .padding(horizontal = 18.dp, vertical = 8.dp)
                 .navigationBarsPadding(),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Text(
-                text = "Choose Your OrbitDrive",
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Text(
-                text = "Tap any character — it updates both the Home orb and your floating robot across all apps.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            CharacterSelectorRow(
-                selectedId = selectedId,
-                onSelect = { id ->
-                    onSelect(id)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "Choose Your OrbitDrive",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = "${allChars.size} companions · 22 Orbit-Drive robots & 5 3D classics",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
-            )
+            }
+
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                listOf(
+                    "all" to "All (${allChars.size})",
+                    "orbit" to "Orbit-Drive (22)",
+                    "classic" to "Classic 3D (5)"
+                ).forEach { (key, label) ->
+                    FilterChipPill(label = label, selected = filterMode == key) {
+                        filterMode = key
+                    }
+                }
+            }
+
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(3),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(360.dp)
+            ) {
+                gridItems(filteredChars, key = { it.first }) { (id, name, desc) ->
+                    CompanionCardItem(
+                        id = id,
+                        name = name,
+                        desc = desc,
+                        selected = selectedId == id,
+                        onSelect = onSelect,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            }
+
             Surface(
                 shape = RoundedCornerShape(22.dp),
-                color = MaterialTheme.colorScheme.primary,
+                color = OrbitDriveBrandColors.OrbitIndigo,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(50.dp)
@@ -348,7 +513,8 @@ private fun CharacterPickerBottomSheet(
                     Text(
                         text = "Done",
                         style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onPrimary
+                        fontWeight = FontWeight.SemiBold,
+                        color = Color.White
                     )
                 }
             }
@@ -483,11 +649,9 @@ fun ConnectScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            OrbitDriveRobotCompanion(
-                modifier = Modifier.size(122.dp),
-                characterId = characterId,
-                orbState = if (agentConnected) VoiceOrbState.SPEAKING else VoiceOrbState.IDLE,
-                greetingLabel = if (agentConnected) "Connected!" else "Hello!"
+            OrbitDriveBannerCard(
+                versionBadge = "v${ai.orbitdrive.agent.BuildConfig.VERSION_NAME}",
+                subtitle = "loopback mcp bridge // 127.0.0.1"
             )
 
             Spacer(modifier = Modifier.height(20.dp))
@@ -812,7 +976,9 @@ fun PermissionsScreen(
     val app = LocalContext.current.applicationContext
     LaunchedEffect(app) {
         val character = withContext(Dispatchers.IO) { AgentPrefs.getOrbitDriveCharacter(app) }
-        OrbitDriveRobotView.warmCharacter(app, character)
+        if (!isOrbitDrivePrime(character) && character != "winged_visor" && !isOrbitDriveVectorBot(character)) {
+            OrbitDriveRobotView.warmCharacter(app, character)
+        }
     }
     val requiredCount = if (screenControlBuild) 3 else 1
     val readyCount = requiredCount - permissions.missingCoreLabels.size
@@ -1324,13 +1490,33 @@ fun VoiceSetupScreen(
             }
 
             Spacer(modifier = Modifier.height(18.dp))
-            Text(
-                text = "Choose Your OrbitDrive",
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier.fillMaxWidth()
-            )
-            Spacer(modifier = Modifier.height(8.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Choose Your OrbitDrive",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onBackground
+                )
+                Surface(
+                    shape = CircleShape,
+                    color = OrbitDriveBrandColors.DriveOrange.copy(alpha = 0.14f),
+                    border = BorderStroke(0.8.dp, OrbitDriveBrandColors.DriveOrange.copy(alpha = 0.5f))
+                ) {
+                    Text(
+                        text = "${AgentPrefs.JARVIS_CHARACTERS.size} bots",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontFamily = ai.orbitdrive.agent.ui.theme.SpaceMonoLabelFamily,
+                        fontSize = 9.5.sp,
+                        color = OrbitDriveBrandColors.DrivePeach,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.height(10.dp))
             CharacterSelectorRow(
                 selectedId = characterId,
                 onSelect = onSelectCharacter
@@ -1834,13 +2020,18 @@ fun ConnectedHomeScreen(
         if (isInLiveCall) delay(240L)
         callCoversHome = isInLiveCall
     }
-    var activeTabName by rememberSaveable { mutableStateOf(HomeTab.VOICE.name) }
-    val activeTab = HomeTab.valueOf(activeTabName)
+    var activeTabName by rememberSaveable { mutableStateOf(OrbitDriveCommandTab.COMMAND.name) }
+    val activeTab = runCatching { OrbitDriveCommandTab.valueOf(activeTabName) }
+        .getOrDefault(OrbitDriveCommandTab.COMMAND)
     val activeHoloDossier by McpState.holoDossier.collectAsState()
     val adaptiveBrief = activeHoloDossier?.brief?.takeIf { it.presentable }
     var draftText by rememberSaveable { mutableStateOf("") }
-    var showSettingsSheet by remember { mutableStateOf(false) }
-    var initialSettingsPage by remember { mutableStateOf<PrefPage?>(null) }
+    var controlPageName by rememberSaveable { mutableStateOf<String?>(null) }
+    val controlPage = controlPageName?.let { name -> PrefPage.entries.firstOrNull { it.name == name } }
+    fun openControlPage(target: PrefPage?) {
+        controlPageName = target?.name
+        activeTabName = OrbitDriveCommandTab.CONTROL.name
+    }
     var showCharacterPicker by remember { mutableStateOf(false) }
     var showQuickToolsSheet by remember { mutableStateOf(false) }
     var showMacrosSheet by remember { mutableStateOf(false) }
@@ -1848,15 +2039,26 @@ fun ConnectedHomeScreen(
     var expandHistory by remember { mutableStateOf(false) }
     var expandRawJson by remember { mutableStateOf(false) }
 
+    androidx.activity.compose.BackHandler(
+        enabled = !isInLiveCall && activeTab == OrbitDriveCommandTab.CONTROL && controlPage != null
+    ) {
+        controlPageName = null
+    }
+    androidx.activity.compose.BackHandler(
+        enabled = !isInLiveCall && activeTab != OrbitDriveCommandTab.COMMAND && controlPage == null
+    ) {
+        activeTabName = OrbitDriveCommandTab.COMMAND.name
+    }
+
     LaunchedEffect(forceVoiceTabSignal) {
         if (forceVoiceTabSignal > 0) {
-            activeTabName = HomeTab.VOICE.name
+            activeTabName = OrbitDriveCommandTab.COMMAND.name
         }
     }
 
     val displayedLesson by ai.orbitdrive.agent.education.VisualLessonState.lesson.collectAsState()
     LaunchedEffect(displayedLesson?.id, isInLiveCall) {
-        if (displayedLesson != null && !isInLiveCall) activeTabName = HomeTab.CHAT.name
+        if (displayedLesson != null && !isInLiveCall) activeTabName = OrbitDriveCommandTab.CHAT.name
     }
 
     val voiceHintChips = remember {
@@ -1875,146 +2077,23 @@ fun ConnectedHomeScreen(
         modifier = Modifier
             .fillMaxSize()
             .statusBarsPadding()
-            .navigationBarsPadding()
             .imePadding()
-            .padding(horizontal = 20.dp, vertical = 12.dp)
     ) {
-        // Liquid Glass Studio top bar: frosted Assistant | Chat pill + Quick Tools + status jewel + Settings
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            LiquidGlassSurface(
-                shape = RoundedCornerShape(999.dp),
-                shadowElevation = 6.dp,
-                darkMode = isDarkStudio
-            ) {
-                Row(
-                    modifier = Modifier.padding(4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(3.dp)
-                ) {
-                    listOf(
-                        HomeTab.VOICE to "Assistant",
-                        HomeTab.CHAT to "Chat"
-                    ).forEach { (tab, label) ->
-                        val selected = activeTab == tab
-                        val tabBg by animateColorAsState(
-                            targetValue = if (selected) {
-                                if (isDarkStudio) Color.White.copy(alpha = 0.14f) else Color.White
-                            } else {
-                                Color.Transparent
-                            },
-                            label = "tab_bg"
-                        )
-                        Surface(
-                            shape = RoundedCornerShape(999.dp),
-                            color = tabBg,
-                            shadowElevation = if (selected && !isDarkStudio) 2.dp else 0.dp,
-                            modifier = Modifier.pressBounce {
-                                if (tab != HomeTab.VOICE && activeTab == HomeTab.VOICE) {
-                                    onLeaveVoiceTab()
-                                }
-                                ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.switchModality(
-                                    if (tab == HomeTab.VOICE) "VOICE" else "TEXT"
-                                )
-                                activeTabName = tab.name
-                            }
-                        ) {
-                            Text(
-                                text = label,
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                                color = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(horizontal = 18.dp, vertical = 9.dp)
-                            )
-                        }
-                    }
-                }
-            }
+        // Unified single-row Orbit-Drive Aerospace top bar
+        OrbitDriveTopBarShell(
+            isLive = brainLive && serverRunning,
+            isDark = isDarkStudio,
+            versionName = ai.orbitdrive.agent.BuildConfig.VERSION_NAME,
+            onOpenAiCenter = { openControlPage(PrefPage.AI) },
+            onOpenQuickTools = { showQuickToolsSheet = true },
+            modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp)
+        )
 
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                val jewelColor = if (brainLive && serverRunning) Color(0xFF259969) else Color(0xFFCA5858)
-                LiquidGlassSurface(
-                    shape = CircleShape,
-                    shadowElevation = 4.dp,
-                    darkMode = isDarkStudio,
-                    modifier = Modifier
-                        .size(48.dp)
-                        .pressBounce {
-                            initialSettingsPage = PrefPage.AI
-                            showSettingsSheet = true
-                        }
-                        .testTag("open_ai_provider_center_button")
-                ) {
-                    Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-                        Icon(
-                            imageVector = Icons.Rounded.Hub,
-                            contentDescription = "AI Provider Center",
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(19.dp)
-                        )
-                    }
-                }
-                LiquidGlassSurface(
-                    shape = CircleShape,
-                    shadowElevation = 4.dp,
-                    darkMode = isDarkStudio,
-                    modifier = Modifier
-                        .size(48.dp)
-                        .pressBounce { showQuickToolsSheet = true }
-                ) {
-                    Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-                        Icon(
-                            imageVector = Icons.Rounded.GridView,
-                            contentDescription = "Quick Tools",
-                            tint = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.size(19.dp)
-                        )
-                    }
-                }
-
-                Box(contentAlignment = Alignment.TopEnd) {
-                    LiquidGlassSurface(
-                        shape = CircleShape,
-                        shadowElevation = 4.dp,
-                        darkMode = isDarkStudio,
-                        modifier = Modifier
-                            .size(48.dp)
-                            .pressBounce {
-                                initialSettingsPage = null
-                                showSettingsSheet = true
-                            }
-                    ) {
-                        Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-                            Icon(
-                                imageVector = Icons.Rounded.Settings,
-                                contentDescription = "Settings",
-                                tint = MaterialTheme.colorScheme.onSurface,
-                                modifier = Modifier.size(19.dp)
-                            )
-                        }
-                    }
-                    Box(
-                        modifier = Modifier
-                            .padding(2.dp)
-                            .size(9.dp)
-                            .clip(CircleShape)
-                            .background(if (isDarkStudio) Color(0xFF070A12) else Color.White)
-                            .padding(1.5.dp)
-                            .clip(CircleShape)
-                            .background(jewelColor)
-                    )
-                }
+        if (adaptiveBrief == null && !isInLiveCall) {
+            Box(modifier = Modifier.padding(horizontal = 18.dp)) {
+                TaskProgress()
             }
         }
-
-        Spacer(modifier = Modifier.height(6.dp))
-
-        if (adaptiveBrief == null && !isInLiveCall) TaskProgress()
         var pendingAiAction by remember { mutableStateOf<(() -> Unit)?>(null) }
         fun runWithAiConsent(action: () -> Unit) {
             if (AgentPrefs.isAiConsentAccepted(context)) {
@@ -2035,141 +2114,177 @@ fun ConnectedHomeScreen(
             )
         }
 
-        Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-            AnimatedContent(
-                targetState = activeTab,
-                transitionSpec = {
-                    (fadeIn(tween(220)) + scaleIn(initialScale = 0.985f, animationSpec = tween(220))) togetherWith
-                        (fadeOut(tween(150)) + scaleOut(targetScale = 0.985f, animationSpec = tween(150)))
-                },
-                label = "home_tab_switch"
-            ) { tab ->
-            when (tab) {
-                HomeTab.VOICE -> if (adaptiveBrief != null && !isInLiveCall) {
-                    ai.orbitdrive.agent.overlay.BriefingPanel(adaptiveBrief,isDarkStudio,Modifier.fillMaxSize())
-                } else if (!callCoversHome || !isInLiveCall) LivingVoiceOrbPanel(
-                    orbState = orbState,
-                    caption = caption,
-                    brainLive = brainLive,
-                    agentConnected = agentConnected,
-                    isPaused = mode == AgentMode.PAUSE,
-                    motionEnabled = !isInLiveCall && !showSettingsSheet && !showCharacterPicker &&
-                        !showQuickToolsSheet && !showMacrosSheet && !showAutomationStudioSheet &&
-                        !showSpeakerPicker && pendingAiAction == null,
-                    agentMode = mode,
-                    characterId = characterId,
-                    activity = activity,
-                    onToggleOrb = { runWithAiConsent(onStartLiveCall) },
-                    onInterrupt = onInterruptLiveCall,
-                    onStopSession = onEndLiveCall,
-                    onQuickChip = { chip -> runWithAiConsent { onQuickVoiceChip(chip) } },
-                    onQuickScreenOcr = onQuickScreenOcr,
-                    onOpenQuickTools = { showQuickToolsSheet = true },
-                    onOpenMacros = { showMacrosSheet = true },
-                    onOpenSettings = { showSettingsSheet = true },
-                    onSelectCharacter = onSelectCharacter
-                )
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .padding(horizontal = 18.dp)
+        ) {
+            if (activeTab != OrbitDriveCommandTab.CONTROL) {
+                AnimatedContent(
+                    targetState = activeTab,
+                    transitionSpec = {
+                        (fadeIn(tween(220)) + scaleIn(initialScale = 0.985f, animationSpec = tween(220))) togetherWith
+                            (fadeOut(tween(150)) + scaleOut(targetScale = 0.985f, animationSpec = tween(150)))
+                    },
+                    label = "home_tab_switch"
+                ) { tab ->
+                    when (tab) {
+                        OrbitDriveCommandTab.COMMAND -> if (adaptiveBrief != null && !isInLiveCall) {
+                            ai.orbitdrive.agent.overlay.BriefingPanel(adaptiveBrief, isDarkStudio, Modifier.fillMaxSize())
+                        } else if (!callCoversHome || !isInLiveCall) LivingVoiceOrbPanel(
+                            orbState = orbState,
+                            caption = caption,
+                            brainLive = brainLive,
+                            agentConnected = agentConnected,
+                            isPaused = mode == AgentMode.PAUSE,
+                            motionEnabled = !isInLiveCall && !showCharacterPicker &&
+                                !showQuickToolsSheet && !showMacrosSheet && !showAutomationStudioSheet &&
+                                !showSpeakerPicker && pendingAiAction == null,
+                            agentMode = mode,
+                            characterId = characterId,
+                            activity = activity,
+                            onToggleOrb = { runWithAiConsent(onStartLiveCall) },
+                            onInterrupt = onInterruptLiveCall,
+                            onStopSession = onEndLiveCall,
+                            onQuickChip = { chip -> runWithAiConsent { onQuickVoiceChip(chip) } },
+                            onQuickScreenOcr = onQuickScreenOcr,
+                            onOpenQuickTools = { showQuickToolsSheet = true },
+                            onOpenMacros = { activeTabName = OrbitDriveCommandTab.STUDIO.name },
+                            onOpenSettings = { openControlPage(null) },
+                            onSelectCharacter = onSelectCharacter,
+                            quickDeck = {
+                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    OrbitDrivePulseDivider()
+                                    OrbitDriveQuickDeck(
+                                        macroCount = macros.size,
+                                        onStartLiveCall = { runWithAiConsent(onStartLiveCall) },
+                                        onOpenStudio = {
+                                            onLeaveVoiceTab()
+                                            activeTabName = OrbitDriveCommandTab.STUDIO.name
+                                        },
+                                        onOpenAiCenter = {
+                                            onLeaveVoiceTab()
+                                            openControlPage(PrefPage.AI)
+                                        },
+                                        onOpenTools = { showQuickToolsSheet = true }
+                                    )
+                                }
+                            }
+                        )
 
-                HomeTab.CHAT -> DirectChatPanel(
-                    messages = chatMessages,
-                    quickChips = chatStarterChips,
-                    draftText = draftText,
-                    isThinking = orbState == VoiceOrbState.THINKING,
-                    onDraftChange = { draftText = it },
-                    onClearChat = onClearChat,
-                    onReadAloud = { text -> onTestCartesiaVoice(text) },
-                    onSend = { msg ->
-                        if (msg.isNotBlank()) {
-                            val trimmed = msg.trim()
-                            runWithAiConsent {
-                                onSendChatMessage(trimmed)
-                                draftText = ""
+                        OrbitDriveCommandTab.CHAT -> DirectChatPanel(
+                            messages = chatMessages,
+                            quickChips = chatStarterChips,
+                            draftText = draftText,
+                            isThinking = orbState == VoiceOrbState.THINKING,
+                            onDraftChange = { draftText = it },
+                            onClearChat = onClearChat,
+                            onReadAloud = { text -> onTestCartesiaVoice(text) },
+                            onSend = { msg ->
+                                if (msg.isNotBlank()) {
+                                    val trimmed = msg.trim()
+                                    runWithAiConsent {
+                                        onSendChatMessage(trimmed)
+                                        draftText = ""
+                                    }
+                                }
+                            }
+                        )
+
+                        OrbitDriveCommandTab.STUDIO -> MacroStudioPanel(
+                            macros = macros,
+                            onRunMacro = onRunMacro,
+                            onSaveMacro = onSaveMacro,
+                            onDeleteMacro = onDeleteMacro,
+                            onOpenAutomationStudio = { showAutomationStudioSheet = true },
+                            onOpenQuickTools = { showQuickToolsSheet = true }
+                        )
+
+                        OrbitDriveCommandTab.CONTROL -> Unit
+                    }
+                }
+            } else {
+                // First-class inline Control Center tab (replaces the old buried ModalBottomSheet)
+                val page = controlPage
+                var query by rememberSaveable { mutableStateOf("") }
+                val indexScroll = rememberScrollState()
+                val sectionScroll = androidx.compose.runtime.key(page) { rememberScrollState() }
+                val settingsScroll = if (page == null) indexScroll else sectionScroll
+                val status = mcpLabel(serverRunning, brainLive, agentConnected, lastServerError)
+                LaunchedEffect(query) { indexScroll.scrollTo(0) }
+
+                Column(modifier = Modifier.fillMaxSize()) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        if (page != null) {
+                            IconButton(
+                                onClick = { controlPageName = null },
+                                modifier = Modifier.testTag("control_back_button")
+                            ) {
+                                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back to Control Center")
                             }
                         }
-                    }
-                )
-
-                HomeTab.MACROS -> MacroStudioPanel(
-                    macros = macros,
-                    onRunMacro = onRunMacro,
-                    onSaveMacro = onSaveMacro,
-                    onDeleteMacro = onDeleteMacro
-                )
-            }
-            }
-        }
-    }
-
-    // In-App Transparent Holographic Glassmorph HUD Overlay — strictly shown ONLY while app is in foreground
-    // so it never doubles up with OverlayService's system-wide window during screenshots/shade/app switch!
-    val appInForeground by McpState.appInForeground.collectAsState()
-    if (activeHoloDossier != null && activeHoloDossier?.brief == null && appInForeground && !isInLiveCall) {
-        Box(modifier = Modifier.fillMaxSize()) {
-            AndroidView(
-                factory = { ctx ->
-                    HoloGlassOverlayView(ctx).apply {
-                        onClose = { McpState.clearHoloDossier() }
-                        onStopExplanation = { McpState.stopAllSpeechAndHud() }
-                        onBeatChanged = { _, beat ->
-                            if (beat.say.isNotBlank()) McpState.setCaption(beat.say)
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = page?.title ?: "Control Center",
+                                style = MaterialTheme.typography.headlineSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onBackground
+                            )
+                            Text(
+                                text = page?.hint ?: "AI providers, voice, permissions & desktop bridge",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
                         }
-                        onSpeakBeat = { sayText ->
-                            McpState.speakFastOnly(sayText)
+                    }
+                    if (page == null) {
+                        Spacer(Modifier.height(4.dp))
+                        SearchSettingsField(query) { query = it }
+                        Spacer(Modifier.height(8.dp))
+                    }
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f)
+                            .verticalScroll(settingsScroll)
+                            .padding(vertical = 6.dp),
+                        verticalArrangement = Arrangement.spacedBy(14.dp)
+                    ) {
+                        if (page == null) {
+                            OrbitDriveBannerCard(
+                                versionBadge = "v${ai.orbitdrive.agent.BuildConfig.VERSION_NAME}",
+                                subtitle = "autonomous ai agent // command deck"
+                            )
+                            ControlTelemetrySummaryCard(
+                                brainLive = brainLive,
+                                serverRunning = serverRunning,
+                                mcpStatus = status,
+                                macroCount = macros.size,
+                                onOpenAi = { controlPageName = PrefPage.AI.name },
+                                onOpenMcp = { controlPageName = PrefPage.MCP.name },
+                                onOpenPermissions = { controlPageName = PrefPage.ACCESS.name }
+                            )
+                            SettingsIndex(
+                                query = query,
+                                change = { query = it },
+                                status = status,
+                                brainLive = brainLive
+                            ) { controlPageName = it.name }
                         }
-                        setDossier(activeHoloDossier)
-                    }
-                },
-                update = { view ->
-                    view.setDossier(activeHoloDossier)
-                },
-                onRelease = { view ->
-                    view.stopAll()
-                },
-                modifier = Modifier.fillMaxSize()
-            )
-        }
-    }
-    } // end root Box
-
-    // Compose only the selected section. Opening Settings must not load every model and history panel.
-    if (showSettingsSheet) {
-        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-        var page by remember(initialSettingsPage) { mutableStateOf<PrefPage?>(initialSettingsPage) }
-        var query by remember { mutableStateOf("") }
-        val indexScroll = rememberScrollState()
-        val sectionScroll = androidx.compose.runtime.key(page) { rememberScrollState() }
-        val settingsScroll = if (page == null) indexScroll else sectionScroll
-        val status = mcpLabel(serverRunning, brainLive, agentConnected, lastServerError)
-        ModalBottomSheet(
-            onDismissRequest = { showSettingsSheet = false },
-            sheetState = sheetState,
-            containerColor = MaterialTheme.colorScheme.surface
-        ) {
-            androidx.activity.compose.BackHandler(enabled = page != null) { page = null }
-            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (page != null) {
-                    IconButton(onClick = { page = null }) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back to settings")
-                    }
-                }
-                Text(page?.title ?: "Settings", modifier = Modifier.weight(1f).padding(start = 8.dp),
-                    style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
-                IconButton(onClick = { showSettingsSheet = false }) {
-                    Icon(Icons.Rounded.Close, "Close settings")
-                }
-            }
-            if (page == null) SearchSettingsField(query) { query = it }
-            LaunchedEffect(query) { indexScroll.scrollTo(0) }
-            Column(
-                modifier = Modifier.fillMaxWidth().weight(1f, fill = false).verticalScroll(settingsScroll)
-                    .padding(horizontal = 18.dp, vertical = 10.dp).navigationBarsPadding().imePadding(),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
-            ) {
-                if (page == null) SettingsIndex(query, { query = it }, status) { page = it }
-                if (page == PrefPage.GUIDE) OrbitDriveQuickGuide(
-                    link = { page = PrefPage.MCP }, access = { page = PrefPage.ACCESS },
-                    memory = { page = PrefPage.MEMORY }
-                )
+                        if (page == PrefPage.GUIDE) OrbitDriveQuickGuide(
+                            link = { controlPageName = PrefPage.MCP.name },
+                            access = { controlPageName = PrefPage.ACCESS.name },
+                            memory = { controlPageName = PrefPage.MEMORY.name }
+                        )
                 // Card 1: Connect AntiGem (optional)
                 if (page == PrefPage.MCP) {
                 var directHttpInput by remember { mutableStateOf(ai.orbitdrive.agent.mcp.AntiGemSuperBridge.getDirectHttpUrl(context)) }
@@ -3498,8 +3613,8 @@ fun ConnectedHomeScreen(
                 }
                 val isInstallingRuntime = dlState.activeModelId == LocalModelManager.RUNTIME_ID
                 val supportedAbi = remember { LocalModelManager.supportedAbi() }
-                LaunchedEffect(showSettingsSheet) {
-                    if (showSettingsSheet) {
+                LaunchedEffect(activeTab, controlPage) {
+                    if (activeTab == OrbitDriveCommandTab.CONTROL && controlPage == PrefPage.OFFLINE) {
                         qwenChecking = true
                         qwenStatus = withContext(Dispatchers.IO) { QwenLocalHub.probeLocalQwen(force = true) }
                         qwenChecking = false
@@ -4183,7 +4298,6 @@ fun ConnectedHomeScreen(
                         .fillMaxWidth()
                         .padding(vertical = 12.dp)
                         .pressBounce {
-                            showSettingsSheet = false
                             showQuickToolsSheet = true
                         },
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -4207,7 +4321,6 @@ fun ConnectedHomeScreen(
                         .fillMaxWidth()
                         .padding(vertical = 12.dp)
                         .pressBounce {
-                            showSettingsSheet = false
                             showAutomationStudioSheet = true
                         },
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -4235,8 +4348,7 @@ fun ConnectedHomeScreen(
                         .fillMaxWidth()
                         .padding(vertical = 12.dp)
                         .pressBounce {
-                            showSettingsSheet = false
-                            showMacrosSheet = true
+                            activeTabName = OrbitDriveCommandTab.STUDIO.name
                         },
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
@@ -4451,10 +4563,71 @@ fun ConnectedHomeScreen(
                     }
                 }
                     } // end CONTACT card
-                Spacer(Modifier.height(24.dp))
+                if (page == null) {
+                    OrbitDrivePulseDivider()
+                    OrbitDriveFooterCard()
+                }
+                Spacer(Modifier.height(18.dp))
+                    } // end Control Center scrollable column
+                } // end Control Center header column
+            } // end else (CONTROL tab)
+        } // end Box(weight(1f))
+
+        OrbitDriveCommandNavBar(
+            selectedTab = activeTab,
+            isLive = brainLive && serverRunning,
+            onSelectTab = { nextTab ->
+                if (nextTab != activeTab) {
+                    if (activeTab == OrbitDriveCommandTab.COMMAND) {
+                        onLeaveVoiceTab()
+                    }
+                    when (nextTab) {
+                        OrbitDriveCommandTab.COMMAND ->
+                            ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.switchModality("VOICE")
+                        OrbitDriveCommandTab.CHAT ->
+                            ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.switchModality("TEXT")
+                        OrbitDriveCommandTab.CONTROL ->
+                            controlPageName = null
+                        OrbitDriveCommandTab.STUDIO -> Unit
+                    }
+                    activeTabName = nextTab.name
+                } else if (nextTab == OrbitDriveCommandTab.CONTROL && controlPage != null) {
+                    controlPageName = null
+                }
             }
+        )
+    } // end main Column
+
+    // In-App Transparent Holographic Glassmorph HUD Overlay — strictly shown ONLY while app is in foreground
+    // so it never doubles up with OverlayService's system-wide window during screenshots/shade/app switch!
+    val appInForeground by McpState.appInForeground.collectAsState()
+    if (activeHoloDossier != null && activeHoloDossier?.brief == null && appInForeground && !isInLiveCall) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            AndroidView(
+                factory = { ctx ->
+                    HoloGlassOverlayView(ctx).apply {
+                        onClose = { McpState.clearHoloDossier() }
+                        onStopExplanation = { McpState.stopAllSpeechAndHud() }
+                        onBeatChanged = { _, beat ->
+                            if (beat.say.isNotBlank()) McpState.setCaption(beat.say)
+                        }
+                        onSpeakBeat = { sayText ->
+                            McpState.speakFastOnly(sayText)
+                        }
+                        setDossier(activeHoloDossier)
+                    }
+                },
+                update = { view ->
+                    view.setDossier(activeHoloDossier)
+                },
+                onRelease = { view ->
+                    view.stopAll()
+                },
+                modifier = Modifier.fillMaxSize()
+            )
         }
     }
+    } // end root LiquidAuroraStudioBackdrop
 
     // Auto-opened Gemini Voice Picker Sheet after pasting a Google AI Studio API key
     if (showSpeakerPicker && pickerSpeakers.isNotEmpty()) {
@@ -4604,7 +4777,7 @@ fun ConnectedHomeScreen(
             onToggleScreenShare = onToggleScreenShare,
             onSwitchToText = {
                 ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.switchModality("TEXT")
-                activeTabName = HomeTab.CHAT.name
+                activeTabName = OrbitDriveCommandTab.CHAT.name
                 onEndLiveCall()
             },
             onFloatCall = onFloatCall,
@@ -5003,18 +5176,32 @@ private fun HomeCompanion(
         McpState.speakAmplitude.collectAsState().value
     } else 0f
     val activeAudioLevel = maxOf(micLevel, speakAmp)
-    OrbitDriveRobotCompanion(
-        modifier = Modifier.size(256.dp),
-        characterId = characterId,
-        mode = if (isPaused) AgentMode.PAUSE else AgentMode.ACT,
-        orbState = orbState,
-        micRmsAmplitude = micLevel,
-        speakAmplitude = speakAmp,
-        greetingLabel = greetingText,
-        showStatusJewel = false,
-        bounceTrigger = tapBounceCount,
-        animate = moving
-    )
+    Box(contentAlignment = Alignment.Center, modifier = Modifier.size(256.dp)) {
+        StudioAcousticRings(
+            modifier = Modifier.fillMaxSize(),
+            color = if (activeAudioLevel > 0.04f) ringColor else OrbitDriveBrandColors.OrbitBright,
+            level = activeAudioLevel.coerceAtLeast(if (moving) 0.08f else 0f),
+            active = moving
+        )
+        OrbitDriveRobotCompanion(
+            modifier = Modifier.size(
+                when {
+                    isOrbitDrivePrime(characterId) -> 232.dp
+                    characterId == "winged_visor" || isOrbitDriveVectorBot(characterId) -> 216.dp
+                    else -> 236.dp
+                }
+            ),
+            characterId = characterId,
+            mode = if (isPaused) AgentMode.PAUSE else AgentMode.ACT,
+            orbState = orbState,
+            micRmsAmplitude = micLevel,
+            speakAmplitude = speakAmp,
+            greetingLabel = greetingText,
+            showStatusJewel = false,
+            bounceTrigger = tapBounceCount,
+            animate = moving
+        )
+    }
 }
 
 @Composable
@@ -5036,7 +5223,8 @@ private fun LivingVoiceOrbPanel(
     onOpenQuickTools: () -> Unit = {},
     onOpenMacros: () -> Unit = {},
     onOpenSettings: () -> Unit,
-    onSelectCharacter: (String) -> Unit = {}
+    onSelectCharacter: (String) -> Unit = {},
+    quickDeck: (@Composable () -> Unit)? = null
 ) {
     val ctx = LocalContext.current
     val haptic = LocalHapticFeedback.current
@@ -5072,9 +5260,9 @@ private fun LivingVoiceOrbPanel(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.SpaceBetween
     ) {
-        // 1. Clean single-line engine status pill: always shows Brain · Voice · Language + live connection state
-        val statusColor = if (brainLive) Color(0xFF259969) else Color(0xFFCA5858)
-        val statusBadge = if (isPaused) "Paused" else shortLangTag
+        // 1. Aerospace Telemetry Pill: Brain · Language · Connection State
+        val statusColor = if (brainLive) OrbitDriveBrandColors.VerifiedEmerald else OrbitDriveBrandColors.DriveOrange
+        val statusBadge = if (isPaused) "PAUSED" else shortLangTag
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -5087,7 +5275,7 @@ private fun LivingVoiceOrbPanel(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 StudioTelemetryPill(
-                    label = if(brainLive) "AntiGem connected" else "AntiGem disconnected",
+                    label = if (brainLive) "Orbit-Drive Connected" else "Orbit-Drive Ready",
                     dotColor = statusColor,
                     monoBadge = statusBadge,
                     pulsing = brainLive && !isPaused,
@@ -5162,7 +5350,7 @@ private fun LivingVoiceOrbPanel(
                     color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)),
                     modifier = Modifier
-                        .size(40.dp)
+                        .size(48.dp)
                         .pressBounce { stepChar(-1) }
                 ) {
                     Box(contentAlignment = Alignment.Center) {
@@ -5213,7 +5401,7 @@ private fun LivingVoiceOrbPanel(
                     color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)),
                     modifier = Modifier
-                        .size(40.dp)
+                        .size(48.dp)
                         .pressBounce { stepChar(1) }
                 ) {
                     Box(contentAlignment = Alignment.Center) {
@@ -5272,12 +5460,11 @@ private fun LivingVoiceOrbPanel(
             // 3. Single crisp Royal Cobalt / Cyan Call CTA (+ tiny Stop button only when session is active)
             val ctaColor by animateColorAsState(
                 targetValue = when {
-                    isPaused -> WarmAmber
-                    orbState == VoiceOrbState.LISTENING -> SoftGreen
-                    orbState == VoiceOrbState.THINKING -> Color(0xFF7C3AED)
-                    orbState == VoiceOrbState.SPEAKING -> SoftCoral
-                    isDarkStudio -> WingedVisorTokens.RoyalCobalt
-                    else -> WingedVisorTokens.RoyalCobalt
+                    isPaused -> OrbitDriveBrandColors.DriveOrange
+                    orbState == VoiceOrbState.LISTENING -> OrbitDriveBrandColors.VerifiedEmerald
+                    orbState == VoiceOrbState.THINKING -> OrbitDriveBrandColors.OrbitIndigo
+                    orbState == VoiceOrbState.SPEAKING -> OrbitDriveBrandColors.DriveDeepOrange
+                    else -> OrbitDriveBrandColors.OrbitIndigo
                 },
                 label = "talk_cta_color"
             )
@@ -5289,11 +5476,11 @@ private fun LivingVoiceOrbPanel(
                 else -> Icons.Rounded.Call
             }
             val ctaLabel = when {
-                isPaused -> "Resume OrbitDrive"
+                isPaused -> "Resume Orbit-Drive"
                 orbState == VoiceOrbState.LISTENING -> "Live · Tap to Open"
                 orbState == VoiceOrbState.THINKING -> "Thinking… · Cancel"
                 orbState == VoiceOrbState.SPEAKING -> "Interrupt"
-                else -> "Talk to OrbitDrive"
+                else -> "Launch Orbit-Drive"
             }
             Row(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -5350,8 +5537,12 @@ private fun LivingVoiceOrbPanel(
             }
         }
 
-        // Ultra-clean minimal home screen: zero bottom chip clutter — everything lives inside Settings!
-        Spacer(modifier = Modifier.height(14.dp))
+        if (quickDeck != null) {
+            quickDeck()
+        } else {
+            Spacer(modifier = Modifier.height(6.dp))
+        }
+        Spacer(modifier = Modifier.height(6.dp))
     }
 }
 
@@ -5364,7 +5555,9 @@ private fun MacroStudioPanel(
     macros: List<OrbitDriveMacro>,
     onRunMacro: (String) -> Unit,
     onSaveMacro: (String, String, List<String>, List<MacroStep>) -> Unit,
-    onDeleteMacro: (String) -> Unit
+    onDeleteMacro: (String) -> Unit,
+    onOpenAutomationStudio: (() -> Unit)? = null,
+    onOpenQuickTools: (() -> Unit)? = null
 ) {
     var showBuilder by rememberSaveable { mutableStateOf(false) }
     var customName by rememberSaveable { mutableStateOf("") }
@@ -5375,6 +5568,7 @@ private fun MacroStudioPanel(
     var includeVol by rememberSaveable { mutableStateOf(true) }
     var includeDnd by rememberSaveable { mutableStateOf(false) }
     var includeTorch by rememberSaveable { mutableStateOf(false) }
+    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.45f
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -5382,47 +5576,131 @@ private fun MacroStudioPanel(
         contentPadding = PaddingValues(vertical = 4.dp)
     ) {
         item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = "Routines & Macros",
-                        style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.onBackground
-                    )
-                    Text(
-                        text = "Run multi-step phone automations in 1 tap or by voice ($0 offline)",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                Surface(
-                    shape = RoundedCornerShape(999.dp),
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                    modifier = Modifier.pressBounce { showBuilder = !showBuilder }
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Add,
-                            contentDescription = "New Macro",
-                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                            modifier = Modifier.size(16.dp)
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Automation Studio",
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onBackground
                         )
                         Text(
-                            text = if (showBuilder) "Close" else "New",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                            text = "${macros.size} routines · tap or voice triggered ($0 offline)",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
+                    }
+                    Surface(
+                        shape = RoundedCornerShape(999.dp),
+                        color = OrbitDriveBrandColors.DriveOrange,
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .pressBounce { showBuilder = !showBuilder }
+                            .testTag("studio_new_macro_button")
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(5.dp)
+                        ) {
+                            Icon(
+                                imageVector = if (showBuilder) Icons.Rounded.Close else Icons.Rounded.Add,
+                                contentDescription = if (showBuilder) "Close builder" else "New routine",
+                                tint = Color.White,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Text(
+                                text = if (showBuilder) "Close" else "New",
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.SemiBold,
+                                color = Color.White
+                            )
+                        }
+                    }
+                }
+                if (onOpenAutomationStudio != null || onOpenQuickTools != null) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        if (onOpenAutomationStudio != null) {
+                            Surface(
+                                shape = RoundedCornerShape(16.dp),
+                                color = if (isDark) OrbitDriveBrandColors.DeepNavy else Color.White,
+                                border = BorderStroke(1.dp, OrbitDriveBrandColors.OrbitIndigo.copy(alpha = 0.55f)),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .heightIn(min = 48.dp)
+                                    .pressBounce(onClick = onOpenAutomationStudio)
+                                    .testTag("studio_open_automation_button")
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.TouchApp,
+                                        contentDescription = null,
+                                        tint = if (isDark) OrbitDriveBrandColors.OrbitPeriwinkle else OrbitDriveBrandColors.OrbitIndigo,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Text(
+                                        text = "App Rules",
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.SemiBold,
+                                        maxLines = 1
+                                    )
+                                }
+                            }
+                        }
+                        if (onOpenQuickTools != null) {
+                            Surface(
+                                shape = RoundedCornerShape(16.dp),
+                                color = if (isDark) OrbitDriveBrandColors.DeepNavy else Color.White,
+                                border = BorderStroke(1.dp, OrbitDriveBrandColors.VerifiedEmerald.copy(alpha = 0.50f)),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .heightIn(min = 48.dp)
+                                    .pressBounce(onClick = onOpenQuickTools)
+                                    .testTag("studio_open_quick_tools_button")
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.GridView,
+                                        contentDescription = null,
+                                        tint = OrbitDriveBrandColors.VerifiedEmerald,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Text(
+                                        text = "Quick Tools",
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.SemiBold,
+                                        maxLines = 1
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }
+        }
+
+        item {
+            OrbitDriveSvgShowcaseDeck()
+        }
+
+        item {
+            OrbitDrivePulseDivider()
         }
 
         if (showBuilder) {
@@ -5603,31 +5881,30 @@ private fun MacroStudioPanel(
 
                     if (!macro.builtIn) {
                         IconButton(
-                            onClick = { onDeleteMacro(macro.id) },
-                            modifier = Modifier.size(36.dp)
+                            onClick = { onDeleteMacro(macro.id) }
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Delete,
                                 contentDescription = "Delete macro",
                                 tint = SoftCoral,
-                                modifier = Modifier.size(19.dp)
+                                modifier = Modifier.size(20.dp)
                             )
                         }
                     }
 
                     Surface(
                         shape = CircleShape,
-                        color = SoftGreen.copy(alpha = 0.16f),
-                        border = BorderStroke(1.dp, SoftGreen.copy(alpha = 0.35f)),
+                        color = OrbitDriveBrandColors.VerifiedEmerald.copy(alpha = 0.16f),
+                        border = BorderStroke(1.dp, OrbitDriveBrandColors.VerifiedEmerald.copy(alpha = 0.45f)),
                         modifier = Modifier
-                            .size(44.dp)
+                            .size(48.dp)
                             .pressBounce { onRunMacro(macro.id) }
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 imageVector = Icons.Rounded.PlayArrow,
                                 contentDescription = "Run ${macro.name}",
-                                tint = SoftGreen,
+                                tint = OrbitDriveBrandColors.VerifiedEmerald,
                                 modifier = Modifier.size(22.dp)
                             )
                         }
@@ -5698,18 +5975,18 @@ private fun AnimatedLiveCaptionCard(
 ) {
     val activeState = !isPaused && orbState != VoiceOrbState.IDLE
     val dotColor = when {
-        isPaused -> WarmAmber
-        orbState == VoiceOrbState.LISTENING -> SoftGreen
-        orbState == VoiceOrbState.THINKING -> Color(0xFF8B5CF6)
-        orbState == VoiceOrbState.SPEAKING -> Color(0xFF00B8E6)
-        else -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f)
+        isPaused -> OrbitDriveBrandColors.DriveOrange
+        orbState == VoiceOrbState.LISTENING -> OrbitDriveBrandColors.VerifiedEmerald
+        orbState == VoiceOrbState.THINKING -> OrbitDriveBrandColors.OrbitIndigo
+        orbState == VoiceOrbState.SPEAKING -> OrbitDriveBrandColors.DriveOrange
+        else -> OrbitDriveBrandColors.OrbitBright.copy(alpha = 0.72f)
     }
     val stateLabel = when {
-        isPaused -> "Paused"
-        orbState == VoiceOrbState.LISTENING -> "I'm listening"
-        orbState == VoiceOrbState.THINKING -> "Thinking"
-        orbState == VoiceOrbState.SPEAKING -> "OrbitDrive is speaking"
-        else -> if (ownerName.isNotEmpty()) "Here for you, $ownerName" else "Your personal assistant"
+        isPaused -> "PAUSED"
+        orbState == VoiceOrbState.LISTENING -> "LISTENING"
+        orbState == VoiceOrbState.THINKING -> "PLANNING"
+        orbState == VoiceOrbState.SPEAKING -> "SPEAKING"
+        else -> if (ownerName.isNotEmpty()) "READY · ${ownerName.uppercase()}" else "OBSERVE · PLAN · ACT · VERIFY"
     }
     val offlineText by ai.orbitdrive.agent.brain.HybridOrbitDriveBrain.streamingReply.collectAsState()
     val thinkingStage = if (orbState == VoiceOrbState.THINKING && !isPaused) {
@@ -6357,39 +6634,28 @@ private fun DirectChatPanel(
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .fillMaxWidth(),
+                    .fillMaxWidth()
+                    .padding(horizontal = 4.dp),
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                LiquidGlassSurface(
-                    shape = RoundedCornerShape(24.dp),
-                    shadowElevation = 8.dp,
-                    darkMode = isDarkStudio,
-                    modifier = Modifier.size(64.dp)
-                ) {
-                    Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-                        Icon(
-                            imageVector = Icons.Rounded.AutoAwesome,
-                            contentDescription = "OrbitDrive",
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(28.dp)
-                        )
-                    }
-                }
-                Spacer(modifier = Modifier.height(16.dp))
-                Text(
-                    text = "Ready whenever you are",
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onBackground
+                OrbitDriveBannerCard(
+                    versionBadge = "v${ai.orbitdrive.agent.BuildConfig.VERSION_NAME}",
+                    subtitle = "observe · plan · act · verify"
                 )
+                Spacer(modifier = Modifier.height(10.dp))
+                OrbitDriveTypingBadge()
+                Spacer(modifier = Modifier.height(6.dp))
+                OrbitDriveBadgesStrip()
+                Spacer(modifier = Modifier.height(8.dp))
+                OrbitDriveWordmark(fontSize = 22.sp, letterSpacing = 2.sp)
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
                     text = "Run macros, scan screen OCR, project research holograms, set timers, or chat naturally.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(horizontal = 24.dp)
+                    modifier = Modifier.padding(horizontal = 18.dp)
                 )
             }
         } else {

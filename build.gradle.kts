@@ -6,17 +6,17 @@ buildscript {
     }
     dependencies {
         // Pin transitive build-tool libraries to patched releases (Dependabot alerts).
-        classpath("io.netty:netty-buffer:4.1.137.Final")
-        classpath("io.netty:netty-codec:4.1.137.Final")
-        classpath("io.netty:netty-codec-http:4.1.137.Final")
-        classpath("io.netty:netty-codec-http2:4.1.137.Final")
-        classpath("io.netty:netty-codec-socks:4.1.137.Final")
-        classpath("io.netty:netty-common:4.1.137.Final")
-        classpath("io.netty:netty-handler:4.1.137.Final")
-        classpath("io.netty:netty-handler-proxy:4.1.137.Final")
-        classpath("io.netty:netty-resolver:4.1.137.Final")
-        classpath("io.netty:netty-transport:4.1.137.Final")
-        classpath("io.netty:netty-transport-native-unix-common:4.1.137.Final")
+        classpath("io.netty:netty-buffer:4.2.22.Final")
+        classpath("io.netty:netty-codec:4.2.22.Final")
+        classpath("io.netty:netty-codec-http:4.2.22.Final")
+        classpath("io.netty:netty-codec-http2:4.2.22.Final")
+        classpath("io.netty:netty-codec-socks:4.2.22.Final")
+        classpath("io.netty:netty-common:4.2.22.Final")
+        classpath("io.netty:netty-handler:4.2.22.Final")
+        classpath("io.netty:netty-handler-proxy:4.2.22.Final")
+        classpath("io.netty:netty-resolver:4.2.22.Final")
+        classpath("io.netty:netty-transport:4.2.22.Final")
+        classpath("io.netty:netty-transport-native-unix-common:4.2.22.Final")
         classpath("org.bouncycastle:bcprov-jdk18on:1.87")
         classpath("org.bouncycastle:bcpkix-jdk18on:1.87")
         classpath("org.bouncycastle:bcutil-jdk18on:1.87")
@@ -33,9 +33,9 @@ buildscript {
 
 plugins {
     id("com.android.application") version "8.13.2" apply false
-    id("org.jetbrains.kotlin.android") version "2.4.21" apply false
-    id("org.jetbrains.kotlin.plugin.compose") version "2.4.21" apply false
-    id("org.jetbrains.kotlin.plugin.serialization") version "2.4.21" apply false
+    id("org.jetbrains.kotlin.android") version "2.5.0" apply false
+    id("org.jetbrains.kotlin.plugin.compose") version "2.5.0" apply false
+    id("org.jetbrains.kotlin.plugin.serialization") version "2.5.0" apply false
 }
 
 // AGP creates internal unified-test-platform configurations in :app whose
@@ -52,17 +52,17 @@ allprojects {
                 "com.google.protobuf:protobuf-java-util:3.25.5",
                 "com.google.protobuf:protobuf-kotlin:3.25.5",
                 "commons-io:commons-io:2.22.0",
-                "io.netty:netty-buffer:4.1.137.Final",
-                "io.netty:netty-codec:4.1.137.Final",
-                "io.netty:netty-codec-http:4.1.137.Final",
-                "io.netty:netty-codec-http2:4.1.137.Final",
-                "io.netty:netty-codec-socks:4.1.137.Final",
-                "io.netty:netty-common:4.1.137.Final",
-                "io.netty:netty-handler:4.1.137.Final",
-                "io.netty:netty-handler-proxy:4.1.137.Final",
-                "io.netty:netty-resolver:4.1.137.Final",
-                "io.netty:netty-transport:4.1.137.Final",
-                "io.netty:netty-transport-native-unix-common:4.1.137.Final",
+                "io.netty:netty-buffer:4.2.22.Final",
+                "io.netty:netty-codec:4.2.22.Final",
+                "io.netty:netty-codec-http:4.2.22.Final",
+                "io.netty:netty-codec-http2:4.2.22.Final",
+                "io.netty:netty-codec-socks:4.2.22.Final",
+                "io.netty:netty-common:4.2.22.Final",
+                "io.netty:netty-handler:4.2.22.Final",
+                "io.netty:netty-handler-proxy:4.2.22.Final",
+                "io.netty:netty-resolver:4.2.22.Final",
+                "io.netty:netty-transport:4.2.22.Final",
+                "io.netty:netty-transport-native-unix-common:4.2.22.Final",
             )
         }
     }

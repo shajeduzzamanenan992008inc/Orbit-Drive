@@ -38,20 +38,30 @@ class AutomationStudioTest {
 
     @Test
     fun automationTogglesRespectFlavorPolicyIsolation() {
-        assertEquals(8, AutomationFeature.entries.size)
+        assertEquals(28, AutomationFeature.entries.size)
         assertEquals(BuildConfig.ENABLE_SCREEN_CONTROL, AutomationSettings.isBuildSupported())
 
         for (feature in AutomationFeature.entries) {
+            val expectedAvailable = !feature.requiresScreenControlBuild || BuildConfig.ENABLE_SCREEN_CONTROL
+            assertEquals(expectedAvailable, AutomationSettings.isAvailableInBuild(feature))
+
             val saved = AutomationSettings.setEnabled(context, feature, true)
-            assertEquals(BuildConfig.ENABLE_SCREEN_CONTROL, saved)
-            assertEquals(BuildConfig.ENABLE_SCREEN_CONTROL, AutomationSettings.isEnabled(context, feature))
+            assertEquals(expectedAvailable, saved)
+            assertEquals(expectedAvailable, AutomationSettings.isEnabled(context, feature))
 
             AutomationSettings.setEnabled(context, feature, false)
             assertFalse(AutomationSettings.isEnabled(context, feature))
 
-            // Restore default on sideload
+            // Restore default for available features
             AutomationSettings.setEnabled(context, feature, true)
         }
+
+        // Batch Disable All / Enable All
+        val expectedCount = if (BuildConfig.ENABLE_SCREEN_CONTROL) 28 else 20
+        assertEquals(expectedCount, AutomationSettings.setAllEnabled(context, false))
+        assertEquals(0 to expectedCount, AutomationSettings.countEnabled(context))
+        assertEquals(expectedCount, AutomationSettings.setAllEnabled(context, true))
+        assertEquals(expectedCount to expectedCount, AutomationSettings.countEnabled(context))
 
         AutomationSettings.setAutoScrollIntervalMs(context, 150L) // clamped
         assertEquals(AutomationSettings.MIN_SCROLL_INTERVAL_MS, AutomationSettings.getAutoScrollIntervalMs(context))

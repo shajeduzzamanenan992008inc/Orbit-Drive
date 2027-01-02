@@ -1,6 +1,8 @@
 package ai.orbitdrive.agent.permissions
 
 import android.Manifest
+import android.app.Activity
+import android.app.AlarmManager
 import android.app.NotificationManager
 import android.content.ComponentName
 import android.content.Context
@@ -9,8 +11,11 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
+import android.os.PowerManager
 import android.provider.Settings
+import android.widget.Toast
 import androidx.core.content.ContextCompat
+import ai.orbitdrive.agent.BuildConfig
 import ai.orbitdrive.agent.accessibility.OrbitDriveAccessibilityService
 import ai.orbitdrive.agent.service.OrbitDriveNotificationService
 
@@ -22,21 +27,27 @@ data class OrbitDrivePermissionsState(
     val backgroundAlert: Boolean = false,
     val contacts: Boolean = false,
     val callPhone: Boolean = false,
+    val phoneState: Boolean = false,
     val writeSettings: Boolean = false,
     val dndPolicy: Boolean = false,
     val sendSms: Boolean = false,
     val notificationReader: Boolean = false,
-    val batteryUnrestricted: Boolean = false
+    val batteryUnrestricted: Boolean = false,
+    val camera: Boolean = false,
+    val coarseLocation: Boolean = false,
+    val bluetoothConnect: Boolean = false,
+    val calendar: Boolean = false,
+    val exactAlarm: Boolean = false
 ) {
     val canContinue: Boolean
-        get() = if (!ai.orbitdrive.agent.BuildConfig.ENABLE_SCREEN_CONTROL) {
+        get() = if (!BuildConfig.ENABLE_SCREEN_CONTROL) {
             microphone
         } else {
             screenControl && floatingHelper && microphone
         }
 
     val coreReadyCount: Int
-        get() = if (!ai.orbitdrive.agent.BuildConfig.ENABLE_SCREEN_CONTROL) {
+        get() = if (!BuildConfig.ENABLE_SCREEN_CONTROL) {
             if (microphone) 1 else 0
         } else {
             listOf(screenControl, floatingHelper, microphone).count { it }
@@ -44,33 +55,72 @@ data class OrbitDrivePermissionsState(
 
     val missingCoreLabels: List<String>
         get() = buildList {
-            if (ai.orbitdrive.agent.BuildConfig.ENABLE_SCREEN_CONTROL) {
+            if (BuildConfig.ENABLE_SCREEN_CONTROL) {
                 if (!screenControl) add("Screen Control")
                 if (!floatingHelper) add("Floating Helper")
             }
             if (!microphone) add("Microphone")
         }
+
+    val grantedCount: Int
+        get() {
+            var count = listOf(
+                microphone,
+                backgroundAlert,
+                batteryUnrestricted,
+                writeSettings,
+                dndPolicy,
+                camera,
+                coarseLocation,
+                bluetoothConnect,
+                calendar,
+                exactAlarm
+            ).count { it }
+            if (BuildConfig.ENABLE_SCREEN_CONTROL) {
+                count += listOf(
+                    allFilesAndMedia,
+                    screenControl,
+                    floatingHelper,
+                    notificationReader,
+                    contacts,
+                    callPhone,
+                    phoneState,
+                    sendSms
+                ).count { it }
+            }
+            return count
+        }
+
+    val totalAvailableCount: Int
+        get() = if (BuildConfig.ENABLE_SCREEN_CONTROL) 18 else 10
 }
 
 object PermissionChecker {
 
     fun checkAll(context: Context): OrbitDrivePermissionsState = OrbitDrivePermissionsState(
-        allFilesAndMedia = ai.orbitdrive.agent.BuildConfig.ENABLE_SCREEN_CONTROL && hasAllFilesOrMedia(context),
-        screenControl = ai.orbitdrive.agent.BuildConfig.ENABLE_SCREEN_CONTROL && isAccessibilityEnabled(context),
-        floatingHelper = ai.orbitdrive.agent.BuildConfig.ENABLE_SCREEN_CONTROL && Settings.canDrawOverlays(context),
+        allFilesAndMedia = BuildConfig.ENABLE_SCREEN_CONTROL && hasAllFilesOrMedia(context),
+        screenControl = BuildConfig.ENABLE_SCREEN_CONTROL && isAccessibilityEnabled(context),
+        floatingHelper = BuildConfig.ENABLE_SCREEN_CONTROL && Settings.canDrawOverlays(context),
         microphone = hasPermission(context, Manifest.permission.RECORD_AUDIO),
         backgroundAlert = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             hasPermission(context, Manifest.permission.POST_NOTIFICATIONS)
         } else {
             true
         },
-        contacts = ai.orbitdrive.agent.BuildConfig.ENABLE_SCREEN_CONTROL && hasPermission(context, Manifest.permission.READ_CONTACTS),
-        callPhone = ai.orbitdrive.agent.BuildConfig.ENABLE_SCREEN_CONTROL && hasPermission(context, Manifest.permission.CALL_PHONE),
-        writeSettings = ai.orbitdrive.agent.BuildConfig.ENABLE_SCREEN_CONTROL && Settings.System.canWrite(context),
-        dndPolicy = ai.orbitdrive.agent.BuildConfig.ENABLE_SCREEN_CONTROL && isDndPolicyGranted(context),
-        sendSms = ai.orbitdrive.agent.BuildConfig.ENABLE_SCREEN_CONTROL && hasPermission(context, Manifest.permission.SEND_SMS),
-        notificationReader = ai.orbitdrive.agent.BuildConfig.ENABLE_SCREEN_CONTROL && OrbitDriveNotificationService.isEnabled(context),
-        batteryUnrestricted = isIgnoringBatteryOptimizations(context)
+        contacts = BuildConfig.ENABLE_SCREEN_CONTROL && hasPermission(context, Manifest.permission.READ_CONTACTS),
+        callPhone = BuildConfig.ENABLE_SCREEN_CONTROL && hasPermission(context, Manifest.permission.CALL_PHONE),
+        phoneState = BuildConfig.ENABLE_SCREEN_CONTROL && hasPermission(context, Manifest.permission.READ_PHONE_STATE),
+        writeSettings = Settings.System.canWrite(context),
+        dndPolicy = isDndPolicyGranted(context),
+        sendSms = BuildConfig.ENABLE_SCREEN_CONTROL && hasPermission(context, Manifest.permission.SEND_SMS),
+        notificationReader = BuildConfig.ENABLE_SCREEN_CONTROL && OrbitDriveNotificationService.isEnabled(context),
+        batteryUnrestricted = isIgnoringBatteryOptimizations(context),
+        camera = hasPermission(context, Manifest.permission.CAMERA),
+        coarseLocation = hasPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION),
+        bluetoothConnect = isBluetoothConnectGranted(context),
+        calendar = hasPermission(context, Manifest.permission.READ_CALENDAR) &&
+            hasPermission(context, Manifest.permission.WRITE_CALENDAR),
+        exactAlarm = canScheduleExactAlarms(context)
     )
 
     fun hasAllFilesOrMedia(context: Context): Boolean {
@@ -87,6 +137,23 @@ object PermissionChecker {
             hasPermission(context, Manifest.permission.READ_EXTERNAL_STORAGE)
         }
     }
+
+    fun isBluetoothConnectGranted(context: Context): Boolean =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            hasPermission(context, Manifest.permission.BLUETOOTH_CONNECT)
+        } else {
+            true
+        }
+
+    fun canScheduleExactAlarms(context: Context): Boolean =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            runCatching {
+                val am = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager
+                am?.canScheduleExactAlarms() == true
+            }.getOrDefault(false)
+        } else {
+            true
+        }
 
     fun isAccessibilityEnabled(context: Context): Boolean {
         if (OrbitDriveAccessibilityService.instance != null) return true
@@ -114,60 +181,70 @@ object PermissionChecker {
     fun hasPermission(context: Context, permission: String): Boolean =
         ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
 
+    private fun prepareLaunchIntent(context: Context, intent: Intent): Intent =
+        if (context is Activity) intent else intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
+    private fun tryStart(context: Context, intent: Intent): Boolean = runCatching {
+        context.startActivity(prepareLaunchIntent(context, intent))
+        true
+    }.getOrDefault(false)
+
     fun openAllFilesSettings(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             val intent = Intent(
                 Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
                 Uri.parse("package:${context.packageName}")
-            ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            runCatching { context.startActivity(intent) }.onFailure {
-                runCatching {
-                    context.startActivity(
-                        Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    )
-                }
+            )
+            if (!tryStart(context, intent)) {
+                tryStart(context, Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION))
             }
         }
     }
 
     fun openAccessibilitySettings(context: Context) {
-        runCatching {
-            context.startActivity(
-                Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            )
-        }
+        tryStart(context, Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
     }
 
     fun openOverlaySettings(context: Context) {
-        runCatching {
-            context.startActivity(
-                Intent(
-                    Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                    Uri.parse("package:${context.packageName}")
-                ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        tryStart(
+            context,
+            Intent(
+                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                Uri.parse("package:${context.packageName}")
             )
-        }
+        )
     }
 
     fun openWriteSettings(context: Context) {
-        runCatching {
-            context.startActivity(
-                Intent(
-                    Settings.ACTION_MANAGE_WRITE_SETTINGS,
-                    Uri.parse("package:${context.packageName}")
-                ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            )
+        val pkgIntent = Intent(
+            Settings.ACTION_MANAGE_WRITE_SETTINGS,
+            Uri.parse("package:${context.packageName}")
+        )
+        if (!tryStart(context, pkgIntent)) {
+            openAppInfoSettings(context)
         }
     }
 
     fun openDndSettings(context: Context) {
-        runCatching {
-            context.startActivity(
-                Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        if (!tryStart(context, Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))) {
+            openAppInfoSettings(context)
+        }
+    }
+
+    fun openExactAlarmSettings(context: Context) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val intent = Intent(
+                Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                Uri.parse("package:${context.packageName}")
             )
+            if (tryStart(context, intent)) return
+        }
+        openAppInfoSettings(context)
+    }
+
+    fun openBluetoothSettings(context: Context) {
+        if (!tryStart(context, Intent(Settings.ACTION_BLUETOOTH_SETTINGS))) {
+            openAppInfoSettings(context)
         }
     }
 
@@ -176,33 +253,55 @@ object PermissionChecker {
     }
 
     fun isIgnoringBatteryOptimizations(context: Context): Boolean = runCatching {
-        val pm = context.getSystemService(Context.POWER_SERVICE) as? android.os.PowerManager
+        val pm = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
         pm?.isIgnoringBatteryOptimizations(context.packageName) == true
     }.getOrDefault(false)
 
     fun openBatteryOptimizationSettings(context: Context) {
-        val intent = Intent(
+        if (isIgnoringBatteryOptimizations(context)) {
+            runCatching {
+                Toast.makeText(
+                    context,
+                    "Unrestricted battery is already ON.",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+            if (!tryStart(context, Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))) {
+                openAppInfoSettings(context)
+            }
+            return
+        }
+
+        // Direct 1-tap system dialog (works now that REQUEST_IGNORE_BATTERY_OPTIMIZATIONS is in main manifest).
+        val directIntent = Intent(
             Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
             Uri.parse("package:${context.packageName}")
-        ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        runCatching { context.startActivity(intent) }.onFailure {
-            runCatching {
-                context.startActivity(
-                    Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                )
-            }
+        )
+        if (tryStart(context, directIntent)) {
+            return
         }
+
+        // Fallback for OEM ROMs (MIUI / ColorOS / OneUI / emulators) that block the direct popup.
+        runCatching {
+            Toast.makeText(
+                context,
+                "Choose OrbitDrive → Unrestricted / Don't optimize",
+                Toast.LENGTH_LONG
+            ).show()
+        }
+        if (tryStart(context, Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))) {
+            return
+        }
+        openAppInfoSettings(context)
     }
 
     fun openAppInfoSettings(context: Context) {
-        runCatching {
-            context.startActivity(
-                Intent(
-                    Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                    Uri.parse("package:${context.packageName}")
-                ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        tryStart(
+            context,
+            Intent(
+                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                Uri.parse("package:${context.packageName}")
             )
-        }
+        )
     }
 }

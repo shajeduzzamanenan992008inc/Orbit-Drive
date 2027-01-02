@@ -971,6 +971,36 @@ class MainActivity : ComponentActivity() {
                         onRequestNotificationReader = {
                             PermissionChecker.openNotificationReaderSettings(this@MainActivity)
                         },
+                        onRequestCamera = {
+                            launchRuntimePerm(Manifest.permission.CAMERA)
+                        },
+                        onRequestLocation = {
+                            launchRuntimePerm(Manifest.permission.ACCESS_COARSE_LOCATION)
+                        },
+                        onRequestBluetooth = {
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                                launchRuntimePerm(Manifest.permission.BLUETOOTH_CONNECT)
+                            } else {
+                                PermissionChecker.openBluetoothSettings(this@MainActivity)
+                            }
+                        },
+                        onRequestCalendar = {
+                            mediaFallbackLauncher.launch(
+                                arrayOf(
+                                    Manifest.permission.READ_CALENDAR,
+                                    Manifest.permission.WRITE_CALENDAR
+                                )
+                            )
+                        },
+                        onRequestExactAlarm = {
+                            PermissionChecker.openExactAlarmSettings(this@MainActivity)
+                        },
+                        onRequestBattery = {
+                            PermissionChecker.openBatteryOptimizationSettings(this@MainActivity)
+                        },
+                        onRequestPhoneState = {
+                            launchRuntimePerm(Manifest.permission.READ_PHONE_STATE)
+                        },
                         onContinue = {
                             AgentPrefs.setPermissionsCompletedOnce(applicationContext, true)
                             AgentPrefs.setSetupComplete(applicationContext, true)
@@ -1196,6 +1226,87 @@ class MainActivity : ComponentActivity() {
                         },
                         onRequestPermissionDnd = {
                             PermissionChecker.openDndSettings(this@MainActivity)
+                        },
+                        onRequestPermissionCamera = {
+                            launchRuntimePerm(Manifest.permission.CAMERA)
+                        },
+                        onRequestPermissionLocation = {
+                            launchRuntimePerm(Manifest.permission.ACCESS_COARSE_LOCATION)
+                        },
+                        onRequestPermissionBluetooth = {
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                                launchRuntimePerm(Manifest.permission.BLUETOOTH_CONNECT)
+                            } else {
+                                PermissionChecker.openBluetoothSettings(this@MainActivity)
+                            }
+                        },
+                        onRequestPermissionCalendar = {
+                            mediaFallbackLauncher.launch(
+                                arrayOf(
+                                    Manifest.permission.READ_CALENDAR,
+                                    Manifest.permission.WRITE_CALENDAR
+                                )
+                            )
+                        },
+                        onRequestPermissionExactAlarm = {
+                            PermissionChecker.openExactAlarmSettings(this@MainActivity)
+                        },
+                        onRequestPermissionPhoneState = {
+                            launchRuntimePerm(Manifest.permission.READ_PHONE_STATE)
+                        },
+                        onRequestPermissionAllRuntime = {
+                            val missing = buildList {
+                                if (!PermissionChecker.hasPermission(applicationContext, Manifest.permission.RECORD_AUDIO)) {
+                                    add(Manifest.permission.RECORD_AUDIO)
+                                }
+                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                                    !PermissionChecker.hasPermission(applicationContext, Manifest.permission.POST_NOTIFICATIONS)
+                                ) {
+                                    add(Manifest.permission.POST_NOTIFICATIONS)
+                                }
+                                if (!PermissionChecker.hasPermission(applicationContext, Manifest.permission.CAMERA)) {
+                                    add(Manifest.permission.CAMERA)
+                                }
+                                if (!PermissionChecker.hasPermission(applicationContext, Manifest.permission.ACCESS_COARSE_LOCATION)) {
+                                    add(Manifest.permission.ACCESS_COARSE_LOCATION)
+                                }
+                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                                    !PermissionChecker.hasPermission(applicationContext, Manifest.permission.BLUETOOTH_CONNECT)
+                                ) {
+                                    add(Manifest.permission.BLUETOOTH_CONNECT)
+                                }
+                                if (!PermissionChecker.hasPermission(applicationContext, Manifest.permission.READ_CALENDAR)) {
+                                    add(Manifest.permission.READ_CALENDAR)
+                                }
+                                if (!PermissionChecker.hasPermission(applicationContext, Manifest.permission.WRITE_CALENDAR)) {
+                                    add(Manifest.permission.WRITE_CALENDAR)
+                                }
+                                if (BuildConfig.ENABLE_SCREEN_CONTROL) {
+                                    if (!PermissionChecker.hasPermission(applicationContext, Manifest.permission.READ_CONTACTS)) {
+                                        add(Manifest.permission.READ_CONTACTS)
+                                    }
+                                    if (!PermissionChecker.hasPermission(applicationContext, Manifest.permission.CALL_PHONE)) {
+                                        add(Manifest.permission.CALL_PHONE)
+                                    }
+                                    if (!PermissionChecker.hasPermission(applicationContext, Manifest.permission.READ_PHONE_STATE)) {
+                                        add(Manifest.permission.READ_PHONE_STATE)
+                                    }
+                                    if (!PermissionChecker.hasPermission(applicationContext, Manifest.permission.SEND_SMS)) {
+                                        add(Manifest.permission.SEND_SMS)
+                                    }
+                                }
+                            }
+                            if (missing.isNotEmpty()) {
+                                mediaFallbackLauncher.launch(missing.toTypedArray())
+                            } else if (!PermissionChecker.isIgnoringBatteryOptimizations(applicationContext)) {
+                                PermissionChecker.openBatteryOptimizationSettings(this@MainActivity)
+                            } else {
+                                android.widget.Toast.makeText(
+                                    this@MainActivity,
+                                    "All runtime permissions are already granted!",
+                                    android.widget.Toast.LENGTH_SHORT
+                                ).show()
+                            }
                         },
                         onRequestPermissionFiles = {
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {

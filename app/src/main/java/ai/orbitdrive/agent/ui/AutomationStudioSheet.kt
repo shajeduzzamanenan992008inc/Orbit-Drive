@@ -5,10 +5,13 @@ import ai.orbitdrive.agent.accessibility.OrbitDriveAccessibilityService
 import ai.orbitdrive.agent.capabilities.ContactsAndCommsHub
 import ai.orbitdrive.agent.capabilities.SystemSettingsHub
 import ai.orbitdrive.agent.core.AgentMode
+import ai.orbitdrive.agent.core.AgentPrefs
+import ai.orbitdrive.agent.core.AutomationCategory
 import ai.orbitdrive.agent.core.AutomationFeature
 import ai.orbitdrive.agent.core.AutomationSettings
 import ai.orbitdrive.agent.core.PendingConfirmation
 import ai.orbitdrive.agent.overlay.OverlayService
+import ai.orbitdrive.agent.overlay.PrismaticCursorPreferences
 import ai.orbitdrive.agent.permissions.PermissionChecker
 import ai.orbitdrive.agent.service.McpState
 import ai.orbitdrive.agent.service.NotificationSnapshot
@@ -28,6 +31,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -40,21 +44,39 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Chat
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Block
+import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.Brush
 import androidx.compose.material.icons.rounded.Call
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.ContactPhone
+import androidx.compose.material.icons.rounded.ContentPaste
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.DocumentScanner
+import androidx.compose.material.icons.rounded.DoneAll
 import androidx.compose.material.icons.rounded.FastForward
 import androidx.compose.material.icons.rounded.FlashlightOn
+import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Layers
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.PictureInPictureAlt
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Public
+import androidx.compose.material.icons.rounded.RecordVoiceOver
+import androidx.compose.material.icons.rounded.Restore
+import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
+import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.SwipeVertical
 import androidx.compose.material.icons.rounded.TouchApp
+import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material.icons.rounded.VerifiedUser
+import androidx.compose.material.icons.rounded.VolumeUp
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -86,6 +108,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -152,6 +175,29 @@ fun AutomationStudioSheet(
         McpState.bumpAutomationRevision()
     }
 
+    var selectedCategory by remember { mutableStateOf<AutomationCategory?>(null) }
+    val (enabledCount, availableCount) = remember(revision, localTick) { AutomationSettings.countEnabled(context) }
+
+    fun applyFeatureSideEffect(feature: AutomationFeature, next: Boolean) {
+        when (feature) {
+            AutomationFeature.AUTO_SKIP_ADS ->
+                OrbitDriveAccessibilityService.autoSkipAdsEnabled = next
+            AutomationFeature.FLOATING_OVERLAY_HUD -> {
+                if (!next) OverlayService.stop(context)
+                else if (isFullBuild && Settings.canDrawOverlays(context)) OverlayService.start(context)
+            }
+            AutomationFeature.AUTO_SCROLL ->
+                if (!next) OrbitDriveAccessibilityService.instance?.toggleAutoScroll(false)
+            AutomationFeature.REELS_AUTOMATION ->
+                if (!next) OrbitDriveAccessibilityService.instance?.toggleReelsAutoScroll(false)
+            AutomationFeature.PRISMATIC_IN_APP_CURSOR ->
+                PrismaticCursorPreferences.update(context) { it.copy(enabled = next) }
+            AutomationFeature.AI_FAST_RESPONSE_TIER ->
+                AgentPrefs.setAiResponseSpeed(context, if (next) "fast" else "default")
+            else -> Unit
+        }
+    }
+
     fun featureIcon(feature: AutomationFeature): ImageVector = when (feature) {
         AutomationFeature.SCREEN_CONTROL -> Icons.Rounded.TouchApp
         AutomationFeature.AUTO_SCROLL -> Icons.Rounded.SwipeVertical
@@ -161,10 +207,30 @@ fun AutomationStudioSheet(
         AutomationFeature.FLOATING_OVERLAY_HUD -> Icons.Rounded.Layers
         AutomationFeature.DIRECT_CALLS_SMS -> Icons.Rounded.Call
         AutomationFeature.AUTO_SKIP_ADS -> Icons.Rounded.FastForward
+        AutomationFeature.EARLY_PARTIAL_ACTIONS -> Icons.Rounded.Bolt
+        AutomationFeature.LIVE_MID_CORRECTION -> Icons.Rounded.AutoAwesome
+        AutomationFeature.CONTEXT_MEMORY_SYNC -> Icons.Rounded.Memory
+        AutomationFeature.SECRET_REDACTION_GUARD -> Icons.Rounded.Security
+        AutomationFeature.SMART_SAFETY_CONFIRM -> Icons.Rounded.VerifiedUser
+        AutomationFeature.BILINGUAL_BN_EN_PARSER -> Icons.Rounded.Translate
+        AutomationFeature.VOICE_WAKE_GREETING -> Icons.Rounded.RecordVoiceOver
+        AutomationFeature.AI_FAST_RESPONSE_TIER -> Icons.Rounded.Speed
+        AutomationFeature.MEDIA_RECALL_MEMORY -> Icons.Rounded.History
+        AutomationFeature.REELS_QUICK_LAUNCH -> Icons.Rounded.PlayArrow
+        AutomationFeature.FREEHAND_ANNOTATIONS -> Icons.Rounded.Brush
+        AutomationFeature.PRISMATIC_IN_APP_CURSOR -> Icons.Rounded.AutoAwesome
+        AutomationFeature.FRIEND_ALIAS_DIALER -> Icons.Rounded.ContactPhone
+        AutomationFeature.MACRO_WORKFLOW_RUNNER -> Icons.Rounded.Bolt
+        AutomationFeature.CLIPBOARD_SMART_ASSIST -> Icons.Rounded.ContentPaste
+        AutomationFeature.IN_APP_OCR_SCANNER -> Icons.Rounded.DocumentScanner
+        AutomationFeature.TORCH_QUICK_TOGGLE -> Icons.Rounded.FlashlightOn
+        AutomationFeature.VOLUME_MEDIA_PRESETS -> Icons.Rounded.VolumeUp
+        AutomationFeature.PIP_LIVE_COMPANION -> Icons.Rounded.PictureInPictureAlt
+        AutomationFeature.SESSION_CRASH_RECOVERY -> Icons.Rounded.Restore
     }
 
     fun needsPermissionHint(feature: AutomationFeature): String? {
-        if (!isFullBuild) return null
+        if (!feature.requiresScreenControlBuild || !isFullBuild) return null
         return when (feature) {
             AutomationFeature.SCREEN_CONTROL,
             AutomationFeature.AUTO_SCROLL,
@@ -181,6 +247,7 @@ fun AutomationStudioSheet(
                 val hasSms = PermissionChecker.hasPermission(context, Manifest.permission.SEND_SMS)
                 if (!hasCall || !hasSms) "Dialer/SMS draft fallback active" else null
             }
+            else -> null
         }
     }
 
@@ -885,18 +952,143 @@ fun AutomationStudioSheet(
                 }
             }
 
-            // 6) All 8 Per-Feature Opt-In Toggles
-            Text("Feature Controls (8 Optional Modules)", style = MaterialTheme.typography.titleMedium)
-            AutomationFeature.entries.forEach { feature ->
+            // 6) All 28 Feature Control Modules (20 Play-Safe unlocked + 8 OS-level Sideload)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "Feature Controls (${AutomationFeature.entries.size} Modules)",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Text(
+                        text = "$enabledCount / $availableCount enabled" +
+                            if (!isFullBuild) " · 8 OS modules locked in Play-Safe build" else " · All modules unlocked",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            // 1-Tap Enable All / Disable All controls
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Button(
+                    onClick = {
+                        val updated = AutomationSettings.setAllEnabled(context, true)
+                        AutomationFeature.entries
+                            .filter { AutomationSettings.isAvailableInBuild(it) }
+                            .forEach { applyFeatureSideEffect(it, true) }
+                        refreshState()
+                        toast(
+                            if (isFullBuild) "Enabled all $updated modules"
+                            else "Enabled all $updated available modules (8 OS modules need Sideload build)"
+                        )
+                    },
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 48.dp)
+                        .testTag("automation_enable_all_button")
+                ) {
+                    Icon(Icons.Rounded.DoneAll, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text("Enable All ($availableCount)")
+                }
+                OutlinedButton(
+                    onClick = {
+                        val updated = AutomationSettings.setAllEnabled(context, false)
+                        AutomationFeature.entries
+                            .filter { AutomationSettings.isAvailableInBuild(it) }
+                            .forEach { applyFeatureSideEffect(it, false) }
+                        refreshState()
+                        toast("Disabled $updated modules")
+                    },
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 48.dp)
+                        .testTag("automation_disable_all_button")
+                ) {
+                    Icon(Icons.Rounded.Block, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text("Disable All")
+                }
+            }
+
+            if (!isFullBuild) {
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = WarmAmber.copy(alpha = 0.12f),
+                    border = BorderStroke(1.dp, WarmAmber.copy(alpha = 0.35f)),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier.padding(12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalAlignment = Alignment.Top
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Lock,
+                            contentDescription = null,
+                            tint = WarmAmber,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Text(
+                            text = "All 20 Smart AI, Voice, Productivity & Device modules are unlocked and toggleable right here. Only the 8 OS-level Accessibility/Overlay/SMS modules stay locked in the Play-Safe build to comply with Google Play policy (enable with the Sideload build flag).",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+
+            // Category filter chips
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                item {
+                    FilterChip(
+                        selected = selectedCategory == null,
+                        onClick = { selectedCategory = null },
+                        label = { Text("All (${AutomationFeature.entries.size})") },
+                        modifier = Modifier.heightIn(min = 48.dp)
+                    )
+                }
+                items(AutomationCategory.entries) { cat ->
+                    val count = AutomationFeature.entries.count { it.category == cat }
+                    FilterChip(
+                        selected = selectedCategory == cat,
+                        onClick = { selectedCategory = cat },
+                        label = { Text("${cat.label} ($count)") },
+                        modifier = Modifier.heightIn(min = 48.dp)
+                    )
+                }
+            }
+
+            val visibleFeatures = remember(selectedCategory) {
+                val base = selectedCategory?.let { cat ->
+                    AutomationFeature.entries.filter { it.category == cat }
+                } ?: AutomationFeature.entries
+                // Show unlocked interactive modules before locked OS-restricted ones in "All" view
+                if (isFullBuild) base else base.sortedBy { it.requiresScreenControlBuild }
+            }
+
+            visibleFeatures.forEach { feature ->
+                val available = AutomationSettings.isAvailableInBuild(feature)
                 val enabled = toggleStates[feature] == true
                 val hint = needsPermissionHint(feature)
                 Surface(
                     shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = if (available) 0.42f else 0.24f),
                     border = BorderStroke(
                         1.dp,
-                        if (enabled) MaterialTheme.colorScheme.primary.copy(alpha = 0.28f)
-                        else MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)
+                        when {
+                            enabled -> MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
+                            available -> MaterialTheme.colorScheme.outline.copy(alpha = 0.22f)
+                            else -> WarmAmber.copy(alpha = 0.25f)
+                        }
                     ),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -910,12 +1102,27 @@ fun AutomationStudioSheet(
                         Icon(
                             imageVector = featureIcon(feature),
                             contentDescription = null,
-                            tint = if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                            tint = when {
+                                enabled -> MaterialTheme.colorScheme.primary
+                                available -> MaterialTheme.colorScheme.onSurfaceVariant
+                                else -> WarmAmber.copy(alpha = 0.72f)
+                            }
                         )
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(feature.label, style = MaterialTheme.typography.titleSmall)
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Text(
+                                    text = feature.label,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    modifier = Modifier.weight(1f, fill = false),
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
                             Text(
-                                text = if (isFullBuild) feature.subtitle else feature.playSafeFallback,
+                                text = if (available) feature.subtitle else feature.playSafeFallback,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -941,35 +1148,32 @@ fun AutomationStudioSheet(
                                 ) {
                                     Text(hint, style = MaterialTheme.typography.labelSmall, color = WarmAmber)
                                 }
-                            } else if (!isFullBuild) {
+                            } else if (!available) {
                                 Text(
-                                    "Optional in Sideload Automation Edition (Play-Safe here)",
+                                    "Requires Sideload Automation build (Play-Safe locked)",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = SoftGreen
+                                    color = WarmAmber
+                                )
+                            } else {
+                                Text(
+                                    text = if (enabled) "${feature.category.label} · Active" else "${feature.category.label} · Turned off",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = if (enabled) SoftGreen else MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }
                         Switch(
                             checked = enabled,
-                            enabled = isFullBuild,
+                            enabled = available,
+                            modifier = Modifier.testTag("feature_switch_${feature.key}"),
                             onCheckedChange = { next ->
                                 val ok = AutomationSettings.setEnabled(context, feature, next)
                                 if (ok) {
-                                    when (feature) {
-                                        AutomationFeature.AUTO_SKIP_ADS ->
-                                            OrbitDriveAccessibilityService.autoSkipAdsEnabled = next
-                                        AutomationFeature.FLOATING_OVERLAY_HUD -> {
-                                            if (!next) OverlayService.stop(context)
-                                            else if (Settings.canDrawOverlays(context)) OverlayService.start(context)
-                                        }
-                                        AutomationFeature.AUTO_SCROLL ->
-                                            if (!next) OrbitDriveAccessibilityService.instance?.toggleAutoScroll(false)
-                                        AutomationFeature.REELS_AUTOMATION ->
-                                            if (!next) OrbitDriveAccessibilityService.instance?.toggleReelsAutoScroll(false)
-                                        else -> Unit
-                                    }
+                                    applyFeatureSideEffect(feature, next)
                                     refreshState()
                                     toast("${feature.shortLabel}: ${if (next) "ON" else "OFF"}")
+                                } else {
+                                    toast("Needs Sideload Automation build to unlock ${feature.shortLabel}")
                                 }
                             }
                         )

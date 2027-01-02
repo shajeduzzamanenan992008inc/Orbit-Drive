@@ -65,9 +65,13 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BatteryChargingFull
+import androidx.compose.material.icons.rounded.Bluetooth
+import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Call
+import androidx.compose.material.icons.rounded.CameraAlt
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
@@ -78,19 +82,22 @@ import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Email
 import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.FolderOpen
-import androidx.compose.material.icons.rounded.LockOpen
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.LightMode
+import androidx.compose.material.icons.rounded.LocationOn
+import androidx.compose.material.icons.rounded.LockOpen
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Phone
+import androidx.compose.material.icons.rounded.PhoneInTalk
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Psychology
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.rounded.Tune
@@ -967,6 +974,13 @@ fun PermissionsScreen(
     onRequestDnd: () -> Unit = {},
     onRequestSms: () -> Unit = {},
     onRequestNotificationReader: () -> Unit = {},
+    onRequestCamera: () -> Unit = {},
+    onRequestLocation: () -> Unit = {},
+    onRequestBluetooth: () -> Unit = {},
+    onRequestCalendar: () -> Unit = {},
+    onRequestExactAlarm: () -> Unit = {},
+    onRequestBattery: () -> Unit = {},
+    onRequestPhoneState: () -> Unit = {},
     onContinue: () -> Unit,
     onSkip: () -> Unit = onContinue
 ) {
@@ -1144,10 +1158,27 @@ fun PermissionsScreen(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            if (ai.orbitdrive.agent.BuildConfig.ENABLE_SCREEN_CONTROL) {
+            PermissionCard(
+                icon = Icons.Rounded.BatteryChargingFull,
+                title = "Unrestricted Battery",
+                description = if (permissions.batteryUnrestricted) {
+                    "Active — background voice & controls stay awake"
+                } else {
+                    "Tap to allow Unrestricted battery so Android won't pause OrbitDrive"
+                },
+                granted = permissions.batteryUnrestricted,
+                onClick = onRequestBattery,
+                testTag = "onboarding_perm_battery"
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+
             TextButton(onClick = { showOptionalControls = !showOptionalControls }) {
                 Text(
-                    text = if (showOptionalControls) "Hide extra phone controls" else "Optional: Calls, Contacts, DND, SMS & Notifications",
+                    text = if (showOptionalControls) {
+                        "Hide extra phone permissions"
+                    } else {
+                        "More permissions: Camera, Location, Bluetooth, Calendar, DND & Brightness"
+                    },
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Icon(
@@ -1159,6 +1190,55 @@ fun PermissionsScreen(
 
             AnimatedVisibility(visible = showOptionalControls) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    PermissionCard(
+                        icon = Icons.Rounded.Tune,
+                        title = "System Brightness & Settings",
+                        description = "Adjust brightness, auto-rotate, and screen sleep",
+                        granted = permissions.writeSettings,
+                        onClick = onRequestWriteSettings
+                    )
+                    PermissionCard(
+                        icon = Icons.Rounded.Notifications,
+                        title = "Do Not Disturb Access",
+                        description = "Toggle DND automatically inside Focus & Night macros",
+                        granted = permissions.dndPolicy,
+                        onClick = onRequestDnd
+                    )
+                    PermissionCard(
+                        icon = Icons.Rounded.CameraAlt,
+                        title = "Camera & Torch",
+                        description = "Direct flashlight control and quick visual OCR",
+                        granted = permissions.camera,
+                        onClick = onRequestCamera
+                    )
+                    PermissionCard(
+                        icon = Icons.Rounded.LocationOn,
+                        title = "Approximate Location",
+                        description = "Local weather and nearby smart assistant answers",
+                        granted = permissions.coarseLocation,
+                        onClick = onRequestLocation
+                    )
+                    PermissionCard(
+                        icon = Icons.Rounded.Bluetooth,
+                        title = "Nearby Devices (Bluetooth)",
+                        description = "Detect and route voice audio to earbuds & speakers",
+                        granted = permissions.bluetoothConnect,
+                        onClick = onRequestBluetooth
+                    )
+                    PermissionCard(
+                        icon = Icons.Rounded.CalendarMonth,
+                        title = "Calendar & Reminders",
+                        description = "Read schedule and add events by voice",
+                        granted = permissions.calendar,
+                        onClick = onRequestCalendar
+                    )
+                    PermissionCard(
+                        icon = Icons.Rounded.Alarm,
+                        title = "Exact Alarms & Routines",
+                        description = "Trigger scheduled alarms and macros on time",
+                        granted = permissions.exactAlarm,
+                        onClick = onRequestExactAlarm
+                    )
                     if (ai.orbitdrive.agent.BuildConfig.ENABLE_SCREEN_CONTROL) {
                         PermissionCard(
                             icon = Icons.Rounded.Contacts,
@@ -1174,22 +1254,13 @@ fun PermissionsScreen(
                             granted = permissions.callPhone,
                             onClick = onRequestCalls
                         )
-                    }
-                    PermissionCard(
-                        icon = Icons.Rounded.Tune,
-                        title = "System Brightness",
-                        description = "Adjust brightness, auto-rotate, and screen sleep",
-                        granted = permissions.writeSettings,
-                        onClick = onRequestWriteSettings
-                    )
-                    PermissionCard(
-                        icon = Icons.Rounded.Notifications,
-                        title = "Do Not Disturb Access",
-                        description = "Toggle DND automatically inside Focus & Night macros",
-                        granted = permissions.dndPolicy,
-                        onClick = onRequestDnd
-                    )
-                    if (ai.orbitdrive.agent.BuildConfig.ENABLE_SCREEN_CONTROL) {
+                        PermissionCard(
+                            icon = Icons.Rounded.PhoneInTalk,
+                            title = "Call State Awareness",
+                            description = "Pause assistant listening automatically during calls",
+                            granted = permissions.phoneState,
+                            onClick = onRequestPhoneState
+                        )
                         PermissionCard(
                             icon = Icons.Rounded.NotificationsActive,
                             title = "Notification Reader",
@@ -1207,7 +1278,6 @@ fun PermissionsScreen(
                     }
                 }
             }
-            } // end if ENABLE_SCREEN_CONTROL optional controls
 
             Spacer(modifier = Modifier.height(14.dp))
         }
@@ -1842,7 +1912,8 @@ private fun PermissionCard(
     title: String,
     description: String,
     granted: Boolean,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    testTag: String? = null
 ) {
     val borderColor by animateColorAsState(
         targetValue = if (granted) SoftGreen.copy(alpha = 0.42f) else MaterialTheme.colorScheme.outline.copy(alpha = 0.45f),
@@ -1854,6 +1925,7 @@ private fun PermissionCard(
         border = BorderStroke(1.dp, borderColor),
         modifier = Modifier
             .fillMaxWidth()
+            .then(if (testTag != null) Modifier.testTag(testTag) else Modifier)
             .pressBounce(onClick = onClick)
     ) {
         Row(
@@ -1983,6 +2055,13 @@ fun ConnectedHomeScreen(
     onRequestPermissionBattery: () -> Unit = {},
     onRequestPermissionWriteSettings: () -> Unit = {},
     onRequestPermissionDnd: () -> Unit = {},
+    onRequestPermissionCamera: () -> Unit = {},
+    onRequestPermissionLocation: () -> Unit = {},
+    onRequestPermissionBluetooth: () -> Unit = {},
+    onRequestPermissionCalendar: () -> Unit = {},
+    onRequestPermissionExactAlarm: () -> Unit = {},
+    onRequestPermissionPhoneState: () -> Unit = {},
+    onRequestPermissionAllRuntime: () -> Unit = {},
     onRequestPermissionFiles: () -> Unit = {},
     onRequestPermissionUnlockScreen: () -> Unit = {},
     onConfirmSensitiveAction: (PendingConfirmation) -> Unit,
@@ -4395,12 +4474,169 @@ fun ConnectedHomeScreen(
                     // Card 11: Permissions
                 if (page == PrefPage.ACCESS) {
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Surface(
+                                shape = RoundedCornerShape(20.dp),
+                                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f),
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(14.dp),
+                                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Rounded.Shield,
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.primary,
+                                                modifier = Modifier.size(18.dp)
+                                            )
+                                            Text(
+                                                text = if (ai.orbitdrive.agent.BuildConfig.ENABLE_SCREEN_CONTROL) {
+                                                    "Full Control Mode"
+                                                } else {
+                                                    "Play-Safe Device Mode"
+                                                },
+                                                style = MaterialTheme.typography.titleSmall,
+                                                fontWeight = FontWeight.Bold
+                                            )
+                                        }
+                                        Surface(
+                                            shape = RoundedCornerShape(999.dp),
+                                            color = SoftGreen.copy(alpha = 0.16f)
+                                        ) {
+                                            Text(
+                                                text = "${permissions.grantedCount} / ${permissions.totalAvailableCount} ON",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.Bold,
+                                                color = SoftGreen,
+                                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                            )
+                                        }
+                                    }
+                                    Text(
+                                        text = if (ai.orbitdrive.agent.BuildConfig.ENABLE_SCREEN_CONTROL) {
+                                            "Full phone control enabled: Screen Control, Overlay HUD, Calls, SMS, Notification Reader, System Settings, Battery & more."
+                                        } else {
+                                            "10 permissions are unlocked right here (Mic, Battery, Brightness, DND, Camera, Location, Bluetooth, Calendar, Exact Alarms, Notifications). For Accessibility screen taps, Floating HUD, Calls, SMS & Notification Reader, build with -Porbitdrive.enableScreenControl=true."
+                                        },
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                    Surface(
+                                        shape = RoundedCornerShape(14.dp),
+                                        color = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .heightIn(min = 48.dp)
+                                            .testTag("permissions_grant_all_button")
+                                            .pressBounce(onClick = onRequestPermissionAllRuntime)
+                                    ) {
+                                        Box(
+                                            contentAlignment = Alignment.Center,
+                                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
+                                        ) {
+                                            Text(
+                                                text = "Grant All Runtime Permissions",
+                                                style = MaterialTheme.typography.labelLarge,
+                                                fontWeight = FontWeight.SemiBold,
+                                                color = MaterialTheme.colorScheme.onPrimary
+                                            )
+                                        }
+                                    }
+                                }
+                            }
                             PermissionCard(
                                 icon = Icons.Rounded.Mic,
                                 title = "Microphone",
                                 description = "Voice calls and spoken commands",
                                 granted = permissions.microphone,
-                                onClick = onRequestPermissionMic
+                                onClick = onRequestPermissionMic,
+                                testTag = "perm_card_mic"
+                            )
+                            PermissionCard(
+                                icon = Icons.Rounded.BatteryChargingFull,
+                                title = "Unrestricted Battery",
+                                description = if (permissions.batteryUnrestricted) {
+                                    "Active — Android won't pause background voice or controls"
+                                } else {
+                                    "Tap to open the Allow popup so Android stops pausing OrbitDrive"
+                                },
+                                granted = permissions.batteryUnrestricted,
+                                onClick = onRequestPermissionBattery,
+                                testTag = "perm_card_battery"
+                            )
+                            PermissionCard(
+                                icon = Icons.Rounded.NotificationsActive,
+                                title = "Notifications",
+                                description = "Keep call controls and connection status visible",
+                                granted = permissions.backgroundAlert,
+                                onClick = onRequestPermissionNotifications,
+                                testTag = "perm_card_notifications"
+                            )
+                            PermissionCard(
+                                icon = Icons.Rounded.Tune,
+                                title = "System Brightness & Settings",
+                                description = "Adjust brightness, auto-rotate and screen timeout",
+                                granted = permissions.writeSettings,
+                                onClick = onRequestPermissionWriteSettings,
+                                testTag = "perm_card_write_settings"
+                            )
+                            PermissionCard(
+                                icon = Icons.Rounded.Notifications,
+                                title = "Do Not Disturb Access",
+                                description = "Toggle DND inside Focus & Night routines",
+                                granted = permissions.dndPolicy,
+                                onClick = onRequestPermissionDnd,
+                                testTag = "perm_card_dnd"
+                            )
+                            PermissionCard(
+                                icon = Icons.Rounded.CameraAlt,
+                                title = "Camera & Torch",
+                                description = "Direct flashlight control and quick visual OCR",
+                                granted = permissions.camera,
+                                onClick = onRequestPermissionCamera,
+                                testTag = "perm_card_camera"
+                            )
+                            PermissionCard(
+                                icon = Icons.Rounded.LocationOn,
+                                title = "Approximate Location",
+                                description = "Local weather and nearby smart assistant answers",
+                                granted = permissions.coarseLocation,
+                                onClick = onRequestPermissionLocation,
+                                testTag = "perm_card_location"
+                            )
+                            PermissionCard(
+                                icon = Icons.Rounded.Bluetooth,
+                                title = "Nearby Devices (Bluetooth)",
+                                description = "Detect and route voice audio to earbuds & speakers",
+                                granted = permissions.bluetoothConnect,
+                                onClick = onRequestPermissionBluetooth,
+                                testTag = "perm_card_bluetooth"
+                            )
+                            PermissionCard(
+                                icon = Icons.Rounded.CalendarMonth,
+                                title = "Calendar & Reminders",
+                                description = "Check your schedule and add events by voice",
+                                granted = permissions.calendar,
+                                onClick = onRequestPermissionCalendar,
+                                testTag = "perm_card_calendar"
+                            )
+                            PermissionCard(
+                                icon = Icons.Rounded.Alarm,
+                                title = "Exact Alarms & Routines",
+                                description = "Fire scheduled alarms and automation routines on time",
+                                granted = permissions.exactAlarm,
+                                onClick = onRequestPermissionExactAlarm,
+                                testTag = "perm_card_exact_alarm"
                             )
                             if (ai.orbitdrive.agent.BuildConfig.ENABLE_SCREEN_CONTROL) {
                                 PermissionCard(
@@ -4453,41 +4689,20 @@ fun ConnectedHomeScreen(
                                     onClick = onRequestPermissionCalls
                                 )
                                 PermissionCard(
+                                    icon = Icons.Rounded.PhoneInTalk,
+                                    title = "Call State Awareness",
+                                    description = "Pause assistant listening automatically during calls",
+                                    granted = permissions.phoneState,
+                                    onClick = onRequestPermissionPhoneState
+                                )
+                                PermissionCard(
                                     icon = Icons.Rounded.Email,
                                     title = "Direct SMS",
                                     description = "Send confirmed SMS messages hands-free",
                                     granted = permissions.sendSms,
                                     onClick = onRequestPermissionSms
                                 )
-                                PermissionCard(
-                                    icon = Icons.Rounded.Tune,
-                                    title = "System Brightness & Settings",
-                                    description = "Adjust brightness, auto-rotate and screen timeout",
-                                    granted = permissions.writeSettings,
-                                    onClick = onRequestPermissionWriteSettings
-                                )
-                                PermissionCard(
-                                    icon = Icons.Rounded.Notifications,
-                                    title = "Do Not Disturb Access",
-                                    description = "Toggle DND inside Focus & Night routines",
-                                    granted = permissions.dndPolicy,
-                                    onClick = onRequestPermissionDnd
-                                )
                             }
-                            PermissionCard(
-                                icon = Icons.Rounded.NotificationsActive,
-                                title = "Notifications",
-                                description = "Keep call controls and connection status visible",
-                                granted = permissions.backgroundAlert,
-                                onClick = onRequestPermissionNotifications
-                            )
-                            PermissionCard(
-                                icon = Icons.Rounded.BatteryChargingFull,
-                                title = "Unrestricted Battery",
-                                description = "Stop Android from pausing Screen Control & auto-scroll",
-                                granted = permissions.batteryUnrestricted,
-                                onClick = onRequestPermissionBattery
-                            )
                             Spacer(Modifier.height(4.dp))
                             Surface(
                                 shape = RoundedCornerShape(20.dp),

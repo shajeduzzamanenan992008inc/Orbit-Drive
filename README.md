@@ -115,35 +115,21 @@ The core Android workflow is coordinated by the computer-use engine and its safe
 </p>
 
 ```mermaid
-%%{init: {"theme":"base","themeVariables":{"background":"#070B14","primaryColor":"#141F31","primaryTextColor":"#F4F7FB","primaryBorderColor":"#38E8FF","lineColor":"#568BFF","secondaryColor":"#241D3B","tertiaryColor":"#0D1422","clusterBkg":"#0D1422","clusterBorder":"#568BFF","edgeLabelBackground":"#141F31","fontFamily":"Inter, Segoe UI, Arial, sans-serif"},"flowchart":{"curve":"basis","htmlLabels":true,"nodeSpacing":48,"rankSpacing":60}}}%%
+%%{init: {"theme":"base","themeVariables":{"background":"#070B14","primaryColor":"#141F31","primaryTextColor":"#F4F7FB","primaryBorderColor":"#38E8FF","lineColor":"#568BFF","secondaryColor":"#0D1422","tertiaryColor":"#141F31","clusterBkg":"#0D1422","clusterBorder":"#536176","edgeLabelBackground":"#141F31","fontFamily":"Inter, Segoe UI, Arial, sans-serif"},"flowchart":{"curve":"basis","htmlLabels":true,"nodeSpacing":46,"rankSpacing":58}}}%%
 flowchart TD
-    A["Voice / text goal"] e1@--> B["Observe current Android context"]
-    B e2@--> C["Plan a bounded step"]
-    C e3@--> D{"Safety + freshness gate"}
-    D e4@-->|Authorized| F["Execute grounded action"]
-    D e5@-->|Approval required| E["Pause and request user approval"]
-    D e6@-->|Blocked or stale| J["Block action and explain why"]
-    E e7@-->|Approve + revalidate| C
-    E e8@-->|Reject / stop| K["Return control to user"]
-    F e9@--> G["Verify the postcondition"]
-    G e10@-->|Verified · complete| I["Show confirmed result"]
-    G e11@-->|Verified · more steps| B
-    G e12@-->|Verification failed| J
-    G e13@-->|User takeover| K
-
-    e1@{ animation: slow }
-    e2@{ animation: slow }
-    e3@{ animation: fast }
-    e4@{ animation: fast }
-    e5@{ animate: false }
-    e6@{ animate: false }
-    e7@{ animation: slow }
-    e8@{ animate: false }
-    e9@{ animation: fast }
-    e10@{ animation: fast }
-    e11@{ animate: false }
-    e12@{ animate: false }
-    e13@{ animate: false }
+    A["Voice / text goal"] e01@--> B["Observe current Android context"]
+    B e02@--> C["Plan one bounded step"]
+    C e03@--> D{"Safety + freshness gate"}
+    D e04@-->|"Authorized"| F["Execute grounded Android action"]
+    D e05@-->|"Approval required"| E["Pause and ask the user"]
+    D e06@-->|"Blocked / stale"| J["Block action and explain why"]
+    E e07@-->|"Approve + revalidate"| C
+    E e08@-->|"Reject / stop"| K["Return control to the user"]
+    F e09@--> G["Verify the postcondition"]
+    G e10@-->|"Verified · complete"| I["Show confirmed result"]
+    G e11@-->|"Verified · more steps"| B
+    G e12@-->|"Verification failed"| J
+    G e13@-->|"User takeover"| K
 
     classDef input fill:#141F31,stroke:#38E8FF,color:#F4F7FB,stroke-width:2px
     classDef data fill:#102B35,stroke:#35DCFF,color:#F4F7FB,stroke-width:1.8px
@@ -152,17 +138,26 @@ flowchart TD
     classDef success fill:#102C28,stroke:#4DE2B1,color:#F4F7FB,stroke-width:2px
     classDef warning fill:#342B1A,stroke:#FFCA70,color:#F4F7FB,stroke-width:1.8px
     classDef danger fill:#351C28,stroke:#FF647C,color:#F4F7FB,stroke-width:2px
-    classDef active stroke:#35DCFF,stroke-width:2.4px,stroke-dasharray:8\,5,stroke-dashoffset:900,animation:dash 24s linear infinite
+    classDef active stroke:#35DCFF,stroke-width:2.6px,stroke-dasharray:8\,5,stroke-dashoffset:900,animation:dash 24s linear infinite
+    classDef activeBlue stroke:#568BFF,stroke-width:2.6px,stroke-dasharray:8\,5,stroke-dashoffset:900,animation:dash 24s linear infinite
+    classDef activeMint stroke:#4DE2B1,stroke-width:2.6px,stroke-dasharray:8\,5,stroke-dashoffset:900,animation:dash 24s linear infinite
+    classDef activeViolet stroke:#A78BFA,stroke-width:2.6px,stroke-dasharray:8\,5,stroke-dashoffset:900,animation:dash 24s linear infinite
+    classDef activeAmber stroke:#FFCA70,stroke-width:2.6px,stroke-dasharray:8\,5,stroke-dashoffset:900,animation:dash 24s linear infinite
     classDef inactive stroke:#536176,stroke-width:1.6px
     class A input
     class B,G data
     class C,F process
     class D decision
-    class I success
     class E,K warning
+    class I success
     class J danger
-    class e1,e2,e3,e4,e7,e9,e10 active
-    class e5,e6,e8,e11,e12,e13 inactive
+    class e01,e02 activeBlue
+    class e03,e04,e09 active
+    class e05 activeAmber
+    class e07 activeViolet
+    class e10,e11 activeMint
+    %% Explicit blocked, rejected, stale and takeover edges remain static.
+    class e06,e08,e12,e13 inactive
 ```
 
 <p align="center">
@@ -191,9 +186,64 @@ flowchart TD
 | `vision/` / `voice/` | Screen memory/streaming, live audio, provider sockets and speech output |
 | `ui/` | Compose screens, theme, settings, task panels and visual components |
 
+### Neural core state lifecycle
+
+The native assistant moves through explicit states. Only normal, verified progression is animated; stale verification and user takeover remain static.
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"background":"#070B14","primaryColor":"#141F31","primaryTextColor":"#F4F7FB","primaryBorderColor":"#38E8FF","lineColor":"#568BFF","secondaryColor":"#0D1422","tertiaryColor":"#141F31","clusterBkg":"#0D1422","clusterBorder":"#536176","edgeLabelBackground":"#141F31","fontFamily":"Inter, Segoe UI, Arial, sans-serif"},"flowchart":{"curve":"basis","htmlLabels":true,"nodeSpacing":46,"rankSpacing":58}}}%%
+flowchart LR
+    IDLE(["IDLE · ready"])
+    LISTEN(["LISTENING · voice input"])
+    THINK(["THINKING · plan and reason"])
+    EXEC(["EXECUTING · bounded action"])
+    VERIFY{"Postcondition verified?"}
+    SUCCESS(["SUCCESS · confirmed result"])
+    BLOCK(["ERROR · blocked / unverified"])
+    TAKE(["USER TAKEOVER · control returned"])
+
+    IDLE e21@--> LISTEN
+    LISTEN e22@--> THINK
+    THINK e23@--> EXEC
+    EXEC e24@--> VERIFY
+    VERIFY e25@-->|"Yes · complete"| SUCCESS
+    VERIFY e26@-->|"Yes · next step"| THINK
+    VERIFY e27@-->|"No / stale"| BLOCK
+    EXEC e28@-->|"Stop / take over"| TAKE
+
+    classDef input fill:#141F31,stroke:#38E8FF,color:#F4F7FB,stroke-width:2px
+    classDef data fill:#102B35,stroke:#35DCFF,color:#F4F7FB,stroke-width:1.8px
+    classDef process fill:#14243A,stroke:#568BFF,color:#F4F7FB,stroke-width:1.8px
+    classDef decision fill:#241D3B,stroke:#A78BFA,color:#F4F7FB,stroke-width:2px
+    classDef success fill:#102C28,stroke:#4DE2B1,color:#F4F7FB,stroke-width:2px
+    classDef warning fill:#342B1A,stroke:#FFCA70,color:#F4F7FB,stroke-width:1.8px
+    classDef danger fill:#351C28,stroke:#FF647C,color:#F4F7FB,stroke-width:2px
+    classDef active stroke:#35DCFF,stroke-width:2.6px,stroke-dasharray:8\,5,stroke-dashoffset:900,animation:dash 24s linear infinite
+    classDef activeBlue stroke:#568BFF,stroke-width:2.6px,stroke-dasharray:8\,5,stroke-dashoffset:900,animation:dash 24s linear infinite
+    classDef activeMint stroke:#4DE2B1,stroke-width:2.6px,stroke-dasharray:8\,5,stroke-dashoffset:900,animation:dash 24s linear infinite
+    classDef activeViolet stroke:#A78BFA,stroke-width:2.6px,stroke-dasharray:8\,5,stroke-dashoffset:900,animation:dash 24s linear infinite
+    classDef activeAmber stroke:#FFCA70,stroke-width:2.6px,stroke-dasharray:8\,5,stroke-dashoffset:900,animation:dash 24s linear infinite
+    classDef inactive stroke:#536176,stroke-width:1.6px
+    class IDLE input
+    class LISTEN,THINK data
+    class EXEC process
+    class VERIFY decision
+    class SUCCESS success
+    class BLOCK danger
+    class TAKE warning
+    class e21,e22 activeBlue
+    class e23 activeViolet
+    class e24 active
+    class e25 activeMint
+    class e26 activeBlue
+    %% Unverified and user-stop paths are intentionally static.
+    class e27,e28 inactive
+```
+
 ### Core action lifecycle
 
 ```mermaid
+%%{init: {"theme":"base","themeVariables":{"background":"#070B14","primaryColor":"#141F31","primaryTextColor":"#F4F7FB","primaryBorderColor":"#38E8FF","lineColor":"#568BFF","actorBkg":"#141F31","actorBorder":"#38E8FF","actorTextColor":"#F4F7FB","actorLineColor":"#536176","signalColor":"#38E8FF","signalTextColor":"#F4F7FB","labelBoxBkgColor":"#241D3B","labelBoxBorderColor":"#A78BFA","labelTextColor":"#F4F7FB","activationBkgColor":"#102B35","activationBorderColor":"#35DCFF"},"sequence":{"diagramMarginX":28,"diagramMarginY":24,"actorMargin":50,"messageMargin":34}}}%%
 sequenceDiagram
     participant U as User
     participant UI as Compose UI
@@ -232,32 +282,35 @@ A user interruption is not task success. The **No** branch remains static, while
 </p>
 
 ```mermaid
-%%{init: {"theme":"base","themeVariables":{"background":"#070B14","primaryColor":"#141F31","primaryTextColor":"#F4F7FB","primaryBorderColor":"#38E8FF","lineColor":"#568BFF","secondaryColor":"#241D3B","tertiaryColor":"#0D1422","clusterBkg":"#0D1422","clusterBorder":"#568BFF","edgeLabelBackground":"#141F31","fontFamily":"Inter, Segoe UI, Arial, sans-serif"},"flowchart":{"curve":"basis","htmlLabels":true,"nodeSpacing":48,"rankSpacing":60}}}%%
+%%{init: {"theme":"base","themeVariables":{"background":"#070B14","primaryColor":"#141F31","primaryTextColor":"#F4F7FB","primaryBorderColor":"#38E8FF","lineColor":"#568BFF","secondaryColor":"#0D1422","tertiaryColor":"#141F31","clusterBkg":"#0D1422","clusterBorder":"#536176","edgeLabelBackground":"#141F31","fontFamily":"Inter, Segoe UI, Arial, sans-serif"},"flowchart":{"curve":"basis","htmlLabels":true,"nodeSpacing":46,"rankSpacing":58}}}%%
 flowchart LR
-    A["Task running"] e1@--> B{"User interrupts?"}
-    B e2@-->|Yes| C["Cancel active and queued work"]
-    B e3@-->|No| D["Continue current bounded step"]
-    C e4@--> E["Invalidate stale approvals and leases"]
-    E e5@--> F["Hand control back to the user"]
-    F e6@--> G["Resume only after a fresh user request"]
+    A["Task running"] e31@--> B{"User interrupts?"}
+    B e32@-->|"Yes · stop"| C["Cancel active and queued work"]
+    B e33@-->|"No"| D["Continue current bounded step"]
+    C e34@--> E["Invalidate stale approvals and leases"]
+    E e35@--> F["Hand control back to the user"]
+    F e36@--> G["Resume only after a fresh user request"]
 
-    e1@{ animation: slow }
-    e2@{ animation: fast }
-    e3@{ animate: false }
-    e4@{ animation: fast }
-    e5@{ animation: slow }
-    e6@{ animate: false }
-
+    classDef input fill:#141F31,stroke:#38E8FF,color:#F4F7FB,stroke-width:2px
+    classDef data fill:#102B35,stroke:#35DCFF,color:#F4F7FB,stroke-width:1.8px
     classDef process fill:#14243A,stroke:#568BFF,color:#F4F7FB,stroke-width:1.8px
     classDef decision fill:#241D3B,stroke:#A78BFA,color:#F4F7FB,stroke-width:2px
-    classDef active stroke:#35DCFF,stroke-width:2.4px,stroke-dasharray:8\,5,stroke-dashoffset:900,animation:dash 24s linear infinite
+    classDef success fill:#102C28,stroke:#4DE2B1,color:#F4F7FB,stroke-width:2px
+    classDef warning fill:#342B1A,stroke:#FFCA70,color:#F4F7FB,stroke-width:1.8px
+    classDef danger fill:#351C28,stroke:#FF647C,color:#F4F7FB,stroke-width:2px
+    classDef active stroke:#35DCFF,stroke-width:2.6px,stroke-dasharray:8\,5,stroke-dashoffset:900,animation:dash 24s linear infinite
+    classDef activeBlue stroke:#568BFF,stroke-width:2.6px,stroke-dasharray:8\,5,stroke-dashoffset:900,animation:dash 24s linear infinite
+    classDef activeMint stroke:#4DE2B1,stroke-width:2.6px,stroke-dasharray:8\,5,stroke-dashoffset:900,animation:dash 24s linear infinite
+    classDef activeViolet stroke:#A78BFA,stroke-width:2.6px,stroke-dasharray:8\,5,stroke-dashoffset:900,animation:dash 24s linear infinite
+    classDef activeAmber stroke:#FFCA70,stroke-width:2.6px,stroke-dasharray:8\,5,stroke-dashoffset:900,animation:dash 24s linear infinite
     classDef inactive stroke:#536176,stroke-width:1.6px
-    classDef warning fill:#342B1A,stroke:#FFCA70,color:#F4F7FB,stroke-width:2px
     class A,D process
     class B decision
-    class C,E,F,G warning
-    class e1,e2,e4,e5 active
-    class e3,e6 inactive
+    class C,E danger
+    class F,G warning
+    class e31 activeBlue
+    %% No, stop, and takeover paths are static: interruption is not task success.
+    class e32,e33,e34,e35,e36 inactive
 ```
 
 ### Main implementation references
@@ -474,7 +527,127 @@ Please do not include API keys, bearer tokens, signing keys, personal screen cap
 
 ## <a id="visual-asset-library"></a>Brand and publishing assets
 
-The existing repository artwork is placed in the sections where it best explains the product. Every tracked visual file—including the two dedicated animated flowchart SVGs—is referenced **exactly once** across this README; no artwork is repeated.
+The visual library contains **121 tracked image files and 98 unique artworks**. The 23 SVG files under `app/src/main/assets/svg/` are byte-identical runtime mirrors of the canonical files in `assets/`; each artwork is displayed only once. All 60 Android persona renders and all 38 root brand/publishing files are accounted for below or in their relevant sections.
+
+### Android persona artwork — all 60 unique renders
+
+These are the original in-app persona resources bundled under `app/src/main/assets/`. Each render appears once; the gallery is grouped by persona and state to keep the source library auditable.
+
+#### Aero
+
+<table>
+<tr>
+  <td align="center" valign="top"><img src="app/src/main/assets/aero/aero_happy.webp" alt="Aero — Happy" width="112"><br><sub>Happy</sub></td>
+  <td align="center" valign="top"><img src="app/src/main/assets/aero/aero_hero.webp" alt="Aero — Hero" width="112"><br><sub>Hero</sub></td>
+  <td align="center" valign="top"><img src="app/src/main/assets/aero/aero_hero_happy.webp" alt="Aero — Hero · Happy" width="112"><br><sub>Hero · Happy</sub></td>
+  <td align="center" valign="top"><img src="app/src/main/assets/aero/aero_hero_listen.webp" alt="Aero — Hero · Listening" width="112"><br><sub>Hero · Listening</sub></td>
+  <td align="center" valign="top"><img src="app/src/main/assets/aero/aero_hero_think.webp" alt="Aero — Hero · Thinking" width="112"><br><sub>Hero · Thinking</sub></td>
+</tr>
+<tr>
+  <td align="center" valign="top"><img src="app/src/main/assets/aero/aero_hero_wave.webp" alt="Aero — Hero · Wave" width="112"><br><sub>Hero · Wave</sub></td>
+  <td align="center" valign="top"><img src="app/src/main/assets/aero/aero_idle.webp" alt="Aero — Idle" width="112"><br><sub>Idle</sub></td>
+  <td align="center" valign="top"><img src="app/src/main/assets/aero/aero_listen.webp" alt="Aero — Listening" width="112"><br><sub>Listening</sub></td>
+  <td align="center" valign="top"><img src="app/src/main/assets/aero/aero_think.webp" alt="Aero — Thinking" width="112"><br><sub>Thinking</sub></td>
+  <td align="center" valign="top"><img src="app/src/main/assets/aero/aero_wave.webp" alt="Aero — Wave" width="112"><br><sub>Wave</sub></td>
+</tr>
+</table>
+
+#### Aura
+
+<table>
+<tr>
+  <td align="center" valign="top"><img src="app/src/main/assets/aura/aura_happy.webp" alt="Aura — Happy" width="112"><br><sub>Happy</sub></td>
+  <td align="center" valign="top"><img src="app/src/main/assets/aura/aura_hero.webp" alt="Aura — Hero" width="112"><br><sub>Hero</sub></td>
+  <td align="center" valign="top"><img src="app/src/main/assets/aura/aura_hero_happy.webp" alt="Aura — Hero · Happy" width="112"><br><sub>Hero · Happy</sub></td>
+  <td align="center" valign="top"><img src="app/src/main/assets/aura/aura_hero_listen.webp" alt="Aura — Hero · Listening" width="112"><br><sub>Hero · Listening</sub></td>
+  <td align="center" valign="top"><img src="app/src/main/assets/aura/aura_hero_think.webp" alt="Aura — Hero · Thinking" width="112"><br><sub>Hero · Thinking</sub></td>
+</tr>
+<tr>
+  <td align="center" valign="top"><img src="app/src/main/assets/aura/aura_hero_wave.webp" alt="Aura — Hero · Wave" width="112"><br><sub>Hero · Wave</sub></td>
+  <td align="center" valign="top"><img src="app/src/main/assets/aura/aura_idle.webp" alt="Aura — Idle" width="112"><br><sub>Idle</sub></td>
+  <td align="center" valign="top"><img src="app/src/main/assets/aura/aura_listen.webp" alt="Aura — Listening" width="112"><br><sub>Listening</sub></td>
+  <td align="center" valign="top"><img src="app/src/main/assets/aura/aura_think.webp" alt="Aura — Thinking" width="112"><br><sub>Thinking</sub></td>
+  <td align="center" valign="top"><img src="app/src/main/assets/aura/aura_wave.webp" alt="Aura — Wave" width="112"><br><sub>Wave</sub></td>
+</tr>
+</table>
+
+#### Lumi
+
+<table>
+<tr>
+  <td align="center" valign="top"><img src="app/src/main/assets/lumi/lumi_happy.webp" alt="Lumi — Happy" width="112"><br><sub>Happy</sub></td>
+  <td align="center" valign="top"><img src="app/src/main/assets/lumi/lumi_hero.webp" alt="Lumi — Hero" width="112"><br><sub>Hero</sub></td>
+  <td align="center" valign="top"><img src="app/src/main/assets/lumi/lumi_hero_happy.webp" alt="Lumi — Hero · Happy" width="112"><br><sub>Hero · Happy</sub></td>
+  <td align="center" valign="top"><img src="app/src/main/assets/lumi/lumi_hero_listen.webp" alt="Lumi — Hero · Listening" width="112"><br><sub>Hero · Listening</sub></td>
+  <td align="center" valign="top"><img src="app/src/main/assets/lumi/lumi_hero_think.webp" alt="Lumi — Hero · Thinking" width="112"><br><sub>Hero · Thinking</sub></td>
+</tr>
+<tr>
+  <td align="center" valign="top"><img src="app/src/main/assets/lumi/lumi_hero_wave.webp" alt="Lumi — Hero · Wave" width="112"><br><sub>Hero · Wave</sub></td>
+  <td align="center" valign="top"><img src="app/src/main/assets/lumi/lumi_idle.webp" alt="Lumi — Idle" width="112"><br><sub>Idle</sub></td>
+  <td align="center" valign="top"><img src="app/src/main/assets/lumi/lumi_listen.webp" alt="Lumi — Listening" width="112"><br><sub>Listening</sub></td>
+  <td align="center" valign="top"><img src="app/src/main/assets/lumi/lumi_think.webp" alt="Lumi — Thinking" width="112"><br><sub>Thinking</sub></td>
+  <td align="center" valign="top"><img src="app/src/main/assets/lumi/lumi_wave.webp" alt="Lumi — Wave" width="112"><br><sub>Wave</sub></td>
+</tr>
+</table>
+
+#### Nova
+
+<table>
+<tr>
+  <td align="center" valign="top"><img src="app/src/main/assets/nova/nova_happy.webp" alt="Nova — Happy" width="112"><br><sub>Happy</sub></td>
+  <td align="center" valign="top"><img src="app/src/main/assets/nova/nova_hero.webp" alt="Nova — Hero" width="112"><br><sub>Hero</sub></td>
+  <td align="center" valign="top"><img src="app/src/main/assets/nova/nova_hero_happy.webp" alt="Nova — Hero · Happy" width="112"><br><sub>Hero · Happy</sub></td>
+  <td align="center" valign="top"><img src="app/src/main/assets/nova/nova_hero_listen.webp" alt="Nova — Hero · Listening" width="112"><br><sub>Hero · Listening</sub></td>
+  <td align="center" valign="top"><img src="app/src/main/assets/nova/nova_hero_think.webp" alt="Nova — Hero · Thinking" width="112"><br><sub>Hero · Thinking</sub></td>
+</tr>
+<tr>
+  <td align="center" valign="top"><img src="app/src/main/assets/nova/nova_hero_wave.webp" alt="Nova — Hero · Wave" width="112"><br><sub>Hero · Wave</sub></td>
+  <td align="center" valign="top"><img src="app/src/main/assets/nova/nova_idle.webp" alt="Nova — Idle" width="112"><br><sub>Idle</sub></td>
+  <td align="center" valign="top"><img src="app/src/main/assets/nova/nova_listen.webp" alt="Nova — Listening" width="112"><br><sub>Listening</sub></td>
+  <td align="center" valign="top"><img src="app/src/main/assets/nova/nova_think.webp" alt="Nova — Thinking" width="112"><br><sub>Thinking</sub></td>
+  <td align="center" valign="top"><img src="app/src/main/assets/nova/nova_wave.webp" alt="Nova — Wave" width="112"><br><sub>Wave</sub></td>
+</tr>
+</table>
+
+#### Pulse
+
+<table>
+<tr>
+  <td align="center" valign="top"><img src="app/src/main/assets/pulse/pulse_happy.webp" alt="Pulse — Happy" width="112"><br><sub>Happy</sub></td>
+  <td align="center" valign="top"><img src="app/src/main/assets/pulse/pulse_hero.webp" alt="Pulse — Hero" width="112"><br><sub>Hero</sub></td>
+  <td align="center" valign="top"><img src="app/src/main/assets/pulse/pulse_hero_happy.webp" alt="Pulse — Hero · Happy" width="112"><br><sub>Hero · Happy</sub></td>
+  <td align="center" valign="top"><img src="app/src/main/assets/pulse/pulse_hero_listen.webp" alt="Pulse — Hero · Listening" width="112"><br><sub>Hero · Listening</sub></td>
+  <td align="center" valign="top"><img src="app/src/main/assets/pulse/pulse_hero_think.webp" alt="Pulse — Hero · Thinking" width="112"><br><sub>Hero · Thinking</sub></td>
+</tr>
+<tr>
+  <td align="center" valign="top"><img src="app/src/main/assets/pulse/pulse_hero_wave.webp" alt="Pulse — Hero · Wave" width="112"><br><sub>Hero · Wave</sub></td>
+  <td align="center" valign="top"><img src="app/src/main/assets/pulse/pulse_idle.webp" alt="Pulse — Idle" width="112"><br><sub>Idle</sub></td>
+  <td align="center" valign="top"><img src="app/src/main/assets/pulse/pulse_listen.webp" alt="Pulse — Listening" width="112"><br><sub>Listening</sub></td>
+  <td align="center" valign="top"><img src="app/src/main/assets/pulse/pulse_think.webp" alt="Pulse — Thinking" width="112"><br><sub>Thinking</sub></td>
+  <td align="center" valign="top"><img src="app/src/main/assets/pulse/pulse_wave.webp" alt="Pulse — Wave" width="112"><br><sub>Wave</sub></td>
+</tr>
+</table>
+
+#### Winged Visor
+
+<table>
+<tr>
+  <td align="center" valign="top"><img src="app/src/main/assets/winged_visor/winged_visor_happy.webp" alt="Winged Visor — Happy" width="112"><br><sub>Happy</sub></td>
+  <td align="center" valign="top"><img src="app/src/main/assets/winged_visor/winged_visor_hero.webp" alt="Winged Visor — Hero" width="112"><br><sub>Hero</sub></td>
+  <td align="center" valign="top"><img src="app/src/main/assets/winged_visor/winged_visor_hero_happy.webp" alt="Winged Visor — Hero · Happy" width="112"><br><sub>Hero · Happy</sub></td>
+  <td align="center" valign="top"><img src="app/src/main/assets/winged_visor/winged_visor_hero_listen.webp" alt="Winged Visor — Hero · Listening" width="112"><br><sub>Hero · Listening</sub></td>
+  <td align="center" valign="top"><img src="app/src/main/assets/winged_visor/winged_visor_hero_think.webp" alt="Winged Visor — Hero · Thinking" width="112"><br><sub>Hero · Thinking</sub></td>
+</tr>
+<tr>
+  <td align="center" valign="top"><img src="app/src/main/assets/winged_visor/winged_visor_hero_wave.webp" alt="Winged Visor — Hero · Wave" width="112"><br><sub>Hero · Wave</sub></td>
+  <td align="center" valign="top"><img src="app/src/main/assets/winged_visor/winged_visor_idle.webp" alt="Winged Visor — Idle" width="112"><br><sub>Idle</sub></td>
+  <td align="center" valign="top"><img src="app/src/main/assets/winged_visor/winged_visor_listen.webp" alt="Winged Visor — Listening" width="112"><br><sub>Listening</sub></td>
+  <td align="center" valign="top"><img src="app/src/main/assets/winged_visor/winged_visor_think.webp" alt="Winged Visor — Thinking" width="112"><br><sub>Thinking</sub></td>
+  <td align="center" valign="top"><img src="app/src/main/assets/winged_visor/winged_visor_wave.webp" alt="Winged Visor — Wave" width="112"><br><sub>Wave</sub></td>
+</tr>
+</table>
+
+> The 23 SVG runtime mirrors in `app/src/main/assets/svg/` are byte-for-byte copies of canonical root artwork; they are intentionally not displayed a second time. The Android app continues to use its bundled copies at runtime.
 
 <p align="center">
   <img src="assets/app-icon.svg" alt="app icon" width="120">

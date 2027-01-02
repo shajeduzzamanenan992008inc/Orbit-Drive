@@ -1,159 +1,506 @@
-# Orbit-Drive
+<a id="top"></a>
 
-Orbit-Drive is an Android-primary Kotlin / Jetpack Compose autonomous AI computer-use agent (unified `ai.orbitdrive.agent.computeruse` orchestration layer) with an optional Python loopback MCP bridge (`antigem_live_listener.py`) and a separately attributed optional Linux desktop companion (`linux/`).
+<!-- Orbit-Drive repository README. All paths are repository-relative. -->
 
-- **Android package / applicationId**: `ai.orbitdrive` (`namespace = "ai.orbitdrive.agent"`)
-- **Primary application**: Native Android app (`app/`) — `engine/`, `features/`, and `linux/` are legacy/optional companion components
-- **Bundled LiteRT-LM native libraries**: 64-bit only (`arm64-v8a`, `x86_64`); `armeabi-v7a` and `x86` include `libandroidx.graphics.path.so` only
-- **Current Android version**: `4.6.3` (`versionCode = 70`)
-- **Minimum / Target / Compile SDK**: `26` / `36` / `36`
-- **License**: Custom proprietary Non-Commercial license (`LICENSE`) — see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
-- **Repository**: https://github.com/shajeduzzamanenan992008inc/Orbit-Drive.git
+<p align="center">
+  <a href="https://github.com/shajeduzzamanenan992008inc/Orbit-Drive">
+    <img src="assets/logo-wordmark.svg" alt="Orbit-Drive" width="480">
+  </a>
+</p>
 
-## Repository Structure
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="assets/banner.png">
+    <img src="assets/banner.svg" alt="Orbit-Drive — autonomous AI computer-use assistant for Android" width="100%">
+  </picture>
+</p>
 
+<p align="center">
+  <img src="assets/badges.svg" alt="Orbit-Drive platform, stack, version and license badges">
+</p>
+
+<p align="center">
+  <img src="assets/typing.svg" alt="Agent loop: observe, plan, act and verify" width="92%">
+</p>
+
+<p align="center">
+  <a href="#overview">Overview</a> ·
+  <a href="#capabilities">Capabilities</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#android-build">Build</a> ·
+  <a href="#security-and-user-control">Security</a> ·
+  <a href="#visual-asset-library">Assets</a> ·
+  <a href="#license">License</a>
+</p>
+
+<img src="assets/divider-pulse.svg" alt="Animated Orbit-Drive divider" width="100%">
+
+## <a id="overview"></a>Overview
+
+**Orbit-Drive is an Android-first AI computer-use assistant** built with Kotlin and Jetpack Compose. It is designed to help a user express a goal in natural language, observe the current phone context, plan bounded steps, execute authorized interactions, verify their outcomes, and pause or recover when the user changes direction.
+
+The Android application is the primary product. This repository also retains an optional Python loopback MCP bridge, companion scripts, and a separately attributed Linux desktop component; those are not part of the Android APK.
+
+<p align="center">
+  <img src="assets/previews/banner.webp" alt="Orbit-Drive visual identity preview" width="100%">
+</p>
+
+### Project facts
+
+| Item | Current repository configuration |
+|---|---|
+| Android application ID | `ai.orbitdrive` |
+| Android Gradle namespace | `ai.orbitdrive.agent` |
+| Android UI | Kotlin · Jetpack Compose · Material 3 |
+| `versionName` / `versionCode` | `4.6.3` / `70` |
+| `minSdk` / `targetSdk` / `compileSdk` | `26` / `36` / `36` |
+| Java / Kotlin bytecode target | JVM 17 |
+| On-device LiteRT-LM native runtime | `arm64-v8a` and `x86_64`; 32-bit devices use the unsupported-runtime fallback path |
+| Default screen-control build flag | `ENABLE_SCREEN_CONTROL = false` |
+| Default dynamic native-library download flag | `ALLOW_DYNAMIC_SO_DOWNLOAD = false` |
+| Primary implementation | [`app/`](app/) |
+
+<img src="assets/divider.svg" alt="Section divider" width="100%">
+
+## <a id="capabilities"></a>Capabilities
+
+<img src="assets/headers/features.svg" alt="Features" width="100%">
+
+<p align="center">
+  <img src="assets/features.svg" alt="Orbit-Drive feature overview" width="100%">
+</p>
+
+<p align="center">
+  <img src="assets/previews/features.webp" alt="Orbit-Drive feature cards preview" width="100%">
+</p>
+
+| Capability | What the Android implementation provides |
+|---|---|
+| Natural voice and text input | Voice sessions, text prompts, language preference including Bangla (`bn-BD`), English and Hindi, and live task redirection. |
+| Autonomous task lifecycle | Observable task state and step history across observe, plan, act, verify, recovery and completion phases. |
+| Screen understanding | Accessibility-backed UI tree reading and screen/vision adapters; protected content is excluded by safety checks. |
+| Grounded interaction | Target resolution, clickable-parent promotion, ambiguity rejection, coordinate freshness checks and post-action verification. |
+| Multi-step workflows | Bounded execution, retry budgets, duplicate-action protection, workflow exclusivity and recoverable task state. |
+| User takeover | Pause, resume, stop and takeover controls; stale work and bound approvals are invalidated when the execution context changes. |
+| Visual guidance | Screen annotations, spotlight/ring/corner styles, floating HUD components and in-app freehand drawing tools. Device-level overlay behavior still requires device verification. |
+| Human approval | Consequential actions such as send, payment, purchase, deletion and publishing require explicit, context-bound approval. Password, PIN and OTP entry is blocked. |
+| AI runtime options | Cloud/provider integrations and optional on-device LiteRT-LM runtime where a supported native ABI is available. |
+| Local MCP bridge | Optional loopback MCP endpoint for authorized local tooling; it is not an exposed public cloud service. |
+| Activity and memory | Local task journal, context/memory stores and reset controls with secrets kept separate from personal-memory reset. |
+
+### Interaction principles
+
+1. **Observe before acting.** Actions are grounded in the current screen context rather than assumed coordinates.
+2. **Make progress visible.** Task state, current step, verification, recovery and history are observable in the Android UI.
+3. **Keep the user in control.** A user can pause, stop, redirect or take over; task restoration does not silently restart cancelled work.
+4. **Confirm consequential actions.** Sensitive or external actions require a fresh, context-bound approval.
+5. **Report outcomes honestly.** The implementation distinguishes a verified action from a failed, blocked, stale or unverified attempt.
+
+<img src="assets/divider-pulse.svg" alt="Animated divider" width="100%">
+
+## <a id="architecture"></a>Architecture
+
+<img src="assets/headers/how-it-works.svg" alt="How it works" width="100%">
+
+<p align="center">
+  <img src="assets/agent-demo.svg" alt="Illustrative step-by-step Orbit-Drive agent interaction" width="100%">
+</p>
+
+The core Android workflow is coordinated by the computer-use engine and its safety boundary. Individual adapters provide observations and dispatch platform actions; the UI consumes observable state rather than inventing execution results.
+
+```mermaid
+flowchart TD
+    A[Voice or text goal] --> B[Observe current Android context]
+    B --> C[Plan a bounded step]
+    C --> D{Safety and freshness checks}
+    D -->|Blocked or approval required| E[Pause and explain / request approval]
+    D -->|Authorized| F[Dispatch grounded action]
+    F --> G[Verify postcondition]
+    G --> H{Goal complete?}
+    H -->|No| B
+    H -->|Yes| I[Show verified result]
+    E -->|User approves or redirects| C
+    E -->|User stops or takes over| J[Cancel and invalidate stale work]
 ```
-.
-├── app/                          # Native Android app (Kotlin, Jetpack Compose, Gradle KTS)
-│   ├── src/main/                 # Core application source, assets, resources, and manifest
-│   ├── src/test/                 # Android local JVM unit & Robolectric tests (71 Kotlin files)
-│   ├── src/androidTest/          # Instrumented probe (DeviceProbe.kt)
-│   └── src/{playStore,sideload,voiceLite}/  # Optional overlays (`sideload/AndroidManifest.xml` active only with `-Porbitdrive.enableScreenControl=true`)
-├── antigem_live_listener.py      # Optional Python MCP bridge listener (phone ↔ desktop/CLI)
-├── server/                       # Optional TTS server & macOS launch-agent autostart helper
-│   ├── chatterbox_tts_server.py
-│   └── setup_antigem_autostart.sh
-├── test/                         # Standalone Python & shell tests
-│   ├── test_orbitdrive_listener.py
-│   ├── test_orbitdrive_mcp.sh
-│   ├── test_shutdown.py
-│   ├── test_visual_flow.py
-│   ├── test_voice_isolation.py
-│   ├── README.md
-│   └── legacy_desktop/           # Archived legacy desktop scripts (see test/legacy_desktop/README.md)
-├── docs/
-│   └── architecture.md           # Package and integration overview
-├── engine/                       # Legacy Python desktop assistant modules (39 files)
-├── features/                     # Standalone Python feature scripts (21 files)
-├── linux/                        # Orbit-Drive for Linux desktop app, packaging & build scripts
-├── tools/                        # Utility, asset-generation, and historical audit scripts (87 root Python files)
-├── Start-OrbitDrive.bat          # Windows launcher (invokes Start-OrbitDrive.ps1)
-├── Start-OrbitDrive.ps1          # PowerShell launcher for antigem_live_listener.py
-├── Start-OrbitDrive.command      # macOS launcher for antigem_live_listener.py
-├── Start-OrbitDrive-Linux.sh     # Linux launcher for the linux/stage desktop app
-├── pair_antigem_all_agents.sh    # MCP registration helper for CLI agents
-├── CHANGELOG.md
-├── CODE_OF_CONDUCT.md
-├── CONTRIBUTING.md
-├── SECURITY.md
-└── settings.gradle.kts / build.gradle.kts / gradle.properties
+
+<p align="center">
+  <img src="assets/architecture.svg" alt="Orbit-Drive architecture overview" width="100%">
+</p>
+
+<p align="center">
+  <img src="assets/orbit-map.svg" alt="Orbit-Drive system capability map" width="100%">
+</p>
+
+### Android package map
+
+| Package | Responsibility |
+|---|---|
+| `agent/` | Phone agent backend and media/file hub |
+| `automation/` | Voice navigation, playback, app-specific helpers and rule engine |
+| `brain/` | Routing, context memory, provider/model discovery and local runtime loading |
+| `capabilities/` | Contacts, file operations, image tools, macros and system settings |
+| `computeruse/` | Unified computer-use models, observation, grounding, execution and verification |
+| `control/` | Single-flight execution gate, pause and takeover controls |
+| `core/` | Preferences, identity, policy, memory stores and encrypted preferences |
+| `holo/` / `overlay/` | Holographic HUD, visual annotations and overlay infrastructure |
+| `mcp/` / `service/` | Local MCP endpoint, foreground service, Quick Settings tile and receivers |
+| `screen/` / `accessibility/` | Screen tree, target resolution, gestures and accessibility integration |
+| `security/` | Safety floor, untrusted screen-data handling and approval-token checks |
+| `vision/` / `voice/` | Screen memory/streaming, live audio, provider sockets and speech output |
+| `ui/` | Compose screens, theme, settings, task panels and visual components |
+
+### Core action lifecycle
+
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant UI as Compose UI
+    participant E as Computer-use engine
+    participant S as Safety guard
+    participant OS as Android adapters
+    U->>UI: Voice or text goal
+    UI->>E: Submit goal / redirect
+    E->>OS: Observe screen context
+    OS-->>E: Current observation + targets
+    E->>S: Validate action, target and freshness
+    alt Approval required
+        S-->>UI: Pause with approval request
+        UI-->>U: Explain action and ask
+        U->>UI: Approve or reject
+        UI->>E: Bound approval decision
+    else Blocked
+        S-->>UI: Block reason
+    else Authorized
+        S-->>E: Authorized request
+        E->>OS: Execute bounded action
+        OS-->>E: Dispatch result
+        E->>OS: Verify postcondition
+        OS-->>E: Verification evidence
+    end
+    E-->>UI: Updated task state and timeline
+    UI-->>U: Show result / allow takeover
 ```
 
-## Android Build
+### Main implementation references
 
-Requirements: JDK 17+, Android SDK 36, Gradle wrapper (`./gradlew`).
+- [`AndroidComputerUseEngine.kt`](app/src/main/java/ai/orbitdrive/agent/computeruse/AndroidComputerUseEngine.kt)
+- [`ComputerUseModels.kt`](app/src/main/java/ai/orbitdrive/agent/computeruse/ComputerUseModels.kt)
+- [`VisualGroundingAndObservation.kt`](app/src/main/java/ai/orbitdrive/agent/computeruse/VisualGroundingAndObservation.kt)
+- [`SafetyFloorAndTaintGuard.kt`](app/src/main/java/ai/orbitdrive/agent/security/SafetyFloorAndTaintGuard.kt)
+- [`LiveAgentActivityPanel.kt`](app/src/main/java/ai/orbitdrive/agent/ui/LiveAgentActivityPanel.kt)
+- [`OrbitDriveTheme.kt`](app/src/main/java/ai/orbitdrive/agent/ui/theme/OrbitDriveTheme.kt)
+- [Architecture documentation](docs/architecture.md)
+
+<img src="assets/divider.svg" alt="Section divider" width="100%">
+
+## <a id="android-build"></a>Android build and installation
+
+<img src="assets/headers/installation.svg" alt="Installation" width="100%">
+
+### Requirements
+
+- JDK 17 or newer
+- Android SDK Platform 36 and Build Tools available through Android Studio / SDK Manager
+- Android Gradle wrapper included in the repository
+- For device interaction tests: an Android 8.0+ phone or emulator; see [`docs/device-testing.md`](docs/device-testing.md)
+
+### Build the default debug APK
 
 ```bash
+# macOS / Linux
 ./gradlew :app:assembleDebug
+
+# Windows PowerShell
+.\gradlew.bat :app:assembleDebug
 ```
 
-Debug APK output path: `app/build/outputs/apk/debug/app-debug.apk`.
+APK output:
 
-The default configuration in `app/build.gradle.kts` sets Google Play-safe build flags and excludes the restricted sideload manifest (`app/src/sideload/AndroidManifest.xml`):
-- `BuildConfig.ALLOW_DYNAMIC_SO_DOWNLOAD = false`
-- `BuildConfig.ENABLE_SCREEN_CONTROL = false`
+```text
+app/build/outputs/apk/debug/app-debug.apk
+```
 
-To build the explicitly authorized screen-control configuration (merges `OrbitDriveAccessibilityService`, `OverlayService`, `OrbitDriveNotificationService`, and restricted permissions for local/ADB testing only — never use for Play Store submission):
+The default build keeps screen control disabled and does not merge the restricted sideload manifest.
+
+### Optional authorized screen-control build
+
+For local testing on a device you own or are explicitly authorized to control:
 
 ```bash
 ./gradlew :app:assembleDebug -Porbitdrive.enableScreenControl=true
 ```
 
-Debug signing uses `${rootDir}/debug.keystore` (`debugConfig`) strictly for `debug`/test builds. Production release packaging (`:app:assembleRelease`, `:app:bundleRelease`) **fails closed** unless all four env vars (`ORBITDRIVE_KEYSTORE_PATH`, `ORBITDRIVE_KEYSTORE_PASSWORD`, `ORBITDRIVE_KEY_ALIAS`, `ORBITDRIVE_KEY_PASSWORD`) are set and point to an existing, non-empty keystore file — it never falls back to debug signing.
+This opt-in configuration merges `app/src/sideload/AndroidManifest.xml`. Android Accessibility, overlay and other special access still require the user to enable the relevant controls explicitly in system settings. Do not use this configuration as the Google Play distribution build.
 
-See [docs/GOOGLE_PLAY_READINESS.md](docs/GOOGLE_PLAY_READINESS.md) for the exact separation between:
-- **Track A:** Google Play distribution build (default Play-safe release, no restricted permissions/services)
-- **Track B:** Authorized opt-in screen-control build (`-Porbitdrive.enableScreenControl=true`, local/ADB only)
-- **Track C:** Debug/test build (`assembleDebug`, `debugConfig`)
+### Release signing
 
-## Running Tests
+Release packaging fails closed unless all four environment variables are set and the keystore file exists:
 
-### Python & Shell Tests (`test/`)
-
-```bash
-python3 -m unittest discover -s test -p "test_*.py" -v
+```text
+ORBITDRIVE_KEYSTORE_PATH
+ORBITDRIVE_KEYSTORE_PASSWORD
+ORBITDRIVE_KEY_ALIAS
+ORBITDRIVE_KEY_PASSWORD
 ```
 
-Install optional Python test dependencies first (not required by the Android app):
+Never place signing secrets in the repository or README. See [`docs/GOOGLE_PLAY_READINESS.md`](docs/GOOGLE_PLAY_READINESS.md) for distribution tracks and remaining submission tasks.
+
+<img src="assets/divider-pulse.svg" alt="Animated divider" width="100%">
+
+## <a id="commands"></a>Commands and local MCP bridge
+
+<img src="assets/headers/commands.svg" alt="Commands" width="100%">
+
+The optional Python listener connects local tools to the phone's loopback MCP service. It requires a running, authorized Android endpoint and a bearer token. It is not required to build or run the Android application.
 
 ```bash
-python3 -m pip install -r requirements-dev.txt
+# Windows
+Start-OrbitDrive.bat
+
+# macOS
+./Start-OrbitDrive.command
+
+# Direct Python launch
+python3 antigem_live_listener.py
 ```
 
-To run the MCP end-to-end verification script against a running Orbit-Drive phone endpoint:
-
-```bash
-ORBITDRIVE_TOKEN="<your-token>" bash test/test_orbitdrive_mcp.sh
-```
-
-### Android Unit Tests (`app/src/test/`, 72 test suites / 448 tests: 448 passed, 0 failed)
-
-```bash
-./gradlew :app:testDebugUnitTest
-```
-
-See [test/README.md](test/README.md) for details on each test suite.
-
-## Optional MCP Listener Bridge
-
-Start the loopback listener (requires `adb` and an authorized Android device):
-
-- **Windows**: `Start-OrbitDrive.bat` or `Start-OrbitDrive.ps1`
-- **macOS**: `./Start-OrbitDrive.command`
-- **Direct**: `python3 antigem_live_listener.py`
-
-Supported environment variables (legacy `SKYDIVE_*` names are kept as fallbacks):
+### Environment variables
 
 | Variable | Purpose |
-| --- | --- |
-| `ORBITDRIVE_MCP_TOKEN` | Bearer token for the local MCP server |
-| `ORBITDRIVE_TOKEN_FILE` | Path to file containing the bearer token (default `~/.orbitdrive_token`) |
-| `ORBITDRIVE_ADB_TARGET` | Optional Wireless ADB target (`<ip:port>`) |
-| `ORBITDRIVE_URL` | MCP endpoint URL for `pair_antigem_all_agents.sh` (default `http://127.0.0.1:8789/mcp`) |
+|---|---|
+| `ORBITDRIVE_MCP_TOKEN` | Bearer token for the local MCP service |
+| `ORBITDRIVE_TOKEN_FILE` | File containing the bearer token; default `~/.orbitdrive_token` |
+| `ORBITDRIVE_ADB_TARGET` | Optional Wireless ADB target (`ip:port`) |
+| `ORBITDRIVE_URL` | MCP endpoint used by the local pairing helper; default `http://127.0.0.1:8789/mcp` |
 
-Pair local CLI agents (`agy`, `claude`, `opencode`, `codex`, `dsh`) with the running MCP endpoint:
+Pair supported local CLI clients only after the phone service is running and the token is configured:
 
 ```bash
 ./pair_antigem_all_agents.sh "<your-bearer-token>"
 ```
 
-## Orbit-Drive for Linux (Desktop)
+**Security note:** keep the MCP endpoint loopback/private, protect the bearer token, and do not expose the listener to an untrusted network. Do not paste real tokens into issues, logs, screenshots or chat transcripts.
 
-The `linux/` folder contains the Orbit-Drive Linux desktop assistant (`linux/stage/`) and its wheel builder (`linux/build_linux.py`).
+<img src="assets/divider.svg" alt="Section divider" width="100%">
+
+## <a id="security-and-user-control"></a>Security and user control
+
+<img src="assets/headers/security.svg" alt="Security" width="100%">
+
+Orbit-Drive treats computer-use actions as privileged operations. The Android implementation includes the following safeguards:
+
+- Password, PIN and OTP targets are excluded or blocked by the safety boundary.
+- Consequential actions use single-use, context-bound human approval tokens.
+- Third-party screen text is treated as untrusted data and wrapped before it enters prompt context.
+- Target and coordinate freshness is checked to prevent stale-screen interaction.
+- Bounded execution, duplicate-action limits, no-op detection and timeouts constrain task loops.
+- Stop/takeover cancels active work and invalidates stale approvals.
+- The default Play-safe build keeps restricted screen-control functionality opt-in.
+- App backup is disabled and cleartext network traffic is disabled by the Android manifest policy; local loopback handling is configured separately.
+
+<p align="center">
+  <img src="assets/previews/agent-demo.webp" alt="Agent interaction preview" width="100%">
+</p>
+
+Read [`SECURITY.md`](SECURITY.md), [`docs/privacy-data-lifecycle.md`](docs/privacy-data-lifecycle.md), and [`docs/GOOGLE_PLAY_READINESS.md`](docs/GOOGLE_PLAY_READINESS.md) before enabling privileged features or distributing a build.
+
+### Verification status
+
+The repository contains JVM/Robolectric tests and a device instrumentation probe. A passing JVM test does not prove Android accessibility, screen capture, microphone, overlay, GPU inference or real-device behavior. Physical-device/emulator checks are separately specified in [`docs/device-testing.md`](docs/device-testing.md); Google Play approval is not claimed by this README.
+
+<img src="assets/divider-pulse.svg" alt="Animated divider" width="100%">
+
+## Testing and quality checks
+
+<img src="assets/headers/how-it-works.svg" alt="Testing and verification" width="100%">
 
 ```bash
-# Run from a repository checkout (requires Python 3.10+ and the system libraries listed in linux/README.md)
-bash Start-OrbitDrive-Linux.sh
+# Android JVM / Robolectric tests
+./gradlew :app:testDebugUnitTest --continue
 
-# Build the orbit-drive-linux wheel into linux/dist/
-python3 linux/build_linux.py
+# Android lint
+./gradlew :app:lintDebug
+
+# Compile the Android instrumentation probe (screen-control configuration)
+./gradlew :app:compileDebugAndroidTestKotlin -Porbitdrive.enableScreenControl=true
+
+# Python bridge tests
+python3 -m unittest discover -s test -p "test_*.py" -v
+
+# MCP endpoint test (requires a running phone endpoint and token)
+ORBITDRIVE_TOKEN="<your-token>" bash test/test_orbitdrive_mcp.sh
 ```
 
-See [linux/README.md](linux/README.md) for install/update commands, supported features, and Linux system requirements.
+The legacy desktop test archive is intentionally separate under [`test/legacy_desktop/`](test/legacy_desktop/). Use the active test commands above rather than interpreting every historical desktop script as part of the Android test suite.
 
-## Documentation
+<img src="assets/divider.svg" alt="Section divider" width="100%">
 
-- [Public Release Readiness Gate](docs/PUBLIC_RELEASE_READINESS.md)
-- [Google Play Release Readiness & Build Tracks](docs/GOOGLE_PLAY_READINESS.md)
-- [Third-Party Notices & License Inventory](THIRD_PARTY_NOTICES.md)
-- [Release Notes Template](docs/RELEASE_NOTES_TEMPLATE.md)
-- [Troubleshooting Guide](docs/TROUBLESHOOTING.md)
-- [Privacy & Data Lifecycle](docs/privacy-data-lifecycle.md)
-- [Orbit-Drive for Linux](linux/README.md)
-- [Architecture Overview](docs/architecture.md)
-- [Real Android Device Testing Guide](docs/device-testing.md)
-- [Testing Guide](test/README.md)
-- [Contributing](CONTRIBUTING.md)
-- [Security Policy](SECURITY.md)
+## <a id="roadmap"></a>Roadmap and release readiness
+
+<img src="assets/headers/roadmap.svg" alt="Roadmap" width="100%">
+
+Current engineering work is tracked in the repository's release and device-verification documents. The next proof points are real-device validation of voice/microphone continuity, accessibility lifecycle, screen-capture consent and revocation, overlay insets, takeover timing, and supported on-device model inference.
+
+- [Public release readiness gate](docs/PUBLIC_RELEASE_READINESS.md)
+- [Google Play readiness](docs/GOOGLE_PLAY_READINESS.md)
+- [Device testing and acceptance plan](docs/device-testing.md)
 - [Changelog](CHANGELOG.md)
-- [Code of Conduct](CODE_OF_CONDUCT.md)
+
+<img src="assets/divider.svg" alt="Section divider" width="100%">
+
+## Repository layout
+
+```text
+Orbit-Drive/
+├── app/                         # Primary Android Kotlin / Jetpack Compose app
+│   ├── src/main/java/            # Android source
+│   ├── src/main/assets/           # Persona artwork, fonts and bundled web assets
+│   ├── src/main/res/              # Android drawable, font, mipmap and XML resources
+│   ├── src/test/                  # JVM / Robolectric tests
+│   └── src/androidTest/           # Instrumentation device probe
+├── assets/                       # Repository / README visual identity pack
+│   ├── headers/                  # Section header illustrations
+│   ├── previews/                 # Static WebP preview renders
+│   └── README-usage.md            # Asset display and regeneration notes
+├── antigem_live_listener.py      # Optional Python loopback MCP bridge
+├── server/                       # Optional TTS and launch helpers
+├── docs/                         # Architecture, release, privacy and device docs
+├── test/                         # Active bridge tests + archived desktop tests
+├── linux/                        # Separately attributed optional Linux component
+├── engine/                       # Retained legacy / auxiliary Python modules
+├── features/                     # Retained legacy / auxiliary scripts
+└── tools/                        # Build, audit and historical engineering tools
+```
+
+<img src="assets/divider-pulse.svg" alt="Animated divider" width="100%">
+
+## <a id="visual-asset-library"></a>Visual asset library
+
+This gallery deliberately references **every visual file** in the repository's `assets/` pack. SVG is used where scalable or animated artwork is useful; PNG/WebP variants are provided for static previews and contexts that do not animate SVG. The original files remain in [`assets/`](assets/).
+
+### Brand and hero artwork
+
+<p align="center">
+  <img src="assets/logo.svg" alt="Orbit-Drive primary logo" width="180">
+  <img src="assets/app-icon.svg" alt="Orbit-Drive app icon artwork" width="120">
+</p>
+
+<p align="center">
+  <img src="assets/logo.png" alt="Orbit-Drive raster logo" width="170">
+  <img src="assets/apple-touch-icon.png" alt="Orbit-Drive Apple touch icon" width="112">
+  <img src="assets/icon-192.png" alt="Orbit-Drive 192 pixel icon" width="112">
+  <img src="assets/icon-512.png" alt="Orbit-Drive 512 pixel icon" width="112">
+</p>
+
+<p align="center">
+  <img src="assets/banner.png" alt="Orbit-Drive static banner fallback" width="100%">
+</p>
+
+<p align="center">
+  <img src="assets/previews/banner.webp" alt="Orbit-Drive compressed banner preview" width="100%">
+</p>
+
+### Product, systems and interaction diagrams
+
+<p align="center">
+  <img src="assets/features.svg" alt="Feature map" width="100%">
+</p>
+<p align="center">
+  <img src="assets/orbit-map.svg" alt="Orbit system map" width="100%">
+</p>
+<p align="center">
+  <img src="assets/architecture.svg" alt="Architecture diagram" width="100%">
+</p>
+<p align="center">
+  <img src="assets/agent-demo.svg" alt="Agent demonstration" width="100%">
+</p>
+<p align="center">
+  <img src="assets/previews/agent-demo.webp" alt="Static agent demonstration preview" width="100%">
+</p>
+<p align="center">
+  <img src="assets/previews/features.webp" alt="Static features preview" width="100%">
+</p>
+
+### Motion, status and section artwork
+
+<p align="center">
+  <img src="assets/divider-pulse.svg" alt="Animated pulse divider" width="100%">
+  <img src="assets/divider.svg" alt="Static divider" width="100%">
+</p>
+<p align="center">
+  <img src="assets/typing.svg" alt="Animated agent typing / status display" width="88%">
+</p>
+<p align="center">
+  <img src="assets/footer.svg" alt="Orbit-Drive footer artwork" width="100%">
+</p>
+
+| Section artwork | Preview |
+|---|---|
+| Features | <img src="assets/headers/features.svg" alt="Features header" width="300"> |
+| How it works | <img src="assets/headers/how-it-works.svg" alt="How it works header" width="300"> |
+| Commands | <img src="assets/headers/commands.svg" alt="Commands header" width="300"> |
+| Installation | <img src="assets/headers/installation.svg" alt="Installation header" width="300"> |
+| Security | <img src="assets/headers/security.svg" alt="Security header" width="300"> |
+| Roadmap | <img src="assets/headers/roadmap.svg" alt="Roadmap header" width="300"> |
+| Contributing | <img src="assets/headers/contributing.svg" alt="Contributing header" width="300"> |
+| License | <img src="assets/headers/license.svg" alt="License header" width="300"> |
+
+### App icon, favicon and social preview variants
+
+<p align="center">
+  <img src="assets/favicon.svg" alt="SVG favicon" width="80">
+  <img src="assets/favicon-16.png" alt="16 pixel favicon" width="32">
+  <img src="assets/favicon-32.png" alt="32 pixel favicon" width="40">
+  <img src="assets/favicon-48.png" alt="48 pixel favicon" width="48">
+</p>
+
+- [Download the ICO favicon](assets/favicon.ico) — linked as a file because GitHub Markdown does not reliably render ICO images.
+- [Social preview — SVG source](assets/social-preview.svg)
+
+<p align="center">
+  <img src="assets/social-preview.png" alt="Orbit-Drive GitHub social preview image" width="100%">
+</p>
+
+### Browser preview and asset guide
+
+- [Open the animated HTML asset preview](assets/preview.html) from a local repository checkout.
+- [Read the asset usage guide](assets/README-usage.md) for reduced-motion fallback, SVG animation support, favicon usage and asset regeneration instructions.
+
+> **Asset rights note:** The presence of an image in this repository does not itself establish redistribution rights. `THIRD_PARTY_NOTICES.md` flags the bundled persona artwork and some media for maintainer rights confirmation. Review that inventory before redistributing visual materials outside the permissions that actually apply.
+
+<img src="assets/divider.svg" alt="Final divider" width="100%">
+
+## <a id="contributing"></a>Contributing
+
+<img src="assets/headers/contributing.svg" alt="Contributing" width="100%">
+
+Contributions should preserve the Android-first architecture, safety boundaries, opt-in permission model and existing tests. Before opening a pull request:
+
+1. Read [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`SECURITY.md`](SECURITY.md).
+2. Keep changes scoped; do not weaken approval, protected-screen or user-takeover controls.
+3. Run the relevant Android tests, lint and bridge checks.
+4. Include reproducible evidence and state clearly what was not tested on a physical device.
+
+Please do not include API keys, bearer tokens, signing keys, personal screen captures or other secrets in commits or issues.
+
+<img src="assets/divider.svg" alt="Section divider" width="100%">
+
+## <a id="license"></a>License and third-party notices
+
+<img src="assets/headers/license.svg" alt="License" width="100%">
+
+Orbit-Drive's root [`LICENSE`](LICENSE) is a **custom Attribution–Non-Commercial–ShareAlike license**. It is **not** an OSI-approved Open Source license. Commercial use requires a separate prior written license from the licensor. Third-party software, fonts, model weights, icons and media remain under their own licenses and terms; the root license does not relicense them.
+
+Review [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for dependency notices, font licenses, desktop component attribution questions and unresolved bundled-media provenance. This README is project documentation, not legal advice.
+
+---
+
+<p align="center">
+  <img src="assets/footer.svg" alt="Orbit-Drive — observe, understand, act and verify" width="100%">
+</p>
+
+<p align="center">
+  <sub>Orbit-Drive · Android-first AI computer-use assistant · Built with Kotlin and Jetpack Compose</sub>
+</p>
+
+<p align="right"><a href="#top">Back to top ↑</a></p>

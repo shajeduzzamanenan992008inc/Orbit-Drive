@@ -96,7 +96,7 @@ The Android application is the primary product. This repository also retains an 
 4. **Confirm consequential actions.** Sensitive or external actions require a fresh, context-bound approval.
 5. **Report outcomes honestly.** The implementation distinguishes a verified action from a failed, blocked, stale or unverified attempt.
 
-<img src="assets/divider-pulse.svg" alt="Animated divider" width="100%">
+
 
 ## <a id="architecture"></a>Architecture
 
@@ -110,17 +110,52 @@ The core Android workflow is coordinated by the computer-use engine and its safe
 
 ```mermaid
 flowchart TD
-    A[Voice or text goal] --> B[Observe current Android context]
-    B --> C[Plan a bounded step]
-    C --> D{Safety and freshness checks}
-    D -->|Blocked or approval required| E[Pause and explain / request approval]
-    D -->|Authorized| F[Dispatch grounded action]
-    F --> G[Verify postcondition]
-    G --> H{Goal complete?}
-    H -->|No| B
-    H -->|Yes| I[Show verified result]
-    E -->|User approves or redirects| C
-    E -->|User stops or takes over| J[Cancel and invalidate stale work]
+    A["Voice / text goal"] e1@--> B["Observe current Android context"]
+    B e2@--> C["Plan a bounded step"]
+    C e3@--> D{"Safety + freshness gate"}
+    D e4@-->|Authorized| F["Execute grounded action"]
+    D e5@-->|Approval required| E["Pause and request user approval"]
+    D e6@-->|Blocked or stale| J["Block action and explain why"]
+    E e7@-->|Approve + revalidate| C
+    E e8@-->|Reject / stop| K["Return control to user"]
+    F e9@--> G["Verify the postcondition"]
+    G e10@-->|Verified · complete| I["Show confirmed result"]
+    G e11@-->|Verified · more steps| B
+    G e12@-->|Verification failed| J
+    G e13@-->|User takeover| K
+
+    e1@{ animation: slow }
+    e2@{ animation: slow }
+    e3@{ animation: fast }
+    e4@{ animation: fast }
+    e5@{ animate: false }
+    e6@{ animate: false }
+    e7@{ animation: slow }
+    e8@{ animate: false }
+    e9@{ animation: fast }
+    e10@{ animation: fast }
+    e11@{ animate: false }
+    e12@{ animate: false }
+    e13@{ animate: false }
+
+    classDef input fill:#141F31,stroke:#38E8FF,color:#F4F7FB,stroke-width:2px
+    classDef data fill:#102B35,stroke:#35DCFF,color:#F4F7FB,stroke-width:1.8px
+    classDef process fill:#14243A,stroke:#568BFF,color:#F4F7FB,stroke-width:1.8px
+    classDef decision fill:#241D3B,stroke:#A78BFA,color:#F4F7FB,stroke-width:2px
+    classDef success fill:#102C28,stroke:#4DE2B1,color:#F4F7FB,stroke-width:2px
+    classDef warning fill:#342B1A,stroke:#FFCA70,color:#F4F7FB,stroke-width:1.8px
+    classDef danger fill:#351C28,stroke:#FF647C,color:#F4F7FB,stroke-width:2px
+    classDef active stroke:#35DCFF,stroke-width:2.4px,stroke-dasharray:8\,5,stroke-dashoffset:900,animation:dash 24s linear infinite
+    classDef inactive stroke:#536176,stroke-width:1.6px
+    class A input
+    class B,G data
+    class C,F process
+    class D decision
+    class I success
+    class E,K warning
+    class J danger
+    class e1,e2,e3,e4,e7,e9,e10 active
+    class e5,e6,e8,e11,e12,e13 inactive
 ```
 
 <p align="center">
@@ -181,6 +216,38 @@ sequenceDiagram
     UI-->>U: Show result / allow takeover
 ```
 
+### User takeover and interruption
+
+A user interruption is not task success. The **No** branch remains static, while the takeover route is highlighted separately so that an interrupted action is never presented as completed.
+
+```mermaid
+flowchart LR
+    A["Task running"] e1@--> B{"User interrupts?"}
+    B e2@-->|Yes| C["Cancel active and queued work"]
+    B e3@-->|No| D["Continue current bounded step"]
+    C e4@--> E["Invalidate stale approvals and leases"]
+    E e5@--> F["Hand control back to the user"]
+    F e6@--> G["Resume only after a fresh user request"]
+
+    e1@{ animation: slow }
+    e2@{ animation: fast }
+    e3@{ animate: false }
+    e4@{ animation: fast }
+    e5@{ animation: slow }
+    e6@{ animate: false }
+
+    classDef process fill:#14243A,stroke:#568BFF,color:#F4F7FB,stroke-width:1.8px
+    classDef decision fill:#241D3B,stroke:#A78BFA,color:#F4F7FB,stroke-width:2px
+    classDef active stroke:#35DCFF,stroke-width:2.4px,stroke-dasharray:8\,5,stroke-dashoffset:900,animation:dash 24s linear infinite
+    classDef inactive stroke:#536176,stroke-width:1.6px
+    classDef warning fill:#342B1A,stroke:#FFCA70,color:#F4F7FB,stroke-width:2px
+    class A,D process
+    class B decision
+    class C,E,F,G warning
+    class e1,e2,e4,e5 active
+    class e3,e6 inactive
+```
+
 ### Main implementation references
 
 - [`AndroidComputerUseEngine.kt`](app/src/main/java/ai/orbitdrive/agent/computeruse/AndroidComputerUseEngine.kt)
@@ -191,7 +258,7 @@ sequenceDiagram
 - [`OrbitDriveTheme.kt`](app/src/main/java/ai/orbitdrive/agent/ui/theme/OrbitDriveTheme.kt)
 - [Architecture documentation](docs/architecture.md)
 
-<img src="assets/divider.svg" alt="Section divider" width="100%">
+
 
 ## <a id="android-build"></a>Android build and installation
 
@@ -245,7 +312,7 @@ ORBITDRIVE_KEY_PASSWORD
 
 Never place signing secrets in the repository or README. See [`docs/GOOGLE_PLAY_READINESS.md`](docs/GOOGLE_PLAY_READINESS.md) for distribution tracks and remaining submission tasks.
 
-<img src="assets/divider-pulse.svg" alt="Animated divider" width="100%">
+
 
 ## <a id="commands"></a>Commands and local MCP bridge
 
@@ -281,7 +348,9 @@ Pair supported local CLI clients only after the phone service is running and the
 
 **Security note:** keep the MCP endpoint loopback/private, protect the bearer token, and do not expose the listener to an untrusted network. Do not paste real tokens into issues, logs, screenshots or chat transcripts.
 
-<img src="assets/divider.svg" alt="Section divider" width="100%">
+<p align="right"><a href="#top">Back to top ↑</a></p>
+
+
 
 ## <a id="security-and-user-control"></a>Security and user control
 
@@ -308,11 +377,11 @@ Read [`SECURITY.md`](SECURITY.md), [`docs/privacy-data-lifecycle.md`](docs/priva
 
 The repository contains JVM/Robolectric tests and a device instrumentation probe. A passing JVM test does not prove Android accessibility, screen capture, microphone, overlay, GPU inference or real-device behavior. Physical-device/emulator checks are separately specified in [`docs/device-testing.md`](docs/device-testing.md); Google Play approval is not claimed by this README.
 
-<img src="assets/divider-pulse.svg" alt="Animated divider" width="100%">
+
 
 ## Testing and quality checks
 
-<img src="assets/headers/how-it-works.svg" alt="Testing and verification" width="100%">
+
 
 ```bash
 # Android JVM / Robolectric tests
@@ -333,7 +402,7 @@ ORBITDRIVE_TOKEN="<your-token>" bash test/test_orbitdrive_mcp.sh
 
 The legacy desktop test archive is intentionally separate under [`test/legacy_desktop/`](test/legacy_desktop/). Use the active test commands above rather than interpreting every historical desktop script as part of the Android test suite.
 
-<img src="assets/divider.svg" alt="Section divider" width="100%">
+
 
 ## <a id="roadmap"></a>Roadmap and release readiness
 
@@ -346,7 +415,7 @@ Current engineering work is tracked in the repository's release and device-verif
 - [Device testing and acceptance plan](docs/device-testing.md)
 - [Changelog](CHANGELOG.md)
 
-<img src="assets/divider.svg" alt="Section divider" width="100%">
+
 
 ## Repository layout
 
@@ -372,103 +441,7 @@ Orbit-Drive/
 └── tools/                        # Build, audit and historical engineering tools
 ```
 
-<img src="assets/divider-pulse.svg" alt="Animated divider" width="100%">
 
-## <a id="visual-asset-library"></a>Visual asset library
-
-This gallery deliberately references **every visual file** in the repository's `assets/` pack. SVG is used where scalable or animated artwork is useful; PNG/WebP variants are provided for static previews and contexts that do not animate SVG. The original files remain in [`assets/`](assets/).
-
-### Brand and hero artwork
-
-<p align="center">
-  <img src="assets/logo.svg" alt="Orbit-Drive primary logo" width="180">
-  <img src="assets/app-icon.svg" alt="Orbit-Drive app icon artwork" width="120">
-</p>
-
-<p align="center">
-  <img src="assets/logo.png" alt="Orbit-Drive raster logo" width="170">
-  <img src="assets/apple-touch-icon.png" alt="Orbit-Drive Apple touch icon" width="112">
-  <img src="assets/icon-192.png" alt="Orbit-Drive 192 pixel icon" width="112">
-  <img src="assets/icon-512.png" alt="Orbit-Drive 512 pixel icon" width="112">
-</p>
-
-<p align="center">
-  <img src="assets/banner.png" alt="Orbit-Drive static banner fallback" width="100%">
-</p>
-
-<p align="center">
-  <img src="assets/previews/banner.webp" alt="Orbit-Drive compressed banner preview" width="100%">
-</p>
-
-### Product, systems and interaction diagrams
-
-<p align="center">
-  <img src="assets/features.svg" alt="Feature map" width="100%">
-</p>
-<p align="center">
-  <img src="assets/orbit-map.svg" alt="Orbit system map" width="100%">
-</p>
-<p align="center">
-  <img src="assets/architecture.svg" alt="Architecture diagram" width="100%">
-</p>
-<p align="center">
-  <img src="assets/agent-demo.svg" alt="Agent demonstration" width="100%">
-</p>
-<p align="center">
-  <img src="assets/previews/agent-demo.webp" alt="Static agent demonstration preview" width="100%">
-</p>
-<p align="center">
-  <img src="assets/previews/features.webp" alt="Static features preview" width="100%">
-</p>
-
-### Motion, status and section artwork
-
-<p align="center">
-  <img src="assets/divider-pulse.svg" alt="Animated pulse divider" width="100%">
-  <img src="assets/divider.svg" alt="Static divider" width="100%">
-</p>
-<p align="center">
-  <img src="assets/typing.svg" alt="Animated agent typing / status display" width="88%">
-</p>
-<p align="center">
-  <img src="assets/footer.svg" alt="Orbit-Drive footer artwork" width="100%">
-</p>
-
-| Section artwork | Preview |
-|---|---|
-| Features | <img src="assets/headers/features.svg" alt="Features header" width="300"> |
-| How it works | <img src="assets/headers/how-it-works.svg" alt="How it works header" width="300"> |
-| Commands | <img src="assets/headers/commands.svg" alt="Commands header" width="300"> |
-| Installation | <img src="assets/headers/installation.svg" alt="Installation header" width="300"> |
-| Security | <img src="assets/headers/security.svg" alt="Security header" width="300"> |
-| Roadmap | <img src="assets/headers/roadmap.svg" alt="Roadmap header" width="300"> |
-| Contributing | <img src="assets/headers/contributing.svg" alt="Contributing header" width="300"> |
-| License | <img src="assets/headers/license.svg" alt="License header" width="300"> |
-
-### App icon, favicon and social preview variants
-
-<p align="center">
-  <img src="assets/favicon.svg" alt="SVG favicon" width="80">
-  <img src="assets/favicon-16.png" alt="16 pixel favicon" width="32">
-  <img src="assets/favicon-32.png" alt="32 pixel favicon" width="40">
-  <img src="assets/favicon-48.png" alt="48 pixel favicon" width="48">
-</p>
-
-- [Download the ICO favicon](assets/favicon.ico) — linked as a file because GitHub Markdown does not reliably render ICO images.
-- [Social preview — SVG source](assets/social-preview.svg)
-
-<p align="center">
-  <img src="assets/social-preview.png" alt="Orbit-Drive GitHub social preview image" width="100%">
-</p>
-
-### Browser preview and asset guide
-
-- [Open the animated HTML asset preview](assets/preview.html) from a local repository checkout.
-- [Read the asset usage guide](assets/README-usage.md) for reduced-motion fallback, SVG animation support, favicon usage and asset regeneration instructions.
-
-> **Asset rights note:** The presence of an image in this repository does not itself establish redistribution rights. `THIRD_PARTY_NOTICES.md` flags the bundled persona artwork and some media for maintainer rights confirmation. Review that inventory before redistributing visual materials outside the permissions that actually apply.
-
-<img src="assets/divider.svg" alt="Final divider" width="100%">
 
 ## <a id="contributing"></a>Contributing
 
@@ -483,7 +456,32 @@ Contributions should preserve the Android-first architecture, safety boundaries,
 
 Please do not include API keys, bearer tokens, signing keys, personal screen captures or other secrets in commits or issues.
 
-<img src="assets/divider.svg" alt="Section divider" width="100%">
+
+
+## <a id="visual-asset-library"></a>Brand and publishing assets
+
+The existing repository artwork is placed in the sections where it best explains the product. Every tracked visual file is referenced **exactly once** across this README; this compact gallery displays the remaining identity and publishing variants.
+
+<p align="center">
+  <img src="assets/app-icon.svg" alt="app icon" width="120">
+  <img src="assets/apple-touch-icon.png" alt="apple touch icon" width="120">
+  <img src="assets/favicon-16.png" alt="favicon 16" width="120">
+  <img src="assets/favicon-32.png" alt="favicon 32" width="120">
+  <img src="assets/favicon-48.png" alt="favicon 48" width="120">
+  <img src="assets/favicon.svg" alt="favicon" width="120">
+  <img src="assets/icon-192.png" alt="icon 192" width="120">
+  <img src="assets/icon-512.png" alt="icon 512" width="120">
+  <img src="assets/logo.png" alt="logo" width="120">
+  <img src="assets/logo.svg" alt="logo" width="120">
+  <img src="assets/social-preview.png" alt="social preview" width="100%">
+  <img src="assets/social-preview.svg" alt="social preview" width="100%">
+</p>
+
+- [ICO favicon](assets/favicon.ico) — linked as a file because GitHub Markdown does not reliably render ICO images.
+- [Animated browser asset preview](assets/preview.html)
+- [Asset usage guide](assets/README-usage.md): reduced-motion fallback, SVG animation support, favicon use and regeneration instructions.
+
+> **Asset rights:** `THIRD_PARTY_NOTICES.md` records unresolved rights-confirmation items for some bundled persona and media artwork. A file's presence in the repository is not, by itself, proof of redistribution rights.
 
 ## <a id="license"></a>License and third-party notices
 
@@ -502,5 +500,3 @@ Review [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for dependency notices
 <p align="center">
   <sub>Orbit-Drive · Android-first AI computer-use assistant · Built with Kotlin and Jetpack Compose</sub>
 </p>
-
-<p align="right"><a href="#top">Back to top ↑</a></p>

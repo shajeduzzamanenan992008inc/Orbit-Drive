@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="470" viewBox="0 0 1200 470" role="img" aria-labelledby="title desc">
+<title id="title">Orbit-Drive user takeover and interruption flow</title><desc id="desc">The task checks for user interruption. Only the running-task to decision edge animates. Stop, cancellation, invalidation, return-to-user, no-interrupt and fresh-request routes remain static.</desc>
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#070B14"/><stop offset="1" stop-color="#0D1422"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<style>
+.node{fill:#141F31;stroke:#568BFF;stroke-width:2}.decision{fill:#241D3B;stroke:#A78BFA;stroke-width:2.5}.warn{fill:#342B1A;stroke:#FFCA70;stroke-width:2}.route{fill:none;stroke:#38E8FF;stroke-width:4;stroke-linecap:round;stroke-dasharray:10 12;animation:flow 2.3s linear infinite;filter:url(#glow)}.static{fill:none;stroke:#536176;stroke-width:2.4;stroke-dasharray:5 7}.txt{font:600 18px Inter,Segoe UI,Arial,sans-serif;fill:#F4F7FB;text-anchor:middle}.sub{font:500 13px Inter,Segoe UI,Arial,sans-serif;fill:#93A4B8;text-anchor:middle}.label{font:600 14px Inter,Segoe UI,Arial,sans-serif;fill:#93A4B8}
+@keyframes flow{to{stroke-dashoffset:-110}}@media(prefers-reduced-motion:reduce){.route{animation:none;stroke-dashoffset:0;filter:none}}
+</style></defs>
+<rect width="1200" height="470" rx="28" fill="url(#bg)"/>
+<g opacity=".14" stroke="#568BFF"><path d="M0 80H1200M0 160H1200M0 240H1200M0 320H1200M0 400H1200"/><path d="M100 0V470M200 0V470M300 0V470M400 0V470M500 0V470M600 0V470M700 0V470M800 0V470M900 0V470M1000 0V470M1100 0V470"/></g>
+<text x="55" y="55" font="700 22px Inter,Segoe UI,Arial,sans-serif" fill="#F4F7FB">ORBIT-DRIVE · USER TAKEOVER</text>
+<text x="55" y="81" font="500 13px Inter,Segoe UI,Arial,sans-serif" fill="#93A4B8">User interruption always wins · cancellation is never reported as success</text>
+<path class="route" d="M195 205H270"/>
+<path class="static" d="M435 205H480V300H510M750 300H825M1000 300H1060M350 265V365H485M1117 350V370"/>
+
+<g><rect class="node" x="55" y="155" width="140" height="100" rx="18"/><text class="txt" x="125" y="195">TASK RUNNING</text><text class="sub" x="125" y="221">Bounded action</text></g>
+<g><path class="decision" d="M350 145L435 205L350 265L265 205Z"/><text class="txt" x="350" y="200">INTERRUPT?</text><text class="sub" x="350" y="222">User input</text></g>
+<g><rect class="node" x="510" y="250" width="240" height="100" rx="18"/><text class="txt" x="630" y="290">CANCEL WORK</text><text class="sub" x="630" y="316">Active + queued actions</text></g>
+<g><rect class="warn" x="825" y="250" width="175" height="100" rx="18"/><text class="txt" x="912" y="290">INVALIDATE</text><text class="sub" x="912" y="316">Stale approvals / leases</text></g>
+<g><rect class="warn" x="1060" y="250" width="115" height="100" rx="18"/><text class="txt" x="1117" y="290">USER</text><text class="sub" x="1117" y="316">Takes control</text></g>
+<g><rect class="node" x="485" y="350" width="210" height="55" rx="14"/><text class="txt" x="590" y="377">CONTINUE STEP</text><text class="sub" x="590" y="394">No interrupt · bounded step</text></g>
+<g><rect class="warn" x="1000" y="370" width="200" height="60" rx="14"/><text class="txt" x="1100" y="395">FRESH REQUEST</text><text class="sub" x="1100" y="414">Required before resume</text></g>
+<text class="label" x="455" y="185">Yes · stop / take over</text><text class="label" x="365" y="345">No · continue</text><text class="label" x="1118" y="360">No auto-resume</text>
+<circle r="7" fill="#F4F7FB" filter="url(#glow)"><animateMotion dur="2.3s" repeatCount="indefinite" path="M195 205H270"/></circle>
+<text x="55" y="450" font="500 12px Inter,Segoe UI,Arial,sans-serif" fill="#536176">Only the path to the interrupt decision animates · No, stop, cancel, takeover and fresh-request routes remain static</text>
+</svg>

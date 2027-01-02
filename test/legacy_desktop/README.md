@@ -8,7 +8,7 @@ These 9 files were moved out of `test/tools/` to separate historical Windows/des
 | `interactive/` | `test_error_code.py` | Interactive manual experiment | Calls `input()` at import time; deliberate `NameError: zcsbskbum` |
 | `interactive/` | `test_gemini_url.py` | Interactive manual experiment | Calls `webbrowser.open()` at import time |
 | `network/` | `test_image.py` | Network-dependent script | Requires `requests`; hits `image.pollinations.ai` and writes `test_cat.jpg` |
-| `windows_manual/` | `test_gpt4all.py` | Windows desktop check | Looks for `C:\Users\Hp\AppData\Local\nomic.ai\GPT4All`; returns `False` instead of asserting |
+| `windows_manual/` | `test_gpt4all.py` | Windows desktop check | Looks for `%LOCALAPPDATA%\nomic.ai\GPT4All`; returns `False` instead of asserting |
 | `broken_imports/` | `test_local_brain.py` | Broken desktop import | Imports deleted `core.local_brain` and runs at import time |
 | `broken_imports/` | `test_presentation.py` | Broken desktop import | Imports `engine.dual_ai` (requires desktop `pyautogui`) |
 | `broken_imports/` | `test_self_heal.py` | Broken desktop import | Imports deleted `actions.auto_heal_engine`, `actions.test_action`, `core.learned_rules` |

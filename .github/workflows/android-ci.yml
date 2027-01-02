@@ -202,26 +202,36 @@ jobs:
           test -f "$MANIFEST"
           grep -q "ALLOW_DYNAMIC_SO_DOWNLOAD = false" "$BC"
           grep -q "ENABLE_SCREEN_CONTROL = false" "$BC"
-          if grep -Eq "BIND_ACCESSIBILITY_SERVICE|SYSTEM_ALERT_WINDOW|QUERY_ALL_PACKAGES|REQUEST_INSTALL_PACKAGES|MANAGE_EXTERNAL_STORAGE|FOREGROUND_SERVICE_MEDIA_PROJECTION|READ_SMS|RECEIVE_SMS|READ_MEDIA_IMAGES|READ_MEDIA_VIDEO" "$MANIFEST"; then
+          if grep -Eq "BIND_ACCESSIBILITY_SERVICE|BIND_NOTIFICATION_LISTENER_SERVICE|SYSTEM_ALERT_WINDOW|QUERY_ALL_PACKAGES|REQUEST_INSTALL_PACKAGES|MANAGE_EXTERNAL_STORAGE|FOREGROUND_SERVICE_MEDIA_PROJECTION|READ_SMS|RECEIVE_SMS|SEND_SMS|CALL_PHONE|READ_CONTACTS|READ_MEDIA_IMAGES|READ_MEDIA_VIDEO|READ_MEDIA_AUDIO|READ_EXTERNAL_STORAGE|WRITE_EXTERNAL_STORAGE" "$MANIFEST"; then
             echo "::error title=Play-safe manifest violation::Restricted permission or service leaked into default merged manifest."
-            grep -En "BIND_ACCESSIBILITY_SERVICE|SYSTEM_ALERT_WINDOW|QUERY_ALL_PACKAGES|REQUEST_INSTALL_PACKAGES|MANAGE_EXTERNAL_STORAGE|FOREGROUND_SERVICE_MEDIA_PROJECTION|READ_SMS|RECEIVE_SMS|READ_MEDIA_IMAGES|READ_MEDIA_VIDEO" "$MANIFEST"
+            grep -En "BIND_ACCESSIBILITY_SERVICE|BIND_NOTIFICATION_LISTENER_SERVICE|SYSTEM_ALERT_WINDOW|QUERY_ALL_PACKAGES|REQUEST_INSTALL_PACKAGES|MANAGE_EXTERNAL_STORAGE|FOREGROUND_SERVICE_MEDIA_PROJECTION|READ_SMS|RECEIVE_SMS|SEND_SMS|CALL_PHONE|READ_CONTACTS|READ_MEDIA_IMAGES|READ_MEDIA_VIDEO|READ_MEDIA_AUDIO|READ_EXTERNAL_STORAGE|WRITE_EXTERNAL_STORAGE" "$MANIFEST"
             exit 1
           fi
           echo "Play-safe BuildConfig and merged manifest checks passed."
 
-      - name: Verify Debug APK Signature
+      - name: Verify Debug APK Signature & 16KB ELF Alignment
         run: |
           set -euo pipefail
-          APKSIGNER="$(find "${ANDROID_SDK_ROOT:-$ANDROID_HOME}/build-tools" -name apksigner | sort -V | tail -n 1)"
+          SDK_DIR="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+          APKSIGNER="$(find "${SDK_DIR}/build-tools" -name apksigner 2>/dev/null | sort -V | tail -n 1 || true)"
+          if [ -z "$SDK_DIR" ] || [ -z "$APKSIGNER" ] || [ ! -x "$APKSIGNER" ]; then
+            echo "::error title=Missing apksigner::Executable apksigner not found under ${SDK_DIR:-<unset ANDROID_SDK_ROOT/ANDROID_HOME>}/build-tools."
+            exit 1
+          fi
           "$APKSIGNER" verify --verbose --print-certs app/build/outputs/apk/debug/app-debug.apk
+          python3 tools/verify_release.py --mode debug --require-elf
 
       - name: Verify Opt-In Screen-Control Instrumentation Compilation
         timeout-minutes: 15
         run: bash tools/gradle-ci-retry.sh :app:compileDebugAndroidTestKotlin -Porbitdrive.enableScreenControl=true --no-daemon --max-workers=2 --console=plain --stacktrace
 
-      - name: Verify Release Java Compilation & R8 Shrinking
+      - name: Verify Release Java Compilation
         timeout-minutes: 15
-        run: bash tools/gradle-ci-retry.sh :app:compileReleaseJavaWithJavac :app:minifyReleaseWithR8 --no-daemon --max-workers=2 --console=plain --stacktrace
+        run: bash tools/gradle-ci-retry.sh :app:compileReleaseJavaWithJavac --no-daemon --max-workers=2 --console=plain --stacktrace
+
+      - name: Verify Release R8 Shrinking
+        timeout-minutes: 15
+        run: bash tools/gradle-ci-retry.sh :app:minifyReleaseWithR8 --no-daemon --max-workers=2 --console=plain --stacktrace
 
       - name: Publish CI Summary (tests, lint, build outputs)
         if: always()
@@ -308,12 +318,20 @@ jobs:
           out("| --- | ---: | --- |")
           for label, path in (
               ("Debug APK", "app/build/outputs/apk/debug/app-debug.apk"),
-              ("R8 mapping (release)", "app/build/outputs/mapping/release/mapping.txt"),
           ):
               if os.path.exists(path):
                   out(f"| {label} | {os.path.getsize(path) / 1048576:.2f} MiB | `{sha256(path)}` |")
               else:
                   out(f"| {label} | - | _not produced_ |")
+          mapping_candidates = (
+              "app/build/outputs/mapping/release/mapping.txt",
+              "app/build/intermediates/mapping/release/minifyReleaseWithR8/mapping.txt",
+          )
+          mapping_path = next((p for p in mapping_candidates if os.path.exists(p)), None)
+          if mapping_path:
+              out(f"| R8 mapping (release) | {os.path.getsize(mapping_path) / 1048576:.2f} MiB | `{sha256(mapping_path)}` |")
+          else:
+              out("| R8 mapping (release) | - | _not produced_ |")
           summary.close()
           PY
 
@@ -327,6 +345,7 @@ jobs:
             app/build/test-results/testDebugUnitTest/
             app/build/reports/lint-results-debug.*
             app/build/outputs/mapping/release/mapping.txt
+            app/build/intermediates/mapping/release/minifyReleaseWithR8/mapping.txt
             app/build/outputs/apk/debug/app-debug.apk
           retention-days: 14
           if-no-files-found: warn

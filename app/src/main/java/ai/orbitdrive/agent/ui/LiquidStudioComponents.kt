@@ -51,11 +51,12 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 val StudioPrismColors = listOf(
-    Color(0xFF00E5FF),
-    Color(0xFF3B82F6),
-    Color(0xFF9333EA),
-    Color(0xFFFFAB00),
-    Color(0xFF00E5FF)
+    OrbitDriveBrandColors.OrbitIndigo,
+    OrbitDriveBrandColors.OrbitBright,
+    OrbitDriveBrandColors.OrbitWhite,
+    OrbitDriveBrandColors.DrivePeach,
+    OrbitDriveBrandColors.DriveDeepOrange,
+    OrbitDriveBrandColors.OrbitIndigo
 )
 
 @Composable
@@ -64,12 +65,12 @@ fun LiquidAuroraStudioBackdrop(
     darkMode: Boolean = MaterialTheme.colorScheme.background.luminance() < 0.45f,
     content: @Composable BoxScope.() -> Unit
 ) {
-    val baseBg = if (darkMode) Color(0xFF080F19) else Color(0xFFF5F5F7)
-    val orbA = if (darkMode) Color(0xFF266693).copy(alpha = 0.22f) else Color(0xFFDCE8FA).copy(alpha = 0.90f)
-    val orbB = if (darkMode) Color(0xFF167079).copy(alpha = 0.16f) else Color(0xFFE1F2F2).copy(alpha = 0.85f)
-    val orbC = if (darkMode) Color(0xFF06B6D4).copy(alpha = 0.12f) else Color(0xFFE0F2FE).copy(alpha = 0.55f)
-    val gridLine = if (darkMode) Color.White.copy(alpha = 0.012f) else Color(0xFF0F172A).copy(alpha = 0.010f)
-    val centerLift = if (darkMode) Color(0xFF111827).copy(alpha = 0.35f) else Color.White.copy(alpha = 0.65f)
+    val baseBg = if (darkMode) OrbitDriveBrandColors.DeepVoid else Color(0xFFF3F6FF)
+    val orbA = if (darkMode) OrbitDriveBrandColors.NebulaGlow.copy(alpha = 0.42f) else OrbitDriveBrandColors.OrbitPeriwinkle.copy(alpha = 0.34f)
+    val orbB = if (darkMode) OrbitDriveBrandColors.DriveOrange.copy(alpha = 0.14f) else OrbitDriveBrandColors.DrivePeach.copy(alpha = 0.28f)
+    val orbC = if (darkMode) OrbitDriveBrandColors.OrbitIndigo.copy(alpha = 0.20f) else Color(0xFFDBE4FF).copy(alpha = 0.65f)
+    val gridLine = if (darkMode) OrbitDriveBrandColors.IceHairline.copy(alpha = 0.032f) else OrbitDriveBrandColors.OrbitIndigo.copy(alpha = 0.045f)
+    val centerLift = if (darkMode) OrbitDriveBrandColors.DeepNavy.copy(alpha = 0.55f) else Color.White.copy(alpha = 0.72f)
 
     Box(
         modifier = modifier
@@ -80,19 +81,19 @@ fun LiquidAuroraStudioBackdrop(
                 val h = size.height
                 val liftBrush = Brush.radialGradient(
                     colors = listOf(centerLift, Color.Transparent),
-                    center = Offset(w * 0.5f, h * 0.40f),
-                    radius = maxOf(w, h) * 0.65f
+                    center = Offset(w * 0.5f, h * 0.36f),
+                    radius = maxOf(w, h) * 0.68f
                 )
-                val aCenter = Offset(w * 0.18f, h * 0.15f)
-                val aRadius = maxOf(w, h) * 0.45f
+                val aCenter = Offset(w * 0.22f, h * 0.10f)
+                val aRadius = maxOf(w, h) * 0.52f
                 val aBrush = Brush.radialGradient(listOf(orbA, Color.Transparent), center = aCenter, radius = aRadius)
-                val bCenter = Offset(w * 0.84f, h * 0.80f)
-                val bRadius = maxOf(w, h) * 0.44f
+                val bCenter = Offset(w * 0.90f, h * 0.88f)
+                val bRadius = maxOf(w, h) * 0.42f
                 val bBrush = Brush.radialGradient(listOf(orbB, Color.Transparent), center = bCenter, radius = bRadius)
-                val cCenter = Offset(w * 0.54f, h * 0.46f)
-                val cRadius = maxOf(w, h) * 0.34f
+                val cCenter = Offset(w * 0.52f, h * 0.42f)
+                val cRadius = maxOf(w, h) * 0.36f
                 val cBrush = Brush.radialGradient(listOf(orbC, Color.Transparent), center = cCenter, radius = cRadius)
-                val step = 44.dp.toPx()
+                val step = 40.dp.toPx()
 
                 onDrawBehind {
                     drawRect(brush = liftBrush)
@@ -121,14 +122,22 @@ fun LiquidGlassSurface(
     shape: Shape = RoundedCornerShape(24.dp),
     shadowElevation: Dp = 6.dp,
     darkMode: Boolean = MaterialTheme.colorScheme.background.luminance() < 0.45f,
-    tintColor: Color = if (darkMode) Color(0xFF111827).copy(alpha = 0.72f) else Color.White.copy(alpha = 0.80f),
+    tintColor: Color = if (darkMode) OrbitDriveBrandColors.OrbitSurface.copy(alpha = 0.80f) else Color.White.copy(alpha = 0.88f),
     content: @Composable BoxScope.() -> Unit
 ) {
     val rimBrush = Brush.linearGradient(
         colors = if (darkMode) {
-            listOf(Color.White.copy(alpha = 0.24f), Color.White.copy(alpha = 0.06f), Color(0xFF38BDF8).copy(alpha = 0.14f))
+            listOf(
+                OrbitDriveBrandColors.IceHairline.copy(alpha = 0.24f),
+                OrbitDriveBrandColors.OrbitBorder.copy(alpha = 0.32f),
+                OrbitDriveBrandColors.DriveOrange.copy(alpha = 0.22f)
+            )
         } else {
-            listOf(Color.White.copy(alpha = 0.98f), Color(0xFF0F172A).copy(alpha = 0.07f), Color(0xFF0071E3).copy(alpha = 0.10f))
+            listOf(
+                Color.White,
+                OrbitDriveBrandColors.OrbitPeriwinkle.copy(alpha = 0.32f),
+                OrbitDriveBrandColors.DriveOrange.copy(alpha = 0.16f)
+            )
         },
         start = Offset.Zero,
         end = Offset(420f, 320f)

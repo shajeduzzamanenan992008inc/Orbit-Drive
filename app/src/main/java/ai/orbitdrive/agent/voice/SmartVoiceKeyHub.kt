@@ -348,10 +348,11 @@ object SmartVoiceKeyHub {
         text: String,
         apiKey: String,
         voiceName: String,
-        outFile: File
+        outFile: File,
+        context: Context? = null
     ): Pair<File?, String?> {
-        val cleanKey = cleanPastedKey(apiKey)
-        if (cleanKey.isEmpty()) return null to "Missing Gemini API key."
+        val initialKey = cleanPastedKey(apiKey)
+        if (initialKey.isEmpty()) return null to "Missing Gemini API key."
         if (!OrbitDriveSessionManager.isNetworkAvailable()) {
             return null to "Network offline — waiting for internet connection."
         }
@@ -396,100 +397,180 @@ object SmartVoiceKeyHub {
             )
         }.toString()
 
-        val now = System.currentTimeMillis()
-        val available = ai.orbitdrive.agent.brain.GeminiModelDiscovery.ttsModels(cleanKey)
-        if (available.isEmpty()) return null to "No Gemini speech model available."
-        val orderedModels = buildList {
-            lastWorkingGeminiTtsModel?.takeIf { it in available }?.let { if ((geminiTtsCooldownUntil[it] ?: 0L) <= now) add(it) }
-            available.sortedBy { GEMINI_TTS_MODELS.indexOf(it).let { i -> if(i<0) Int.MAX_VALUE else i } }.forEach { m ->
-                if (m != lastWorkingGeminiTtsModel && (geminiTtsCooldownUntil[m] ?: 0L) <= now) add(m)
-            }
-        }
-        if (orderedModels.isEmpty()) {
-            return null to "All Gemini TTS models are cooling down after quota errors."
-        }
-
+        val attemptedKeyIds = LinkedHashSet<String>()
+        var currentKey = initialKey
+        var currentKeyId = context?.let { ai.orbitdrive.agent.core.GeminiApiKeyManager.findKeyIdBySecret(it, initialKey) }
         var lastError: String? = null
-        var networkIoFailures = 0
-        for (model in orderedModels) {
-            val endpoint = "https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent"
-            val attempt = runCatching {
-                val conn = (URL(endpoint).openConnection() as HttpURLConnection).apply {
-                    requestMethod = "POST"
-                    connectTimeout = 4000
-                    readTimeout = 10000
-                    doOutput = true
-                    setRequestProperty("x-goog-api-key", cleanKey)
-                    setRequestProperty("Content-Type", "application/json; charset=utf-8")
-                    setRequestProperty("Connection", "keep-alive")
-                }
-                conn.outputStream.use { it.write(payload.toByteArray(StandardCharsets.UTF_8)) }
-                val code = conn.responseCode
-                if (code !in 200..299) {
-                    val errBody = conn.errorStream?.bufferedReader(StandardCharsets.UTF_8)?.use { it.readText() }.orEmpty()
-                    conn.disconnect()
-                    ai.orbitdrive.agent.brain.GeminiModelDiscovery.httpError(code,model)
-                    val coolMs = when (code) {
-                        404 -> 30L * 60_000L
-                        429 -> 3L * 60_000L
-                        else -> 30_000L
-                    }
-                    geminiTtsCooldownUntil[model] = System.currentTimeMillis() + coolMs
-                    val apiMsg = runCatching {
-                        json.parseToJsonElement(errBody).jsonObject["error"]?.jsonObject?.get("message")?.jsonPrimitive?.contentOrNull
-                    }.getOrNull()
-                    return@runCatching null to (apiMsg?.take(140) ?: "$model returned HTTP $code")
-                }
-                val body = conn.inputStream.bufferedReader(StandardCharsets.UTF_8).use { it.readText() }
 
-                val root = json.parseToJsonElement(body).jsonObject
-                val parts = root["candidates"]?.jsonArray?.firstOrNull()?.jsonObject
-                    ?.get("content")?.jsonObject
-                    ?.get("parts")?.jsonArray
-                val inlineData = parts
-                    ?.firstOrNull { it.jsonObject["inlineData"] != null }
-                    ?.jsonObject
-                    ?.get("inlineData")?.jsonObject
-                    ?: return@runCatching null to "$model returned no audio data."
-
-                val b64 = inlineData["data"]?.jsonPrimitive?.contentOrNull
-                    ?: return@runCatching null to "$model returned empty audio bytes."
-                val mime = inlineData["mimeType"]?.jsonPrimitive?.contentOrNull.orEmpty()
-                val rawBytes = Base64.decode(b64, Base64.DEFAULT)
-                val alreadyRiff = rawBytes.size >= 4 &&
-                    rawBytes[0] == 'R'.code.toByte() &&
-                    rawBytes[1] == 'I'.code.toByte() &&
-                    rawBytes[2] == 'F'.code.toByte() &&
-                    rawBytes[3] == 'F'.code.toByte()
-                val sampleRate = Regex("rate=(\\d+)").find(mime)?.groupValues?.getOrNull(1)?.toIntOrNull() ?: 24000
-                val pcmWriteLen = if (alreadyRiff) rawBytes.size else (rawBytes.size and 1.inv())
-
-                FileOutputStream(outFile).use { fos ->
-                    if (!alreadyRiff) {
-                        fos.write(wrapPcm24kMono16BitAsWavHeader(pcmWriteLen, sampleRate))
-                    }
-                    if (pcmWriteLen > 0) {
-                        fos.write(rawBytes, 0, pcmWriteLen)
-                    }
+        while (true) {
+            if (currentKeyId != null) attemptedKeyIds.add(currentKeyId)
+            val now = System.currentTimeMillis()
+            val available = ai.orbitdrive.agent.brain.GeminiModelDiscovery.ttsModels(currentKey)
+            if (available.isEmpty()) return null to "No Gemini speech model available."
+            val orderedModels = buildList {
+                lastWorkingGeminiTtsModel?.takeIf { it in available }?.let { if ((geminiTtsCooldownUntil[it] ?: 0L) <= now) add(it) }
+                available.sortedBy { GEMINI_TTS_MODELS.indexOf(it).let { i -> if (i < 0) Int.MAX_VALUE else i } }.forEach { m ->
+                    if (m != lastWorkingGeminiTtsModel && (geminiTtsCooldownUntil[m] ?: 0L) <= now) add(m)
                 }
-                if (outFile.exists() && outFile.length() > 128L) {
-                    outFile to null
-                } else {
-                    null to "$model produced empty WAV file."
-                }
-            }.getOrElse { e ->
-                networkIoFailures++
-                // Do not poison all 4 models for 2 minutes on a transient offline IO drop
-                null to (e.message ?: "$model request failed.")
+            }
+            if (orderedModels.isEmpty()) {
+                return null to "All Gemini TTS models are cooling down after quota errors."
             }
 
-            if (attempt.first != null) {
-                lastWorkingGeminiTtsModel = model
-                geminiTtsCooldownUntil.remove(model)
-                return attempt
+            var rotateToNextKey = false
+            var lastErrorCategory = ai.orbitdrive.agent.core.GeminiKeyErrorCategory.RATE_LIMIT_429
+            var networkIoFailures = 0
+            for (model in orderedModels) {
+                val endpoint = "https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent"
+                val tStart = System.currentTimeMillis()
+                val attempt = runCatching {
+                    val conn = (URL(endpoint).openConnection() as HttpURLConnection).apply {
+                        requestMethod = "POST"
+                        instanceFollowRedirects = false
+                        connectTimeout = 4000
+                        readTimeout = 10000
+                        doOutput = true
+                        setRequestProperty("x-goog-api-key", currentKey)
+                        setRequestProperty("Content-Type", "application/json; charset=utf-8")
+                        setRequestProperty("Connection", "keep-alive")
+                    }
+                    conn.outputStream.use { it.write(payload.toByteArray(StandardCharsets.UTF_8)) }
+                    val code = conn.responseCode
+                    if (code !in 200..299) {
+                        val errBody = conn.errorStream?.use {
+                            ai.orbitdrive.agent.providers.DefaultHttpTransport.readBoundedText(it, 64 * 1024)
+                        }.orEmpty()
+                        val retryAfter = conn.getHeaderField("Retry-After")
+                        val rlHeaders = conn.headerFields.entries
+                            .filter { it.key != null && it.key.lowercase().startsWith("x-ratelimit") }
+                            .associate { it.key to it.value.joinToString(",") }
+                        conn.disconnect()
+                        ai.orbitdrive.agent.brain.GeminiModelDiscovery.httpError(code, model)
+                        if (context != null && currentKeyId != null) {
+                            val classified = ai.orbitdrive.agent.core.GeminiApiKeyManager.recordHttpFailure(
+                                context = context,
+                                keyId = currentKeyId,
+                                statusCode = code,
+                                errorBody = errBody,
+                                retryAfterHeader = retryAfter,
+                                rateLimitHeaders = rlHeaders,
+                                endpointKind = "tts"
+                            )
+                            lastErrorCategory = classified.category
+                            if (classified.shouldFailoverToAnotherKey) {
+                                rotateToNextKey = true
+                                return@runCatching null to classified.safeSummary
+                            }
+                        }
+                        val coolMs = when (code) {
+                            404 -> 30L * 60_000L
+                            429 -> 3L * 60_000L
+                            else -> 30_000L
+                        }
+                        geminiTtsCooldownUntil[model] = System.currentTimeMillis() + coolMs
+                        val apiMsg = runCatching {
+                            json.parseToJsonElement(errBody).jsonObject["error"]?.jsonObject?.get("message")?.jsonPrimitive?.contentOrNull
+                        }.getOrNull()
+                        val safeErr = ai.orbitdrive.agent.core.GeminiErrorClassifier.redactSecrets(
+                            apiMsg?.take(140) ?: "$model returned HTTP $code",
+                            listOf(currentKey)
+                        )
+                        return@runCatching null to safeErr
+                    }
+                    val body = conn.inputStream.use {
+                        ai.orbitdrive.agent.providers.DefaultHttpTransport.readBoundedTextOrThrow(it, 16 * 1024 * 1024, "Gemini TTS")
+                    }
+
+                    val root = json.parseToJsonElement(body).jsonObject
+                    val parts = root["candidates"]?.jsonArray?.firstOrNull()?.jsonObject
+                        ?.get("content")?.jsonObject
+                        ?.get("parts")?.jsonArray
+                    val inlineData = parts
+                        ?.firstOrNull { it.jsonObject["inlineData"] != null }
+                        ?.jsonObject
+                        ?.get("inlineData")?.jsonObject
+                        ?: return@runCatching null to "$model returned no audio data."
+
+                    val b64 = inlineData["data"]?.jsonPrimitive?.contentOrNull
+                        ?: return@runCatching null to "$model returned empty audio bytes."
+                    val mime = inlineData["mimeType"]?.jsonPrimitive?.contentOrNull.orEmpty()
+                    val rawBytes = Base64.decode(b64, Base64.DEFAULT)
+                    val alreadyRiff = rawBytes.size >= 4 &&
+                        rawBytes[0] == 'R'.code.toByte() &&
+                        rawBytes[1] == 'I'.code.toByte() &&
+                        rawBytes[2] == 'F'.code.toByte() &&
+                        rawBytes[3] == 'F'.code.toByte()
+                    val sampleRate = Regex("rate=(\\d+)").find(mime)?.groupValues?.getOrNull(1)?.toIntOrNull() ?: 24000
+                    val pcmWriteLen = if (alreadyRiff) rawBytes.size else (rawBytes.size and 1.inv())
+
+                    FileOutputStream(outFile).use { fos ->
+                        if (!alreadyRiff) {
+                            fos.write(wrapPcm24kMono16BitAsWavHeader(pcmWriteLen, sampleRate))
+                        }
+                        if (pcmWriteLen > 0) {
+                            fos.write(rawBytes, 0, pcmWriteLen)
+                        }
+                    }
+                    if (outFile.exists() && outFile.length() > 128L) {
+                        outFile to null
+                    } else {
+                        null to "$model produced empty WAV file."
+                    }
+                }.getOrElse { e ->
+                    networkIoFailures++
+                    if (context != null && currentKeyId != null) {
+                        ai.orbitdrive.agent.core.GeminiApiKeyManager.recordNetworkFailure(
+                            context = context,
+                            keyId = currentKeyId,
+                            error = e,
+                            endpointKind = "tts"
+                        )
+                    }
+                    // Do not poison all 4 models for 2 minutes on a transient offline IO drop
+                    null to ai.orbitdrive.agent.core.GeminiErrorClassifier.redactSecrets(
+                        e.message ?: "$model request failed.",
+                        listOf(currentKey)
+                    )
+                }
+
+                if (attempt.first != null) {
+                    lastWorkingGeminiTtsModel = model
+                    geminiTtsCooldownUntil.remove(model)
+                    if (context != null && currentKeyId != null) {
+                        ai.orbitdrive.agent.core.GeminiApiKeyManager.recordSuccess(
+                            context = context,
+                            keyId = currentKeyId,
+                            latencyMs = (System.currentTimeMillis() - tStart).coerceAtLeast(0L)
+                        )
+                    }
+                    return attempt
+                }
+                lastError = attempt.second
+                if (rotateToNextKey) break
+                if (networkIoFailures >= 2) break
             }
-            lastError = attempt.second
-            if (networkIoFailures >= 2) break
+
+            if (rotateToNextKey && context != null) {
+                val nextKey = ai.orbitdrive.agent.core.GeminiApiKeyManager.selectBestKey(
+                    context = context,
+                    requiresPaid = false,
+                    excludedKeyIds = attemptedKeyIds
+                )
+                if (nextKey != null && nextKey.apiKey != currentKey && nextKey.id !in attemptedKeyIds) {
+                    ai.orbitdrive.agent.core.GeminiApiKeyManager.recordSwitchEvent(
+                        context = context,
+                        fromKeyId = currentKeyId,
+                        toKey = nextKey,
+                        category = lastErrorCategory,
+                        endpointKind = "tts",
+                        reason = lastError ?: "Gemini TTS failover"
+                    )
+                    currentKey = nextKey.apiKey
+                    currentKeyId = nextKey.id
+                    continue
+                }
+            }
+            break
         }
         runCatching { outFile.delete() }
         return null to (lastError ?: "Gemini voice synthesis failed.")

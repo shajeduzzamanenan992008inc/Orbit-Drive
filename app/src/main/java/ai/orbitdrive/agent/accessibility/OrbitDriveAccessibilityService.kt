@@ -403,16 +403,12 @@ class OrbitDriveAccessibilityService : AccessibilityService() {
         isCursorOverlayAttached = true
 
         overlayUiScope.launch {
-            McpState.cursorEvents.collect { ev ->
-                if (!McpState.appInForeground.value || McpState.inPipMode.value ||
-                    (currentForegroundPkg.isNotBlank() && currentForegroundPkg!=packageName && McpState.isInLiveCall.value)) {
-                    cursorOverlayView?.let { cv ->
-                        if (cv.visibility != android.view.View.VISIBLE) cv.visibility = android.view.View.VISIBLE
-                        cv.alpha = 1f
-                        cv.point(ev.xPx, ev.yPx, ev.press, ev.travelMs, ev.label, ev.longPress)
-                    }
-                }
-            }
+            McpState.cursorEvents.collect { ev -> deliverCursorEvent(ev) }
+        }
+        // Replay the latest fresh event, because events emitted while the overlay was detached
+        // are not buffered by the non-replayed SharedFlow.
+        overlayUiScope.launch {
+            McpState.latestCursorEventIfFresh()?.let { ev -> deliverCursorEvent(ev) }
         }
         overlayUiScope.launch {
             McpState.cursorClearSignal.collectLatest {
@@ -420,28 +416,64 @@ class OrbitDriveAccessibilityService : AccessibilityService() {
             }
         }
         overlayUiScope.launch {
+            ai.orbitdrive.agent.overlay.PrismaticCursorPreferences.state.collectLatest { prefs ->
+                cursorOverlayView?.applySettings(prefs)
+            }
+        }
+        overlayUiScope.launch {
+            ai.orbitdrive.agent.overlay.PrismaticCursorRoleRouter.currentRole.collectLatest { role ->
+                cursorOverlayView?.setRole(role)
+            }
+        }
+        overlayUiScope.launch {
+            ai.orbitdrive.agent.overlay.PrismaticCursorRoleRouter.actionFeedback.collectLatest { fb ->
+                cursorOverlayView?.setFeedback(fb)
+            }
+        }
+        overlayUiScope.launch {
             combine(McpState.appInForeground, McpState.inPipMode) { inApp, inPip ->
                 inApp && !inPip
             }.collectLatest { suppressed ->
                 cursorOverlayView?.visibility = if (suppressed) android.view.View.GONE else android.view.View.VISIBLE
+                cursorOverlayView?.setAnimationsPaused(suppressed)
                 if (suppressed) cursorOverlayView?.hideNow()
             }
+        }
+    }
+
+    private fun deliverCursorEvent(ev: ai.orbitdrive.agent.service.CursorEvent) {
+        val cv = cursorOverlayView ?: return
+        if (!McpState.appInForeground.value || McpState.inPipMode.value ||
+            (currentForegroundPkg.isNotBlank() && currentForegroundPkg!=packageName && McpState.isInLiveCall.value)) {
+            if (cv.visibility != android.view.View.VISIBLE) cv.visibility = android.view.View.VISIBLE
+            cv.alpha = 1f
+            cv.point(ev.xPx, ev.yPx, ev.press, ev.travelMs, ev.label, ev.longPress, ev.role, ev.feedback)
         }
     }
 
     private fun previewTap(x:Float,y:Float,label:String) {
         if(Looper.myLooper()==Looper.getMainLooper()) {
             McpState.notifyCursorPoint(x,y,travelMs=55L,label=label)
-            return
+        } else {
+            // Queue the preview before dispatch without blocking on a rendered frame.
+            McpState.notifyCursorPoint(x,y,travelMs=40L,label=label)
         }
-        // Queue the preview before dispatch without blocking on a rendered frame.
-        McpState.notifyCursorPoint(x,y,travelMs=40L,label=label)
-        if (!isCursorOverlayAttached) mainHandler.post {
+        ensureCursorOverlayAvailable()
+    }
+
+    /**
+     * Makes sure the cursor overlay is attached (or the application-overlay fallback is running)
+     * on the main thread, regardless of which thread emitted the cursor event.
+     */
+    private fun ensureCursorOverlayAvailable() {
+        if (isCursorOverlayAttached) return
+        val attach = Runnable {
             if (!OrbitDrivePolicy.sleeping && instance===this && !isCursorOverlayAttached) {
                 runCatching { attachCursorOverlaySafely() }
-                if (cursorOverlayView == null) ai.orbitdrive.agent.overlay.OverlayService.ensureStarted(this)
+                if (cursorOverlayView == null) ai.orbitdrive.agent.overlay.OverlayService.ensureStarted(applicationContext)
             }
         }
+        if (Looper.myLooper()==Looper.getMainLooper()) attach.run() else mainHandler.post(attach)
     }
 
     private fun detachCursorOverlaySafely() {
@@ -1093,6 +1125,12 @@ class OrbitDriveAccessibilityService : AccessibilityService() {
     override fun onInterrupt() {
         bumpEpoch("accessibility_interrupt", isUserTakeover = true)
         cancelDragHold()
+    }
+
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        // Display rotation/size changed: drop stale pixel positions instead of drawing off-target.
+        cursorOverlayView?.hideNow()
     }
 
     override fun onUnbind(intent: Intent?): Boolean {

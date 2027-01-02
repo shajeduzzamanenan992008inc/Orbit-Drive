@@ -207,26 +207,30 @@ class OverlayService : Service() {
             }
         }
         observeJobs += scope.launch {
-            McpState.cursorEvents.collect { ev ->
-                // Prefer AccessibilityService's native TYPE_ACCESSIBILITY_OVERLAY cursor (zero double-arrows)
-                if (OrbitDriveAccessibilityService.isCursorOverlayAttached) {
-                    cursorView?.hideNow()
-                    cursorView?.visibility = View.GONE
-                    cursorView?.alpha = 0f
-                    return@collect
-                }
-                if (!McpState.appInForeground.value || McpState.inPipMode.value) {
-                    cursorView?.let { cv ->
-                        if (cv.visibility != View.VISIBLE) cv.visibility = View.VISIBLE
-                        cv.alpha = 1f
-                        cv.point(ev.xPx, ev.yPx, ev.press, ev.travelMs, ev.label, ev.longPress)
-                    }
-                }
-            }
+            McpState.cursorEvents.collect { ev -> deliverCursorEvent(ev) }
+        }
+        observeJobs += scope.launch {
+            // Replay a fresh event emitted just before this collector attached.
+            McpState.latestCursorEventIfFresh()?.let { ev -> deliverCursorEvent(ev) }
         }
         observeJobs += scope.launch {
             McpState.cursorClearSignal.collectLatest {
                 cursorView?.hideNow()
+            }
+        }
+        observeJobs += scope.launch {
+            PrismaticCursorPreferences.state.collectLatest { prefs ->
+                cursorView?.applySettings(prefs)
+            }
+        }
+        observeJobs += scope.launch {
+            PrismaticCursorRoleRouter.currentRole.collectLatest { role ->
+                cursorView?.setRole(role)
+            }
+        }
+        observeJobs += scope.launch {
+            PrismaticCursorRoleRouter.actionFeedback.collectLatest { fb ->
+                cursorView?.setFeedback(fb)
             }
         }
         observeJobs += scope.launch {
@@ -282,6 +286,23 @@ class OverlayService : Service() {
         observeJobs += scope.launch {
             suppressOverlay.collectLatest { suppressed ->
                 updateOverlayVisibility(suppressed)
+            }
+        }
+    }
+
+    private fun deliverCursorEvent(ev: ai.orbitdrive.agent.service.CursorEvent) {
+        // Prefer AccessibilityService's native TYPE_ACCESSIBILITY_OVERLAY cursor (zero double-arrows)
+        if (OrbitDriveAccessibilityService.isCursorOverlayAttached) {
+            cursorView?.hideNow()
+            cursorView?.visibility = View.GONE
+            cursorView?.alpha = 0f
+            return
+        }
+        if (!McpState.appInForeground.value || McpState.inPipMode.value) {
+            cursorView?.let { cv ->
+                if (cv.visibility != View.VISIBLE) cv.visibility = View.VISIBLE
+                cv.alpha = 1f
+                cv.point(ev.xPx, ev.yPx, ev.press, ev.travelMs, ev.label, ev.longPress, ev.role, ev.feedback)
             }
         }
     }
@@ -377,6 +398,7 @@ class OverlayService : Service() {
             }
         }
         cursorView?.visibility = vis
+        cursorView?.setAnimationsPaused(appInForeground)
         if (appInForeground) {
             ScreenMarker.clear()
             setDrawerExpanded(false)
@@ -394,6 +416,7 @@ class OverlayService : Service() {
         super.onConfigurationChanged(newConfig)
         ScreenMarker.clear()
         ai.orbitdrive.agent.computeruse.OverlayAnnotationBridge.clear()
+        cursorView?.hideNow()
         floatingBrief?.fit()
         clampPillToScreen()
         highlightView?.postInvalidate()
@@ -1220,6 +1243,14 @@ class OverlayService : Service() {
             isFakeBoldText = true
         }
 
+        private val defaultFreehandColor = Color.parseColor("#70EEFF")
+        private val freehandInkPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeCap = Paint.Cap.ROUND
+            strokeJoin = Paint.Join.ROUND
+        }
+        private val freehandPath = android.graphics.Path()
+
         fun updateTarget(next: OverlayHighlight?) {
             val prevEndX = endX
             val prevEndY = endY
@@ -1385,35 +1416,81 @@ class OverlayService : Service() {
                 val nowMs = System.currentTimeMillis()
                 val curRotation = context.getSystemService(android.hardware.display.DisplayManager::class.java)
                     ?.getDisplay(android.view.Display.DEFAULT_DISPLAY)?.rotation ?: android.view.Surface.ROTATION_0
-                val inkPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                    style = Paint.Style.STROKE
-                    strokeCap = Paint.Cap.ROUND
-                    strokeJoin = Paint.Join.ROUND
-                }
+                freehandInkPaint.style = Paint.Style.STROKE
                 for (st in activeFreehand) {
                     if (st.isEraser || st.expiresAtMs <= nowMs || st.points.isEmpty()) continue
-                    inkPaint.color = runCatching { Color.parseColor(st.colorHex) }.getOrDefault(Color.parseColor("#70EEFF"))
-                    inkPaint.strokeWidth = dp(st.widthDp.coerceIn(1.5f, 18.0f))
-                    val path = android.graphics.Path()
+                    freehandInkPaint.color = runCatching { Color.parseColor(st.colorHex) }.getOrDefault(defaultFreehandColor)
+                    freehandInkPaint.strokeWidth = dp(st.widthDp.coerceIn(1.5f, 18.0f))
+                    freehandPath.rewind()
                     st.points.forEachIndexed { idx, p ->
                         val (px, py) = ai.orbitdrive.agent.computeruse.FreehandDrawingState.projectPointForRotation(
                             p.xNorm, p.yNorm, st.displayRotation, curRotation
                         )
                         val sx = px * width
                         val sy = py * height
-                        if (idx == 0) path.moveTo(sx, sy) else path.lineTo(sx, sy)
+                        if (idx == 0) freehandPath.moveTo(sx, sy) else freehandPath.lineTo(sx, sy)
                     }
                     if (st.points.size == 1) {
                         val (px, py) = ai.orbitdrive.agent.computeruse.FreehandDrawingState.projectPointForRotation(
                             st.points[0].xNorm, st.points[0].yNorm, st.displayRotation, curRotation
                         )
-                        inkPaint.style = Paint.Style.FILL
-                        canvas.drawCircle(px * width, py * height, inkPaint.strokeWidth * 0.5f, inkPaint)
-                        inkPaint.style = Paint.Style.STROKE
+                        freehandInkPaint.style = Paint.Style.FILL
+                        canvas.drawCircle(px * width, py * height, freehandInkPaint.strokeWidth * 0.5f, freehandInkPaint)
+                        freehandInkPaint.style = Paint.Style.STROKE
                     } else {
-                        canvas.drawPath(path, inkPaint)
+                        canvas.drawPath(freehandPath, freehandInkPaint)
                     }
                 }
+            }
+            // Render synced non-expired on-screen text annotations on opt-in floating overlay.
+            val activeTextAnnotations = ai.orbitdrive.agent.computeruse.FreehandDrawingState.textAnnotations.value
+            if (activeTextAnnotations.isNotEmpty() && width > 0 && height > 0) {
+                val nowMs = System.currentTimeMillis()
+                val curRotation = context.getSystemService(android.hardware.display.DisplayManager::class.java)
+                    ?.getDisplay(android.view.Display.DEFAULT_DISPLAY)?.rotation ?: android.view.Surface.ROTATION_0
+                val savedTextSize = chipTextPaint.textSize
+                val savedTextColor = chipTextPaint.color
+                val savedBorderColor = chipBorderPaint.color
+                val savedChipBgAlpha = chipBgPaint.alpha
+                val savedBorderAlpha = chipBorderPaint.alpha
+                val savedTextAlpha = chipTextPaint.alpha
+                chipBgPaint.alpha = 236
+                chipBorderPaint.alpha = 220
+                chipTextPaint.alpha = 255
+                for (ann in activeTextAnnotations) {
+                    if (ann.expiresAtMs <= nowMs || ann.text.isBlank()) continue
+                    val (px, py) = ai.orbitdrive.agent.computeruse.FreehandDrawingState.projectPointForRotation(
+                        ann.xNorm, ann.yNorm, ann.displayRotation, curRotation
+                    )
+                    val accent = runCatching { Color.parseColor(ann.colorHex) }.getOrDefault(defaultFreehandColor)
+                    chipBorderPaint.color = accent
+                    chipTextPaint.color = Color.WHITE
+                    chipTextPaint.textSize = TypedValue.applyDimension(
+                        TypedValue.COMPLEX_UNIT_SP,
+                        12f * ann.textScale.coerceIn(0.8f, 1.5f),
+                        resources.displayMetrics
+                    )
+                    val label = ann.text.take(80)
+                    val tw = chipTextPaint.measureText(label)
+                    val fm = chipTextPaint.fontMetrics
+                    val padH = dp(10f)
+                    val padV = dp(6f)
+                    val pillW = tw + padH * 2f
+                    val pillH = (fm.descent - fm.ascent) + padV * 2f
+                    val left = (px * width - pillW * 0.5f).coerceIn(dp(6f), (width - pillW - dp(6f)).coerceAtLeast(dp(6f)))
+                    val top = (py * height - pillH * 0.5f).coerceIn(dp(6f), (height - pillH - dp(6f)).coerceAtLeast(dp(6f)))
+                    rect.set(left, top, left + pillW, top + pillH)
+                    canvas.drawRoundRect(rect, dp(10f), dp(10f), chipBgPaint)
+                    canvas.drawRoundRect(rect, dp(10f), dp(10f), chipBorderPaint)
+                    val ty = rect.centerY() - (fm.descent + fm.ascent) * 0.5f
+                    canvas.drawText(label, left + padH, ty, chipTextPaint)
+                }
+                chipTextPaint.textSize = savedTextSize
+                chipTextPaint.color = savedTextColor
+                chipBorderPaint.color = savedBorderColor
+                chipBgPaint.alpha = savedChipBgAlpha
+                chipBorderPaint.alpha = savedBorderAlpha
+                chipTextPaint.alpha = savedTextAlpha
             }
             val h = target ?: return
             val a = (expireAlpha * h.alpha.coerceIn(0.25f, 1f)).coerceIn(0f, 1f)

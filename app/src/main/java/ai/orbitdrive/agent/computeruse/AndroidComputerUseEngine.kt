@@ -162,6 +162,13 @@ object AndroidComputerUseEngine {
         )
     }
 
+    fun syncCustomInstructionsFromPrefs(context: Context, overwrite: Boolean = false) {
+        val prefRules = ai.orbitdrive.agent.core.AgentPrefs.getCustomInstructions(context)
+        if (prefRules.isNotBlank() && (overwrite || _taskState.value.customInstructions.isBlank())) {
+            setCustomInstructions(prefRules)
+        }
+    }
+
     /**
      * Returns the matched user-configured blocked keyword if [combinedText] violates an additive
      * custom boundary rule, or null if permitted.
@@ -412,24 +419,31 @@ object AndroidComputerUseEngine {
         lastObservation = null
         pendingRedirect.set(null)
         SafetyFloorAndTaintGuard.invalidateAllBoundTokens()
+        val prev = _taskState.value
         _taskState.value = ComputerUseTaskState(
             taskId = taskId,
             sessionId = sid,
             goal = goal.trim(),
             state = ComputerUseState.OBSERVING,
             inputModality = if (modality.equals("VOICE", ignoreCase = true)) "VOICE" else "TEXT",
-            liveAudioActive = _taskState.value.liveAudioActive,
+            liveAudioActive = prev.liveAudioActive,
             reasoningSummary = "Starting Android task observation.",
             stepNumber = 0,
             maxSteps = maxSteps,
             activeMultiAppPlan = plan,
             executionProfile = profile,
+            interactionSpeed = prev.interactionSpeed,
             overlaySettings = _overlaySettings.value,
-            customInstructions = _taskState.value.customInstructions,
-            blockedKeywords = _taskState.value.blockedKeywords,
+            customInstructions = prev.customInstructions,
+            blockedKeywords = prev.blockedKeywords,
+            screenStreamState = prev.screenStreamState,
+            screenStreamFrames = prev.screenStreamFrames,
+            screenStreamResolution = prev.screenStreamResolution,
+            screenStreamRotation = prev.screenStreamRotation,
             startedAtMs = nowMs,
             updatedAtMs = nowMs
         )
+        syncCursorForState(ComputerUseState.OBSERVING, nowMs)
         return taskId
     }
 
@@ -445,7 +459,28 @@ object AndroidComputerUseEngine {
         if (next.isTerminal) {
             OverlayAnnotationBridge.clear()
         }
+        syncCursorForState(next, nowMs)
         return true
+    }
+
+    /**
+     * Synchronizes the Prismatic cursor role with the real engine state. Terminal states return
+     * to the configured default role (Working In Background by default) and clear stale feedback.
+     */
+    private fun syncCursorForState(state: ComputerUseState, nowMs: Long = System.currentTimeMillis()) {
+        val router = ai.orbitdrive.agent.overlay.PrismaticCursorRoleRouter
+        val role = if (state.isTerminal) {
+            router.currentDefaultRole()
+        } else {
+            router.resolveForEngineState(
+                state = state,
+                isProtectedScreen = lastObservation?.isProtected == true
+            )
+        }
+        router.setEngineStateRole(role, nowMs = nowMs, forceImmediate = true)
+        if (state.isTerminal || state == ComputerUseState.IDLE) {
+            router.setFeedback(ai.orbitdrive.agent.overlay.CursorActionFeedback.NONE)
+        }
     }
 
     fun recordObservation(obs: ScreenObservation) {
@@ -907,6 +942,7 @@ object AndroidComputerUseEngine {
                 updatedAtMs = System.currentTimeMillis()
             )
         }
+        syncCursorForState(ComputerUseState.PAUSED)
     }
 
     fun resume(userConfirmed: Boolean, freshObservation: ScreenObservation? = null): Boolean {
@@ -923,6 +959,7 @@ object AndroidComputerUseEngine {
                 updatedAtMs = System.currentTimeMillis()
             )
         }
+        syncCursorForState(ComputerUseState.OBSERVING)
         return true
     }
 
@@ -950,6 +987,8 @@ object AndroidComputerUseEngine {
             recoveryNote = reason,
             updatedAtMs = System.currentTimeMillis()
         )
+        ai.orbitdrive.agent.overlay.PrismaticCursorActionBridge.onActionInterrupted(null, null, reason)
+        syncCursorForState(_taskState.value.state)
     }
 
     /**
@@ -1056,6 +1095,7 @@ object AndroidComputerUseEngine {
                 updatedAtMs = System.currentTimeMillis()
             )
         }
+        ai.orbitdrive.agent.overlay.PrismaticCursorActionBridge.onUserTakeover(reason)
     }
 
     /**
@@ -1067,6 +1107,8 @@ object AndroidComputerUseEngine {
         if (!cur.isRunning) return
         cancelEpoch.incrementAndGet()
         pendingRedirect.set(null)
+        SafetyFloorAndTaintGuard.notifyExternalHumanTouch()
+        SafetyFloorAndTaintGuard.invalidateAllBoundTokens()
         ExecutionControlGate.pauseByUserTakeover(reason = "user_interaction:$reason")
         OverlayAnnotationBridge.clear()
         _taskState.value = cur.copy(
@@ -1077,12 +1119,14 @@ object AndroidComputerUseEngine {
             executionStatus = "User takeover",
             updatedAtMs = System.currentTimeMillis()
         )
+        ai.orbitdrive.agent.overlay.PrismaticCursorActionBridge.onUserTakeover(reason)
     }
 
     fun handBackToAgent(userConfirmed: Boolean, freshObservation: ScreenObservation? = null): Boolean =
         resume(userConfirmed = userConfirmed, freshObservation = freshObservation)
 
     fun clearTaskHistory() {
+        val prev = _taskState.value
         lastObservation = null
         pendingRedirect.set(null)
         SafetyFloorAndTaintGuard.invalidateAllBoundTokens()
@@ -1090,13 +1134,19 @@ object AndroidComputerUseEngine {
         OverlayAnnotationBridge.clear()
         _taskState.value = ComputerUseTaskState(
             sessionId = activeSessionId,
-            executionProfile = _taskState.value.executionProfile,
+            executionProfile = prev.executionProfile,
+            interactionSpeed = prev.interactionSpeed,
             overlaySettings = _overlaySettings.value,
-            customInstructions = _taskState.value.customInstructions,
-            blockedKeywords = _taskState.value.blockedKeywords,
-            liveAudioActive = _taskState.value.liveAudioActive,
-            inputModality = _taskState.value.inputModality
+            customInstructions = prev.customInstructions,
+            blockedKeywords = prev.blockedKeywords,
+            liveAudioActive = prev.liveAudioActive,
+            inputModality = prev.inputModality,
+            screenStreamState = prev.screenStreamState,
+            screenStreamFrames = prev.screenStreamFrames,
+            screenStreamResolution = prev.screenStreamResolution,
+            screenStreamRotation = prev.screenStreamRotation
         )
+        ai.orbitdrive.agent.overlay.PrismaticCursorActionBridge.onIdle()
     }
 
     /**
@@ -1135,6 +1185,7 @@ object AndroidComputerUseEngine {
         val tObs = System.currentTimeMillis()
 
         if (cancelEpoch.get() != runEpoch || ExecutionControlGate.isUserPaused()) {
+            ai.orbitdrive.agent.overlay.PrismaticCursorActionBridge.onActionInterrupted(rawReq, observation, "Cancelled")
             onAuditLog?.invoke("cu_cancelled", "Cancelled before grounding: ${rawReq.type}", observation.packageName)
             return StepExecutionResult(
                 outcome = ActionExecutionOutcome(false, false, "Cancelled before grounding", "cancelled"),
@@ -1155,6 +1206,7 @@ object AndroidComputerUseEngine {
                 is GroundingResult.Grounded -> rawReq.copy(target = gr.target)
                 is GroundingResult.Ambiguous -> {
                     val msg = "Ambiguous target \"${rawReq.targetQuery}\" (${gr.candidates.size} matches)."
+                    ai.orbitdrive.agent.overlay.PrismaticCursorActionBridge.onActionBlocked(rawReq, observation, msg)
                     _taskState.value = _taskState.value.copy(
                         state = ComputerUseState.FAILED,
                         reasoningSummary = msg,
@@ -1165,6 +1217,7 @@ object AndroidComputerUseEngine {
                     return StepExecutionResult(ActionExecutionOutcome(false, false, msg, "ambiguous"), blocked = true)
                 }
                 is GroundingResult.NotFound -> {
+                    ai.orbitdrive.agent.overlay.PrismaticCursorActionBridge.onActionBlocked(rawReq, observation, gr.reason)
                     _taskState.value = _taskState.value.copy(
                         state = ComputerUseState.FAILED,
                         reasoningSummary = gr.reason,
@@ -1187,6 +1240,7 @@ object AndroidComputerUseEngine {
         )
         when (assessment.decision) {
             SafetyFloorAndTaintGuard.GateDecision.HARD_DENY -> {
+                ai.orbitdrive.agent.overlay.PrismaticCursorActionBridge.onActionBlocked(req, observation, assessment.reason)
                 _taskState.value = _taskState.value.copy(
                     state = ComputerUseState.FAILED,
                     reasoningSummary = assessment.reason,
@@ -1197,6 +1251,7 @@ object AndroidComputerUseEngine {
                 return StepExecutionResult(ActionExecutionOutcome(false, false, assessment.reason, assessment.riskCategory), blocked = true)
             }
             SafetyFloorAndTaintGuard.GateDecision.REQUIRE_HUMAN_CONFIRMATION -> {
+                ai.orbitdrive.agent.overlay.PrismaticCursorActionBridge.onConfirmationRequired(req, observation, assessment.reason)
                 _taskState.value = _taskState.value.copy(
                     state = ComputerUseState.WAITING_CONFIRMATION,
                     plannedAction = "${req.type} ${req.target?.label ?: req.targetQuery}".trim(),
@@ -1216,6 +1271,7 @@ object AndroidComputerUseEngine {
         }
 
         if (cancelEpoch.get() != runEpoch || ExecutionControlGate.isUserPaused() || pendingRedirect.get() != null) {
+            ai.orbitdrive.agent.overlay.PrismaticCursorActionBridge.onActionInterrupted(req, observation, "Cancelled")
             onAuditLog?.invoke("cu_cancelled", "Cancelled before dispatch: ${req.type}", observation.packageName)
             return StepExecutionResult(
                 outcome = ActionExecutionOutcome(false, false, "Cancelled immediately before dispatch", "cancelled"),
@@ -1245,10 +1301,23 @@ object AndroidComputerUseEngine {
         val effectiveReq = if (req.type in setOf(ComputerActionType.SWIPE, ComputerActionType.DRAG_DROP, ComputerActionType.LONG_PRESS)) {
             req.copy(durationMs = _taskState.value.interactionSpeed.effectiveGestureDurationMs(req.durationMs))
         } else req
+        ai.orbitdrive.agent.overlay.PrismaticCursorRoleRouter.updateRole(
+            ai.orbitdrive.agent.overlay.PrismaticCursorRoleRouter.resolveForAction(
+                effectiveReq.type, effectiveReq.direction
+            ),
+            nowMs = tExec,
+            forceImmediate = true
+        )
+        ai.orbitdrive.agent.overlay.PrismaticCursorRoleRouter.setFeedback(
+            ai.orbitdrive.agent.overlay.CursorActionFeedback.DISPATCHING
+        )
+        // Move the visual cursor to the real action coordinates before execution starts.
+        ai.orbitdrive.agent.overlay.PrismaticCursorActionBridge.onActionStarted(effectiveReq, observation)
         val outcome = executor.execute(effectiveReq, observation)
 
         // Never overwrite CANCELLED/PAUSED or flash a Verified overlay if stopped during execute().
         if (cancelEpoch.get() != runEpoch || ExecutionControlGate.isUserPaused()) {
+            ai.orbitdrive.agent.overlay.PrismaticCursorActionBridge.onActionInterrupted(effectiveReq, observation, "Cancelled")
             OverlayAnnotationBridge.clear()
             onAuditLog?.invoke("cu_cancelled", "Cancelled after dispatch: ${req.type}", observation.packageName)
             return StepExecutionResult(
@@ -1283,6 +1352,7 @@ object AndroidComputerUseEngine {
 
         // Re-check cancellation after verification wait so Emergency Stop stays authoritative.
         if (cancelEpoch.get() != runEpoch || ExecutionControlGate.isUserPaused()) {
+            ai.orbitdrive.agent.overlay.PrismaticCursorActionBridge.onActionInterrupted(effectiveReq, observation, "Cancelled")
             OverlayAnnotationBridge.clear()
             onAuditLog?.invoke("cu_cancelled", "Cancelled during verification: ${req.type}", afterObs.packageName)
             return StepExecutionResult(
@@ -1319,6 +1389,17 @@ object AndroidComputerUseEngine {
                 else -> "no_observable_change"
             }
         }
+        ai.orbitdrive.agent.overlay.PrismaticCursorRoleRouter.reportActionOutcome(
+            dispatched = outcome.dispatched,
+            verified = stepVerified
+        )
+        // Honest cursor outcome: success color/ripple only after confirmed verification.
+        ai.orbitdrive.agent.overlay.PrismaticCursorActionBridge.onActionFinished(
+            request = effectiveReq,
+            observation = observation,
+            outcome = outcome,
+            verified = stepVerified
+        )
 
         if (stepVerified && req.target != null) {
             recordAnnotation(
@@ -1602,6 +1683,7 @@ object AndroidComputerUseEngine {
             recoveryNote = saved.completedStepSummaries.lastOrNull()?.let { "Last verified: $it" }.orEmpty(),
             updatedAtMs = saved.updatedAtMs
         )
+        syncCursorForState(ComputerUseState.PAUSED)
         return true
     }
 
@@ -1624,5 +1706,6 @@ object AndroidComputerUseEngine {
         OverlayAnnotationBridge.clear()
         _overlaySettings.value = OverlayVisualSettings()
         _taskState.value = ComputerUseTaskState(sessionId = activeSessionId)
+        ai.orbitdrive.agent.overlay.PrismaticCursorRoleRouter.resetForTest()
     }
 }

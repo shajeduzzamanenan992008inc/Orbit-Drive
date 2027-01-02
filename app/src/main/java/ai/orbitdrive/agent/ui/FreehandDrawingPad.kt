@@ -10,6 +10,8 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,12 +25,15 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Redo
 import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.material.icons.rounded.AutoFixOff
+import androidx.compose.material.icons.rounded.Brush
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DeleteSweep
+import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -37,7 +42,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -47,6 +54,8 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalView
@@ -61,6 +70,7 @@ import android.view.Surface as AndroidSurface
 import ai.orbitdrive.agent.computeruse.DrawPoint
 import ai.orbitdrive.agent.computeruse.DrawStroke
 import ai.orbitdrive.agent.computeruse.FreehandDrawingState
+import ai.orbitdrive.agent.computeruse.TextAnnotation
 import java.util.Locale
 
 private val INK_SWATCHES = listOf(
@@ -80,11 +90,13 @@ internal fun parseHexColorOr(hex: String, fallback: Color): Color {
  * In-app freehand drawing and annotation pad backed by [FreehandDrawingState].
  * Works on all builds including Play-safe without requiring `SYSTEM_ALERT_WINDOW`.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun FreehandDrawingPadDialog(
     onDismiss: () -> Unit
 ) {
     val strokes by FreehandDrawingState.strokes.collectAsState()
+    val textAnnotations by FreehandDrawingState.textAnnotations.collectAsState()
     val strokeColorHex by FreehandDrawingState.strokeColorHex.collectAsState()
     val strokeWidthDp by FreehandDrawingState.strokeWidthDp.collectAsState()
     val eraserActive by FreehandDrawingState.eraserActive.collectAsState()
@@ -94,6 +106,9 @@ internal fun FreehandDrawingPadDialog(
     val view = LocalView.current
     val currentRotation = view.display?.rotation ?: AndroidSurface.ROTATION_0
     val activeDraftPoints = remember { mutableStateListOf<DrawPoint>() }
+    var textModeActive by remember { mutableStateOf(false) }
+    var pendingTextDraft by remember { mutableStateOf("") }
+    val hasAnyContent = strokes.isNotEmpty() || textAnnotations.isNotEmpty()
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -124,7 +139,7 @@ internal fun FreehandDrawingPadDialog(
                             fontWeight = FontWeight.SemiBold
                         )
                         Text(
-                            text = "${strokes.size} stroke(s) • Touch, stylus & opt-in overlay sync",
+                            text = "${strokes.size} stroke(s) • ${textAnnotations.size} note(s) • Overlay sync",
                             style = MaterialTheme.typography.labelSmall,
                             color = colors.onSurfaceVariant
                         )
@@ -135,21 +150,21 @@ internal fun FreehandDrawingPadDialog(
                             enabled = canUndo,
                             modifier = Modifier.testTag("draw_undo_button")
                         ) {
-                            Icon(Icons.AutoMirrored.Rounded.Undo, contentDescription = "Undo last stroke")
+                            Icon(Icons.AutoMirrored.Rounded.Undo, contentDescription = "Undo last annotation")
                         }
                         IconButton(
                             onClick = { FreehandDrawingState.redo() },
                             enabled = canRedo,
                             modifier = Modifier.testTag("draw_redo_button")
                         ) {
-                            Icon(Icons.AutoMirrored.Rounded.Redo, contentDescription = "Redo stroke")
+                            Icon(Icons.AutoMirrored.Rounded.Redo, contentDescription = "Redo annotation")
                         }
                         IconButton(
                             onClick = { FreehandDrawingState.clearAll() },
-                            enabled = strokes.isNotEmpty(),
+                            enabled = hasAnyContent,
                             modifier = Modifier.testTag("draw_clear_button")
                         ) {
-                            Icon(Icons.Rounded.DeleteSweep, contentDescription = "Clear all strokes")
+                            Icon(Icons.Rounded.DeleteSweep, contentDescription = "Clear all strokes and notes")
                         }
                         IconButton(
                             onClick = onDismiss,
@@ -160,26 +175,105 @@ internal fun FreehandDrawingPadDialog(
                     }
                 }
 
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    FilterChip(
+                        selected = !textModeActive && !eraserActive,
+                        onClick = {
+                            textModeActive = false
+                            FreehandDrawingState.setEraserActive(false)
+                        },
+                        leadingIcon = {
+                            Icon(Icons.Rounded.Brush, contentDescription = null, modifier = Modifier.size(18.dp))
+                        },
+                        label = { Text("Draw") },
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .testTag("draw_mode_brush_chip")
+                    )
+                    FilterChip(
+                        selected = textModeActive,
+                        onClick = {
+                            textModeActive = true
+                            FreehandDrawingState.setEraserActive(false)
+                        },
+                        leadingIcon = {
+                            Icon(Icons.Rounded.TextFields, contentDescription = null, modifier = Modifier.size(18.dp))
+                        },
+                        label = { Text("Text") },
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .testTag("draw_mode_text_chip")
+                    )
+                    FilterChip(
+                        selected = !textModeActive && eraserActive,
+                        onClick = {
+                            textModeActive = false
+                            FreehandDrawingState.setEraserActive(!eraserActive)
+                        },
+                        leadingIcon = {
+                            Icon(Icons.Rounded.AutoFixOff, contentDescription = null, modifier = Modifier.size(18.dp))
+                        },
+                        label = { Text("Eraser") },
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .testTag("draw_eraser_chip")
+                    )
+                }
+
+                if (textModeActive) {
+                    OutlinedTextField(
+                        value = pendingTextDraft,
+                        onValueChange = { pendingTextDraft = it.take(80) },
+                        label = { Text("Annotation text (then tap canvas to place)") },
+                        singleLine = true,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("draw_text_input")
+                    )
+                }
+
                 val canvasBg = colors.surfaceContainerLowest
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(340.dp)
+                        .height(if (textModeActive) 280.dp else 320.dp)
                         .clip(RoundedCornerShape(18.dp))
                         .background(canvasBg)
                         .border(1.dp, colors.outlineVariant.copy(alpha = 0.7f), RoundedCornerShape(18.dp))
                         .testTag("freehand_drawing_canvas")
-                        .pointerInput(strokeColorHex, strokeWidthDp, eraserActive, currentRotation) {
+                        .pointerInput(strokeColorHex, strokeWidthDp, eraserActive, textModeActive, pendingTextDraft, currentRotation) {
                             awaitEachGesture {
                                 val down = awaitFirstDown(requireUnconsumed = false)
                                 val w = size.width.toFloat().coerceAtLeast(1f)
                                 val h = size.height.toFloat().coerceAtLeast(1f)
+                                if (textModeActive) {
+                                    val label = pendingTextDraft.trim()
+                                    if (label.isNotEmpty()) {
+                                        down.consume()
+                                        FreehandDrawingState.addTextAnnotation(
+                                            TextAnnotation(
+                                                text = label,
+                                                xNorm = (down.position.x / w).coerceIn(0.03f, 0.97f),
+                                                yNorm = (down.position.y / h).coerceIn(0.04f, 0.96f),
+                                                colorHex = strokeColorHex,
+                                                isAiGenerated = false,
+                                                displayRotation = currentRotation
+                                            )
+                                        )
+                                        pendingTextDraft = ""
+                                    }
+                                    return@awaitEachGesture
+                                }
                                 val toolLabel = if (down.type == PointerType.Stylus) "stylus" else "touch"
                                 activeDraftPoints.clear()
                                 activeDraftPoints.add(
                                     DrawPoint(
                                         xNorm = (down.position.x / w).coerceIn(0f, 1f),
-                                        yNorm = (down.position.y / h).coerceIn(0f, 1f),
+                                        yNorm = (down.position.y / h).coerceAtLeast(0f).coerceAtMost(1f),
                                         pressure = down.pressure.coerceIn(0.2f, 2.0f),
                                         toolType = toolLabel
                                     )
@@ -218,6 +312,8 @@ internal fun FreehandDrawingPadDialog(
                             }
                         }
                 ) {
+                    val pillBgArgb = Color(0xEB0B1220).toArgb()
+                    val textWhiteArgb = Color.White.toArgb()
                     Canvas(modifier = Modifier.fillMaxSize()) {
                         val drawList: (List<DrawPoint>, Color, Float) -> Unit = { pts, inkColor, wDp ->
                             if (pts.size == 1) {
@@ -261,11 +357,53 @@ internal fun FreehandDrawingPadDialog(
                             val draftInk = if (eraserActive) canvasBg else parseHexColorOr(strokeColorHex, colors.primary)
                             drawList(activeDraftPoints.toList(), draftInk, if (eraserActive) strokeWidthDp * 2.2f else strokeWidthDp)
                         }
+
+                        if (textAnnotations.isNotEmpty()) {
+                            val bgPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                                style = android.graphics.Paint.Style.FILL
+                                color = pillBgArgb
+                            }
+                            val borderPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                                style = android.graphics.Paint.Style.STROKE
+                                strokeWidth = 1.5.dp.toPx()
+                            }
+                            val labelPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                                color = textWhiteArgb
+                                isFakeBoldText = true
+                            }
+                            val padH = 9.dp.toPx()
+                            val padV = 5.dp.toPx()
+                            val corner = 9.dp.toPx()
+                            val margin = 6.dp.toPx()
+                            textAnnotations.forEach { ann ->
+                                val (px, py) = FreehandDrawingState.projectPointForRotation(
+                                    ann.xNorm, ann.yNorm, ann.displayRotation, currentRotation
+                                )
+                                borderPaint.color = parseHexColorOr(ann.colorHex, colors.primary).toArgb()
+                                labelPaint.textSize = (12.dp.toPx() * ann.textScale.coerceIn(0.8f, 1.5f))
+                                val txt = ann.text.take(80)
+                                val tw = labelPaint.measureText(txt)
+                                val fm = labelPaint.fontMetrics
+                                val pillW = tw + padH * 2f
+                                val pillH = (fm.descent - fm.ascent) + padV * 2f
+                                val left = (px * size.width - pillW * 0.5f).coerceIn(margin, (size.width - pillW - margin).coerceAtLeast(margin))
+                                val top = (py * size.height - pillH * 0.5f).coerceIn(margin, (size.height - pillH - margin).coerceAtLeast(margin))
+                                val rect = android.graphics.RectF(left, top, left + pillW, top + pillH)
+                                drawContext.canvas.nativeCanvas.drawRoundRect(rect, corner, corner, bgPaint)
+                                drawContext.canvas.nativeCanvas.drawRoundRect(rect, corner, corner, borderPaint)
+                                val ty = rect.centerY() - (fm.descent + fm.ascent) * 0.5f
+                                drawContext.canvas.nativeCanvas.drawText(txt, left + padH, ty, labelPaint)
+                            }
+                        }
                     }
 
-                    if (strokes.isEmpty() && activeDraftPoints.isEmpty()) {
+                    if (!hasAnyContent && activeDraftPoints.isEmpty()) {
                         Text(
-                            text = "Draw highlights, circles, or arrows with finger or stylus",
+                            text = if (textModeActive) {
+                                "Type a note above, then tap anywhere to place it"
+                            } else {
+                                "Draw highlights, circles, or arrows with finger or stylus"
+                            },
                             style = MaterialTheme.typography.bodySmall,
                             color = colors.onSurfaceVariant.copy(alpha = 0.7f),
                             modifier = Modifier.align(Alignment.Center)
@@ -278,7 +416,7 @@ internal fun FreehandDrawingPadDialog(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         INK_SWATCHES.forEach { (hex, label) ->
                             val swatchColor = parseHexColorOr(hex, colors.primary)
                             val selected = !eraserActive && strokeColorHex.equals(hex, ignoreCase = true)
@@ -300,17 +438,6 @@ internal fun FreehandDrawingPadDialog(
                             ) {}
                         }
                     }
-                    FilterChip(
-                        selected = eraserActive,
-                        onClick = { FreehandDrawingState.setEraserActive(!eraserActive) },
-                        leadingIcon = {
-                            Icon(Icons.Rounded.AutoFixOff, contentDescription = null, modifier = Modifier.size(18.dp))
-                        },
-                        label = { Text("Eraser") },
-                        modifier = Modifier
-                            .heightIn(min = 48.dp)
-                            .testTag("draw_eraser_chip")
-                    )
                 }
 
                 Row(
@@ -331,6 +458,84 @@ internal fun FreehandDrawingPadDialog(
                             .weight(1f)
                             .testTag("draw_width_slider")
                     )
+                }
+
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    FilterChip(
+                        selected = false,
+                        enabled = strokes.isNotEmpty(),
+                        onClick = { FreehandDrawingState.clearDrawingsOnly() },
+                        label = { Text("Clear ink (${strokes.size})") },
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .testTag("draw_clear_ink_chip")
+                    )
+                    FilterChip(
+                        selected = false,
+                        enabled = textAnnotations.isNotEmpty(),
+                        onClick = { FreehandDrawingState.clearTextAnnotationsOnly() },
+                        label = { Text("Clear notes (${textAnnotations.size})") },
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .testTag("draw_clear_notes_chip")
+                    )
+                    FilterChip(
+                        selected = false,
+                        onClick = { FreehandDrawingState.clearPointer() },
+                        label = { Text("Clear pointer") },
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .testTag("draw_clear_pointer_chip")
+                    )
+                }
+
+                if (textAnnotations.isNotEmpty() || strokes.isNotEmpty()) {
+                    FlowRow(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("draw_individual_items_row"),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        textAnnotations.takeLast(6).forEach { ann ->
+                            FilterChip(
+                                selected = false,
+                                onClick = { FreehandDrawingState.removeTextAnnotation(ann.id) },
+                                trailingIcon = {
+                                    Icon(
+                                        Icons.Rounded.Close,
+                                        contentDescription = "Remove note ${ann.text}",
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                },
+                                label = { Text("Note: ${ann.text.take(14)}") },
+                                modifier = Modifier
+                                    .heightIn(min = 48.dp)
+                                    .testTag("draw_remove_note_${ann.id}")
+                            )
+                        }
+                        strokes.takeLast(4).forEachIndexed { idx, s ->
+                            FilterChip(
+                                selected = false,
+                                onClick = { FreehandDrawingState.removeStroke(s.id) },
+                                trailingIcon = {
+                                    Icon(
+                                        Icons.Rounded.Close,
+                                        contentDescription = "Remove stroke ${idx + 1}",
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                },
+                                label = { Text(if (s.isEraser) "Eraser" else "Stroke ${idx + 1}") },
+                                modifier = Modifier
+                                    .heightIn(min = 48.dp)
+                                    .testTag("draw_remove_stroke_${s.id}")
+                            )
+                        }
+                    }
                 }
             }
         }

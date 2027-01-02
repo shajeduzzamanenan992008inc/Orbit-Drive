@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="540" viewBox="0 0 1200 540" role="img" aria-labelledby="title desc">
+<title id="title">Orbit-Drive live execution flow</title><desc id="desc">Voice or text goal, observation, bounded planning, safety gate, authorized execution and verification. Approval, rejection, blocked, failed and takeover branches are distinct from animated authorized progress and verified continuation.</desc>
+<defs>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#070B14"/><stop offset="1" stop-color="#0D1422"/></linearGradient>
+ <linearGradient id="cyan" x2="1"><stop stop-color="#38E8FF"/><stop offset="1" stop-color="#568BFF"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <style>
+ .node{fill:#141F31;stroke:#568BFF;stroke-width:2}.core{stroke:#38E8FF}.decision{fill:#241D3B;stroke:#A78BFA;stroke-width:2.5}.success{fill:#102C28;stroke:#4DE2B1;stroke-width:2.5}.warn{fill:#342B1A;stroke:#FFCA70;stroke-width:2}.danger{fill:#351C28;stroke:#FF647C;stroke-width:2}
+ .txt{font:600 18px Inter,Segoe UI,Arial,sans-serif;fill:#F4F7FB;text-anchor:middle}.sub{font:500 13px Inter,Segoe UI,Arial,sans-serif;fill:#93A4B8;text-anchor:middle}.label{font:600 14px Inter,Segoe UI,Arial,sans-serif;fill:#93A4B8}
+ .route{fill:none;stroke:url(#cyan);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:10 12;animation:flow 2.4s linear infinite;filter:url(#glow)}
+ .routeAmber{fill:none;stroke:#FFCA70;stroke-width:3.8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:10 12;animation:flow 2.8s linear infinite;filter:url(#glow)}
+ .routeViolet{fill:none;stroke:#A78BFA;stroke-width:3.8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:10 12;animation:flow 2.6s linear infinite;filter:url(#glow)}
+ .routeMint{fill:none;stroke:#4DE2B1;stroke-width:3.8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:10 12;animation:flow 2.2s linear infinite;filter:url(#glow)}
+ .blocked{fill:none;stroke:#FF647C;stroke-width:2.4;stroke-dasharray:5 7}
+ .static{fill:none;stroke:#536176;stroke-width:2.4;stroke-dasharray:5 7}
+ @keyframes flow{to{stroke-dashoffset:-110}}
+ @media(prefers-reduced-motion:reduce){.route,.routeAmber,.routeViolet,.routeMint{animation:none;stroke-dashoffset:0;filter:none}}
+ </style>
+</defs>
+<rect width="1200" height="540" rx="28" fill="url(#bg)"/>
+<g opacity=".16" stroke="#568BFF"><path d="M0 80H1200M0 160H1200M0 240H1200M0 320H1200M0 400H1200M0 480H1200"/><path d="M100 0V540M200 0V540M300 0V540M400 0V540M500 0V540M600 0V540M700 0V540M800 0V540M900 0V540M1000 0V540M1100 0V540"/></g>
+<text x="56" y="54" font="700 22px Inter,Segoe UI,Arial,sans-serif" fill="#F4F7FB">ORBIT-DRIVE · LIVE EXECUTION PIPELINE</text>
+<text x="56" y="80" font="500 13px Inter,Segoe UI,Arial,sans-serif" fill="#93A4B8">Observe → plan → authorize → act → verify</text>
+<path class="route" d="M195 225H245M390 225H440M585 225H635M785 225H830M975 225H1025"/>
+<path class="routeAmber" d="M710 295V340"/>
+<path class="routeViolet" d="M712 340V315H512V275"/>
+<path class="routeMint" d="M1092 175V120H317V175"/>
+<path class="routeMint" d="M1092 275V330"/>
+<path class="blocked" d="M710 295H790V360H885V395M1025 250H990V480H885V460"/>
+<path class="static" d="M800 372H815V500H1085V460M1160 250H1185V480H1085V460"/>
+
+<g><rect class="node core" x="55" y="175" width="140" height="100" rx="18"/><text class="txt" x="125" y="215">VOICE / TEXT</text><text class="sub" x="125" y="241">User goal</text></g>
+<g><rect class="node" x="245" y="175" width="145" height="100" rx="18"/><text class="txt" x="317" y="215">OBSERVE</text><text class="sub" x="317" y="241">Android context</text></g>
+<g><rect class="node" x="440" y="175" width="145" height="100" rx="18"/><text class="txt" x="512" y="215">PLAN</text><text class="sub" x="512" y="241">Bounded step</text></g>
+<g><path class="decision" d="M710 155L785 225L710 295L635 225Z"/><text class="txt" x="710" y="220">SAFETY</text><text class="sub" x="710" y="242">Freshness gate</text></g>
+<g><rect class="node core" x="830" y="175" width="145" height="100" rx="18"/><text class="txt" x="902" y="215">EXECUTE</text><text class="sub" x="902" y="241">Grounded action</text></g>
+<g><rect class="success" x="1025" y="175" width="135" height="100" rx="18"/><text class="txt" x="1092" y="215">VERIFY</text><text class="sub" x="1092" y="241">Postcondition</text></g>
+<g><rect class="warn" x="625" y="340" width="175" height="65" rx="14"/><text class="txt" x="712" y="368">APPROVAL PAUSE</text><text class="sub" x="712" y="389">Ask owner · revalidate</text></g>
+<g><rect class="success" x="1025" y="330" width="135" height="65" rx="14"/><text class="txt" x="1092" y="357">CONFIRMED</text><text class="sub" x="1092" y="378">Show verified result</text></g>
+<g><rect class="danger" x="790" y="395" width="190" height="65" rx="14"/><text class="txt" x="885" y="423">BLOCK / FAILED</text><text class="sub" x="885" y="444">Explain · do not proceed</text></g>
+<g><rect class="warn" x="1005" y="395" width="165" height="65" rx="14"/><text class="txt" x="1087" y="423">USER CONTROL</text><text class="sub" x="1087" y="444">Reject / takeover</text></g>
+<text class="label" x="800" y="330">Approval required · animated amber</text><text class="label" x="810" y="386">Blocked / stale</text>
+<text class="label" x="1000" y="475">Verification failed</text>
+<text class="label" x="1050" y="515">Reject / user takeover</text>
+<text class="label" x="620" y="106">Verified · more steps → observe again</text>
+<text class="label" x="535" y="307">Approved · revalidate before execution</text>
+<circle r="7" fill="#F4F7FB" filter="url(#glow)"><animateMotion dur="2.4s" repeatCount="indefinite" path="M195 225H245M390 225H440M585 225H635M785 225H830M975 225H1025"/></circle>
+<circle r="5" fill="#A78BFA" filter="url(#glow)"><animateMotion dur="2.6s" repeatCount="indefinite" path="M712 340V315H512V275"/></circle>
+<circle r="5" fill="#4DE2B1" filter="url(#glow)"><animateMotion dur="4.4s" repeatCount="indefinite" path="M1092 175V120H317V175"/></circle>
+<text x="56" y="525" font="500 12px Inter,Segoe UI,Arial,sans-serif" fill="#536176">Cyan / violet / mint / amber motion = authorized progress and verified outcomes · blocked, failed and takeover routes remain static</text>
+</svg>

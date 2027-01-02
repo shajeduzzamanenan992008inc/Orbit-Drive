@@ -4,14 +4,23 @@
 - https://openai.com/index/meet-skydive/
 - https://learn.chatgpt.com/docs/features/skydive
 
+**Reference inventory (official product documentation):**
+- Text or voice requests are interpreted and executed across apps in real time.
+- Safe early execution may begin while the remaining utterance is still being spoken.
+- Live interrupt and correction is supported, including stopping and resuming control.
+- An overlay communicates activity; visual annotations and screen grounding are available.
+- Microphone and screen-control access are explicit setup steps.
+- Android adaptations use Accessibility nodes, display-space gestures, screen capture consent,
+  app launch intents, and bounded verification; desktop-only global pointer assumptions are not
+  represented as Android-native functionality.
+
 **Verified Baseline (this environment):**
-- Android unit tests (Robolectric/JVM): **438/438 passed across 72 classes** (0 failed, 0 errors, 0 skipped)
-- Android Lint (`:app:lintDebug`): **0 errors, 138 warnings**
-- Opt-in screen-control compile (`-Porbitdrive.enableScreenControl=true`): **BUILD SUCCESSFUL**
-- Default Play-safe manifest & flags: `ENABLE_SCREEN_CONTROL = false`, `ALLOW_DYNAMIC_SO_DOWNLOAD = false`, `DEFAULT_MANIFEST_CLEAN = true`
-- Default debug APK: `81,226,615` bytes (`SHA-256: 41bb33f6dcb940dcb20a0a8007bd1bdbe336093fe29d01a823e6e9579fa892dc`)
-- Python bridge tests: **35 passed, 1 error** (`test_visual_flow.py::FlowTest::test_private_output_only` — `BLOCKED` by missing Pillow/`pip`/`ensurepip` in container)
-- **Hardware device / emulator execution:** **Not available in this container** (no Android Emulator, no attached `adb` device).
+- Android unit tests (Robolectric/JVM): **448/448 passed across 72 suites** (0 failed, 0 errors, 0 skipped)
+- Android Lint (`:app:lintDebug` and `:app:lintRelease`): **0 errors, 0 fatal, 300 warnings** (0 watched security/perf lint IDs)
+- Default Play-safe manifest & flags: `ENABLE_SCREEN_CONTROL = false`, `ALLOW_DYNAMIC_SO_DOWNLOAD = false`, zero restricted permissions/services leaked (debug & release merged manifests)
+- Default debug APK: `80,356,487` bytes (`SHA-256: a1540b460833013fda65ecb8cbd562c6fbeff13f052c9d3a23440956bd7bd2f0`)
+- Python bridge tests (`unittest`): **37 tests — 36 passed, 1 skipped** (`Pillow` optional dependency absent)
+- **Hardware device / emulator execution:** **Not performed** (explicitly excluded; no physical Android device, emulator, or ADB used).
 
 ## Status Legend
 - **COMPLETE (Unit-Verified):** Implemented in authoritative Android architecture and covered by passing JVM/Robolectric unit tests; physical device UX still awaits hardware verification.
@@ -39,7 +48,7 @@
 | 14 | Execution profiles (`SAFE` / `BALANCED` / `FAST`) | `ExecutionProfile` enum + `LiveAgentActivityPanel` chips | Unit tests | **COMPLETE (Unit-Verified)** |
 | 15 | Interaction / gesture speed (`SLOW` / `NORMAL` / `FAST` / `CUSTOM`) | `InteractionSpeed`, `InteractionSpeedConfig`, persisted in `ComputerUseSessionStore` | `InteractionSpeedAndShortcutsTest` (4/4) | **COMPLETE (Unit-Verified)** |
 | 16 | Capability-aware AI response speed (`DEFAULT` / `FAST`) | `ModelSpeedResolver`, `AgentPrefs.get/setAiResponseSpeed()`, `LiveAgentActivityPanel` chips (real model IDs only, no silent provider switch) | `SkydiveFinalParityTest` | **COMPLETE (Unit-Verified)** |
-| 17 | Visual collaboration overlays (spotlight, ring, corners, labels) | `OverlayAnnotationBridge`, `OverlayService`, `VisualAnnotationSpec` with staleness pruning | Unit tests; floating window awaits device | **PARTIAL (Device-Unverified)** |
+| 17 | Visual collaboration overlays (spotlight, ring, corners, labels) | `OverlayAnnotationBridge`, `OverlayService`, `VisualAnnotationSpec` with staleness pruning; Prismatic Cursor action sync via `PrismaticCursorActionBridge` + `AndroidComputerUseEngine.executeAuthorizedStep()` (role/feedback/coords tied to real actions; default Working In Background; no fake success) | `PrismaticCursorIntegrationTest` (coordinate/role/bridge/engine sync), `PrismaticCursorSystemTest`; floating window & live overlay attachment await device | **PARTIAL (Device-Unverified)** |
 | 18 | Independent overlay customization (text/BG/accent/stroke/alpha) | `OverlayVisualSettings` + `ComputerUseSessionStore` + `LiveAgentActivityPanel` controls | `SkydiveFinalParityTest` (2 tests) | **COMPLETE (Unit-Verified)** |
 | 19 | Freehand multi-stroke drawing (undo/redo/eraser/clear/rotation/expiry) | `FreehandDrawingState` + in-app Compose `FreehandDrawingPadDialog` (works on Play-safe builds too) | `SkydiveFinalParityTest` | **COMPLETE (Unit-Verified)** |
 | 20 | Hardware keyboard shortcuts (`Ctrl+Shift+X/P/M/V/S/O`) | `AndroidControlShortcuts` + `MainActivity.onKeyDown()` (Play-safe gating on `S`/`O`) | `InteractionSpeedAndShortcutsTest` | **COMPLETE (Unit-Verified)** |

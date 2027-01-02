@@ -81,6 +81,13 @@ internal class BriefingView(context: Context) : WebView(context) {
             override fun onPageFinished(view: WebView, url: String?) {
                 if (url == origin+"briefing.html") { ready = true; deliver() }
             }
+            override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+                ready = false
+                voiceJob?.cancel()
+                runCatching { (view.parent as? android.view.ViewGroup)?.removeView(view) }
+                runCatching { view.destroy() }
+                return true
+            }
         }
         loadUrl(origin+"briefing.html")
     }

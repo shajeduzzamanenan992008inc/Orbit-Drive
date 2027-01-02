@@ -243,7 +243,7 @@ object SmartLocalBrain {
         RegexOption.IGNORE_CASE
     )
     private val CALL_HI_REGEX = Regex(
-        """^(.+?)\s+(?:ko\s+call\s+karo|ko\s+phone\s+karo|को\s+कॉल\s+करो|को\s+फोन\s+करो|को\s+फ़ोन\s+करो)[.?!।]*$""",
+        """^(.+?)(?:-|\s+)(?:ko\s+call\s+karo|ko\s+phone\s+karo|ke\s+call\s+koro|ke\s+phone\s+koro|কে\s+কল\s+করো|কে\s+ফোন\s+দাও|কে\s+ফোন\s+করো|को\s+कॉल\s+करो|को\s+फोन\s+करो|को\s+फ़ोन\s+करो)[.?!।]*$""",
         RegexOption.IGNORE_CASE
     )
 
@@ -1203,18 +1203,59 @@ object SmartLocalBrain {
                     ?: "Locked your screen."
                 return ReflexResult(true, msg, "global_action(lock_screen)")
             }
-            norm in setOf("take screenshot", "take a screenshot", "screenshot", "स्क्रीनशॉट लो") -> {
+            norm in setOf("take screenshot", "take a screenshot", "screenshot", "स्क्रीनशॉट लो", "স্ক্রিনশট নাও", "স্ক্রিনশট তোলো") -> {
                 val res = backend.call("global_action", buildJsonObject { put("action", "take_screenshot") })
                 val msg = res.payload["detail"]?.jsonPrimitive?.contentOrNull
                     ?: res.payload["error"]?.jsonPrimitive?.contentOrNull
                     ?: "Took a screenshot."
                 return ReflexResult(true, msg, "global_action(take_screenshot)")
             }
-            norm in setOf("zoom in", "pinch zoom in", "ज़ूम इन") -> {
+            norm in setOf(
+                "screen record", "record screen", "start screen record", "start screen recording",
+                "record my screen", "screen recording", "screen record koro", "স্ক্রিন রেকর্ড", "স্ক্রিন রেকর্ড করো"
+            ) -> {
+                val res = backend.call("screen_record", buildJsonObject { put("action", "start") })
+                val msg = res.payload["detail"]?.jsonPrimitive?.contentOrNull
+                    ?: res.payload["error"]?.jsonPrimitive?.contentOrNull
+                    ?: "Opened Quick Settings — tap Screen record to begin."
+                return ReflexResult(true, msg, "screen_record(start)")
+            }
+            norm in setOf("stop screen record", "stop screen recording", "stop recording screen", "স্ক্রিন রেকর্ড বন্ধ করো") -> {
+                val res = backend.call("screen_record", buildJsonObject { put("action", "stop") })
+                val msg = res.payload["detail"]?.jsonPrimitive?.contentOrNull
+                    ?: res.payload["error"]?.jsonPrimitive?.contentOrNull
+                    ?: "Opened Quick Settings — tap Stop on the Screen record banner."
+                return ReflexResult(true, msg, "screen_record(stop)")
+            }
+            norm in setOf(
+                "switch camera", "flip camera", "rotate camera", "change camera",
+                "camera switch", "camera flip", "camera ghuraw", "ক্যামেরা ঘুরাও", "ক্যামেরা পরিবর্তন করো"
+            ) -> {
+                val res = backend.call("switch_camera", buildJsonObject { put("facing", "toggle") })
+                val msg = res.payload["detail"]?.jsonPrimitive?.contentOrNull
+                    ?: res.payload["error"]?.jsonPrimitive?.contentOrNull
+                    ?: "Switched camera."
+                return ReflexResult(true, msg, "switch_camera(toggle)")
+            }
+            norm in setOf("front camera", "selfie camera", "switch to front camera", "open front camera", "সামনের ক্যামেরা") -> {
+                val res = backend.call("switch_camera", buildJsonObject { put("facing", "front") })
+                val msg = res.payload["detail"]?.jsonPrimitive?.contentOrNull
+                    ?: res.payload["error"]?.jsonPrimitive?.contentOrNull
+                    ?: "Switched to the front camera."
+                return ReflexResult(true, msg, "switch_camera(front)")
+            }
+            norm in setOf("back camera", "rear camera", "switch to back camera", "switch to rear camera", "open back camera", "পিছনের ক্যামেরা") -> {
+                val res = backend.call("switch_camera", buildJsonObject { put("facing", "back") })
+                val msg = res.payload["detail"]?.jsonPrimitive?.contentOrNull
+                    ?: res.payload["error"]?.jsonPrimitive?.contentOrNull
+                    ?: "Switched to the back camera."
+                return ReflexResult(true, msg, "switch_camera(back)")
+            }
+            norm in setOf("zoom in", "pinch zoom in", "ज़ूम इन", "জুম ইন") -> {
                 val res = backend.call("pinch_zoom", buildJsonObject { put("scale", 1.8) })
                 return ReflexResult(true, res.payload["detail"]?.jsonPrimitive?.contentOrNull ?: "Zoomed in.", "pinch_zoom(1.8)")
             }
-            norm in setOf("zoom out", "pinch zoom out", "ज़ूम आउट") -> {
+            norm in setOf("zoom out", "pinch zoom out", "ज़ूम आउट", "জুম আউট") -> {
                 val res = backend.call("pinch_zoom", buildJsonObject { put("scale", 0.55) })
                 return ReflexResult(true, res.payload["detail"]?.jsonPrimitive?.contentOrNull ?: "Zoomed out.", "pinch_zoom(0.55)")
             }
@@ -1588,11 +1629,13 @@ object SmartLocalBrain {
         // Directional scroll / swipe (<20ms local gesture!)
         val scrollDir = when {
             norm in setOf("scroll down", "swipe down", "page down", "neeche scroll", "neeche scroll karo", "neeche jao", "niche scroll") ||
-                raw.contains("नीचे स्क्रॉल") || raw.contains("नीचे जाओ") -> "down"
+                raw.contains("नीचे स्क्रॉल") || raw.contains("नीचे जाओ") || raw.contains("নিচে স্ক্রল") || raw.contains("নিচে সোয়াইপ") -> "down"
             norm in setOf("scroll up", "swipe up", "page up", "upar scroll", "upar scroll karo", "upar jao") ||
-                raw.contains("ऊपर स्क्रॉल") || raw.contains("ऊपर जाओ") -> "up"
-            norm in setOf("swipe left", "scroll left", "left swipe", "बाएं स्वाइप") -> "left"
-            norm in setOf("swipe right", "scroll right", "right swipe", "दाएं स्वाइप") -> "right"
+                raw.contains("ऊपर स्क्रॉल") || raw.contains("ऊपर जाओ") || raw.contains("উপরে স্ক্রল") || raw.contains("উপরে সোয়াইপ") -> "up"
+            norm in setOf("swipe left", "scroll left", "left swipe", "bame swipe", "bame scroll", "बाएं स्वाइप") ||
+                raw.contains("বামে সোয়াইপ") || raw.contains("বামে স্ক্রল") -> "left"
+            norm in setOf("swipe right", "scroll right", "right swipe", "dane swipe", "dane scroll", "दाएं स्वाइप") ||
+                raw.contains("ডানে সোয়াইপ") || raw.contains("ডানে স্ক্রল") -> "right"
             else -> null
         }
         if (scrollDir != null) {
@@ -1873,19 +1916,30 @@ object SmartLocalBrain {
         if (isQuestion) return null
         val explicitPanelCmd = listOf("open ", "turn on ", "turn off ", "enable ", "disable ", "toggle ", "switch ")
             .any { norm.startsWith(it) } || norm.endsWith(" settings") || norm.endsWith(" panel") ||
-            norm in setOf("wifi", "wi-fi", "bluetooth", "nfc", "airplane mode", "mobile data") ||
-            raw.contains("चालू") || raw.contains("बंद") || raw.contains("खोलो")
+            norm in setOf(
+                "wifi", "wi-fi", "bluetooth", "nfc", "airplane mode", "flight mode",
+                "mobile data", "hotspot", "vpn", "battery saver", "dark mode", "cast"
+            ) ||
+            raw.contains("चालू") || raw.contains("बंद") || raw.contains("खोलो") ||
+            raw.contains("ওয়াইফাই") || raw.contains("ব্লুটুথ") || raw.contains("হটস্পট") ||
+            raw.contains("ফ্লাইট মোড") || raw.contains("এয়ারপ্লেন মোড") || raw.contains("ডার্ক মোড")
         val panelTarget = if (!explicitPanelCmd) null else when {
-            norm.contains("wifi") || norm.contains("wi-fi") || raw.contains("वाईफाई") -> "wifi"
-            norm.contains("bluetooth") || raw.contains("ब्लूटूथ") -> "bluetooth"
-            norm.contains("internet panel") || norm.contains("mobile data") -> "internet"
-            norm.contains("airplane mode") -> "airplane"
+            norm.contains("wifi") || norm.contains("wi-fi") || raw.contains("वाईफाई") || raw.contains("ওয়াইফাই") -> "wifi"
+            norm.contains("bluetooth") || raw.contains("ब्लूटूथ") || raw.contains("ব্লুটুথ") -> "bluetooth"
+            norm.contains("hotspot") || norm.contains("tether") || raw.contains("হটস্পট") -> "hotspot"
+            norm.contains("internet panel") || norm.contains("mobile data") || raw.contains("মোবাইল ডেটা") -> "internet"
+            norm.contains("airplane mode") || norm.contains("flight mode") || raw.contains("ফ্লাইট মোড") || raw.contains("এয়ারপ্লেন মোড") -> "airplane"
+            norm.contains("battery saver") || norm.contains("power saving") || raw.contains("ব্যাটারি সেভার") -> "battery saver"
             norm.contains("battery settings") || norm.contains("battery panel") -> "battery"
-            norm.contains("display settings") || norm.contains("brightness settings") -> "display"
+            norm.contains("dark mode") || norm.contains("display settings") || norm.contains("brightness settings") || raw.contains("ডার্ক মোড") -> "display"
+            norm.contains("vpn") -> "vpn"
+            norm.contains("cast") || norm.contains("screen mirror") -> "cast"
             norm.contains("storage settings") -> "storage"
             norm.contains("nfc") -> "nfc"
             norm.contains("developer options") || norm.contains("developer settings") -> "developer"
-            norm.contains("location settings") || norm.contains("gps settings") -> "location"
+            norm.contains("location settings") || norm.contains("gps settings") || norm.contains("location") -> "location"
+            norm.contains("privacy settings") -> "privacy"
+            norm.contains("security settings") -> "security"
             else -> null
         }
         if (panelTarget != null) {
@@ -1947,17 +2001,19 @@ object SmartLocalBrain {
         hi: Boolean
     ): ReflexResult? {
         val wantsWallpaper = norm.contains("wallpaper") || raw.contains("वॉलपेपर")
+        val wantsSelfie = listOf("selfie", "front camera", "সেলফি").any { norm.contains(it) || raw.contains(it) }
         val wantsCameraCapture = listOf(
             "capture photo", "capture a photo", "take photo", "take a photo",
             "click photo", "click a photo", "take picture", "take a picture",
             "take selfie", "take a selfie", "photo khicho", "photo kheecho",
-            "फोटो खींचो", "फ़ोटो खींचो"
+            "फोटो खींचो", "फ़ोटो खींचो", "ছবি তোলো", "ফটো তোলো", "সেলফি তোলো"
         ).any { norm.contains(it) || raw.contains(it) } ||
             (norm.contains("camera") && (norm.contains("capture") || norm.contains("take") || norm.contains("click")))
 
         if (wantsCameraCapture) {
             val res = backend.call("capture_photo", buildJsonObject {
                 put("set_wallpaper", wantsWallpaper)
+                if (wantsSelfie) put("camera_facing", "front")
             })
             val detail = res.payload["detail"]?.jsonPrimitive?.contentOrNull
                 ?: res.payload["error"]?.jsonPrimitive?.contentOrNull

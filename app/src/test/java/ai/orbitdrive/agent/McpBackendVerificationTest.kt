@@ -833,14 +833,14 @@ class McpBackendVerificationTest {
         assertTrue(ai.orbitdrive.agent.core.AgentPrefs.isVoiceSetupDoneOnce(prefsCtx))
         ai.orbitdrive.agent.core.AgentPrefs.setVoiceSetupDoneOnce(prefsCtx, false)
 
-        assertEquals(6, ai.orbitdrive.agent.core.AgentPrefs.JARVIS_CHARACTERS.size)
-        assertEquals("aura", ai.orbitdrive.agent.core.AgentPrefs.getOrbitDriveCharacter(prefsCtx))
-        for (cid in listOf("aura", "winged_visor", "nova", "lumi", "pulse", "aero")) {
+        assertEquals(27, ai.orbitdrive.agent.core.AgentPrefs.JARVIS_CHARACTERS.size)
+        assertEquals("orbit_drive_prime", ai.orbitdrive.agent.core.AgentPrefs.getOrbitDriveCharacter(prefsCtx))
+        for (cid in listOf("orbit_drive_prime", "aura", "winged_visor", "nova", "lumi", "pulse", "aero")) {
             ai.orbitdrive.agent.core.AgentPrefs.setOrbitDriveCharacter(prefsCtx, cid)
             assertEquals(cid, ai.orbitdrive.agent.core.AgentPrefs.getOrbitDriveCharacter(prefsCtx))
         }
         ai.orbitdrive.agent.core.AgentPrefs.setOrbitDriveCharacter(prefsCtx, "invalid_id")
-        assertEquals("aura", ai.orbitdrive.agent.core.AgentPrefs.getOrbitDriveCharacter(prefsCtx))
+        assertEquals("orbit_drive_prime", ai.orbitdrive.agent.core.AgentPrefs.getOrbitDriveCharacter(prefsCtx))
     }
 
     @Test

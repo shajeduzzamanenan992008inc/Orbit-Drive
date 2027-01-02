@@ -5,6 +5,22 @@ plugins {
     id("org.jetbrains.kotlin.plugin.serialization")
 }
 
+val releaseKeystorePath = System.getenv("ORBITDRIVE_KEYSTORE_PATH")
+val releaseKeystorePassword = System.getenv("ORBITDRIVE_KEYSTORE_PASSWORD")
+val releaseKeyAlias = System.getenv("ORBITDRIVE_KEY_ALIAS")
+val releaseKeyPassword = System.getenv("ORBITDRIVE_KEY_PASSWORD")
+val releaseKeystoreFile = releaseKeystorePath?.takeIf { it.isNotBlank() }?.let { file(it) }
+val missingReleaseSigningVars = buildList {
+    if (releaseKeystorePath.isNullOrBlank()) add("ORBITDRIVE_KEYSTORE_PATH")
+    if (releaseKeystorePassword.isNullOrBlank()) add("ORBITDRIVE_KEYSTORE_PASSWORD")
+    if (releaseKeyAlias.isNullOrBlank()) add("ORBITDRIVE_KEY_ALIAS")
+    if (releaseKeyPassword.isNullOrBlank()) add("ORBITDRIVE_KEY_PASSWORD")
+}
+val hasValidReleaseKeystore = releaseKeystoreFile != null &&
+    releaseKeystoreFile.isFile &&
+    releaseKeystoreFile.length() > 0L
+val hasCompleteReleaseSigning = missingReleaseSigningVars.isEmpty() && hasValidReleaseKeystore
+
 android {
     namespace = "ai.orbitdrive.agent"
     compileSdk = 36
@@ -38,12 +54,11 @@ android {
 
     signingConfigs {
         create("release") {
-            val ksPath = System.getenv("ORBITDRIVE_KEYSTORE_PATH")
-            if (!ksPath.isNullOrBlank()) {
-                storeFile = file(ksPath)
-                storePassword = System.getenv("ORBITDRIVE_KEYSTORE_PASSWORD") ?: ""
-                keyAlias = System.getenv("ORBITDRIVE_KEY_ALIAS") ?: ""
-                keyPassword = System.getenv("ORBITDRIVE_KEY_PASSWORD") ?: ""
+            if (hasCompleteReleaseSigning) {
+                storeFile = releaseKeystoreFile
+                storePassword = releaseKeystorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
                 enableV1Signing = true
                 enableV2Signing = true
                 enableV3Signing = true
@@ -62,10 +77,11 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            signingConfig = if (!System.getenv("ORBITDRIVE_KEYSTORE_PATH").isNullOrBlank()) {
+            // Production release builds MUST NEVER fall back to debug signing.
+            signingConfig = if (hasCompleteReleaseSigning) {
                 signingConfigs.getByName("release")
             } else {
-                signingConfigs.getByName("debugConfig")
+                null
             }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -115,6 +131,35 @@ android {
             getByName("debug").manifest.srcFile("src/sideload/AndroidManifest.xml")
             getByName("release").manifest.srcFile("src/sideload/AndroidManifest.xml")
         }
+    }
+}
+
+gradle.taskGraph.whenReady {
+    val signingRequiredTasks = setOf(
+        "assembleRelease",
+        "bundleRelease",
+        "packageRelease",
+        "packageReleaseBundle",
+        "signReleaseBundle",
+        "validateSigningRelease",
+    )
+    val requestedReleasePackaging = allTasks.any { task ->
+        task.project.path == project.path && task.name in signingRequiredTasks
+    }
+    if (requestedReleasePackaging && !hasCompleteReleaseSigning) {
+        val details = buildList {
+            if (missingReleaseSigningVars.isNotEmpty()) {
+                add("missing env vars: ${missingReleaseSigningVars.joinToString(", ")}")
+            }
+            if (!releaseKeystorePath.isNullOrBlank() && !hasValidReleaseKeystore) {
+                add("ORBITDRIVE_KEYSTORE_PATH does not point to an existing non-empty file")
+            }
+        }.joinToString("; ")
+        throw GradleException(
+            "Production release signing is not configured ($details). " +
+                "Refusing to fall back to debug signing. Configure production upload keystore env vars, " +
+                "or run :app:assembleDebug for an explicitly named debug/test build."
+        )
     }
 }
 

@@ -105,9 +105,10 @@ class SilentContinuousAudioSession(
         fun transcribeWavWithGemini(
             apiKey: String,
             wavBytes: ByteArray,
-            langPref: VoiceLanguagePref
+            langPref: VoiceLanguagePref,
+            context: Context? = null
         ): String? {
-            val cleanKey = apiKey.trim()
+            var cleanKey = apiKey.trim()
             if (cleanKey.isEmpty() || wavBytes.size <= 44) return null
             val b64Audio = Base64.encodeToString(wavBytes, Base64.NO_WRAP)
             val langHint = when (langPref) {
@@ -143,40 +144,105 @@ class SilentContinuousAudioSession(
                 })
             }.toString().toByteArray(StandardCharsets.UTF_8)
 
-            for (model in ai.orbitdrive.agent.brain.GeminiModelDiscovery.searchModels(cleanKey)) {
-                var conn: HttpURLConnection? = null
-                try {
-                    val url = URL("https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent")
-                    conn = (url.openConnection() as HttpURLConnection).apply {
-                        requestMethod = "POST"
-                        connectTimeout = 3_500
-                        readTimeout = 7_500
-                        doOutput = true
-                        setRequestProperty("Content-Type", "application/json; charset=utf-8")
-                        setRequestProperty("x-goog-api-key", cleanKey)
-                        setRequestProperty("Connection", "keep-alive")
-                        setFixedLengthStreamingMode(payload.size)
+            // Gemini-native raw WAV inlineData transcription (specialized protocol exception).
+            // Credential lookup, failover rotation, and telemetry route through CentralAiOrchestrator.
+            val attemptedIds = LinkedHashSet<String>()
+            var currentKeyId = context?.let {
+                ai.orbitdrive.agent.core.GeminiApiKeyManager.findKeyIdBySecret(it, cleanKey)
+            }
+            while (cleanKey.isNotEmpty()) {
+                currentKeyId?.let { attemptedIds.add(it) }
+                var rotate = false
+                var lastCat = ai.orbitdrive.agent.core.GeminiKeyErrorCategory.NONE
+                for (model in ai.orbitdrive.agent.brain.GeminiModelDiscovery.searchModels(cleanKey)) {
+                    var conn: HttpURLConnection? = null
+                    val tStart = System.currentTimeMillis()
+                    try {
+                        val url = URL("https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent")
+                        conn = (url.openConnection() as HttpURLConnection).apply {
+                            requestMethod = "POST"
+                            instanceFollowRedirects = false
+                            connectTimeout = 3_500
+                            readTimeout = 7_500
+                            doOutput = true
+                            setRequestProperty("Content-Type", "application/json; charset=utf-8")
+                            setRequestProperty("x-goog-api-key", cleanKey)
+                            setRequestProperty("Connection", "keep-alive")
+                            setFixedLengthStreamingMode(payload.size)
+                        }
+                        conn.outputStream.use { it.write(payload) }
+                        val code = conn.responseCode
+                        if (code !in 200..299) {
+                            val errBody = runCatching {
+                                conn.errorStream?.use {
+                                    ai.orbitdrive.agent.providers.DefaultHttpTransport.readBoundedText(it, 64 * 1024)
+                                }
+                            }.getOrNull().orEmpty()
+                            val retryAfter = conn.getHeaderField("Retry-After")
+                            ai.orbitdrive.agent.brain.GeminiModelDiscovery.httpError(code, model)
+                            if (context != null) {
+                                lastCat = ai.orbitdrive.agent.providers.CentralAiOrchestrator.recordSpecializedGeminiHttpFailure(
+                                    context = context,
+                                    keyId = currentKeyId,
+                                    statusCode = code,
+                                    errorBody = errBody,
+                                    retryAfterHeader = retryAfter,
+                                    endpointKind = "audio_transcribe"
+                                )
+                            }
+                            runCatching { conn.disconnect() }
+                            if (code == 401 || code == 403 || code == 429) {
+                                rotate = true
+                                break
+                            }
+                            continue
+                        }
+                        val body = conn.inputStream.use {
+                            ai.orbitdrive.agent.providers.DefaultHttpTransport.readBoundedTextOrThrow(it, 1 * 1024 * 1024, "Audio transcribe")
+                        }
+                        if (context != null) {
+                            ai.orbitdrive.agent.providers.CentralAiOrchestrator.recordSpecializedGeminiSuccess(
+                                context = context,
+                                keyId = currentKeyId,
+                                model = model,
+                                latencyMs = System.currentTimeMillis() - tStart,
+                                endpointKind = "audio_transcribe"
+                            )
+                        }
+                        val root = json.parseToJsonElement(body).jsonObject
+                        val parts = root["candidates"]?.jsonArray?.firstOrNull()
+                            ?.jsonObject?.get("content")?.jsonObject?.get("parts")?.jsonArray
+                        val rawText = parts?.firstOrNull()?.jsonObject?.get("text")?.jsonPrimitive?.contentOrNull.orEmpty()
+                        return sanitizeTranscript(rawText)
+                    } catch (t: Throwable) {
+                        if (context != null) {
+                            ai.orbitdrive.agent.providers.CentralAiOrchestrator.recordSpecializedGeminiNetworkFailure(
+                                context = context,
+                                keyId = currentKeyId,
+                                error = t,
+                                endpointKind = "audio_transcribe"
+                            )
+                        }
+                    } finally {
+                        conn?.disconnect()
                     }
-                    conn.outputStream.use { it.write(payload) }
-                    val code = conn.responseCode
-                    if (code !in 200..299) {
-                        ai.orbitdrive.agent.brain.GeminiModelDiscovery.httpError(code,model)
-                        runCatching { conn.errorStream?.close() }
-                        runCatching { conn.disconnect() }
-                        if (code == 401 || code == 403) return null
-                        continue
-                    }
-                    val body = conn.inputStream.bufferedReader(StandardCharsets.UTF_8).use { it.readText() }
-                    val root = json.parseToJsonElement(body).jsonObject
-                    val parts = root["candidates"]?.jsonArray?.firstOrNull()
-                        ?.jsonObject?.get("content")?.jsonObject?.get("parts")?.jsonArray
-                    val rawText = parts?.firstOrNull()?.jsonObject?.get("text")?.jsonPrimitive?.contentOrNull.orEmpty()
-                    return sanitizeTranscript(rawText)
-                } catch (_: Throwable) {
-                    // Try next model in fallback chain
-                } finally {
-                    conn?.disconnect()
                 }
+                if (!rotate || context == null) break
+                val next = ai.orbitdrive.agent.providers.CentralAiOrchestrator.resolveSpecializedGeminiCredential(
+                    context = context,
+                    endpointKind = "audio_transcribe",
+                    excludedKeyIds = attemptedIds
+                ) ?: break
+                ai.orbitdrive.agent.providers.CentralAiOrchestrator.recordSpecializedGeminiSwitch(
+                    context = context,
+                    fromKeyId = currentKeyId,
+                    toKey = next,
+                    category = lastCat,
+                    endpointKind = "audio_transcribe",
+                    reason = "Rotated transcription key after HTTP error"
+                )
+                currentKeyId = next.id
+                cleanKey = next.apiKey
             }
             return null
         }

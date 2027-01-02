@@ -29,6 +29,8 @@ defaults:
 env:
   JAVA_VERSION: "21"
   RELEASE_BRANCH: main
+  # Public upload certificate SHA-256 fingerprint (safe to commit; NOT a secret/private key).
+  EXPECTED_UPLOAD_CERT_SHA256: "9f8845e935d63324751e8e72b41d66b2bb24e4d7dcf66b667631b799e085dc2c"
 
 jobs:
   build:
@@ -137,13 +139,18 @@ jobs:
           KEY_ALIAS: ${{ secrets.ANDROID_UPLOAD_KEY_ALIAS }}
           STORE_PASS: ${{ secrets.ANDROID_UPLOAD_STORE_PASSWORD }}
         run: |
-          set -euo pipefail
+          set -Eeuo pipefail
+          trap 'rc=$?; echo "::error title=Keystore materialization failed::Command exited with code ${rc} at line ${LINENO}: ${BASH_COMMAND}"' ERR
           umask 077
           KS_FILE="$RUNNER_TEMP/upload-keystore.jks"
           printf '%s' "$KEYSTORE_B64" | tr -d '\r\n ' | base64 -d > "$KS_FILE"
           chmod 600 "$KS_FILE"
           test -s "$KS_FILE"
-          CERT_INFO="$(keytool -list -v -keystore "$KS_FILE" -alias "$KEY_ALIAS" -storepass:env STORE_PASS)"
+          if ! CERT_INFO="$(keytool -list -v -keystore "$KS_FILE" -alias "$KEY_ALIAS" -storepass:env STORE_PASS 2>&1)"; then
+            echo "::error title=Keystore validation failed::Check ANDROID_UPLOAD_KEYSTORE_BASE64, ANDROID_UPLOAD_KEY_ALIAS, and ANDROID_UPLOAD_STORE_PASSWORD."
+            echo "$CERT_INFO"
+            exit 1
+          fi
           grep -E "Alias name:|Valid from:|SHA256:" <<<"$CERT_INFO"
           VALID_UNTIL="$(awk '/until:/ { sub(/.*until: /, ""); print; exit }' <<<"$CERT_INFO")"
           if EXPIRY_EPOCH="$(date -u -d "$VALID_UNTIL" +%s 2>/dev/null)"; then
@@ -183,7 +190,20 @@ jobs:
         run: ./gradlew :app:testDebugUnitTest --continue --no-daemon --max-workers=2 --console=plain --stacktrace
 
       # app/build.gradle.kts reads ORBITDRIVE_KEYSTORE_* env vars for signingConfigs.release.
-      - name: Build Signed Play-Safe Release APK and AAB
+      - name: Run Release Lint (Play-Safe)
+        if: steps.mode.outputs.build_mode == 'signed_release'
+        timeout-minutes: 15
+        run: ./gradlew :app:lintRelease --no-daemon --max-workers=2 --console=plain --stacktrace
+
+      - name: Compile Release Java & Run R8 Shrinking
+        if: steps.mode.outputs.build_mode == 'signed_release'
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          ./gradlew :app:compileReleaseJavaWithJavac --no-daemon --max-workers=2 --console=plain --stacktrace
+          ./gradlew :app:minifyReleaseWithR8 --no-daemon --max-workers=2 --console=plain --stacktrace
+
+      - name: Build Signed Play-Safe Release APK & AAB
         if: steps.mode.outputs.build_mode == 'signed_release'
         timeout-minutes: 25
         env:
@@ -201,35 +221,126 @@ jobs:
         timeout-minutes: 20
         run: ./gradlew :app:assembleDebug --no-daemon --max-workers=2 --console=plain --stacktrace
 
-      - name: Verify Signed Release Play-Safe BuildConfig, Manifest, Signature & Checksums
+      - name: Verify Signed Release Play-Safe BuildConfig, Manifest, Signatures, Consistency, 16KB ELF & Checksums
         if: steps.mode.outputs.build_mode == 'signed_release'
         env:
           KEY_ALIAS: ${{ secrets.ANDROID_UPLOAD_KEY_ALIAS }}
           STORE_PASS: ${{ secrets.ANDROID_UPLOAD_STORE_PASSWORD }}
         run: |
-          set -euo pipefail
+          set -Eeuo pipefail
+          trap 'rc=$?; echo "::error title=Release verification failed::Command exited with code ${rc} at line ${LINENO}: ${BASH_COMMAND}"' ERR
+
           APK="app/build/outputs/apk/release/app-release.apk"
           AAB="app/build/outputs/bundle/release/app-release.aab"
           BC="app/build/generated/source/buildConfig/release/ai/orbitdrive/agent/BuildConfig.java"
           MANIFEST="app/build/intermediates/merged_manifests/release/processReleaseManifest/AndroidManifest.xml"
-          test -f "$APK" && test -f "$AAB" && test -f "$BC" && test -f "$MANIFEST"
-          grep -q "ALLOW_DYNAMIC_SO_DOWNLOAD = false" "$BC"
-          grep -q "ENABLE_SCREEN_CONTROL = false" "$BC"
-          if grep -Eq "BIND_ACCESSIBILITY_SERVICE|SYSTEM_ALERT_WINDOW|QUERY_ALL_PACKAGES|REQUEST_INSTALL_PACKAGES|MANAGE_EXTERNAL_STORAGE|FOREGROUND_SERVICE_MEDIA_PROJECTION|READ_SMS|RECEIVE_SMS|READ_MEDIA_IMAGES|READ_MEDIA_VIDEO" "$MANIFEST"; then
+          KS_FILE="$RUNNER_TEMP/upload-keystore.jks"
+
+          echo "[1/11] Checking required release artifacts and metadata files exist..."
+          for f in "$APK" "$AAB" "$BC" "$MANIFEST" "$KS_FILE"; do
+            if [ ! -f "$f" ]; then
+              echo "::error title=Missing release file::Expected file not found: ${f}"
+              exit 1
+            fi
+          done
+
+          echo "[2/11] Checking Play-safe BuildConfig flags in ${BC}..."
+          grep -q "ALLOW_DYNAMIC_SO_DOWNLOAD = false" "$BC" || {
+            echo "::error title=BuildConfig violation::ALLOW_DYNAMIC_SO_DOWNLOAD is not false in ${BC}."
+            grep -n "ALLOW_DYNAMIC_SO_DOWNLOAD" "$BC" || true
+            exit 1
+          }
+          grep -q "ENABLE_SCREEN_CONTROL = false" "$BC" || {
+            echo "::error title=BuildConfig violation::ENABLE_SCREEN_CONTROL is not false in ${BC}."
+            grep -n "ENABLE_SCREEN_CONTROL" "$BC" || true
+            exit 1
+          }
+
+          echo "[3/11] Checking merged release manifest for restricted permissions/services..."
+          BLOCKED_RE="BIND_ACCESSIBILITY_SERVICE|BIND_NOTIFICATION_LISTENER_SERVICE|SYSTEM_ALERT_WINDOW|QUERY_ALL_PACKAGES|REQUEST_INSTALL_PACKAGES|MANAGE_EXTERNAL_STORAGE|FOREGROUND_SERVICE_MEDIA_PROJECTION|READ_SMS|RECEIVE_SMS|SEND_SMS|CALL_PHONE|READ_CONTACTS|READ_MEDIA_IMAGES|READ_MEDIA_VIDEO|READ_MEDIA_AUDIO|READ_EXTERNAL_STORAGE|WRITE_EXTERNAL_STORAGE"
+          if grep -Eq "$BLOCKED_RE" "$MANIFEST"; then
             echo "::error title=Play-safe release manifest violation::Restricted permission or service found in release manifest."
+            grep -En "$BLOCKED_RE" "$MANIFEST" || true
             exit 1
           fi
-          APKSIGNER="$(find "${ANDROID_SDK_ROOT:-$ANDROID_HOME}/build-tools" -name apksigner | sort -V | tail -n 1)"
+
+          echo "[4/11] Validating pinned EXPECTED_UPLOAD_CERT_SHA256 format..."
+          if ! [[ "${EXPECTED_UPLOAD_CERT_SHA256:-}" =~ ^[0-9a-f]{64}$ ]]; then
+            echo "::error title=Missing pinned certificate::EXPECTED_UPLOAD_CERT_SHA256 must be set to a 64-character lowercase hex SHA-256."
+            exit 1
+          fi
+
+          echo "[5/11] Verifying release APK signature with apksigner..."
+          SDK_DIR="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+          APKSIGNER="$(find "${SDK_DIR}/build-tools" -name apksigner 2>/dev/null | sort -V | tail -n 1 || true)"
+          if [ -z "$SDK_DIR" ] || [ -z "$APKSIGNER" ] || [ ! -x "$APKSIGNER" ]; then
+            echo "::error title=Missing apksigner::Executable apksigner not found under ${SDK_DIR:-<unset ANDROID_SDK_ROOT/ANDROID_HOME>}/build-tools."
+            exit 1
+          fi
           APK_SIG="$("$APKSIGNER" verify --verbose --print-certs "$APK")"
-          KS_SHA="$(keytool -list -v -keystore "$RUNNER_TEMP/upload-keystore.jks" -alias "$KEY_ALIAS" -storepass:env STORE_PASS | awk -F': ' '/SHA256:/ {print $2; exit}' | tr -d ':' | tr 'A-F' 'a-f')"
-          if ! echo "$APK_SIG" | tr 'A-F' 'a-f' | grep -q "$KS_SHA"; then
-            echo "::error title=Signature mismatch::Release APK certificate SHA-256 does not match upload keystore."
+          if grep -q "CN=Android Debug" <<<"$APK_SIG"; then
+            echo "::error title=Debug certificate rejected::Release APK must not be signed with the Android Debug certificate."
             exit 1
           fi
+
+          echo "[6/11] Reading upload keystore certificate SHA-256 fingerprint..."
+          KS_SHA="$(keytool -list -v -keystore "$KS_FILE" -alias "$KEY_ALIAS" -storepass:env STORE_PASS | awk -F': ' '/SHA256:/ {print $2; exit}' | tr -d ':' | tr -d '[:space:]' | tr 'A-F' 'a-f')"
+          if [ "$KS_SHA" != "$EXPECTED_UPLOAD_CERT_SHA256" ]; then
+            echo "::error title=Upload certificate mismatch::Keystore SHA-256 (${KS_SHA}) does not match pinned EXPECTED_UPLOAD_CERT_SHA256 (${EXPECTED_UPLOAD_CERT_SHA256})."
+            exit 1
+          fi
+
+          echo "[7/11] Checking APK signer certificate matches pinned upload certificate..."
+          if ! echo "$APK_SIG" | tr 'A-F' 'a-f' | grep -q "$EXPECTED_UPLOAD_CERT_SHA256"; then
+            echo "::error title=APK signature mismatch::Release APK certificate SHA-256 does not match pinned upload certificate."
+            echo "$APK_SIG" | grep -E "Signer #|certificate SHA-256" || true
+            exit 1
+          fi
+
+          echo "[8/11] Verifying release AAB signature with jarsigner -strict against upload keystore..."
+          # Pass -keystore so OpenJDK trusts the self-signed Android upload certificate without
+          # weakening -strict (tampered digests still exit 1; unsigned entries still exit 16;
+          # untrusted/wrong certificates still exit 4/36).
+          JARSIGNER_RC=0
+          JARSIGNER_OUT="$(jarsigner -verify -strict -keystore "$KS_FILE" -storepass:env STORE_PASS "$AAB" 2>&1)" || JARSIGNER_RC=$?
+          if [ "$JARSIGNER_RC" -ne 0 ]; then
+            echo "::error title=AAB jarsigner verification failed::jarsigner exited with code ${JARSIGNER_RC} on ${AAB}."
+            echo "$JARSIGNER_OUT"
+            exit "$JARSIGNER_RC"
+          fi
+          if ! grep -q "^jar verified\.$" <<<"$JARSIGNER_OUT"; then
+            echo "::error title=AAB jarsigner output unexpected::Expected 'jar verified.' for ${AAB}."
+            echo "$JARSIGNER_OUT"
+            exit 1
+          fi
+
+          echo "[9/11] Checking AAB signer certificate rejects debug cert and matches pinned upload certificate..."
+          AAB_CERT="$(keytool -printcert -jarfile "$AAB")"
+          if grep -q "CN=Android Debug" <<<"$AAB_CERT"; then
+            echo "::error title=Debug certificate rejected::Release AAB must not be signed with the Android Debug certificate."
+            exit 1
+          fi
+          AAB_SHA="$(awk -F': ' '/SHA256:/ {print $2; exit}' <<<"$AAB_CERT" | tr -d ':' | tr -d '[:space:]' | tr 'A-F' 'a-f')"
+          if [ "$AAB_SHA" != "$EXPECTED_UPLOAD_CERT_SHA256" ]; then
+            echo "::error title=AAB signature mismatch::Release AAB certificate SHA-256 (${AAB_SHA}) does not match pinned upload certificate (${EXPECTED_UPLOAD_CERT_SHA256})."
+            exit 1
+          fi
+
+          echo "[10/11] Generating and verifying release SHA-256 checksums..."
           sha256sum "$APK" "$AAB" > release-checksums.sha256
+          sha256sum -c release-checksums.sha256
           cat release-checksums.sha256
 
-      - name: Verify Test APK Signature, BuildConfig, Manifest & Checksums
+          echo "[11/11] Running tools/verify_release.py (manifest, R8, signatures, zipalign, 16KB ELF, checksums)..."
+          python3 tools/verify_release.py \
+            --mode release \
+            --require-elf \
+            --expected-signer-sha256 "$EXPECTED_UPLOAD_CERT_SHA256" \
+            --keystore "$KS_FILE" \
+            --keystore-password-env STORE_PASS \
+            --checksums release-checksums.sha256
+
+      - name: Verify Test APK Signature, BuildConfig, Manifest, 16KB ELF & Checksums
         if: steps.mode.outputs.build_mode == 'test_apk'
         run: |
           set -euo pipefail
@@ -239,10 +350,17 @@ jobs:
           test -f "$APK" && test -f "$BC" && test -f "$MANIFEST"
           grep -q "ALLOW_DYNAMIC_SO_DOWNLOAD = false" "$BC"
           grep -q "ENABLE_SCREEN_CONTROL = false" "$BC"
-          APKSIGNER="$(find "${ANDROID_SDK_ROOT:-$ANDROID_HOME}/build-tools" -name apksigner | sort -V | tail -n 1)"
+          SDK_DIR="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+          APKSIGNER="$(find "${SDK_DIR}/build-tools" -name apksigner 2>/dev/null | sort -V | tail -n 1 || true)"
+          if [ -z "$SDK_DIR" ] || [ -z "$APKSIGNER" ] || [ ! -x "$APKSIGNER" ]; then
+            echo "::error title=Missing apksigner::Executable apksigner not found under ${SDK_DIR:-<unset ANDROID_SDK_ROOT/ANDROID_HOME>}/build-tools."
+            exit 1
+          fi
           "$APKSIGNER" verify --verbose --print-certs "$APK"
           sha256sum "$APK" > release-checksums.sha256
+          sha256sum -c release-checksums.sha256
           cat release-checksums.sha256
+          python3 tools/verify_release.py --mode debug --require-elf
 
       - name: Record release asset digests
         if: steps.mode.outputs.build_mode == 'signed_release'
@@ -296,6 +414,8 @@ jobs:
           path: |
             app/build/reports/tests/testDebugUnitTest/
             app/build/test-results/testDebugUnitTest/
+            app/build/reports/lint-results-release.*
+            app/build/reports/OrbitDrive-release.json
           retention-days: 7
           if-no-files-found: ignore
 

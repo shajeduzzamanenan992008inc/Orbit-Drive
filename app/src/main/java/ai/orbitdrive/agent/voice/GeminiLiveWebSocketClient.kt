@@ -761,9 +761,8 @@ object GeminiLiveWebSocketClient {
                 ws = null
                 val latch = CountDownLatch(1)
                 setupLatch = latch
-                val encodedKey = java.net.URLEncoder.encode(cleanKey, StandardCharsets.UTF_8.name())
                 val uri = URI(
-                    "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=$encodedKey"
+                    "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent"
                 )
                 val client = LightweightTlsWebSocket(
                     uri = uri,

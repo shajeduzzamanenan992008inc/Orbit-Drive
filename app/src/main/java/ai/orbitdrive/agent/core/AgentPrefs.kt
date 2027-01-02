@@ -131,14 +131,35 @@ object AgentPrefs {
     val COLOR_PALETTE_IDS: Set<String> = setOf("winged_visor", "cobalt", "jade", "paper", "slate")
     val FONT_PRESET_IDS: Set<String> = setOf("modern", "editorial", "studio", "hud")
 
-    const val DEFAULT_JARVIS_CHARACTER = "aura"
+    const val DEFAULT_JARVIS_CHARACTER = "orbit_drive_prime"
     val JARVIS_CHARACTERS: List<Triple<String, String, String>> = listOf(
+        Triple("orbit_drive_prime", "Orbit drive", "Ultra-premium branded"),
         Triple("aura", "AURA 3D", "Ceramic glass bot"),
-        Triple("winged_visor", "Winged Visor 3D", "Cyber-falcon crest"),
+        Triple("winged_visor", "Orbit-Drive", "Official branded bot"),
         Triple("aero", "Aero 3D", "Amber drone explorer"),
         Triple("nova", "Nova 3D", "Cat-ear porcelain pet"),
         Triple("lumi", "Lumi 3D", "Crystal astrolabe orb"),
-        Triple("pulse", "Pulse 3D", "Titanium hover mecha")
+        Triple("pulse", "Pulse 3D", "Titanium hover mecha"),
+        Triple("od_solaris", "Solaris", "Sun-crown hover bot"),
+        Triple("od_cobalt", "Cobalt", "Hex-armor knight bot"),
+        Triple("od_aurora", "Aurora", "Wing-ear prism bot"),
+        Triple("od_zephyr", "Zephyr", "Jet-wing scout bot"),
+        Triple("od_apex", "Apex", "Orange delta mecha"),
+        Triple("od_quasar", "Quasar", "Cat-ear pulsar bot"),
+        Triple("od_vortex", "Vortex", "Turbine drone bot"),
+        Triple("od_emerald", "Emerald", "Guardian shield bot"),
+        Triple("od_crimson", "Crimson", "Tactical visor mecha"),
+        Triple("od_prism", "Prism", "Crystal bunny bot"),
+        Triple("od_comet", "Comet", "Blazing astro bot"),
+        Triple("od_nebula", "Nebula", "Starlight pod bot"),
+        Triple("od_titan", "Titan", "Heavy boxy mecha"),
+        Triple("od_spark", "Spark", "Electric mini bot"),
+        Triple("od_horizon", "Horizon", "Sunset pilot bot"),
+        Triple("od_atlas", "Atlas", "Explorer globe bot"),
+        Triple("od_cipher", "Cipher", "Cyber wave CRT bot"),
+        Triple("od_echo", "Echo", "Sonic headphone bot"),
+        Triple("od_stratos", "Stratos", "Rocket-crest bot"),
+        Triple("od_chrono", "Chrono", "Cyclops dial bot")
     )
 
     const val LOOPBACK_HOST = "127.0.0.1"
@@ -350,15 +371,41 @@ object AgentPrefs {
         secrets.read(context, KEY_BRAIN_API_KEY).trim()
 
     fun setBrainApiKey(context: Context, apiKey: String) {
-        secrets.write(context, KEY_BRAIN_API_KEY, apiKey.trim())
+        val trimmed = apiKey.trim()
+        secrets.write(context, KEY_BRAIN_API_KEY, trimmed)
+        if (trimmed.startsWith("AIza") || trimmed.startsWith("AQ.") ||
+            getBrainProvider(context) == BrainProviderType.GEMINI_FREE
+        ) {
+            if (getDedicatedGeminiApiKey(context).isBlank()) {
+                GeminiApiKeyManager.syncLegacySlot(context, GeminiApiKeyManager.LEGACY_FREE_SLOT, trimmed, isPaidSlot = false)
+            }
+        }
     }
 
     fun getDedicatedGeminiApiKey(context: Context): String =
         secrets.read(context, KEY_DEDICATED_GEMINI_API_KEY).trim()
 
     fun setDedicatedGeminiApiKey(context: Context, apiKey: String) {
-        secrets.write(context, KEY_DEDICATED_GEMINI_API_KEY, apiKey.trim())
+        val trimmed = apiKey.trim()
+        secrets.write(context, KEY_DEDICATED_GEMINI_API_KEY, trimmed)
+        GeminiApiKeyManager.syncLegacySlot(context, GeminiApiKeyManager.LEGACY_FREE_SLOT, trimmed, isPaidSlot = false)
     }
+
+    internal fun readLegacyGeminiFreeKey(context: Context): String {
+        val dedicated = secrets.read(context, KEY_DEDICATED_GEMINI_API_KEY).trim()
+        if (dedicated.isNotEmpty()) return dedicated
+        val brainKey = secrets.read(context, KEY_BRAIN_API_KEY).trim()
+        if ((brainKey.startsWith("AIza") && brainKey.length >= 30) ||
+            (brainKey.startsWith("AQ.") && brainKey.length >= 24) ||
+            (getBrainProvider(context) == BrainProviderType.GEMINI_FREE && brainKey.isNotEmpty())
+        ) {
+            return brainKey
+        }
+        return ""
+    }
+
+    internal fun readLegacyPaidGeminiKey(context: Context): String =
+        secrets.read(context, KEY_PAID_GEMINI_API_KEY).trim()
 
     // Optional BYOK slots for Reddit official OAuth Data API & custom RapidAPI plug-in endpoint
     fun getRedditOAuthToken(context: Context): String =
@@ -394,29 +441,30 @@ object AgentPrefs {
      * primary TTS voice, enabling dual Gemini Brain + Zero-Beep Mic + Cartesia Sonic 3.6 Voice.
      */
     fun getEffectiveGeminiApiKey(context: Context): String {
-        val dedicated = getDedicatedGeminiApiKey(context)
-        if (dedicated.isNotEmpty()) return dedicated
-        val brainKey = getBrainApiKey(context)
-        if ((brainKey.startsWith("AIza") && brainKey.length >= 30) ||
-            (brainKey.startsWith("AQ.") && brainKey.length >= 24) ||
-            (getBrainProvider(context) == BrainProviderType.GEMINI_FREE && brainKey.isNotEmpty())
-        ) {
-            return brainKey
+        GeminiApiKeyManager.peekBestKey(context, requiresPaid = false, allowPaidFallback = false)?.let {
+            return it.apiKey
         }
-        return ""
+        return readLegacyGeminiFreeKey(context)
     }
 
     // Optional Paid Gemini API Key slot (stored in Android Keystore-backed SecurePreferences).
     // Empty by default until the user purchases and saves a paid key.
-    fun getPaidGeminiApiKey(context: Context): String =
-        secrets.read(context, KEY_PAID_GEMINI_API_KEY).trim()
+    fun getPaidGeminiApiKey(context: Context): String {
+        GeminiApiKeyManager.peekBestKey(context, requiresPaid = true)?.let {
+            return it.apiKey
+        }
+        return secrets.read(context, KEY_PAID_GEMINI_API_KEY).trim()
+    }
 
     fun setPaidGeminiApiKey(context: Context, apiKey: String) {
-        secrets.write(context, KEY_PAID_GEMINI_API_KEY, apiKey.trim())
+        val trimmed = apiKey.trim()
+        secrets.write(context, KEY_PAID_GEMINI_API_KEY, trimmed)
+        GeminiApiKeyManager.syncLegacySlot(context, GeminiApiKeyManager.LEGACY_PAID_SLOT, trimmed, isPaidSlot = true)
     }
 
     fun clearPaidGeminiApiKey(context: Context) {
         secrets.write(context, KEY_PAID_GEMINI_API_KEY, "", revokeOld = true)
+        GeminiApiKeyManager.syncLegacySlot(context, GeminiApiKeyManager.LEGACY_PAID_SLOT, "", isPaidSlot = true)
         prefs(context).edit()
             .remove(KEY_PAID_LAST_STATUS)
             .remove(KEY_PAID_LAST_VERIFIED_MS)
@@ -424,7 +472,8 @@ object AgentPrefs {
     }
 
     fun hasPaidGeminiApiKey(context: Context): Boolean =
-        getPaidGeminiApiKey(context).isNotEmpty()
+        GeminiApiKeyManager.peekBestKey(context, requiresPaid = true) != null ||
+            secrets.read(context, KEY_PAID_GEMINI_API_KEY).trim().isNotEmpty()
 
     fun getPaidApiTierMode(context: Context): PaidApiTierMode =
         PaidApiTierMode.fromWire(prefs(context).getString(KEY_PAID_API_TIER_MODE, null))
@@ -487,17 +536,26 @@ object AgentPrefs {
      */
     fun resolveGeminiKeyForCapability(context: Context, requiresPaid: Boolean): GeminiKeyResolution {
         val tier = getPaidApiTierMode(context)
-        val paidKey = getPaidGeminiApiKey(context)
-        val freeKey = getEffectiveGeminiApiKey(context)
+        if (requiresPaid && tier == PaidApiTierMode.FREE_ONLY) {
+            return GeminiKeyResolution("", "blocked_by_free_only", false)
+        }
+        val poolCandidate = GeminiApiKeyManager.peekBestKey(
+            context = context,
+            requiresPaid = requiresPaid,
+            allowPaidFallback = !requiresPaid && tier != PaidApiTierMode.FREE_ONLY
+        )
+        if (poolCandidate != null) {
+            val source = if (poolCandidate.isPaidSlot) "paid_slot" else "free_slot"
+            return GeminiKeyResolution(poolCandidate.apiKey, source, poolCandidate.isPaidSlot)
+        }
+        val paidKey = secrets.read(context, KEY_PAID_GEMINI_API_KEY).trim()
+        val freeKey = readLegacyGeminiFreeKey(context)
 
         if (requiresPaid) {
-            return when {
-                tier == PaidApiTierMode.FREE_ONLY ->
-                    GeminiKeyResolution("", "blocked_by_free_only", false)
-                paidKey.isNotEmpty() ->
-                    GeminiKeyResolution(paidKey, "paid_slot", true)
-                else ->
-                    GeminiKeyResolution("", "none", false)
+            return if (paidKey.isNotEmpty()) {
+                GeminiKeyResolution(paidKey, "paid_slot", true)
+            } else {
+                GeminiKeyResolution("", "none", false)
             }
         }
         return when {
@@ -794,9 +852,18 @@ object AgentPrefs {
 
     fun hasLiveHybridBrainConfigured(context: Context): Boolean {
         val provider = getBrainProvider(context)
-        return provider == BrainProviderType.LOCAL_OPENAI ||
+        if (provider == BrainProviderType.LOCAL_OPENAI ||
             getBrainApiKey(context).isNotEmpty() ||
             getEffectiveGeminiApiKey(context).isNotEmpty()
+        ) {
+            return true
+        }
+        return runCatching {
+            ai.orbitdrive.agent.providers.CentralAiOrchestrator.hasEligibleProvider(
+                context = context,
+                requiredCapabilities = setOf(ai.orbitdrive.agent.providers.AiCapability.TEXT_GENERATION)
+            )
+        }.getOrDefault(false)
     }
 
     fun endpointUrl(context: Context): String =
@@ -854,6 +921,19 @@ PARALLEL DUAL-BRAIN PROTOCOL (WORK ALONGSIDE GEMINI API KEY, NEVER COLLIDE):
             sb.append(HEX_CHARS[v and 0x0F])
         }
         return sb.toString()
+    }
+
+    private const val KEY_ASSISTANT_SHORTCUT = "assistant_shortcut_key"
+
+    fun getAssistantShortcutKey(context: Context): String {
+        val raw = prefs(context).getString(KEY_ASSISTANT_SHORTCUT, "V").orEmpty().uppercase()
+        return if (raw in setOf("V", "A", "K", "SPACE")) raw else "V"
+    }
+
+    fun setAssistantShortcutKey(context: Context, key: String) {
+        val safe = key.trim().uppercase()
+        val chosen = if (safe in setOf("V", "A", "K", "SPACE")) safe else "V"
+        prefs(context).edit().putString(KEY_ASSISTANT_SHORTCUT, chosen).apply()
     }
 
     private val HEX_CHARS = "0123456789abcdef".toCharArray()

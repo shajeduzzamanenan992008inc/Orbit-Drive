@@ -76,7 +76,7 @@ class OrbitDriveLiveToolsDispatcher(
     private val observationProvider: ai.orbitdrive.agent.computeruse.ScreenObservationProvider? = null,
     private val actionExecutor: ai.orbitdrive.agent.computeruse.ComputerActionExecutor? = null
 ) {
-    private val deepResearchEngine by lazy { OrbitDriveDeepResearchEngine(apiKeyProvider) }
+    private val deepResearchEngine by lazy { OrbitDriveDeepResearchEngine(apiKeyProvider, context) }
     private val holoImageEngine by lazy { HoloImageEngine(context.applicationContext, apiKeyProvider) }
     private val holoOverlay by lazy { OrbitDriveHoloOverlayManager(context.applicationContext, holoImageEngine) }
 
@@ -267,8 +267,16 @@ class OrbitDriveLiveToolsDispatcher(
             props = mapOf("spoken_number" to prop("STRING", "Only the number words or digits"), "place_call" to prop("BOOLEAN", "Explicit call request")), required = listOf("spoken_number")))
         add(fnDecl(name = "scroll_and_open_item", description = "After launching the requested app, find and open a named item.",
             props = mapOf("query" to prop("STRING", "Item title"), "direction" to prop("STRING", "up or down"), "max_scrolls" to prop("INTEGER", "0 to 10")), required = listOf("query")))
-        add(fnDecl(name = "capture_photo", description = "Open camera and press shutter on request.",
-            props = mapOf("set_wallpaper" to prop("BOOLEAN", "Only if explicitly requested")), required = listOf()))
+        add(fnDecl(name = "capture_photo", description = "Open camera (optionally front or back lens) and press shutter on request.",
+            props = mapOf(
+                "set_wallpaper" to prop("BOOLEAN", "Only if explicitly requested"),
+                "camera_facing" to prop("STRING", "Optional: front or back"),
+                "auto_shutter" to prop("BOOLEAN", "Tap shutter automatically when Screen Control is active (default true)")
+            ), required = listOf()))
+        add(fnDecl(name = "switch_camera", description = "Switch between front (selfie) and back/rear camera lens.",
+            props = mapOf("facing" to prop("STRING", "front, back, or toggle (default toggle)")), required = listOf()))
+        add(fnDecl(name = "screen_record", description = "Open Android Quick Settings Screen Record control (user confirms Android's recording prompt).",
+            props = mapOf("action" to prop("STRING", "start, stop, or toggle (default toggle)")), required = listOf()))
         add(fnDecl(name = "show_visual_explanation",
             description = "Look up a PUBLIC topic with sources. For visual requests including visually samjhao, preserve the exact user question. Show a single illustration via Google Flow or Wikipedia, never a lesson deck unless cards were explicitly requested. Never send personal data, screen content or private requests. Use the returned evidence, language and tone. No invented facts.",
             props = mapOf(
@@ -561,6 +569,30 @@ class OrbitDriveLiveToolsDispatcher(
             )
             add(
                 fnDecl(
+                    name = "set_dnd",
+                    description = "Turn Do Not Disturb mode on or off (opens DND permission screen if needed).",
+                    props = mapOf("enabled" to prop("BOOLEAN", "true to enable DND, false to disable")),
+                    required = listOf("enabled")
+                )
+            )
+            add(
+                fnDecl(
+                    name = "set_auto_rotate",
+                    description = "Turn screen auto-rotate on or off.",
+                    props = mapOf("enabled" to prop("BOOLEAN", "true to enable, false to lock portrait")),
+                    required = listOf("enabled")
+                )
+            )
+            add(
+                fnDecl(
+                    name = "set_screen_timeout",
+                    description = "Set screen sleep timeout in seconds (15..1800).",
+                    props = mapOf("seconds" to prop("INTEGER", "Timeout seconds (15..1800)")),
+                    required = listOf("seconds")
+                )
+            )
+            add(
+                fnDecl(
                     name = "media_control",
                     description = "Control active music/video playback.",
                     props = mapOf("action" to prop("STRING", "One of: play, pause, play_pause, next, previous")),
@@ -642,6 +674,32 @@ class OrbitDriveLiveToolsDispatcher(
                     description = "Scroll the current screen.",
                     props = mapOf("direction" to prop("STRING", "One of: down, up, left, right")),
                     required = listOf("direction")
+                )
+            )
+            add(
+                fnDecl(
+                    name = "swipe",
+                    description = "Perform a directional swipe gesture across the screen (or between custom pixel coordinates).",
+                    props = mapOf(
+                        "direction" to prop("STRING", "Optional: down, up, left, or right"),
+                        "start_x" to prop("NUMBER", "Optional start X"),
+                        "start_y" to prop("NUMBER", "Optional start Y"),
+                        "end_x" to prop("NUMBER", "Optional end X"),
+                        "end_y" to prop("NUMBER", "Optional end Y"),
+                        "duration_ms" to prop("INTEGER", "Optional swipe duration in ms (80..2000)")
+                    )
+                )
+            )
+            add(
+                fnDecl(
+                    name = "pinch_zoom",
+                    description = "Pinch or spread two fingers to zoom in (scale > 1.0, e.g. 1.8) or zoom out (scale < 1.0, e.g. 0.55) on photos, maps, camera, or web pages.",
+                    props = mapOf(
+                        "scale" to prop("NUMBER", "Zoom scale (0.3..3.0; >1 zooms in, <1 zooms out)"),
+                        "center_x" to prop("NUMBER", "Optional center X"),
+                        "center_y" to prop("NUMBER", "Optional center Y")
+                    ),
+                    required = listOf("scale")
                 )
             )
             add(
@@ -1207,6 +1265,20 @@ class OrbitDriveLiveToolsDispatcher(
                     ai.orbitdrive.agent.core.ActivityJournal.record(context, if (ok) "cu_verified" else "cu_step", "capture_photo -> ${if (ok) "ok" else "failed"}", OrbitDriveAccessibilityService.foregroundPackage())
                     res
                 }
+                "switch_camera" -> {
+                    if (StandaloneTools.blocked()) return controlBlocked()
+                    val res = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { callBackend(name, args) }
+                    ok = res["ok"]?.jsonPrimitive?.booleanOrNull == true
+                    ai.orbitdrive.agent.core.ActivityJournal.record(context, if (ok) "cu_verified" else "cu_step", "switch_camera -> ${if (ok) "ok" else "failed"}", OrbitDriveAccessibilityService.foregroundPackage())
+                    res
+                }
+                "screen_record" -> {
+                    if (StandaloneTools.blocked()) return controlBlocked()
+                    val res = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { callBackend(name, args) }
+                    ok = res["ok"]?.jsonPrimitive?.booleanOrNull == true
+                    ai.orbitdrive.agent.core.ActivityJournal.record(context, if (ok) "cu_verified" else "cu_step", "screen_record -> ${if (ok) "ok" else "failed"}", OrbitDriveAccessibilityService.foregroundPackage())
+                    res
+                }
                 "scroll_and_open_item" -> {
                     val query = args.str("query")
                     ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.checkUserCustomBoundary(query)?.let { hit ->
@@ -1606,6 +1678,24 @@ class OrbitDriveLiveToolsDispatcher(
                         args["enabled"]?.jsonPrimitive?.booleanOrNull?.let { put("enabled", it) }
                     }
                 )
+                "set_dnd" -> callBackend(
+                    "set_dnd",
+                    buildJsonObject {
+                        put("enabled", args["enabled"]?.jsonPrimitive?.booleanOrNull ?: true)
+                    }
+                )
+                "set_auto_rotate" -> callBackend(
+                    "set_auto_rotate",
+                    buildJsonObject {
+                        put("enabled", args["enabled"]?.jsonPrimitive?.booleanOrNull ?: true)
+                    }
+                )
+                "set_screen_timeout" -> callBackend(
+                    "set_screen_timeout",
+                    buildJsonObject {
+                        put("seconds", (args["seconds"]?.jsonPrimitive?.intOrNull ?: 60).coerceIn(15, 1800))
+                    }
+                )
                 "media_control" -> callBackend("media_control", buildJsonObject { put("action", args.str("action")) })
                 "set_timer" -> callBackend(
                     "set_timer",
@@ -1849,6 +1939,32 @@ class OrbitDriveLiveToolsDispatcher(
                         )
                     )
                     ok = res["ok"]?.jsonPrimitive?.booleanOrNull == true
+                    res
+                }
+                "swipe" -> {
+                    if (StandaloneTools.blocked()) return controlBlocked()
+                    val dir = args.str("direction")
+                    val hasCoords = args["start_x"] != null && args["start_y"] != null && args["end_x"] != null && args["end_y"] != null
+                    val res = if (hasCoords) {
+                        callBackend("swipe", args)
+                    } else {
+                        val safeDir = dir.ifBlank { "down" }
+                        dispatchUiActionViaEngine(
+                            request = ai.orbitdrive.agent.computeruse.ComputerActionRequest(
+                                type = ai.orbitdrive.agent.computeruse.ComputerActionType.SWIPE,
+                                direction = safeDir,
+                                humanExplanation = "Swipe $safeDir"
+                            )
+                        )
+                    }
+                    ok = res["ok"]?.jsonPrimitive?.booleanOrNull == true
+                    res
+                }
+                "pinch_zoom" -> {
+                    if (StandaloneTools.blocked()) return controlBlocked()
+                    val res = callBackend("pinch_zoom", args)
+                    ok = res["ok"]?.jsonPrimitive?.booleanOrNull == true
+                    ai.orbitdrive.agent.core.ActivityJournal.record(context, if (ok) "cu_verified" else "cu_step", "pinch_zoom -> ${if (ok) "ok" else "failed"}", OrbitDriveAccessibilityService.foregroundPackage())
                     res
                 }
                 "global_action" -> {

@@ -13,14 +13,14 @@
       "skipped": 0,
       "warnings": 13,
       "elapsed_seconds": 284.61,
-      "environment": "LOCALAPPDATA=tools/asi_research_evidence/local-brain-final-py315-userdata",
+      "environment": "LOCALAPPDATA=<SANITIZED_TEST_USERDATA>",
       "junit_report": "pytest-py315-local-brain-final.xml",
       "log": "pytest-py315-local-brain-final.log"
     },
     {
       "python": "3.12.3",
       "status": "passed after local inference routing and service-specific provider discovery changes",
-      "command": "C:\\Users\\Enan\\AppData\\Local\\Temp\\omega-nexus-py312-fulltest\\Scripts\\python.exe -m pytest -q --junitxml=tools/asi_research_evidence/pytest-py312-local-brain-final.xml",
+      "command": "<USER_TEMP>\\omega-nexus-py312-fulltest\\Scripts\\python.exe -m pytest -q --junitxml=tools/asi_research_evidence/pytest-py312-local-brain-final.xml",
       "exit_code": 0,
       "total": 891,
       "passed": 891,
@@ -28,7 +28,7 @@
       "skipped": 0,
       "warnings": 12,
       "elapsed_seconds": 380.33,
-      "environment": "LOCALAPPDATA=tools/asi_research_evidence/local-brain-final-py312-userdata",
+      "environment": "LOCALAPPDATA=<SANITIZED_TEST_USERDATA>",
       "environment_repairs": [
         "Reused the repaired isolated Python 3.12.3 venv documented in the preceding final run."
       ],
@@ -46,14 +46,14 @@
       "skipped": 0,
       "warnings": 13,
       "elapsed_seconds": 545.31,
-      "environment": "LOCALAPPDATA=tools/asi_research_evidence/provider-routing-final-py315-userdata",
+      "environment": "LOCALAPPDATA=<SANITIZED_TEST_USERDATA>",
       "junit_report": "pytest-py315-final.xml",
       "log": "pytest-py315-final.log"
     },
     {
       "python": "3.12.3",
       "status": "passed final tree after repairing the isolated test venv's missing pure-Python HTTP package files",
-      "command": "C:\\Users\\Enan\\AppData\\Local\\Temp\\omega-nexus-py312-fulltest\\Scripts\\python.exe -m pytest -q --junitxml=tools/asi_research_evidence/pytest-py312-final.xml",
+      "command": "<USER_TEMP>\\omega-nexus-py312-fulltest\\Scripts\\python.exe -m pytest -q --junitxml=tools/asi_research_evidence/pytest-py312-final.xml",
       "exit_code": 0,
       "total": 887,
       "passed": 887,
@@ -61,7 +61,7 @@
       "skipped": 0,
       "warnings": 12,
       "elapsed_seconds": 513.65,
-      "environment": "LOCALAPPDATA=tools/asi_research_evidence/provider-routing-final-py312-userdata",
+      "environment": "LOCALAPPDATA=<SANITIZED_TEST_USERDATA>",
       "environment_repairs": [
         "Reinstalled certifi 2026.11.20 with uv because the venv's CA bundle file was missing.",
         "Restored httpcore 1.0.9 and h11 0.16.0 pure-Python package files from the matching installed Python 3.15 packages because the venv directories were empty despite their dist-info records."
@@ -80,14 +80,14 @@
       "skipped": 0,
       "warnings": 14,
       "elapsed_seconds": 433.38,
-      "environment": "LOCALAPPDATA=tools/asi_research_evidence/provider-routing-py315-userdata",
+      "environment": "LOCALAPPDATA=<SANITIZED_TEST_USERDATA>",
       "junit_report": "pytest-py315-provider-routing.xml",
       "log": "pytest-py315-provider-routing.log"
     },
     {
       "python": "3.12.3",
       "status": "passed after emergency-stop and provider conversation routing changes; before local provider smoke test",
-      "command": "C:\\Users\\Enan\\AppData\\Local\\Temp\\omega-nexus-py312-fulltest\\Scripts\\python.exe -m pytest -q --junitxml=tools/asi_research_evidence/pytest-py312-provider-routing.xml",
+      "command": "<USER_TEMP>\\omega-nexus-py312-fulltest\\Scripts\\python.exe -m pytest -q --junitxml=tools/asi_research_evidence/pytest-py312-provider-routing.xml",
       "exit_code": 0,
       "total": 886,
       "passed": 886,
@@ -95,7 +95,7 @@
       "skipped": 0,
       "warnings": 11,
       "elapsed_seconds": 590.1,
-      "environment": "LOCALAPPDATA=tools/asi_research_evidence/provider-routing-py312-userdata",
+      "environment": "LOCALAPPDATA=<SANITIZED_TEST_USERDATA>",
       "junit_report": "pytest-py312-provider-routing.xml",
       "log": "pytest-py312-provider-routing.log"
     },
@@ -110,7 +110,7 @@
       "skipped": 0,
       "warnings": 14,
       "elapsed_seconds": 470.49,
-      "environment": "LOCALAPPDATA=tools/asi_research_evidence/emergency-stop-py315-userdata",
+      "environment": "LOCALAPPDATA=<SANITIZED_TEST_USERDATA>",
       "junit_report": "pytest-py315-emergency-stop.xml",
       "log": "pytest-py315-emergency-stop.log"
     },

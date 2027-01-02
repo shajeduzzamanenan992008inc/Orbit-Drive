@@ -35,6 +35,7 @@ import androidx.compose.material.icons.automirrored.rounded.StopScreenShare
 import androidx.compose.material.icons.rounded.CallEnd
 import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.Keyboard
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.MicOff
 import androidx.compose.material3.Icon
@@ -99,6 +100,7 @@ fun LiveVoiceCallOverlay(
     onInterrupt: () -> Unit,
     onToggleMute: () -> Unit,
     onToggleScreenShare: (() -> Unit)? = null,
+    onSwitchToText: (() -> Unit)? = null,
     onFloatCall: () -> Unit,
     onEndCall: () -> Unit
 ) {
@@ -165,9 +167,9 @@ fun LiveVoiceCallOverlay(
             .background(
                 Brush.verticalGradient(
                     colors = listOf(
-                        WingedVisorTokens.MidnightSapphire,
-                        Color(0xFF0A1224),
-                        WingedVisorTokens.ObsidianVisor
+                        OrbitDriveBrandColors.NebulaGlow.copy(alpha = 0.72f),
+                        OrbitDriveBrandColors.DeepNavy,
+                        OrbitDriveBrandColors.DeepVoid
                     )
                 )
             )
@@ -200,19 +202,19 @@ fun LiveVoiceCallOverlay(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .size(8.dp)
-                                .clip(CircleShape)
-                                .background(if (isMuted) Color(0xFFF59E0B) else Color(0xFF34D399))
-                        )
-                        Text(
-                            text = "OrbitDrive",
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = Color.White
-                        )
+                        OrbitDriveBrandMark(size = 20.dp)
+                        OrbitDriveWordmark(fontSize = 13.sp, letterSpacing = 1.sp)
                         LiveTimer(callStartedAtMs)
+                        val streamState by ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.taskState.collectAsState()
+                        if (streamState.screenStreamState.startsWith("STREAMING")) {
+                            Text(
+                                text = "Screen ${streamState.screenStreamFrames}f",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontSize = 10.sp,
+                                color = Color(0xFF34D399),
+                                modifier = Modifier.testTag("live_call_screen_stream_badge")
+                            )
+                        }
                     }
                 }
 
@@ -415,8 +417,8 @@ fun LiveVoiceCallOverlay(
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
                         Surface(
                             shape = CircleShape,
-                            color = WingedVisorTokens.FrostedSkyCyan.copy(alpha = 0.20f),
-                            border = BorderStroke(1.dp, WingedVisorTokens.FrostedSkyCyan.copy(alpha = 0.45f)),
+                            color = OrbitDriveBrandColors.DriveOrange.copy(alpha = 0.22f),
+                            border = BorderStroke(1.dp, OrbitDriveBrandColors.DriveOrange.copy(alpha = 0.55f)),
                             modifier = Modifier
                                 .size(56.dp)
                                 .pressBounce {
@@ -428,7 +430,7 @@ fun LiveVoiceCallOverlay(
                                 Icon(
                                     imageVector = Icons.Rounded.GraphicEq,
                                     contentDescription = "Barge-In",
-                                    tint = WingedVisorTokens.FrostedSkyCyan,
+                                    tint = OrbitDriveBrandColors.DrivePeach,
                                     modifier = Modifier.size(24.dp)
                                 )
                             }
@@ -472,6 +474,38 @@ fun LiveVoiceCallOverlay(
                             }
                             Text(
                                 text = if (sharingActive) "Stop Share" else "Share",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontSize = 10.5.sp,
+                                color = Color.White.copy(alpha = 0.80f)
+                            )
+                        }
+                    }
+
+                    if (onSwitchToText != null) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Surface(
+                                shape = CircleShape,
+                                color = Color.White.copy(alpha = 0.12f),
+                                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
+                                modifier = Modifier
+                                    .size(56.dp)
+                                    .testTag("live_call_switch_to_text_button")
+                                    .pressBounce {
+                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        onSwitchToText()
+                                    }
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Keyboard,
+                                        contentDescription = "Switch to text chat",
+                                        tint = Color.White,
+                                        modifier = Modifier.size(22.dp)
+                                    )
+                                }
+                            }
+                            Text(
+                                text = "Text",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontSize = 10.5.sp,
                                 color = Color.White.copy(alpha = 0.80f)
@@ -544,16 +578,24 @@ private fun LiveCompanion(
     val explicitProg by McpState.taskProgress.collectAsState()
     val deepStatus by companionStatus.collectAsState(null)
     val pct = explicitProg?.percent ?: deepStatus?.takeIf { it.isDeepTask }?.percent
+    val clickMod = Modifier
+        .clickable(
+            interactionSource = remember { MutableInteractionSource() },
+            indication = null
+        ) {
+            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            onInterrupt()
+        }
     OrbitDriveRobotCompanion(
         modifier = Modifier
-            .size(276.dp)
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null
-            ) {
-                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                onInterrupt()
-            },
+            .size(
+                when {
+                    isOrbitDrivePrime(characterId) -> 256.dp
+                    characterId == "winged_visor" || isOrbitDriveVectorBot(characterId) -> 240.dp
+                    else -> 276.dp
+                }
+            )
+            .then(clickMod),
         characterId = characterId,
         mode = if (isMuted) ai.orbitdrive.agent.core.AgentMode.PAUSE else ai.orbitdrive.agent.core.AgentMode.ACT,
         orbState = orbState,

@@ -10,7 +10,6 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import java.net.URI
-import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -97,8 +96,7 @@ class GeminiLiveTranscribeClient(
         close()
         val latch = CountDownLatch(1)
         setupLatch = latch
-        val encoded = URLEncoder.encode(cleanKey, StandardCharsets.UTF_8.name())
-        val uri = URI("wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=$encoded")
+        val uri = URI("wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent")
         val socket = LightweightTlsWebSocket(
             uri = uri,
             extraHeaders = mapOf("x-goog-api-key" to cleanKey),

@@ -6,7 +6,8 @@ Please do **not** open a public GitHub issue for security vulnerabilities, leake
 
 ## Security Model & Defaults
 
-- **No hardcoded secrets**: Never commit API keys, bearer tokens, `.env` files, or release keystores. Release signing uses environment variables (`ORBITDRIVE_KEYSTORE_PATH`, `ORBITDRIVE_KEYSTORE_PASSWORD`, `ORBITDRIVE_KEY_ALIAS`, `ORBITDRIVE_KEY_PASSWORD`).
+- **No hardcoded secrets**: Never commit API keys, bearer tokens, `.env` files, or release keystores. Release signing reads `ORBITDRIVE_KEYSTORE_PATH`, `ORBITDRIVE_KEYSTORE_PASSWORD`, `ORBITDRIVE_KEY_ALIAS`, and `ORBITDRIVE_KEY_PASSWORD`, validates the keystore exists and is non-empty, and **fails closed** on missing credentials (no debug-signing fallback).
+- **Release artifact integrity**: `.github/workflows/android-release.yml` and `tools/verify_release.py` verify both APK (`apksigner`) and AAB (`jarsigner` + `keytool`) signatures against the upload keystore and pinned public upload certificate SHA-256 (`9f8845e935d63324751e8e72b41d66b2bb24e4d7dcf66b667631b799e085dc2c`, `SHA256withRSA`), reject `CN=Android Debug` certificates on release artifacts, verify APK/AAB certificate SHA-256 consistency, and verify `sha256sum -c release-checksums.sha256`.
 - **Loopback MCP bridge**: The local MCP server (`McpServer.kt`) binds to `127.0.0.1:8789` and requires a bearer token.
 - **Confirmation staging**: Sensitive actions (calls, SMS, WhatsApp messages, file deletion) are designed to stage user confirmation rather than execute silently.
 - **Safe default build configuration**: `app/build.gradle.kts` ships with `ALLOW_DYNAMIC_SO_DOWNLOAD = false` and `ENABLE_SCREEN_CONTROL = false`.

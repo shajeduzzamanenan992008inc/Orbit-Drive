@@ -142,6 +142,20 @@ class OrbitDriveHoloOverlayManager(
                 }
                 pendingJsCalls.clear()
             }
+
+            override fun onRenderProcessGone(
+                view: WebView?,
+                detail: android.webkit.RenderProcessGoneDetail?
+            ): Boolean {
+                if (view === webView) {
+                    pageReady = false
+                    pendingJsCalls.clear()
+                    hideOverlayImmediate()
+                } else {
+                    runCatching { view?.destroy() }
+                }
+                return true
+            }
         }
         wv.loadDataWithBaseURL(
             "https://jarvis.local/",

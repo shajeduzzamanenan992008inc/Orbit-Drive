@@ -797,7 +797,7 @@ class NaturalVoicePipeline(
                 fallbackTts.stop()
                 scope.launch {
                     val outFile = File(context.cacheDir, "jarvis_tts_${System.nanoTime()}.wav")
-                    val (wavFile, err) = SmartVoiceKeyHub.synthesizeGeminiWavWithError(fullText, geminiKey, geminiVoice, outFile)
+                    val (wavFile, err) = SmartVoiceKeyHub.synthesizeGeminiWavWithError(fullText, geminiKey, geminiVoice, outFile, context = context)
                     if (turnCancel.get()) {
                         cloudVoices.release(turnCancel)
                         runCatching { outFile.delete() }

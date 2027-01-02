@@ -147,23 +147,14 @@ fun DeepDiveEasyOnboardingScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                Spacer(modifier = Modifier.height(6.dp))
+                Spacer(modifier = Modifier.height(4.dp))
 
-                OrbitDriveRobotCompanion(
-                    modifier = Modifier.size(144.dp),
-                    characterId = characterId,
-                    orbState = if (keyBusy) VoiceOrbState.THINKING else VoiceOrbState.IDLE,
-                    greetingLabel = if (nameInput.isNotBlank()) "Hi ${nameInput.trim().substringBefore(' ')}!" else "Hi!",
-                    showStatusJewel = false
+                OrbitDriveBannerCard(
+                    versionBadge = "v${ai.orbitdrive.agent.BuildConfig.VERSION_NAME}",
+                    subtitle = "autonomous ai agent // android"
                 )
 
-                Text(
-                    text = "Welcome to OrbitDrive",
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onBackground,
-                    textAlign = TextAlign.Center
-                )
+                OrbitDriveWordmark(fontSize = 24.sp, letterSpacing = 2.2.sp)
                 Text(
                     text = "Talk, ask questions or control your phone. Choose what you want to set up now.",
                     style = MaterialTheme.typography.bodyMedium,

@@ -606,12 +606,14 @@ object RichExplanationHub {
                 readTimeout = READ_TIMEOUT_MS
                 setRequestProperty("User-Agent", USER_AGENT)
             }
-            if (conn.responseCode !in 200..299) {
+            val bytes = try {
+                if (conn.responseCode !in 200..299) return@runCatching null
+                conn.inputStream.use {
+                    ai.orbitdrive.agent.providers.DefaultHttpTransport.readBoundedBytesOrThrow(it, 12 * 1024 * 1024, "Rich explanation image")
+                }
+            } finally {
                 conn.disconnect()
-                return null
             }
-            val bytes = conn.inputStream.use { it.readBytes() }
-            conn.disconnect()
 
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
@@ -648,10 +650,15 @@ object RichExplanationHub {
                 current = java.net.URI(current).resolve(loc).toASCIIString()
                 return@repeat
             }
-            val body = if (code in 200..299) {
-                conn.inputStream.bufferedReader(StandardCharsets.UTF_8).use { it.readText() }
-            } else null
-            conn.disconnect()
+            val body = try {
+                if (code in 200..299) {
+                    conn.inputStream.use {
+                        ai.orbitdrive.agent.providers.DefaultHttpTransport.readBoundedTextOrThrow(it, 2 * 1024 * 1024, "Rich explanation JSON")
+                    }
+                } else null
+            } finally {
+                conn.disconnect()
+            }
             return body
         }
         null

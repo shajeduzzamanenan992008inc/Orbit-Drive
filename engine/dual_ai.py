@@ -729,7 +729,11 @@ class DualAI:
             import os
             
             # Use model from GPT4All default directory
-            model_path = r"C:\Users\Hp\AppData\Local\nomic.ai\GPT4All"
+            model_path = os.path.join(
+                os.environ.get("LOCALAPPDATA", os.path.expanduser("~")),
+                "nomic.ai",
+                "GPT4All",
+            )
             available_models = [
                 "Llama-3.2-1B-Instruct-Q4_0.gguf",
             ]

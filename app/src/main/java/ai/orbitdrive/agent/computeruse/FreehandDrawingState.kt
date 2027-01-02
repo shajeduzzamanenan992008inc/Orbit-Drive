@@ -31,16 +31,42 @@ data class DrawStroke(
 )
 
 /**
- * Single authoritative freehand drawing state store shared between the in-app Compose
- * [ai.orbitdrive.agent.ui.FreehandDrawingPad] (available on all builds including Play-safe)
+ * Immutable on-screen text annotation anchored in normalized 0..1 coordinates with rotation metadata.
+ */
+data class TextAnnotation(
+    val id: String = "txt_" + UUID.randomUUID().toString().take(8),
+    val text: String,
+    val xNorm: Float,
+    val yNorm: Float,
+    val colorHex: String = "#70EEFF",
+    val textScale: Float = 1.0f,
+    val isAiGenerated: Boolean = false,
+    val createdAtMs: Long = System.currentTimeMillis(),
+    val expiresAtMs: Long = if (isAiGenerated) createdAtMs + 6_000L else Long.MAX_VALUE,
+    val displayRotation: Int = 0
+)
+
+/**
+ * Single authoritative freehand drawing and text annotation state store shared between the in-app
+ * Compose [ai.orbitdrive.agent.ui.FreehandDrawingPad] (available on all builds including Play-safe)
  * and optional overlay renderers.
  */
 object FreehandDrawingState {
 
     private const val MAX_STROKES = 128
+    private const val MAX_TEXT_ANNOTATIONS = 32
+    private const val MAX_ANNOTATION_TEXT_LEN = 80
+
+    private data class CanvasSnapshot(
+        val strokes: List<DrawStroke>,
+        val textAnnotations: List<TextAnnotation>
+    )
 
     private val _strokes = MutableStateFlow<List<DrawStroke>>(emptyList())
     val strokes: StateFlow<List<DrawStroke>> = _strokes.asStateFlow()
+
+    private val _textAnnotations = MutableStateFlow<List<TextAnnotation>>(emptyList())
+    val textAnnotations: StateFlow<List<TextAnnotation>> = _textAnnotations.asStateFlow()
 
     private val _drawingModeActive = MutableStateFlow(false)
     val drawingModeActive: StateFlow<Boolean> = _drawingModeActive.asStateFlow()
@@ -60,8 +86,8 @@ object FreehandDrawingState {
     private val _canRedo = MutableStateFlow(false)
     val canRedo: StateFlow<Boolean> = _canRedo.asStateFlow()
 
-    private val undoStack = ArrayDeque<List<DrawStroke>>()
-    private val redoStack = ArrayDeque<List<DrawStroke>>()
+    private val undoStack = ArrayDeque<CanvasSnapshot>()
+    private val redoStack = ArrayDeque<CanvasSnapshot>()
     private val lock = Any()
 
     /**
@@ -121,7 +147,7 @@ object FreehandDrawingState {
             displayRotation = ((stroke.displayRotation % 4) + 4) % 4
         )
         synchronized(lock) {
-            pushUndoLocked(_strokes.value)
+            pushUndoLocked()
             redoStack.clear()
             _strokes.value = (_strokes.value + cleanStroke).takeLast(MAX_STROKES)
             syncFlagsLocked()
@@ -129,55 +155,135 @@ object FreehandDrawingState {
         return true
     }
 
+    fun addTextAnnotation(annotation: TextAnnotation): Boolean {
+        val cleanText = annotation.text.replace('\n', ' ').replace('\r', ' ').trim().take(MAX_ANNOTATION_TEXT_LEN)
+        if (cleanText.isEmpty()) return false
+        val cleanColor = annotation.colorHex.trim().uppercase().let { raw ->
+            if (Regex("^#[0-9A-F]{6}([0-9A-F]{2})?$").matches(raw)) raw else "#70EEFF"
+        }
+        val clean = annotation.copy(
+            text = cleanText,
+            xNorm = annotation.xNorm.coerceIn(0.03f, 0.97f),
+            yNorm = annotation.yNorm.coerceIn(0.04f, 0.96f),
+            colorHex = cleanColor,
+            textScale = annotation.textScale.coerceIn(0.8f, 1.5f),
+            displayRotation = ((annotation.displayRotation % 4) + 4) % 4
+        )
+        synchronized(lock) {
+            pushUndoLocked()
+            redoStack.clear()
+            _textAnnotations.value = (_textAnnotations.value + clean).takeLast(MAX_TEXT_ANNOTATIONS)
+            syncFlagsLocked()
+        }
+        return true
+    }
+
     fun undo(): Boolean = synchronized(lock) {
         if (undoStack.isEmpty()) return false
-        redoStack.addLast(_strokes.value)
-        _strokes.value = undoStack.removeLast()
+        redoStack.addLast(CanvasSnapshot(_strokes.value, _textAnnotations.value))
+        val prev = undoStack.removeLast()
+        _strokes.value = prev.strokes
+        _textAnnotations.value = prev.textAnnotations
         syncFlagsLocked()
         true
     }
 
     fun redo(): Boolean = synchronized(lock) {
         if (redoStack.isEmpty()) return false
-        undoStack.addLast(_strokes.value)
-        _strokes.value = redoStack.removeLast()
+        undoStack.addLast(CanvasSnapshot(_strokes.value, _textAnnotations.value))
+        val next = redoStack.removeLast()
+        _strokes.value = next.strokes
+        _textAnnotations.value = next.textAnnotations
         syncFlagsLocked()
         true
     }
 
     fun clearAll() = synchronized(lock) {
-        if (_strokes.value.isNotEmpty()) {
-            pushUndoLocked(_strokes.value)
+        if (_strokes.value.isNotEmpty() || _textAnnotations.value.isNotEmpty()) {
+            pushUndoLocked()
             redoStack.clear()
             _strokes.value = emptyList()
+            _textAnnotations.value = emptyList()
             syncFlagsLocked()
         }
     }
 
-    fun clearAiStrokes(): Int = synchronized(lock) {
+    fun removeStroke(id: String): Boolean = synchronized(lock) {
         val before = _strokes.value
-        val remaining = before.filterNot { it.isAiGenerated }
-        val removed = before.size - remaining.size
+        val after = before.filterNot { it.id == id }
+        if (after.size == before.size) return false
+        pushUndoLocked()
+        redoStack.clear()
+        _strokes.value = after
+        syncFlagsLocked()
+        true
+    }
+
+    fun removeTextAnnotation(id: String): Boolean = synchronized(lock) {
+        val before = _textAnnotations.value
+        val after = before.filterNot { it.id == id }
+        if (after.size == before.size) return false
+        pushUndoLocked()
+        redoStack.clear()
+        _textAnnotations.value = after
+        syncFlagsLocked()
+        true
+    }
+
+    fun clearDrawingsOnly(): Int = synchronized(lock) {
+        val count = _strokes.value.size
+        if (count == 0) return 0
+        pushUndoLocked()
+        redoStack.clear()
+        _strokes.value = emptyList()
+        syncFlagsLocked()
+        count
+    }
+
+    fun clearTextAnnotationsOnly(): Int = synchronized(lock) {
+        val count = _textAnnotations.value.size
+        if (count == 0) return 0
+        pushUndoLocked()
+        redoStack.clear()
+        _textAnnotations.value = emptyList()
+        syncFlagsLocked()
+        count
+    }
+
+    fun clearPointer() {
+        OverlayAnnotationBridge.clear()
+    }
+
+    fun clearAiStrokes(): Int = synchronized(lock) {
+        val beforeStrokes = _strokes.value
+        val remainingStrokes = beforeStrokes.filterNot { it.isAiGenerated }
+        val beforeTexts = _textAnnotations.value
+        val remainingTexts = beforeTexts.filterNot { it.isAiGenerated }
+        val removed = (beforeStrokes.size - remainingStrokes.size) + (beforeTexts.size - remainingTexts.size)
         if (removed > 0) {
-            _strokes.value = remaining
+            _strokes.value = remainingStrokes
+            _textAnnotations.value = remainingTexts
             syncFlagsLocked()
         }
         removed
     }
 
     fun pruneExpired(nowMs: Long = System.currentTimeMillis()): Int = synchronized(lock) {
-        val before = _strokes.value
-        val remaining = before.filter { it.expiresAtMs > nowMs }
-        val removed = before.size - remaining.size
+        val beforeStrokes = _strokes.value
+        val remainingStrokes = beforeStrokes.filter { it.expiresAtMs > nowMs }
+        val beforeTexts = _textAnnotations.value
+        val remainingTexts = beforeTexts.filter { it.expiresAtMs > nowMs }
+        val removed = (beforeStrokes.size - remainingStrokes.size) + (beforeTexts.size - remainingTexts.size)
         if (removed > 0) {
-            _strokes.value = remaining
+            _strokes.value = remainingStrokes
+            _textAnnotations.value = remainingTexts
             syncFlagsLocked()
         }
         removed
     }
 
-    private fun pushUndoLocked(snapshot: List<DrawStroke>) {
-        undoStack.addLast(snapshot)
+    private fun pushUndoLocked() {
+        undoStack.addLast(CanvasSnapshot(_strokes.value, _textAnnotations.value))
         while (undoStack.size > 32) {
             undoStack.removeFirst()
         }
@@ -192,6 +298,7 @@ object FreehandDrawingState {
         undoStack.clear()
         redoStack.clear()
         _strokes.value = emptyList()
+        _textAnnotations.value = emptyList()
         _drawingModeActive.value = false
         _strokeColorHex.value = "#70EEFF"
         _strokeWidthDp.value = 4.0f

@@ -24,6 +24,10 @@ class OrbitDriveApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         ai.orbitdrive.agent.core.OrbitDrivePolicy.restore(this)
+        ai.orbitdrive.agent.core.GeminiApiKeyManager.ensureLoaded(this)
+        ai.orbitdrive.agent.providers.AiProviderRegistry.ensureLoaded(this)
+        ai.orbitdrive.agent.overlay.PrismaticCursorPreferences.reload(this)
+        ai.orbitdrive.agent.overlay.PrismaticCursorRoleRouter.resetToDefault()
         installCrashBreadcrumbHandler()
     }
 
@@ -57,6 +61,11 @@ class OrbitDriveApplication : Application() {
             runCatching {
                 ai.orbitdrive.agent.computeruse.AndroidComputerUseEngine.persistSession(this)
                 ai.orbitdrive.agent.computeruse.OverlayAnnotationBridge.clear()
+                ai.orbitdrive.agent.overlay.PrismaticCursorPackManager.onTrimMemory(level)
+            }
+        } else {
+            runCatching {
+                ai.orbitdrive.agent.overlay.PrismaticCursorPackManager.onTrimMemory(level)
             }
         }
     }

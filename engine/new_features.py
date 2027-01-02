@@ -6720,7 +6720,7 @@ Make it comprehensive and logical!'''
                 os.path.expanduser("~\\Desktop"),
                 os.path.expanduser("~\\Documents"),
                 os.path.expanduser("~\\Downloads"),
-                "C:\\Users\\Hp\\Videos\\inp"  # Current workspace
+                os.getcwd()  # Current workspace
             ]
             
             found_files = []
@@ -6811,7 +6811,7 @@ Make it comprehensive and logical!'''
                 os.path.expanduser("~\\Desktop"),
                 os.path.expanduser("~\\Documents"),
                 os.path.expanduser("~\\Downloads"),
-                "C:\\Users\\Hp\\Videos\\inp"
+                os.getcwd()
             ]
             
             current_files = []

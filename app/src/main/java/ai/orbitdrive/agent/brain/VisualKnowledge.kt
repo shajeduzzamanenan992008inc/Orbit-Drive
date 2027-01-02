@@ -350,7 +350,7 @@ object VisualKnowledge {
                 pendingLanes.add("GeminiSearch")
                 laneJobs += pool.launch {
                     val data = try {
-                        ai.orbitdrive.agent.holo.OrbitDriveDeepResearchEngine { key }
+                        ai.orbitdrive.agent.holo.OrbitDriveDeepResearchEngine(apiKeyProvider = { key })
                             .conductVisualResearch(req.question, subject = req.subject, includeImage = false)
                             .takeIf { it.str("status") == "ok" }
                     } catch (e: CancellationException) { throw e } catch (_: Exception) { null }

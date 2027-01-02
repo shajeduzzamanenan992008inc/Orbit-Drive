@@ -4,16 +4,16 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Android 13+ Material You Monochrome Silhouette (Wings + Visor Eye Cutouts) -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M50,27 C29,39 23,47 23,54 C23,61 29,69 50,81 L50,74 C33,64 29,59 29,54 C29,49 33,44 50,34 Z" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M58,27 C79,39 85,47 85,54 C85,61 79,69 58,81 L58,74 C75,64 79,59 79,54 C79,49 75,44 58,34 Z" />
-    <!-- Central Capsule with Two Optical Pill Eye Cutouts (evenOdd) -->
+    <!-- Material You monochrome silhouette for Orbit-Drive split ring + cursor -->
     <path
         android:fillColor="#FFFFFF"
         android:fillType="evenOdd"
-        android:pathData="M44,44 L64,44 A10,10 0 0,1 64,64 L44,64 A10,10 0 0,1 44,44 Z M46.6,49.8 L46.6,58.2 A1.7,1.7 0 0,0 50,58.2 L50,49.8 A1.7,1.7 0 0,0 46.6,49.8 Z M58,49.8 L58,58.2 A1.7,1.7 0 0,0 61.4,58.2 L61.4,49.8 A1.7,1.7 0 0,0 58,49.8 Z" />
+        android:pathData="M24.6,52.6 A27,27 0 0,1 78.6,52.6 L69.1,52.6 A17.5,17.5 0 0,0 34.1,52.6 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M83.4,55.4 A27,27 0 0,1 29.4,55.4 L38.9,55.4 A17.5,17.5 0 0,0 73.9,55.4 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M45.8,41.6 L45.8,63.2 L51.5,57.9 L55.1,66.1 L58.5,64.6 L54.9,56.7 L62.1,56.7 Z" />
 </vector>

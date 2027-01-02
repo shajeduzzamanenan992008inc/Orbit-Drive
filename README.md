@@ -115,6 +115,7 @@ The core Android workflow is coordinated by the computer-use engine and its safe
 </p>
 
 ```mermaid
+%%{init: {"theme":"base","themeVariables":{"background":"#070B14","primaryColor":"#141F31","primaryTextColor":"#F4F7FB","primaryBorderColor":"#38E8FF","lineColor":"#568BFF","secondaryColor":"#241D3B","tertiaryColor":"#0D1422","clusterBkg":"#0D1422","clusterBorder":"#568BFF","edgeLabelBackground":"#141F31","fontFamily":"Inter, Segoe UI, Arial, sans-serif"},"flowchart":{"curve":"basis","htmlLabels":true,"nodeSpacing":48,"rankSpacing":60}}}%%
 flowchart TD
     A["Voice / text goal"] e1@--> B["Observe current Android context"]
     B e2@--> C["Plan a bounded step"]
@@ -231,6 +232,7 @@ A user interruption is not task success. The **No** branch remains static, while
 </p>
 
 ```mermaid
+%%{init: {"theme":"base","themeVariables":{"background":"#070B14","primaryColor":"#141F31","primaryTextColor":"#F4F7FB","primaryBorderColor":"#38E8FF","lineColor":"#568BFF","secondaryColor":"#241D3B","tertiaryColor":"#0D1422","clusterBkg":"#0D1422","clusterBorder":"#568BFF","edgeLabelBackground":"#141F31","fontFamily":"Inter, Segoe UI, Arial, sans-serif"},"flowchart":{"curve":"basis","htmlLabels":true,"nodeSpacing":48,"rankSpacing":60}}}%%
 flowchart LR
     A["Task running"] e1@--> B{"User interrupts?"}
     B e2@-->|Yes| C["Cancel active and queued work"]

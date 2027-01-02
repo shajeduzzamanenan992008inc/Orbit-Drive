@@ -100,6 +100,8 @@ The Android application is the primary product. This repository also retains an 
 
 ## <a id="architecture"></a>Architecture
 
+The flow diagrams use Orbit-Drive's cyan, blue, violet, mint, amber and coral design tokens. Moving dashed routes indicate only active, authorized progress; blocked, stale, rejected and user-takeover routes remain static. The two animated SVG companions below provide a browser-rendered motion fallback alongside the editable Mermaid source.
+
 <img src="assets/headers/how-it-works.svg" alt="How it works" width="100%">
 
 <p align="center">
@@ -107,6 +109,10 @@ The Android application is the primary product. This repository also retains an 
 </p>
 
 The core Android workflow is coordinated by the computer-use engine and its safety boundary. Individual adapters provide observations and dispatch platform actions; the UI consumes observable state rather than inventing execution results.
+
+<p align="center">
+  <img src="assets/flowcharts/execution-flow-animated.svg" alt="Animated Orbit-Drive execution flow: observe, plan, safety-check, execute and verify, with blocked and approval paths kept distinct" width="100%">
+</p>
 
 ```mermaid
 flowchart TD
@@ -220,6 +226,10 @@ sequenceDiagram
 
 A user interruption is not task success. The **No** branch remains static, while the takeover route is highlighted separately so that an interrupted action is never presented as completed.
 
+<p align="center">
+  <img src="assets/flowcharts/user-takeover-animated.svg" alt="Animated Orbit-Drive user takeover flow: interrupt, cancel active work, invalidate stale approvals and return control to the user" width="100%">
+</p>
+
 ```mermaid
 flowchart LR
     A["Task running"] e1@--> B{"User interrupts?"}
@@ -257,6 +267,8 @@ flowchart LR
 - [`LiveAgentActivityPanel.kt`](app/src/main/java/ai/orbitdrive/agent/ui/LiveAgentActivityPanel.kt)
 - [`OrbitDriveTheme.kt`](app/src/main/java/ai/orbitdrive/agent/ui/theme/OrbitDriveTheme.kt)
 - [Architecture documentation](docs/architecture.md)
+
+<p align="center"><a href="#top">↑ Back to top</a></p>
 
 
 
@@ -348,7 +360,7 @@ Pair supported local CLI clients only after the phone service is running and the
 
 **Security note:** keep the MCP endpoint loopback/private, protect the bearer token, and do not expose the listener to an untrusted network. Do not paste real tokens into issues, logs, screenshots or chat transcripts.
 
-<p align="right"><a href="#top">Back to top ↑</a></p>
+
 
 
 
@@ -460,7 +472,7 @@ Please do not include API keys, bearer tokens, signing keys, personal screen cap
 
 ## <a id="visual-asset-library"></a>Brand and publishing assets
 
-The existing repository artwork is placed in the sections where it best explains the product. Every tracked visual file is referenced **exactly once** across this README; this compact gallery displays the remaining identity and publishing variants.
+The existing repository artwork is placed in the sections where it best explains the product. Every tracked visual file—including the two dedicated animated flowchart SVGs—is referenced **exactly once** across this README; no artwork is repeated.
 
 <p align="center">
   <img src="assets/app-icon.svg" alt="app icon" width="120">
@@ -500,3 +512,5 @@ Review [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for dependency notices
 <p align="center">
   <sub>Orbit-Drive · Android-first AI computer-use assistant · Built with Kotlin and Jetpack Compose</sub>
 </p>
+
+<p align="center"><a href="#top">↑ Back to top</a></p>

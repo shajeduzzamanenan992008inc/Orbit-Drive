@@ -11,7 +11,7 @@
 <text x="55" y="81" font="500 13px Inter,Segoe UI,Arial,sans-serif" fill="#93A4B8">User interruption always wins · cancellation is never reported as success</text>
 <path class="route" d="M195 205H270"/>
 <path class="static" d="M435 205H480V300H510M750 300H825M1000 300H1060M350 255V365H485M1117 350V370"/>
-<path class="static" d="M350 255V365H590"/>
+
 <g><rect class="node" x="55" y="155" width="140" height="100" rx="18"/><text class="txt" x="125" y="195">TASK RUNNING</text><text class="sub" x="125" y="221">Bounded action</text></g>
 <g><path class="decision" d="M350 145L435 205L350 265L265 205Z"/><text class="txt" x="350" y="200">INTERRUPT?</text><text class="sub" x="350" y="222">User input</text></g>
 <g><rect class="node" x="510" y="250" width="240" height="100" rx="18"/><text class="txt" x="630" y="290">CANCEL WORK</text><text class="sub" x="630" y="316">Active + queued actions</text></g>

@@ -73,7 +73,7 @@ pyinstaller-hooks-contrib>=2020.0
 jaraco.packaging>=3.0.0
 
 # Optional/Live Dependencies
-livekit>=0.10.0
+livekit>=1.4.0
 
 # Data Processing
 pandas>=1.5.0

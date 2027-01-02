@@ -22,7 +22,7 @@ buildscript {
         classpath("org.bouncycastle:bcutil-jdk18on:1.87")
         classpath("com.google.guava:guava:33.8.0-jre")
         classpath("com.google.protobuf:protobuf-java:3.25.5")
-        classpath("com.google.protobuf:protobuf-java-util:3.25.5")
+        classpath("com.google.protobuf:protobuf-java-util:4.37.1")
         classpath("com.google.protobuf:protobuf-kotlin:3.25.5")
         classpath("commons-io:commons-io:2.22.0")
         classpath("org.apache.commons:commons-compress:1.28.0")
@@ -49,7 +49,7 @@ allprojects {
             force(
                 "com.google.guava:guava:33.8.0-jre",
                 "com.google.protobuf:protobuf-java:3.25.5",
-                "com.google.protobuf:protobuf-java-util:3.25.5",
+                "com.google.protobuf:protobuf-java-util:4.37.1",
                 "com.google.protobuf:protobuf-kotlin:3.25.5",
                 "commons-io:commons-io:2.22.0",
                 "io.netty:netty-buffer:4.1.137.Final",

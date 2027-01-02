@@ -65,7 +65,7 @@ google-api-core>=2.0.0
 
 # Windows Specific
 pywin32>=300
-wmi>=1.5.0
+wmi>=1.5.1
 
 # Development & Building
 PyInstaller>=5.0.0
